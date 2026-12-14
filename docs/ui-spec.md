@@ -150,6 +150,21 @@ The popup is set per tab with `chrome.action.setPopup`, so one click does the ri
 | Allowed, no token    | grey     | status page     | opens status page                                        |
 | Allowed, token found | coloured | empty           | copies latest token, badge shows a check for about 1.5 s |
 
+While an allowed site is waiting for its first token, the toolbar icon carries a reload hint, so the user sees the
+next step without opening the popup:
+
+- Badge text `↻` in the normal graphite badge colour, and the tooltip reads "JWT Radar - Reload the page to find
+  tokens". It is shown whatever the "show token count" preference says, because it is a hint and not a count.
+- It is derived from the same state as the popup's Waiting view, so it appears right after the site is allowed, also
+  after the one-time extension restart, and it disappears when the first token is found, the site is paused or
+  removed, or the tab moves to another site.
+- It never covers the failure mark: the red `!` after a failed copy wins while it is shown.
+- The hint reloads nothing and sends no notification. It needs no extra permission.
+- The same message is written out where the user looks next: the popup's Waiting text ("One more step left: reload
+  this page so JWT Radar can read its requests.") and a hint under the Add field in Settings ("After adding a
+  website, reload its open tabs so JWT Radar can read their requests."). No system notification is used: it would
+  need the `notifications` permission.
+
 `chrome.action.openPopup` is not used. Chrome's support for it is recent, and the
 per-tab `setPopup` covers the same need.
 
@@ -168,9 +183,9 @@ JWT Radar                     JWT Radar                     JWT Radar           
 example.com  Monitoring       example.com  Paused           example.com  Monitoring disabled
 (activity icon)               (pause-circle icon)           (shield-off icon)             (globe icon)
 Waiting for JWT tokens        Monitoring paused             Monitoring disabled           No supported website
-Sign in or interact with      Resume monitoring to detect   Allow access to Authorization Open an HTTP or HTTPS
-this website to detect JWT    new tokens on this website.   headers, page storage and     website to use JWT Radar.
-tokens.                                                     cookies to detect JWTs.
+One more step left: reload    Resume monitoring to detect   Allow access to Authorization Open an HTTP or HTTPS
+this page so JWT Radar can    new tokens on this website.   headers, page storage and     website to use JWT Radar.
+read its requests.                                          cookies to detect JWTs.
 [ Reload page ]               [ Resume monitoring ]         [ Enable for this site ]      (no actions)
                                                             Manage allowed websites
 ```

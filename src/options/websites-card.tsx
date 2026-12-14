@@ -403,6 +403,7 @@ function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<v
       </p>
       <p className="hint">Supports Chrome match patterns.</p>
       <p className="hint">Only explicitly allowed websites are monitored.</p>
+      <p className="hint">After adding a website, reload its open tabs so JWT Radar can read their requests.</p>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import {
   badgeFor,
+  badgeTextFor,
   cleanupIconShare,
   cleanupStepTimes,
   deriveIconState,
@@ -32,7 +33,7 @@ describe('deriveIconState', () => {
 describe('tooltipFor and badgeFor', () => {
   it('uses the spec wording for each state', () => {
     expect(tooltipFor('inactive', 0)).toBe('JWT Radar - Site access required')
-    expect(tooltipFor('waiting', 0)).toBe('JWT Radar - Waiting for tokens')
+    expect(tooltipFor('waiting', 0)).toBe('JWT Radar - Reload the page to find tokens')
     expect(tooltipFor('active', 1)).toBe('JWT Radar - Click to copy JWT')
     expect(tooltipFor('active', 3)).toBe('JWT Radar - 3 tokens detected')
     expect(tooltipFor('copied', 1)).toBe('JWT Radar - JWT copied to clipboard')
@@ -74,5 +75,27 @@ describe('cleanup countdown ring', () => {
   it('redraws at 75, 50 and 25 percent and at the colour boundaries, only where still ahead', () => {
     expect(cleanupStepTimes(60_000, 60_000, 0)).toEqual([15_000, 30_000, 45_000, 50_000, 55_000])
     expect(cleanupStepTimes(60_000, 60_000, 20_000)).toEqual([30_000, 45_000, 50_000, 55_000])
+  })
+})
+
+type BadgeInput = Parameters<typeof badgeTextFor>[0]
+
+describe('badgeTextFor', () => {
+  const input: BadgeInput = { state: 'active', count: 2, showCount: true, failed: false }
+
+  it.each<[string, BadgeInput, string]>([
+    ['shows the count', input, '2'],
+    ['hides the count when the preference is off', { ...input, showCount: false }, ''],
+    ['shows the reload hint while waiting', { ...input, state: 'waiting', count: 0 }, '\u21bb'],
+    [
+      'shows the reload hint while waiting, even with the count preference off',
+      { ...input, state: 'waiting', count: 0, showCount: false },
+      '\u21bb',
+    ],
+    ['shows nothing on a site that is not allowed', { ...input, state: 'inactive', count: 0 }, ''],
+    ['shows nothing on a paused site', { ...input, state: 'paused', count: 0 }, ''],
+    ['lets the failure mark win over the reload hint', { ...input, state: 'waiting', count: 0, failed: true }, '!'],
+  ])('%s', (_name, given, expected) => {
+    expect(badgeTextFor(given)).toBe(expected)
   })
 })
