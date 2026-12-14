@@ -136,7 +136,9 @@ JWT Radar does not use Google OAuth and does not access Google account data.
 
 The extension can link to this policy and to a voluntary support page on Ko-fi. A link is shown only when its public
 address is configured. These open in a new tab only when you click them, and JWT Radar sends no token or browsing
-data with them. The source code repository is private, so the extension does not link to it.
+data with them. The source code is public on GitHub. The popup, the DevTools panel and the Settings page link to the
+repository, and Settings also links to its issue form for bug reports. These links also open in a new tab only when
+you click them.
 
 ## Contact
 

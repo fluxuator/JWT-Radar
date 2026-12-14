@@ -43,7 +43,9 @@ automatically.
 
 ## Contact
 
-Use the contact details in the Legal Notice at https://www.shkodiak.com/imprint. Do not send real tokens.
+For bugs and feature ideas, open an issue at https://github.com/fluxuator/JWT-Radar/issues. Settings has a
+"Report an issue" button under "Support & diagnostics" that opens the same form. For anything else, use the contact details in the Legal Notice at https://www.shkodiak.com/imprint.
+Do not send real tokens, in an issue or by email.
 
 ## Support the project
 
