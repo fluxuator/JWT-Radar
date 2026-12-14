@@ -1014,6 +1014,21 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   gap: 6px;
 }
 
+.footer-source {
+  display: inline-flex;
+  color: var(--muted);
+  border-radius: 4px;
+}
+
+.footer-source:hover {
+  color: var(--fg);
+}
+
+.footer-source:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
 /* Status line under the token list. It always takes the same 16px, so a result appearing or disappearing never moves
    the layout. Centred, 12px, medium weight, with no border and no paste hint. */
 .copy-status {

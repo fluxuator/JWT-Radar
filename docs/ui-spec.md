@@ -208,6 +208,9 @@ Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--
 - Token list to copy line 8px, copy line to DevTools hint 8px, hint to the Pause action 12px.
 - Last action (or last text, when there is no action) to the footer divider 12px in every popup state.
 - Cards, site status and footer all end on the same right edge. The scrollbar sits in the popup padding.
+- Footer right side: installed version, then the GitHub icon (16px, muted, focus ring violet). It opens the public
+  repository in a new tab and is labelled "View source on GitHub" for screen readers. It is the same in the popup
+  and the DevTools panel.
 
 Copy feedback:
 

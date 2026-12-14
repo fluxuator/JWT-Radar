@@ -4,6 +4,7 @@
  */
 export const LINKS: {
   website: string | null
+  github: string
   privacyPolicy: string | null
   support: string | null
   /** Public support address. If it is ever set to null, Contact support opens the contact details page instead. */
@@ -12,6 +13,8 @@ export const LINKS: {
   contactPage: string
 } = {
   website: 'https://www.shkodiak.com/',
+  /** The public source repository, linked from the footer icon. */
+  github: 'https://github.com/fluxuator/JWT-Radar',
   privacyPolicy: 'https://www.shkodiak.com/jwt-radar/privacy/',
   support: 'https://ko-fi.com/fluxuator',
   supportEmail: 'fluxuator@gmail.com',
