@@ -128,7 +128,8 @@ jobs:
             exit 1
           fi
 
-          # Strip links and commit hashes pointing to the private extension repository.
+          # Strip links and commit hashes from the changelog. Older entries use hashes from the repository's previous
+          # history, which do not exist in the public repository, so these links would be dead.
           sed -E -i \
             -e 's# \(\[[0-9a-f]{7,40}\]\(https://github\.com/[^)]*\)\)##g' \
             -e 's#\[([^]]*)\]\(https://github\.com/[^)]*\)#\1#g' \
