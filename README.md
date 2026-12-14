@@ -80,6 +80,20 @@ Dependency updates from Dependabot are grouped weekly and merged by hand after r
 5. Nothing else to do. The Publish docs workflow checks the live store version twice an hour and publishes that
    version's changelog to "What's new" on the website, so the website follows store review, not the GitHub release.
 
+## How JWT Radar finds tokens
+
+JWT Radar reads only sites you have allowed. It looks in three places:
+
+1. **Request headers.** The service worker (`src/background/index.ts`) checks `Authorization: Bearer` headers on
+   requests sent by allowed pages.
+2. **Page storage.** A content script (`src/content/index.ts`) reads `localStorage`, `sessionStorage` and cookies of
+   allowed pages. It sends only values that look like JWTs (they start with `eyJ` and have three dot-separated
+   parts, see `src/lib/candidates.ts`) to the service worker.
+3. **Validation.** The service worker checks every value with `parseJwt` (`src/lib/jwt.ts`) before keeping it.
+   Tokens are kept in `chrome.storage.session` only, and they are dropped when the tab changes origin or closes.
+
+Nothing is sent to a server. You can check this in the code.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
