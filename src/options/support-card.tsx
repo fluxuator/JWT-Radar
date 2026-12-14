@@ -10,7 +10,7 @@ import { collectDiagnostics } from './collect-diagnostics'
 
 type Outcome = 'idle' | 'copied' | 'failed'
 
-const COPIED = 'Report copied. Paste it into your support request.'
+const COPIED = 'Report copied'
 const FAILED = 'Could not copy the report. Select the text above and copy it by hand.'
 
 /**
@@ -59,7 +59,7 @@ export function SupportCard() {
       <p className="pref-hint">
         Having trouble with JWT Radar? Include a diagnostic report when reporting an issue or contacting support.
       </p>
-      <div className="support-actions">
+      <div className="support-actions support-actions-main">
         <button
           type="button"
           className="button"
@@ -98,23 +98,28 @@ export function SupportCard() {
             aria-labelledby={`${previewId}-label`}
             value={report}
           />
-          <div className="support-actions">
-            <button type="button" className="button primary" onClick={() => void copy()}>
-              Copy report
-            </button>
-            <button type="button" className="button" onClick={cancel}>
-              Cancel
-            </button>
+          <div className="support-preview-actions">
+            {/* Always in the row, so a result appearing never moves the buttons. The check is decorative. */}
+            <div className="support-result" role="status" aria-live="polite">
+              {outcome === 'copied' && (
+                <span className="copy-status-ok">
+                  <Icon name="check" className="copy-status-icon" />
+                  <span>{COPIED}</span>
+                </span>
+              )}
+              {outcome === 'failed' && <span className="support-result-error">{FAILED}</span>}
+            </div>
+            <div className="support-buttons">
+              <button type="button" className="button support-dismiss" onClick={cancel}>
+                {outcome === 'copied' ? 'Close' : 'Cancel'}
+              </button>
+              <button type="button" className="button primary" onClick={() => void copy()}>
+                Copy report
+              </button>
+            </div>
           </div>
         </div>
       )}
-      <p
-        className={`pref-hint support-status${outcome === 'failed' ? ' support-status-error' : ''}`}
-        role="status"
-        aria-live="polite"
-      >
-        {outcome === 'copied' ? COPIED : outcome === 'failed' ? FAILED : ''}
-      </p>
       <p className="support-privacy">
         <Icon name="shieldCheck" className="support-privacy-icon" />
         <span>

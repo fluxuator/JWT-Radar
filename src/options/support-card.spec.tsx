@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { LINKS } from '../lib/links'
@@ -74,7 +74,48 @@ describe('SupportCard', () => {
 
     expect(writeText).toHaveBeenCalledTimes(1)
     expect((writeText.mock.calls[0] as unknown as string[])[0]).toContain(REPORT_LINE)
-    expect(screen.getByText(/Report copied\. Paste it/)).toBeTruthy()
+    expect(screen.getByText('Report copied')).toBeTruthy()
+  })
+
+  it('puts Cancel before Copy report, and shows the result in the same row as the buttons', async () => {
+    stubClipboard(() => Promise.resolve())
+    render(<SupportCard />)
+    await userEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
+
+    // The page also has a hidden live region for announcements, so the row's own result is found by its class.
+    const findResult = (): HTMLElement => {
+      const result = screen.getAllByRole('status').find((element) => element.className === 'support-result')
+
+      if (result === undefined) {
+        throw new Error('The result is not in the action row')
+      }
+
+      return result
+    }
+    const names = screen.getAllByRole('button').map((button) => button.textContent)
+    const before = findResult()
+
+    expect(names).toEqual(['Copy diagnostics', 'Cancel', 'Copy report'])
+    expect(before.textContent).toBe('')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Copy report' }))
+
+    // The same element is filled in, so nothing in the row is added or moved.
+    expect(findResult()).toBe(before)
+    expect(within(before).getByText('Report copied')).toBeTruthy()
+  })
+
+  it('turns Cancel into Close after a successful copy, and Close hides the preview', async () => {
+    stubClipboard(() => Promise.resolve())
+    render(<SupportCard />)
+    await userEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Copy report' }))
+
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByDisplayValue(new RegExp(REPORT_LINE))).toBeNull()
   })
 
   it('says so, and keeps the preview, when the clipboard refuses the write', async () => {

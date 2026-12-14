@@ -280,17 +280,21 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
   the footer.
 - Support & diagnostics: a card as wide as the trust block (680px), centred, with the same card styles as the other
   cards. Title with the help icon, then the hint "Having trouble with JWT Radar? Include a diagnostic report when
-  reporting an issue or contacting support.". Three secondary buttons in this order, 36px high, 14px icons, 8px gap,
+  reporting an issue or contacting support.". Three secondary buttons, centred in the card, in this order, 36px high, 14px icons, 8px gap,
   wrapping onto a new line on narrow screens: "Copy diagnostics" (clipboard icon), "Report an issue" (GitHub mark,
   then the external-link mark, opens the repository's new issue form in a new tab), "Contact support" (mail icon).
-  The buttons sit 12px below the hint. Copy diagnostics opens a preview of the exact report (12px monospace, 18px line
-  height, max 240px tall, scrolls, focusable) with "Copy report" (primary) and "Cancel". The result line below is a
-  polite live region, in the error colour when the copy fails. A last line with the shield icon says that nothing is
+  The buttons sit 12px below the hint. The title, the hints, the report preview and the privacy line stay left-aligned.
+  Copy diagnostics opens a preview of the exact report (12px monospace, 18px line height, max 240px tall, scrolls,
+  focusable). Under it is one action row, 12px below the preview, that wraps on narrow screens. On the right: "Cancel",
+  then "Copy report" (primary), so the primary action is last. On the left: the result, a polite live region that is
+  always in the row and always as tall as the buttons, so a result appearing never moves anything. A successful copy
+  shows the check icon (14px) and "Report copied" in the same green as the Popup copy confirmation
+  (`--color-copy-success`, 12px, medium weight, 6px gap), and "Cancel" becomes "Close" (same width). A failed copy
+  shows the message in the error colour and keeps the preview. A last line with the shield icon says that nothing is
   sent automatically. The report is built from an allowlist of fields (see `src/lib/diagnostics.ts`). Contact
   support opens a pre-addressed email with a fixed subject and no report attached, or the contact page while no
   support address is configured. A divider (1px border colour) separates the buttons from the privacy line below, which
-  keeps its green shield. Between the buttons and the divider there is no empty line: the result line takes space only
-  while it has text. This section is not in the popup.
+  keeps its green shield. There is no empty line between the buttons and the divider. This section is not in the popup.
 - Footer links, centred, one row of 12px muted text links: Website (the JWT Radar project page, not the site's home
   page), Privacy policy. Each opens in a new tab. A link is hidden while its address is not configured. The repository is not in this footer: it is in the header.
 - Header: the logo, the title and the tagline on the left. On the right, on one line and centred vertically, the
