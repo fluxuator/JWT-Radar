@@ -65,6 +65,21 @@ Commits follow Conventional Commits, checked by commitlint. Pushing to `main` ru
 semantic-release tags the version, updates `CHANGELOG.md` and the manifest, and attaches the zip to a GitHub release.
 Patch and minor dependency updates merge automatically once CI passes. Major updates are reviewed by hand.
 
+### Releasing a version
+
+1. Write the pull request title for users. A `fix` or `feat` commit title on `main` becomes one line in
+   `CHANGELOG.md` and in "What's new" on the website. `chore`, `ci`, `docs` and `test` commits appear in neither and
+   do not start a release.
+2. Merge the pull request into `main`. Use "Squash and merge" when the branch has commits that should not appear in
+   the changelog: the squashed commit takes the pull request title.
+3. The Release workflow runs CI, then semantic-release picks the version (`fix` gives a patch, `feat` a minor),
+   updates `CHANGELOG.md` and the manifest, tags the version and creates the GitHub release with the zip.
+4. Upload to the Chrome Web Store by hand: Actions, Store publish, Run workflow. Leave the version empty to upload the
+   latest release, or start the run from a tag ("Use workflow from", Tags) to upload that version. Set `publish` to
+   submit it for review. The run waits for approval in the `chrome-web-store` environment.
+5. Nothing else to do. The Publish docs workflow checks the live store version twice an hour and publishes that
+   version's changelog to "What's new" on the website, so the website follows store review, not the GitHub release.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
