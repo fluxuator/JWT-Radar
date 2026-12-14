@@ -3,7 +3,7 @@ name: Publish docs
 # Publishes the public JWT Radar documents to the website repository. This repository stays the single source of
 # truth: edit the documents here, never in the website copy. Only the allowlist below is ever copied. The website's own
 # push-triggered pipeline builds and deploys the result, so there is no second deploy pipeline.
-# One-time setup: docs/website/README.md ("Publishing the documentation").
+# One-time setup: see the maintainer's private publishing notes.
 on:
   workflow_dispatch:
   schedule:
@@ -46,7 +46,7 @@ jobs:
           WEBSITE_PUBLISH_TOKEN: ${{ secrets.WEBSITE_PUBLISH_TOKEN }}
         run: |
           if [[ -z "$WEBSITE_PUBLISH_TOKEN" ]]; then
-            echo "::error::Secret WEBSITE_PUBLISH_TOKEN is not set. See docs/website/README.md, Publishing the documentation."
+            echo "::error::Secret WEBSITE_PUBLISH_TOKEN is not set. See the maintainer's private publishing notes."
             exit 1
           fi
 
