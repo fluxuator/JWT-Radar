@@ -78,9 +78,9 @@ export function OptionsPage({ version }: { version: string }) {
           <SecurityCard prefs={prefs} />
         </div>
       </div>
+      <SupportCard />
       <TrustBlock />
       <SupportLine />
-      <SupportCard />
       <FooterLinks />
     </>
   )

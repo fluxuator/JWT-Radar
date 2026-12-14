@@ -1014,6 +1014,26 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   gap: 6px;
 }
 
+/* Shared GitHub mark link (src/ui/github-link.tsx): muted, no border or background, subtle hover, violet focus ring. */
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  border-radius: 4px;
+  border: 0;
+  background: none;
+  text-decoration: none;
+}
+
+.github-link:hover {
+  color: var(--fg);
+}
+
+.github-link:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
 /* Status line under the token list. It always takes the same 16px, so a result appearing or disappearing never moves
    the layout. Centred, 12px, medium weight, with no border and no paste hint. */
 .copy-status {

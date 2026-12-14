@@ -1,8 +1,9 @@
+import { GitHubLink } from './github-link'
 import { Icon } from './icon'
 
 const FOOTER_TEXT = 'Local processing only.'
 
-/** Shared by the popup and the DevTools panel: privacy line, installed version. */
+/** Shared by the popup and the DevTools panel: privacy line, installed version and the source link. */
 export function Footer({ version }: { version: string }) {
   return (
     <div className="footer">
@@ -14,6 +15,7 @@ export function Footer({ version }: { version: string }) {
         <span className="footer-version" title="Installed extension version">
           v{version}
         </span>
+        <GitHubLink label="View source on GitHub" iconClassName="footer-icon" />
       </span>
     </div>
   )

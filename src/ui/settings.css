@@ -25,10 +25,22 @@
   color: var(--muted);
 }
 
-.settings-header .version {
+/* Version and the GitHub link sit together on the right, centred on one line, 14px apart. */
+.header-meta {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings-header .version {
   color: var(--muted);
   font-size: 13px;
+}
+
+.settings-github-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .cards {
@@ -616,6 +628,11 @@
   text-decoration: none;
 }
 
+/* The three main actions are centred in the card. The title, hints, report and privacy line stay left. */
+.support-actions-main {
+  justify-content: center;
+}
+
 .diagnostics-preview-block {
   margin-top: 16px;
 }
@@ -646,20 +663,52 @@
   outline-offset: 2px;
 }
 
-.support-status {
-  min-height: 18px;
-  margin: 12px 0 0;
+/* Action row under the report: the result on the left, the buttons on the right. It wraps on narrow screens. The
+   result is always in the row and is as tall as the buttons, so a message appearing moves nothing. */
+.support-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
 }
 
-.support-status-error {
+.support-result {
+  display: flex;
+  align-items: center;
+  flex: 1 1 160px;
+  min-height: 36px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.support-result-error {
   color: var(--color-error);
 }
 
+.support-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Cancel and Close are the same width, so the label change moves nothing. */
+.support-dismiss {
+  min-width: 80px;
+  justify-content: center;
+}
+
+/* The privacy notice sits below a subtle divider in the border colour. */
 .support-privacy {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 12px 0 0;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
 }
