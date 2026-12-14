@@ -1,0 +1,60 @@
+/**
+ * A service worker that starts while the extension has no host access gets no webRequest events, even for hosts
+ * granted later in its life. Adding the listener again does not help, a new worker does. So after the first grant
+ * the extension reloads itself once. Reloading closes extension pages, so Settings is reopened where it was.
+ *
+ * FIXME: this works around Chrome behaviour, not a bug in this extension (seen in December 2026, not reported to
+ * Chromium yet). On a fresh install all hosts are optional and none is granted, so Chrome logs "You
+ * need to request host permissions in the manifest file in order to be notified about requests from the webRequest
+ * API." when the listener is added. After a site is granted, the same worker still receives no events, also for a
+ * listener added after the grant. A worker that started with at least one grant sees later grants at once.
+ * Remove this module and its calls in index.ts when Chrome fixes it. To check: fresh install, grant one site,
+ * then without stopping the worker load a page of that site that sends an Authorization header. If a listener in
+ * the worker console sees the request, the workaround is no longer needed.
+ */
+
+export const RESTART_KEY = 'requestReaderRestart'
+
+const SETTINGS_PATH = 'options/options.html'
+
+interface RestartNote {
+  settings?: { windowId: number; index: number }
+}
+
+/** Saves where Settings is open, then reloads the extension. */
+export async function restartForRequestReader(): Promise<void> {
+  const contexts = await chrome.runtime.getContexts({
+    contextTypes: [chrome.runtime.ContextType.TAB],
+    documentUrls: [chrome.runtime.getURL(SETTINGS_PATH)],
+  })
+  const settings = contexts.find((context) => context.tabId >= 0)
+  const note: RestartNote = {}
+
+  if (settings) {
+    const tab = await chrome.tabs.get(settings.tabId)
+
+    note.settings = { windowId: settings.windowId, index: tab.index }
+  }
+  await chrome.storage.local.set({ [RESTART_KEY]: note })
+  chrome.runtime.reload()
+}
+
+/** Runs at worker start. Returns true when this start follows restartForRequestReader. */
+export async function resumeAfterRestart(): Promise<boolean> {
+  const note = (await chrome.storage.local.get(RESTART_KEY))[RESTART_KEY] as RestartNote | undefined
+
+  if (note === undefined) {
+    return false
+  }
+  await chrome.storage.local.remove(RESTART_KEY)
+  if (note.settings) {
+    const url = chrome.runtime.getURL(SETTINGS_PATH)
+
+    // The window is gone when Settings was its only tab: open Settings in a new tab instead.
+    await chrome.tabs
+      .create({ url, ...note.settings, active: true })
+      .catch(() => chrome.tabs.create({ url, active: true }))
+  }
+
+  return true
+}

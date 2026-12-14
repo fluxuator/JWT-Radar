@@ -15,6 +15,7 @@ import { addToken, isRecentDuplicate, sortForDisplay, TokenSource } from '../lib
 import { CLEANUP_ALARM, disarmCleanup, isIconStepAlarm, runCleanup, scheduleCleanup } from './clipboard'
 import { clearTabRuntime, isAuthorized, isCopyActive, renderTab, scanner } from './icon'
 import { runQuickCopy } from './quick-copy'
+import { restartForRequestReader, resumeAfterRestart } from './restart'
 import { clearAllTabs, getTab, removeTab, serialize, setTab, TabState } from './session'
 
 const now = (): number => Temporal.Now.instant().epochMilliseconds
@@ -365,17 +366,33 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 
 // ---- permissions: granted and revoked sites, including changes made in Chrome settings ----
 
+/** Whether this worker started with any host access. One that started without it gets no webRequest events. */
+const startedWithHosts = grantedPatterns().then((origins) => origins.length > 0)
+
 chrome.permissions.onAdded.addListener((changed) => {
-  void reconcileOrRecord(changed.origins ?? [])
+  const added = changed.origins ?? []
+
+  void reconcileOrRecord(added).then(async () => {
+    if (added.length > 0 && !(await startedWithHosts)) {
+      await restartForRequestReader().catch(() => recordDiagnostic('request-reader', 'RESTART_FAILED'))
+    }
+  })
 })
 
 chrome.permissions.onRemoved.addListener((changed) => {
   void reconcileOrRecord(changed.origins ?? [])
 })
 
+/** Runs one reconcile at a time, so a start and a permission change do not register the same script twice. */
+let reconciling = Promise.resolve()
+
 /** Syncs the content scripts and keeps a failure as a counter, so a support report can show it. */
-async function reconcileOrRecord(changedPatterns: string[] = []): Promise<void> {
-  await reconcile(changedPatterns).catch(() => recordDiagnostic('content-scripts', 'CONTENT_SCRIPT_SYNC_FAILED'))
+function reconcileOrRecord(changedPatterns: string[] = []): Promise<void> {
+  reconciling = reconciling
+    .then(() => reconcile(changedPatterns))
+    .catch(() => recordDiagnostic('content-scripts', 'CONTENT_SCRIPT_SYNC_FAILED'))
+
+  return reconciling
 }
 
 /**
@@ -469,3 +486,13 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.runtime.onStartup.addListener(() => {
   void reconcileOrRecord()
 })
+
+// After the restart above, pages of allowed sites still run the old content script, which lost its connection.
+// Treating every grant as new injects a fresh one into them.
+void resumeAfterRestart()
+  .then(async (restarted) => {
+    if (restarted) {
+      await reconcileOrRecord(await grantedPatterns())
+    }
+  })
+  .catch(() => recordDiagnostic('request-reader', 'RESTART_FAILED'))
