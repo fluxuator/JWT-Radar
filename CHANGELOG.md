@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/fluxuator/JWT-Radar/compare/1.2.1...1.3.0) (2026-12-14)
+
+### Features
+
+* link to the source code and the issue tracker on GitHub ([#11](https://github.com/fluxuator/JWT-Radar/issues/11)) ([1546b48](https://github.com/fluxuator/JWT-Radar/commit/1546b486c8a54514e8c063df9f00b9f996caf208))
+
 ## [1.2.1](https://github.com/fluxuator/JWT-Radar/compare/1.2.0...1.2.1) (2026-12-14)
 
 ### Bug Fixes
