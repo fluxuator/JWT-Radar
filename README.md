@@ -63,7 +63,7 @@ Load `dist/` as an unpacked extension from `chrome://extensions` (Developer mode
 
 Commits follow Conventional Commits, checked by commitlint. Pushing to `main` runs CI and, when a release is due,
 semantic-release tags the version, updates `CHANGELOG.md` and the manifest, and attaches the zip to a GitHub release.
-Patch and minor dependency updates merge automatically once CI passes. Major updates are reviewed by hand.
+Dependency updates from Dependabot are grouped weekly and merged by hand after review.
 
 ### Releasing a version
 
