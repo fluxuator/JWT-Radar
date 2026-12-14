@@ -18,6 +18,7 @@ export const DIAGNOSTIC_CODES = [
   'REQUEST_HANDLING_FAILED',
   'CANDIDATE_HANDLING_FAILED',
   'CLIPBOARD_READ_FAILED',
+  'RESTART_FAILED',
 ] as const
 
 export type DiagnosticComponent = (typeof DIAGNOSTIC_COMPONENTS)[number]
