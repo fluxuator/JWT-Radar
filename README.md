@@ -65,6 +65,20 @@ Commits follow Conventional Commits, checked by commitlint. Pushing to `main` ru
 semantic-release tags the version, updates `CHANGELOG.md` and the manifest, and attaches the zip to a GitHub release.
 Patch and minor dependency updates merge automatically once CI passes. Major updates are reviewed by hand.
 
+## How JWT Radar finds tokens
+
+JWT Radar reads only sites you have allowed. It looks in three places:
+
+1. **Request headers.** The service worker (`src/background/index.ts`) checks `Authorization: Bearer` headers on
+   requests sent by allowed pages.
+2. **Page storage.** A content script (`src/content/index.ts`) reads `localStorage`, `sessionStorage` and cookies of
+   allowed pages. It sends only values that look like JWTs (they start with `eyJ` and have three dot-separated
+   parts, see `src/lib/candidates.ts`) to the service worker.
+3. **Validation.** The service worker checks every value with `parseJwt` (`src/lib/jwt.ts`) before keeping it.
+   Tokens are kept in `chrome.storage.session` only, and they are dropped when the tab changes origin or closes.
+
+Nothing is sent to a server. You can check this in the code.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
