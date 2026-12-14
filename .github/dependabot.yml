@@ -11,7 +11,7 @@ updates:
     cooldown:
       default-days: 7
     # Dev dependencies (ESLint, Vitest, TypeScript, build tools) are grouped apart. Their commits are
-    # chore(deps-dev), which does not trigger a release, so their minor and patch updates auto-merge after CI.
+    # chore(deps-dev), which does not trigger a release. Both groups are merged by hand after review.
     groups:
       dev-minor-and-patch:
         dependency-type: development

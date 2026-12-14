@@ -64,7 +64,7 @@ place for dimensions, colours, typography, spacing and state definitions.
 - Conventional Commits, checked by commitlint. Commit body lines up to 100 characters.
 - semantic-release runs on `main` after CI passes. It tags the version, updates `CHANGELOG.md` and the manifest,
   and attaches the zip. Only `feat`, `fix`, `perf`, `refactor`, `style` and `chore(deps)` trigger a release.
-- Dependency updates come from Dependabot, grouped weekly. Patch and minor updates merge automatically after CI.
+- Dependency updates come from Dependabot, grouped weekly. The maintainer reviews and merges them by hand, never automatically: a compromised dependency must not reach the extension without a human looking at it.
   Major updates and behaviour changes wait for manual review.
 - Do not commit `.env` files, credentials, `.claude/settings.local.json` or `dev-assets/`.
 
