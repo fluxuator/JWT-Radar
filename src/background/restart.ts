@@ -19,6 +19,13 @@ const SETTINGS_PATH = 'options/options.html'
 
 interface RestartNote {
   settings?: { windowId: number; index: number }
+  /** No Settings page was open, so the grant came from the popup, which the restart closed. Open it again. */
+  popup?: true
+}
+
+/** What the new worker should do after a restart that followed restartForRequestReader. */
+export interface RestartOutcome {
+  openPopup: boolean
 }
 
 /** Saves where Settings is open, then reloads the extension. */
@@ -34,17 +41,19 @@ export async function restartForRequestReader(): Promise<void> {
     const tab = await chrome.tabs.get(settings.tabId)
 
     note.settings = { windowId: settings.windowId, index: tab.index }
+  } else {
+    note.popup = true
   }
   await chrome.storage.local.set({ [RESTART_KEY]: note })
   chrome.runtime.reload()
 }
 
-/** Runs at worker start. Returns true when this start follows restartForRequestReader. */
-export async function resumeAfterRestart(): Promise<boolean> {
+/** Runs at worker start. Returns null on a normal start, and what to do next when it follows a restart. */
+export async function resumeAfterRestart(): Promise<RestartOutcome | null> {
   const note = (await chrome.storage.local.get(RESTART_KEY))[RESTART_KEY] as RestartNote | undefined
 
   if (note === undefined) {
-    return false
+    return null
   }
   await chrome.storage.local.remove(RESTART_KEY)
   if (note.settings) {
@@ -56,5 +65,5 @@ export async function resumeAfterRestart(): Promise<boolean> {
       .catch(() => chrome.tabs.create({ url, active: true }))
   }
 
-  return true
+  return { openPopup: note.popup === true }
 }

@@ -11,6 +11,7 @@ import { Flash } from './cards'
 import { Header } from './header'
 import { DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
+import { useCloseOnReload } from './use-close-on-reload'
 import { loadPopupView, PopupView, TokenRowModel } from './view'
 
 const COUNTDOWN_TICK_MS = 1000
@@ -88,6 +89,9 @@ export function App({ version }: { version: string }) {
   }, [deadline, refresh])
 
   useEffect(() => () => clearTimeout(noticeTimerRef.current), [])
+
+  // Only the Waiting view asks for a reload, so only it closes when the page reloads. A token list stays open.
+  useCloseOnReload(view?.tabId, view?.mode === 'waiting')
 
   if (view === null) {
     return null

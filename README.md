@@ -102,6 +102,11 @@ JWT Radar reads only sites you have allowed. It looks in three places:
 3. **Validation.** The service worker checks every value with `parseJwt` (`src/lib/jwt.ts`) before keeping it.
    Tokens are kept in `chrome.storage.session` only, and they are dropped when the tab changes origin or closes.
 
+A page that was already open when you allowed its site has to be reloaded once before request headers are read. Until
+then the toolbar icon shows a reload mark (`↻`), and the popup says so. The very first site you allow also restarts the
+extension once, because Chrome does not deliver request headers to a service worker that started without any site
+access. The popup then opens again on its own (Chrome 127 or newer).
+
 Nothing is sent to a server. You can check this in the code.
 
 ## Security

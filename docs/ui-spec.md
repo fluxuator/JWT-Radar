@@ -159,14 +159,18 @@ next step without opening the popup:
   after the one-time extension restart, and it disappears when the first token is found, the site is paused or
   removed, or the tab moves to another site.
 - It never covers the failure mark: the red `!` after a failed copy wins while it is shown.
+- The first site ever allowed makes the extension restart once (see `src/background/restart.ts`), and a restart
+  closes the popup. When the site was allowed from the popup, the restarted extension opens the popup again with
+  `chrome.action.openPopup`, so the user lands on the Waiting view and its "Reload page" button. Chrome before 127
+  refuses the call, and the badge stays as the hint. Allowing a site in Settings reopens Settings instead.
 - The hint reloads nothing and sends no notification. It needs no extra permission.
 - The same message is written out where the user looks next: the popup's Waiting text ("One more step left: reload
   this page so JWT Radar can read its requests.") and a hint under the Add field in Settings ("After adding a
   website, reload its open tabs so JWT Radar can read their requests."). No system notification is used: it would
   need the `notifications` permission.
 
-`chrome.action.openPopup` is not used. Chrome's support for it is recent, and the
-per-tab `setPopup` covers the same need.
+`chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
+popup the restart closed. Everywhere else the per-tab `setPopup` covers the need.
 
 ## Popup and DevTools UI
 
@@ -196,6 +200,8 @@ Rules:
 - Waiting offers only "Reload page". It uses the dark primary style of "Enable for this site", because it is the
   next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
   Pause appears in the token list, and Settings still has the site switch.
+  The Waiting popup closes by itself when its tab starts loading (also after a reload with the keyboard), so it never
+  keeps asking for a reload that already happened. A token list does not close.
   Reload reloads only the tab the popup belongs to and runs only on click. Enabling a site does not reload it,
   because the page's Authorization header is read only for requests sent after the permission is granted. The
   reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.

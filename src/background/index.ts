@@ -494,5 +494,10 @@ void resumeAfterRestart()
     if (restarted) {
       await reconcileOrRecord(await grantedPatterns())
     }
+    if (restarted?.openPopup) {
+      // The restart closed the popup the site was allowed from. Open it again on its Waiting view. Chrome before 127
+      // refuses, and the reload mark on the icon is left to say the same.
+      await chrome.action.openPopup().catch(() => undefined)
+    }
   })
   .catch(() => recordDiagnostic('request-reader', 'RESTART_FAILED'))

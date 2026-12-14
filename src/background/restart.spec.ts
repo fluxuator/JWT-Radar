@@ -52,7 +52,7 @@ describe(restartForRequestReader, () => {
   it('reloads without a Settings position when Settings is not open', async () => {
     await restartForRequestReader()
 
-    expect(local[RESTART_KEY]).toEqual({})
+    expect(local[RESTART_KEY]).toEqual({ popup: true })
     expect(reload).toHaveBeenCalledOnce()
   })
 })
@@ -61,7 +61,7 @@ describe(resumeAfterRestart, () => {
   it('reopens Settings where it was and forgets the note', async () => {
     local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
 
-    expect(await resumeAfterRestart()).toBe(true)
+    expect(await resumeAfterRestart()).toEqual({ openPopup: false })
     expect(createTab).toHaveBeenCalledWith({ url: SETTINGS_URL, windowId: 3, index: 4, active: true })
     expect(local).not.toHaveProperty(RESTART_KEY)
   })
@@ -70,19 +70,19 @@ describe(resumeAfterRestart, () => {
     local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
     createTab.mockRejectedValueOnce(new Error('No window with id: 3.'))
 
-    expect(await resumeAfterRestart()).toBe(true)
+    expect(await resumeAfterRestart()).toEqual({ openPopup: false })
     expect(createTab).toHaveBeenLastCalledWith({ url: SETTINGS_URL, active: true })
   })
 
-  it('opens no tab after a restart that had no Settings open', async () => {
-    local[RESTART_KEY] = {}
+  it('opens no tab, and asks for the popup, after a restart that had no Settings open', async () => {
+    local[RESTART_KEY] = { popup: true }
 
-    expect(await resumeAfterRestart()).toBe(true)
+    expect(await resumeAfterRestart()).toEqual({ openPopup: true })
     expect(createTab).not.toHaveBeenCalled()
   })
 
   it('does nothing on a normal start', async () => {
-    expect(await resumeAfterRestart()).toBe(false)
+    expect(await resumeAfterRestart()).toBeNull()
     expect(createTab).not.toHaveBeenCalled()
   })
 })
