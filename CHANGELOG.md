@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/fluxuator/JWT-Radar/compare/1.2.0...1.2.1) (2026-12-14)
+
+### Bug Fixes
+
+* **detection:** find header tokens right after the first site is allowed ([#4](https://github.com/fluxuator/JWT-Radar/issues/4)) ([0bfe322](https://github.com/fluxuator/JWT-Radar/commit/0bfe3224e2c00d6bd1a00a345411d955aa65e005))
+
 ## [1.2.0](https://github.com/fluxuator/jwt-radar/compare/1.1.1...1.2.0) (2026-12-14)
 
 ### Features
