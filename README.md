@@ -51,6 +51,7 @@ Chrome 120 or newer. Automated checks were run on Chrome for Testing 159 only.
 ```bash
 pnpm install
 pnpm build          # build the extension into dist/
+pnpm build:dev      # same, with a build number added to the version (see below)
 pnpm test           # Vitest unit tests
 pnpm lint           # ESLint
 pnpm check-types    # TypeScript
@@ -58,6 +59,15 @@ pnpm package        # build and zip into release/ for upload
 ```
 
 Load `dist/` as an unpacked extension from `chrome://extensions` (Developer mode).
+
+### Telling local builds apart
+
+`pnpm build` writes the version from `public/manifest.json`, for example `1.2.1`, so two builds look the same in
+Settings, in the popup and in `chrome://extensions`. For manual testing use `pnpm build:dev`. It writes
+`<version>.<n>`, for example `1.2.1.3`, where `n` goes up by one on every build. Chrome allows up to four
+dot-separated numbers, so this is a valid version. The counter lives in `.dev-build-number`, which Git ignores, and
+starts again at 1 in a fresh clone. The committed manifest never changes, and release builds do not use it.
+To pick a number yourself, run `EXTENSION_VERSION=1.2.1.9 pnpm build`.
 
 ## Commits and releases
 
