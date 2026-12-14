@@ -1,4 +1,5 @@
 import { LINKS } from '../lib/links'
+import { GitHubLink } from '../ui/github-link'
 import { Icon } from '../ui/icon'
 import { Logo } from '../ui/logo'
 
@@ -10,9 +11,12 @@ export function PageHeader({ version }: { version: string }) {
         <h1>JWT Radar</h1>
         <p>Detect. Copy. Inspect.</p>
       </div>
-      <span className="version" title="Installed extension version">
-        v{version}
-      </span>
+      <div className="header-meta">
+        <span className="version" title="Installed extension version">
+          v{version}
+        </span>
+        <GitHubLink className="settings-github" iconClassName="settings-github-icon" />
+      </div>
     </header>
   )
 }
@@ -60,7 +64,7 @@ export function SupportLine() {
   )
 }
 
-/** Footer links are listed only when their real destination is configured. */
+/** Footer links are listed only when their real destination is configured. The repository is in the header. */
 export function FooterLinks() {
   const links = [
     { href: LINKS.website, text: 'Website' },

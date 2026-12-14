@@ -208,6 +208,9 @@ Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--
 - Token list to copy line 8px, copy line to DevTools hint 8px, hint to the Pause action 12px.
 - Last action (or last text, when there is no action) to the footer divider 12px in every popup state.
 - Cards, site status and footer all end on the same right edge. The scrollbar sits in the popup padding.
+- Footer right side: installed version, then the GitHub icon (16px, muted, focus ring violet). It opens the public
+  repository in a new tab and is labelled "View source on GitHub" for screen readers. It is the same in the popup
+  and the DevTools panel.
 
 Copy feedback:
 
@@ -273,14 +276,29 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
 - Allowed sites: one row per origin from `chrome.permissions.getAll()`, with a Revoke button.
 - Clear all cached tokens.
 - Short text: what is read, why, and that nothing leaves the browser. Link to PRIVACY.md.
-- Support & diagnostics: a full-width card under the Ko-fi row, as wide as the trust block (680px) and centred. Title
-  with the help icon, one hint line, then "Copy diagnostics" (clipboard icon) and "Contact support" (mail icon) as
-  plain secondary buttons in one row. Copy diagnostics opens a preview of the exact report (12px monospace, 18px line
+- Bottom of the page, in this order: Support & diagnostics, Privacy assurance (the trust block), the Ko-fi row, then
+  the footer.
+- Support & diagnostics: a card as wide as the trust block (680px), centred, with the same card styles as the other
+  cards. Title with the help icon, then the hint "Having trouble with JWT Radar? Include a diagnostic report when
+  reporting an issue or contacting support.". Three secondary buttons in this order, 36px high, 14px icons, 8px gap,
+  wrapping onto a new line on narrow screens: "Copy diagnostics" (clipboard icon), "Report an issue" (GitHub mark,
+  then the external-link mark, opens the repository's new issue form in a new tab), "Contact support" (mail icon).
+  The buttons sit 12px below the hint. Copy diagnostics opens a preview of the exact report (12px monospace, 18px line
   height, max 240px tall, scrolls, focusable) with "Copy report" (primary) and "Cancel". The result line below is a
   polite live region, in the error colour when the copy fails. A last line with the shield icon says that nothing is
   sent automatically. The report is built from an allowlist of fields (see `src/lib/diagnostics.ts`). Contact
   support opens a pre-addressed email with a fixed subject and no report attached, or the contact page while no
-  support address is configured. This section is not in the popup.
+  support address is configured. A divider (1px border colour) separates the buttons from the privacy line below, which
+  keeps its green shield. Between the buttons and the divider there is no empty line: the result line takes space only
+  while it has text. This section is not in the popup.
+- Footer links, centred, one row of 12px muted text links: Website (the JWT Radar project page, not the site's home
+  page), Privacy policy. Each opens in a new tab. A link is hidden while its address is not configured. The repository is not in this footer: it is in the header.
+- Header: the logo, the title and the tagline on the left. On the right, on one line and centred vertically, the
+  version (13px muted) then the GitHub mark (20px, muted), 14px apart. The mark has the tooltip and accessible name
+  "View on GitHub", no border or background, a subtle hover to the foreground colour and the violet focus ring. It is
+  the shared `GitHubLink` component, the same URL as the other places.
+- Popup and DevTools footer: the GitHub mark (16px, muted) after the version, from the same `GitHubLink` component,
+  labelled "View source on GitHub".
 
 ## Errors and edge cases
 

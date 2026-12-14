@@ -57,7 +57,7 @@ export function SupportCard() {
         <span id="support-title">Support &amp; diagnostics</span>
       </div>
       <p className="pref-hint">
-        Having trouble with JWT Radar? Copy a diagnostic report and include it in your support request.
+        Having trouble with JWT Radar? Include a diagnostic report when reporting an issue or contacting support.
       </p>
       <div className="support-actions">
         <button
@@ -70,6 +70,11 @@ export function SupportCard() {
           <Icon name="clipboard" className="button-icon" />
           Copy diagnostics
         </button>
+        <a className="button" href={LINKS.newIssue} target="_blank" rel="noopener noreferrer">
+          <Icon name="github" className="button-icon" />
+          Report an issue
+          <Icon name="external" className="external-mark" />
+        </a>
         <a
           className="button"
           href={contactHref()}

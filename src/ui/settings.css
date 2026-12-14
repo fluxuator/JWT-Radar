@@ -25,10 +25,22 @@
   color: var(--muted);
 }
 
-.settings-header .version {
+/* Version and the GitHub link sit together on the right, centred on one line, 14px apart. */
+.header-meta {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.settings-header .version {
   color: var(--muted);
   font-size: 13px;
+}
+
+.settings-github-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .cards {
@@ -651,15 +663,24 @@
   margin: 12px 0 0;
 }
 
+/* Without a message the result line takes no space, so the buttons are not followed by an empty gap. */
+.support-status:empty {
+  min-height: 0;
+  margin: 0;
+}
+
 .support-status-error {
   color: var(--color-error);
 }
 
+/* The privacy notice sits below a subtle divider in the border colour. */
 .support-privacy {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 12px 0 0;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--muted);
 }

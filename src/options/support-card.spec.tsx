@@ -45,6 +45,20 @@ describe('SupportCard', () => {
     expect(screen.queryByText(/This is exactly what will be copied/)).toBeNull()
   })
 
+  it('offers Copy diagnostics, Report an issue and Contact support in this order', () => {
+    render(<SupportCard />)
+
+    const actions = screen
+      .getAllByText(/^(Copy diagnostics|Report an issue|Contact support)$/)
+      .map((node) => node.textContent)
+    const issue = screen.getByRole('link', { name: 'Report an issue' })
+
+    expect(actions).toEqual(['Copy diagnostics', 'Report an issue', 'Contact support'])
+    expect(issue.getAttribute('href')).toBe(LINKS.newIssue)
+    expect(issue.getAttribute('target')).toBe('_blank')
+    expect(issue.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
   it('shows the full report first, and copies nothing until Copy report is clicked', async () => {
     const writeText = vi.fn(() => Promise.resolve())
 
