@@ -9,6 +9,17 @@ const OUTPUT = 'public/THIRD-PARTY-NOTICES.txt'
 const APACHE_TERMS = 'node_modules/typescript/LICENSE.txt'
 // Declared here so the notice says what ships. temporal-spec holds TypeScript types only: its index.js is empty.
 const NOT_IN_BUNDLE = new Set(['temporal-spec'])
+// Icon shapes copied by hand into src/ui/icons.ts. They are not dependencies, so their license texts are kept in
+// scripts/licenses, copied unchanged from the npm packages named here.
+const COPIED_ASSETS = [
+  { name: 'Octicons', license: 'MIT', what: 'the GitHub mark', file: 'scripts/licenses/octicons.txt' },
+  {
+    name: 'Lucide',
+    license: 'ISC, and MIT for the icons derived from Feather',
+    what: 'the other icons',
+    file: 'scripts/licenses/lucide.txt',
+  },
+]
 
 interface Listed {
   name?: string
@@ -54,15 +65,27 @@ function build(): string {
       '',
     ].join('\n')
   })
+  const copied = COPIED_ASSETS.map((asset) =>
+    [
+      '='.repeat(78),
+      `${asset.name} (${asset.license}; ${asset.what}, copied into the extension)`,
+      '='.repeat(78),
+      '',
+      readFileSync(asset.file, 'utf8').trim(),
+      '',
+    ].join('\n')
+  )
   const apache = readFileSync(APACHE_TERMS, 'utf8').trim()
 
   return [
     'JWT Radar third-party notices',
     '',
     'JWT Radar bundles the open-source packages below. Each is listed with its own license text, copied',
-    'unchanged from the installed package. No NOTICE file is distributed by any of them.',
+    'unchanged from the installed package. No NOTICE file is distributed by any of them. After the packages come',
+    'the icon shapes that were copied into the extension by hand, with the license text of their source.',
     '',
     ...sections,
+    ...copied,
     '='.repeat(78),
     'Apache License 2.0, full terms (applies to temporal-spec)',
     '='.repeat(78),

@@ -100,9 +100,11 @@ See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
 
 ## License
 
-JWT Radar is free to use. Copyright (c) 2026 Andrii Shkodiak, all rights reserved. See [LICENSE](LICENSE).
-Third-party components bundled in the extension keep their own licenses, listed in
-[THIRD-PARTY-NOTICES.txt](public/THIRD-PARTY-NOTICES.txt).
+JWT Radar is free to use, and the source code is available to read and build. It is source available, not open
+source: copying and republishing it, for example in an extension store, needs written permission. Copyright (c) 2026
+Andrii Shkodiak, all rights reserved. See [LICENSE](LICENSE). Contributions are welcome, see
+[CONTRIBUTING.md](CONTRIBUTING.md). Third-party components and icons in the extension keep their own licenses, listed
+in [THIRD-PARTY-NOTICES.txt](public/THIRD-PARTY-NOTICES.txt).
 
 ---
 
