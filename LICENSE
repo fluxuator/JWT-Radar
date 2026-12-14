@@ -3,9 +3,21 @@ JWT Radar
 Copyright (c) 2026 Andrii Shkodiak.
 All rights reserved.
 
+JWT Radar is source available, not open source. The source code is public so that you can read it, check what the extension does, build it for your own use and suggest changes. It is not licensed for copying or republishing.
+
 JWT Radar is free to install and use for personal and commercial purposes.
 
-Redistribution, republication, and resale of the author's original code and assets, including modified versions, require prior written permission, except as permitted by applicable law.
+You may, without asking:
+
+- read and study the source code;
+- build the extension from the source and use your own build yourself;
+- send contributions through a pull request, on the terms in the Contributions section below.
+
+Redistribution, republication, and resale of the author's original code and assets, including modified versions, require prior written permission, except as permitted by applicable law. This includes publishing JWT Radar, a copy of it or a modified version of it in the Chrome Web Store or in any other extension store or marketplace.
+
+The name "JWT Radar", its logo and its icons are not licensed. You may not use them for another product, or in a way that suggests your product is JWT Radar or is approved by the author.
+
+Contributions. When you submit a contribution (code, text or assets) to this project, you confirm that you have the right to submit it. You keep the copyright in it, and you give the author a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, copy, modify, publish, distribute and sublicense it, as part of JWT Radar and under any license the author chooses.
 
 Third-party components remain subject to their respective licenses.
 

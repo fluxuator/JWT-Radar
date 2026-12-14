@@ -1,0 +1,42 @@
+name: Bug report
+description: Something in JWT Radar does not work as expected
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste tokens, cookies or private addresses. For a security problem, do not open an issue:
+        use the "Report a security problem" link on the previous page.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A public site or the demo at https://www.shkodiak.com/jwt-radar/demo/ helps most.
+  - type: input
+    id: versions
+    attributes:
+      label: JWT Radar and Chrome versions
+      placeholder: "JWT Radar (shown in Settings), Chrome (chrome://version)"
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic report
+      description: >-
+        Optional. In Settings, open "Support & diagnostics" and use "Copy diagnostics". You see the whole report
+        before you copy it. It has no tokens or website addresses.
+      render: text
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Checks
+      options:
+        - label: I removed every token, cookie and private address from this report.
+          required: true
