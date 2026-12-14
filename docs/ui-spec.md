@@ -44,7 +44,7 @@ The extension does not send anything anywhere. It is a local developer tool.
 - Chrome Manifest V3. The background is a service worker, which can stop at any time.
 - Chrome Web Store review. The extension must justify each permission, and the
   store listing needs a privacy policy.
-- Team conventions (from the Flix CLAUDE.md): TypeScript, pnpm, Vitest with
+- Project conventions (see AGENTS.md): TypeScript, pnpm, Vitest with
   `*.spec.ts` or `*.spec.tsx` next to the code, dates through Temporal (`temporal-polyfill`), never
   native `Date`, single quotes, 120-char lines, no em or en dashes anywhere.
 
