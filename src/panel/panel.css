@@ -1,0 +1,665 @@
+/*
+ * DevTools panel only. Colours, buttons, chips and the footer come from theme.css, which panel.html loads first.
+ * Header, payload and signature keep their colours here, matching the JWT segment colours in Raw JWT.
+ */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+.panel-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+}
+
+/* The shared footer takes its side padding from the popup root. The panel has no such root, so it pads itself to the
+   same 12px as the sidebar and the inspector, and the footer ends where the content ends. */
+.panel-shell > .footer {
+  flex: none;
+  margin-top: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.panel-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Native horizontal resize: the handle sits at the sidebar's right edge. Chrome 120 supports it on overflow boxes. */
+.sidebar {
+  box-sizing: border-box;
+  width: 260px;
+  min-width: 200px;
+  max-width: 60vw;
+  resize: horizontal;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 8px 0 30px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-button:focus-visible,
+.copy-icon-button:focus-visible,
+.section-toggle:focus-visible,
+.inspector-tab:focus-visible,
+.panel-token:focus-visible,
+.decoder summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sidebar-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-token-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.panel-token {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-token:hover {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+/* Selection is a tint, not a thick border. */
+.panel-token[aria-current='true'] {
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+
+.panel-token-name,
+.panel-token-source {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-token-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-token-source {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspector-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.inspector-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.inspector-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inspector-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.inspector-meta {
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Status chips stay on one line each; the row wraps as a whole when the panel is narrow. */
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-row .chip {
+  white-space: nowrap;
+}
+
+.inspector-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.inspector-tab {
+  min-height: 32px;
+  margin-bottom: -1px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.inspector-tab:hover {
+  color: var(--fg);
+}
+
+.inspector-tab[aria-selected='true'] {
+  color: var(--violet);
+  border-bottom-color: var(--violet);
+  font-weight: 600;
+}
+
+.inspector-section {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 8px;
+  background: var(--surface);
+}
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.section-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.section-meta {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.section-body {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.section-body > .muted {
+  margin: 0 0 8px;
+}
+
+/* Header and payload titles carry the JWT segment colour; the body border stays neutral. */
+.part-header .section-title-text {
+  color: var(--cyan);
+}
+
+.part-payload .section-title-text {
+  color: var(--violet);
+}
+
+.part-signature .section-title-text {
+  color: var(--pink);
+}
+
+.copy-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.copy-icon-button:hover {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.copy-icon-button.copied {
+  color: var(--color-copy-success);
+}
+
+.copy-icon-button.danger {
+  color: var(--red);
+}
+
+.copy-glyph {
+  width: 16px;
+  height: 16px;
+}
+
+/* JSON tree: monospace, compact, colours by value type. Text only, never markup. */
+.json-node > summary {
+  cursor: pointer;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* Tree indent: a nested node sits 16px right of its parent. Its key text starts 20px in (12px chevron, 8px gap).
+   A leaf sits 16px right of the key text of the node that holds it, so it lines up under the nested node's key. */
+.json-node > .json-node {
+  margin-left: 16px;
+}
+
+.json-leaf {
+  margin-left: 36px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.json-key {
+  color: var(--fg);
+}
+
+.json-string {
+  color: var(--green);
+}
+
+.json-number {
+  color: var(--cyan);
+}
+
+.json-boolean,
+.json-null {
+  color: var(--violet);
+}
+
+.json-muted {
+  color: var(--muted);
+}
+
+.raw-text {
+  margin: 0;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  word-break: break-all;
+  color: var(--fg);
+}
+
+.raw-part-header {
+  color: var(--cyan);
+}
+
+.raw-part-payload {
+  color: var(--violet);
+}
+
+.raw-part-signature {
+  color: var(--pink);
+}
+
+.claims-table,
+.timestamp-table {
+  width: 100%;
+  border-collapse: collapse;
+  /* theme.css sets tables to monospace. Labels and descriptions are prose; only names, values and dates are mono. */
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.claims-table th,
+.claims-table td,
+.timestamp-table th,
+.timestamp-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  /* Centred, so a one-line row lines its text and the copy button up. Multi-line rows keep the button in the middle. */
+  vertical-align: middle;
+}
+
+.claims-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.claim-name {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.claim-desc {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.claim-value {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.claim-copy {
+  width: 36px;
+  text-align: right;
+}
+
+.timestamp-table th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.timestamp-table td:nth-child(2) {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.decoder {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.decoder summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.decoder .stack {
+  margin-top: 8px;
+}
+
+/* Compare field: same look as the filter input (6px radius, surface background), full width, custom arrow. */
+.compare-field {
+  position: relative;
+}
+
+.compare-select {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 28px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.compare-select:hover {
+  border-color: var(--border-strong);
+}
+
+.compare-select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.compare-chevron {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .compare-select {
+    appearance: auto;
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+
+  .compare-chevron {
+    display: none;
+  }
+}
+
+/* Shared chevron instead of the native disclosure triangle. It turns down when the node is open. */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.json-node > summary {
+  list-style: none;
+}
+
+.json-chevron,
+.decoder-chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  color: var(--muted);
+  transition: transform 120ms;
+}
+
+.decoder-chevron {
+  width: 14px;
+  height: 14px;
+  margin-right: 0;
+}
+
+details[open] > summary > .json-chevron,
+details[open] > summary > .decoder-chevron {
+  transform: rotate(90deg);
+}
+
+.claims {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Claim 80-100px, Description 220-320px, Value takes the rest, Copy stays compact next to the value. */
+.claims-table th:nth-child(1),
+.claims-table td:nth-child(1) {
+  width: 90px;
+}
+
+.claims-table th:nth-child(2),
+.claims-table td:nth-child(2) {
+  width: 28%;
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.claim-time {
+  /* The readable time follows the number on the same line, so a timestamp row takes one line. */
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.claim-time-invalid {
+  color: var(--color-error);
+}
+
+.unset-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.unset-toggle:hover {
+  color: var(--fg);
+}
+
+.unset-toggle:focus-visible,
+.copy-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.claims-unset[hidden],
+.section-body[hidden] {
+  display: none;
+}
+
+/* The primary copy button keeps its width in the idle, copied and failed states ("Copy JWT" is the widest). */
+/* Same 32px control height as the filter field and the refresh button. */
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 104px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}

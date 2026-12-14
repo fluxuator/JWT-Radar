@@ -1,0 +1,203 @@
+/**
+ * Icon geometry as data. The Icon component draws it. Every icon is decorative (aria-hidden): the text next to it
+ * or the control's accessible name carries the meaning. Colour comes from `currentColor`.
+ */
+
+export type Shape = { tag: 'path' | 'circle' | 'line' | 'polyline'; attrs: Record<string, string> }
+
+export const SHAPES: Record<IconName, readonly Shape[]> = {
+  // Keyboard: keyboard shortcuts card.
+  keyboard: [
+    { tag: 'path', attrs: { d: 'M2 6h20v12H2z' } },
+    { tag: 'path', attrs: { d: 'M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10' } },
+  ],
+  // Globe: the site in the popup header.
+  globe: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+    { tag: 'path', attrs: { d: 'M3 12h18' } },
+    { tag: 'path', attrs: { d: 'M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18' } },
+  ],
+  // Activity line: monitoring is on.
+  activity: [{ tag: 'polyline', attrs: { points: '22 12 18 12 15 19 9 5 6 12 2 12' } }],
+  // Play triangle: resume monitoring.
+  play: [{ tag: 'path', attrs: { d: 'M6 3l14 9-14 9z' } }],
+  // Pause bars: monitoring is paused.
+  pause: [
+    { tag: 'line', attrs: { x1: '9', y1: '6', x2: '9', y2: '18' } },
+    { tag: 'line', attrs: { x1: '15', y1: '6', x2: '15', y2: '18' } },
+  ],
+  // Pause bars inside a circle: the paused empty state.
+  pauseCircle: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+    { tag: 'line', attrs: { x1: '10', y1: '9', x2: '10', y2: '15' } },
+    { tag: 'line', attrs: { x1: '14', y1: '9', x2: '14', y2: '15' } },
+  ],
+  // Two overlapping sheets: copy token.
+  copy: [
+    { tag: 'path', attrs: { d: 'M8 8h11v11H8z' } },
+    { tag: 'path', attrs: { d: 'M16 8V5H5v11h3' } },
+  ],
+  // Gear: settings button. Path from Lucide "settings" (ISC licence).
+  gear: [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z',
+      },
+    },
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '3' } },
+  ],
+  // Clock: normal expiry and pending nbf.
+  clock: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+    { tag: 'polyline', attrs: { points: '12 7 12 12 15 14' } },
+  ],
+  // Warning triangle: expiring soon and invalid claims.
+  triangle: [
+    {
+      tag: 'path',
+      attrs: { d: 'M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z' },
+    },
+    { tag: 'line', attrs: { x1: '12', y1: '9', x2: '12', y2: '13' } },
+    { tag: 'line', attrs: { x1: '12', y1: '17', x2: '12.01', y2: '17' } },
+  ],
+  // Circle with a cross: expired.
+  circleX: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+    { tag: 'line', attrs: { x1: '9', y1: '9', x2: '15', y2: '15' } },
+    { tag: 'line', attrs: { x1: '15', y1: '9', x2: '9', y2: '15' } },
+  ],
+  // Infinity: no expiry claim.
+  infinity: [
+    { tag: 'path', attrs: { d: 'M18.2 8.6a4 4 0 0 0-6.2 3.4 4 4 0 0 0 6.2 3.4 4 4 0 1 0 0-6.8z' } },
+    { tag: 'path', attrs: { d: 'M5.8 15.4a4 4 0 0 0 6.2-3.4 4 4 0 0 0-6.2-3.4 4 4 0 1 0 0 6.8z' } },
+  ],
+  // Circle with a bang: invalid input.
+  alertCircle: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+    { tag: 'line', attrs: { x1: '12', y1: '8', x2: '12', y2: '13' } },
+    { tag: 'line', attrs: { x1: '12', y1: '16', x2: '12.01', y2: '16' } },
+  ],
+  // Two arrows in a circle: refresh the token list.
+  refresh: [
+    { tag: 'path', attrs: { d: 'M21 12a9 9 0 1 1-2.64-6.36' } },
+    { tag: 'polyline', attrs: { points: '21 3 21 9 15 9' } },
+  ],
+  // Magnifier: filter tokens.
+  search: [
+    { tag: 'circle', attrs: { cx: '11', cy: '11', r: '7' } },
+    { tag: 'line', attrs: { x1: '21', y1: '21', x2: '16.65', y2: '16.65' } },
+  ],
+  // Shield with a slash: monitoring is disabled for this site.
+  shieldOff: [
+    { tag: 'path', attrs: { d: 'M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z' } },
+    { tag: 'line', attrs: { x1: '4', y1: '4', x2: '20', y2: '20' } },
+  ],
+  // Shield with a bang: the signature was not verified.
+  shieldAlert: [
+    { tag: 'path', attrs: { d: 'M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z' } },
+    { tag: 'line', attrs: { x1: '12', y1: '8.5', x2: '12', y2: '13' } },
+    { tag: 'line', attrs: { x1: '12', y1: '16', x2: '12.01', y2: '16' } },
+  ],
+  // Shield with a check: local processing (privacy).
+  shieldPlus: [
+    { tag: 'path', attrs: { d: 'M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z' } },
+    { tag: 'path', attrs: { d: 'M12 8.5v5' } },
+    { tag: 'path', attrs: { d: 'M9.5 11h5' } },
+  ],
+  shieldCheck: [
+    { tag: 'path', attrs: { d: 'M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6z' } },
+    { tag: 'polyline', attrs: { points: '8.8 12.2 11 14.4 15.4 9.9' } },
+  ],
+  // Check mark: successful copy.
+  check: [{ tag: 'polyline', attrs: { points: '5 12.5 9.5 17 19 7.5' } }],
+  // Code brackets: DevTools and token inspection.
+  code: [
+    { tag: 'polyline', attrs: { points: '8 7 3 12 8 17' } },
+    { tag: 'polyline', attrs: { points: '16 7 21 12 16 17' } },
+    { tag: 'line', attrs: { x1: '14', y1: '5', x2: '10', y2: '19' } },
+  ],
+  // Arrow out of a box: link opens in a new tab.
+  external: [
+    { tag: 'path', attrs: { d: 'M14 4h6v6' } },
+    { tag: 'path', attrs: { d: 'M20 4 10 14' } },
+    { tag: 'path', attrs: { d: 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' } },
+  ],
+  // Question mark in a circle: help.
+  help: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+    { tag: 'path', attrs: { d: 'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3' } },
+    { tag: 'line', attrs: { x1: '12', y1: '17', x2: '12.01', y2: '17' } },
+  ],
+  // Trash can: remove an allowed website. Path from Lucide "trash-2" (ISC licence).
+  trash2: [
+    { tag: 'polyline', attrs: { points: '3 6 5 6 21 6' } },
+    { tag: 'path', attrs: { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' } },
+    { tag: 'line', attrs: { x1: '10', y1: '11', x2: '10', y2: '17' } },
+    { tag: 'line', attrs: { x1: '14', y1: '11', x2: '14', y2: '17' } },
+  ],
+  // Modifier keys drawn as outlines, so they match the weight of the letter next to them in a keycap.
+  // Option: the two-stroke glyph.
+  optionKey: [
+    { tag: 'polyline', attrs: { points: '4 7 9 7 15 17 20 17' } },
+    { tag: 'line', attrs: { x1: '14', y1: '7', x2: '20', y2: '7' } },
+  ],
+  // Shift: a hollow up arrow.
+  shiftKey: [{ tag: 'path', attrs: { d: 'M12 4 4.5 12H9v7h6v-7h4.5z' } }],
+  // Control: a caret.
+  controlKey: [{ tag: 'polyline', attrs: { points: '6 15 12 8 18 15' } }],
+  // Command: the looped square. Path from Lucide "command" (ISC licence).
+  commandKey: [
+    {
+      tag: 'path',
+      attrs: { d: 'M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3' },
+    },
+  ],
+  // Clipboard: copy the diagnostic report.
+  clipboard: [
+    { tag: 'path', attrs: { d: 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z' } },
+    { tag: 'path', attrs: { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' } },
+  ],
+  // Envelope: contact support by email. Path from Lucide "mail" (ISC licence).
+  mail: [
+    { tag: 'path', attrs: { d: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' } },
+    { tag: 'polyline', attrs: { points: '22 6 12 13 2 6' } },
+  ],
+  // Chevrons: disclosure control (collapsed points right, expanded points down).
+  chevronRight: [{ tag: 'polyline', attrs: { points: '9 18 15 12 9 6' } }],
+  chevronDown: [{ tag: 'polyline', attrs: { points: '6 9 12 15 18 9' } }],
+}
+
+export type IconName =
+  | 'gear'
+  | 'clock'
+  | 'triangle'
+  | 'circleX'
+  | 'infinity'
+  | 'alertCircle'
+  | 'shieldCheck'
+  | 'shieldPlus'
+  | 'shieldOff'
+  | 'shieldAlert'
+  | 'refresh'
+  | 'search'
+  | 'check'
+  | 'code'
+  | 'external'
+  | 'help'
+  | 'globe'
+  | 'activity'
+  | 'pause'
+  | 'pauseCircle'
+  | 'play'
+  | 'copy'
+  | 'keyboard'
+  | 'trash2'
+  | 'clipboard'
+  | 'mail'
+  | 'chevronRight'
+  | 'chevronDown'
+  | 'optionKey'
+  | 'shiftKey'
+  | 'controlKey'
+  | 'commandKey'

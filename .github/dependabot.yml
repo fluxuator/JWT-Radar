@@ -1,0 +1,40 @@
+version: 2
+updates:
+  # Weekly grouped PRs keep the number of dependency PRs small.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    cooldown:
+      default-days: 7
+    # Dev dependencies (ESLint, Vitest, TypeScript, build tools) are grouped apart. Their commits are
+    # chore(deps-dev), which does not trigger a release, so their minor and patch updates auto-merge after CI.
+    groups:
+      dev-minor-and-patch:
+        dependency-type: development
+        update-types: [minor, patch]
+      prod-minor-and-patch:
+        dependency-type: production
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: conventional-changelog-conventionalcommits
+        update-types: [version-update:semver-major]
+      # typescript-eslint does not support the next TypeScript major yet. Lift this when it does.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Etc/UTC
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        update-types: [minor, patch]

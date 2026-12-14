@@ -1,0 +1,21 @@
+# Saved dependencies will be configured with an exact version rather than using npm's default semver range operator
+saveExact: true
+
+minimumReleaseAge: 10080 # 7 days
+# Owner-maintained package, exempt from the release-age wait by decision of its maintainer.
+minimumReleaseAgeExclude:
+  - eslint-config-fluxuator
+# Grandfather only the existing locked versions when adopting the 7-day policy.
+
+# These packages never run install scripts. The build passes without them (verified with --ignore-scripts).
+allowBuilds:
+  esbuild: false
+  unrs-resolver: false
+
+publicHoistPattern:
+  - "@commitlint*"
+  - commitlint
+
+# release-notes-generator v14 uses writer v8; preset v10 requires writer v9.
+overrides:
+  conventional-changelog-conventionalcommits: 9.3.1

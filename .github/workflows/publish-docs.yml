@@ -1,0 +1,171 @@
+name: Publish docs
+
+# Publishes the public JWT Radar documents to the website repository. This repository stays the single source of
+# truth: edit the documents here, never in the website copy. Only the allowlist below is ever copied. The website's own
+# push-triggered pipeline builds and deploys the result, so there is no second deploy pipeline.
+# One-time setup: docs/website/README.md ("Publishing the documentation").
+on:
+  workflow_dispatch:
+  schedule:
+    # Store review and rollout can finish after the GitHub release. Check again twice an hour.
+    - cron: "17,47 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - PRIVACY.md
+      - CHANGELOG.md
+      - docs/website/support.md
+      - .github/workflows/publish-docs.yml
+  # Check for immediate availability after Release. Scheduled runs pick up later store approvals.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: publish-docs
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  WEBSITE_REPOSITORY: fluxuator/fluxuator.github.io-source
+  WEBSITE_BRANCH: main
+  WEBSITE_DOCS_DIR: src/jwt-radar/docs
+
+jobs:
+  publish:
+    name: Publish to the website repository
+    runs-on: ubuntu-latest
+    # After a Release run, publish only when it succeeded.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Check the publish token
+        env:
+          WEBSITE_PUBLISH_TOKEN: ${{ secrets.WEBSITE_PUBLISH_TOKEN }}
+        run: |
+          if [[ -z "$WEBSITE_PUBLISH_TOKEN" ]]; then
+            echo "::error::Secret WEBSITE_PUBLISH_TOKEN is not set. See docs/website/README.md, Publishing the documentation."
+            exit 1
+          fi
+
+      - name: Check out this repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          path: source
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: source/.nvmrc
+
+      - name: Check out the website repository
+        id: website
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ env.WEBSITE_REPOSITORY }}
+          ref: ${{ env.WEBSITE_BRANCH }}
+          path: website
+          token: ${{ secrets.WEBSITE_PUBLISH_TOKEN }}
+          # The credential is needed for the push below. It lives only in this job's workspace.
+          persist-credentials: true
+
+      # The allowlist: each line is "source file in this repository -> file name in the destination directory".
+      # Nothing else is copied. Add a document here only after it is approved for the public.
+      - name: Copy the allowlisted documents
+        run: |
+          set -euo pipefail
+          allowlist=(
+            "PRIVACY.md:privacy.md"
+            "docs/website/support.md:support.md"
+          )
+          destination="website/${WEBSITE_DOCS_DIR}"
+
+          mkdir -p "$destination"
+
+          for entry in "${allowlist[@]}"; do
+            from="source/${entry%%:*}"
+            to="${destination}/${entry##*:}"
+            if [[ ! -f "$from" ]]; then
+              echo "::error::Allowlisted document ${entry%%:*} does not exist."
+              exit 1
+            fi
+            # Publishing notes and author comments are not for the public.
+            if grep -q '<!--' "$from"; then
+              echo "::error::${entry%%:*} contains an HTML comment. Remove it before publishing."
+              exit 1
+            fi
+            cp "$from" "$to"
+          done
+
+      - name: Copy the changelog for the live store version
+        run: |
+          set -euo pipefail
+
+          if ! version="$(node source/scripts/store-version.ts)"; then
+            echo "::warning::Could not verify the live Chrome Web Store version. Keeping the published changelog."
+            exit 0
+          fi
+
+          # The website shows this version in its badge. It is written only after the store listing confirmed it.
+          printf '{\n  "version": "%s",\n  "checkedAt": "%s"\n}\n' "$version" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            > "website/${WEBSITE_DOCS_DIR}/version.json"
+
+          # A newer GitHub release may be awaiting store review. Read the exact tag shown in the public listing.
+          changelog="$(mktemp)"
+          trap 'rm -f "$changelog"' EXIT
+          if ! git -C source show "refs/tags/${version}:CHANGELOG.md" > "$changelog"; then
+            echo "::warning::No changelog found for live store version ${version}. Keeping the published changelog."
+            exit 0
+          fi
+
+          if grep -q '<!--' "$changelog"; then
+            echo "::error::CHANGELOG.md contains an HTML comment. Remove it before publishing."
+            exit 1
+          fi
+
+          # Strip links and commit hashes pointing to the private extension repository.
+          sed -E -i \
+            -e 's# \(\[[0-9a-f]{7,40}\]\(https://github\.com/[^)]*\)\)##g' \
+            -e 's#\[([^]]*)\]\(https://github\.com/[^)]*\)#\1#g' \
+            "$changelog"
+          if grep -q 'github\.com' "$changelog"; then
+            echo "::error::changelog.md still links to GitHub after cleaning."
+            exit 1
+          fi
+          cp "$changelog" "website/${WEBSITE_DOCS_DIR}/changelog.md"
+
+      - name: Commit and push when something changed
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          cd website
+          git add --all -- "$WEBSITE_DOCS_DIR"
+          if git diff --cached --quiet; then
+            echo "The published documents are already up to date."
+            exit 0
+          fi
+
+          git config user.name "jwt-radar-docs-publisher"
+          git config user.email "jwt-radar-docs-publisher@users.noreply.github.com"
+          git commit \
+            --message "docs(jwt-radar): publish JWT Radar documentation" \
+            --message "Automated by the Publish docs workflow in the JWT Radar repository, source commit ${SOURCE_SHA}."
+
+          # Never forced. If the website moved on meanwhile, rebase this one commit on top and try again.
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${WEBSITE_BRANCH}"; then
+              echo "Published to ${WEBSITE_REPOSITORY} (${WEBSITE_BRANCH}), directory ${WEBSITE_DOCS_DIR}."
+              exit 0
+            fi
+            echo "::warning::Push attempt ${attempt} failed. Rebasing on the latest ${WEBSITE_BRANCH}."
+            git pull --rebase origin "$WEBSITE_BRANCH"
+          done
+
+          echo "::error::Could not push to ${WEBSITE_REPOSITORY}. Check that WEBSITE_PUBLISH_TOKEN is valid, has Contents read and write on that repository, and that the branch accepts direct pushes."
+          exit 1

@@ -1,0 +1,53 @@
+import { DEFAULT_PREFS, withDefaults } from './prefs'
+
+describe('withDefaults', () => {
+  it('uses the defaults when nothing is stored', () => {
+    expect(withDefaults({})).toEqual(DEFAULT_PREFS)
+  })
+
+  it('keeps token count and Quick Copy feedback on, and animation off, by default', () => {
+    const prefs = withDefaults({})
+
+    expect(prefs.quickCopyFeedback).toBe(true)
+    expect(prefs.showTokenCount).toBe(true)
+    expect(prefs.animateOnDetection).toBe(false)
+    expect(prefs.theme).toBe('system')
+  })
+
+  it('keeps values saved by an older version (migration from the first release)', () => {
+    const prefs = withDefaults({
+      animateOnDetection: true,
+      relatedOrigins: { 'https://a.test': ['https://api.a.test'] },
+    })
+
+    expect(prefs.animateOnDetection).toBe(true)
+    expect(prefs.relatedOrigins).toEqual({ 'https://a.test': ['https://api.a.test'] })
+  })
+
+  it('replaces malformed values with defaults instead of failing', () => {
+    const prefs = withDefaults({
+      quickCopyFeedback: 'yes',
+      theme: 'neon',
+      relatedOrigins: ['not', 'a', 'map'],
+      pausedOrigins: 'https://a.test',
+    })
+
+    expect(prefs.quickCopyFeedback).toBe(true)
+    expect(prefs.theme).toBe('system')
+    expect(prefs.relatedOrigins).toEqual({})
+    expect(prefs.pausedOrigins).toEqual([])
+  })
+
+  it('drops related entries that are not lists of strings, keeps the good ones', () => {
+    const prefs = withDefaults({
+      relatedOrigins: { 'https://good.test': ['https://api.good.test'], 'https://bad.test': 42 },
+    })
+
+    expect(prefs.relatedOrigins).toEqual({ 'https://good.test': ['https://api.good.test'] })
+  })
+
+  it('accepts each theme value', () => {
+    expect(withDefaults({ theme: 'light' }).theme).toBe('light')
+    expect(withDefaults({ theme: 'dark' }).theme).toBe('dark')
+  })
+})

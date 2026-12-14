@@ -1,0 +1,181 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Temporal } from 'temporal-polyfill'
+
+import { COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
+import { originPattern } from '../lib/origin'
+import { getPrefs, setPrefs } from '../lib/prefs'
+import { copyText } from '../ui/copy-text'
+import { Footer } from '../ui/footer'
+
+import { Flash } from './cards'
+import { Header } from './header'
+import { DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
+import { TokenList } from './token-list'
+import { loadPopupView, PopupView, TokenRowModel } from './view'
+
+const COUNTDOWN_TICK_MS = 1000
+// How long the "Copied to clipboard" line stays. The card checkmark keeps its own COPY_SUCCESS_MS.
+const CONFIRMATION_MS = 2000
+
+interface Notice {
+  ok: boolean
+  id: number
+}
+
+/**
+ * The popup. The view is reloaded from the active tab, the background and storage. Reloads overlap (a copy and
+ * a storage event arrive together), so a load that finishes after a newer one has started is dropped.
+ */
+export function App({ version }: { version: string }) {
+  const [view, setView] = useState<PopupView | null>(null)
+  const [flashes, setFlashes] = useState<Record<string, Flash>>({})
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [now, setNow] = useState(() => Temporal.Now.instant().epochMilliseconds)
+  const loadSeqRef = useRef(0)
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  const refresh = useCallback(async () => {
+    const seq = ++loadSeqRef.current
+    const next = await loadPopupView()
+
+    if (seq === loadSeqRef.current) {
+      setView(next)
+      setNow(next.nowMs)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+
+  // The background writes the pending cleanup and the tab's tokens. Reload when either changes, so an open popup
+  // stops saying "Waiting" as soon as a token arrives.
+  useEffect(() => {
+    const listener = (changes: Record<string, unknown>, area: string) => {
+      if (
+        area === 'session' &&
+        (PENDING_KEY in changes || Object.keys(changes).some((key) => key.startsWith('tokens:')))
+      ) {
+        void refresh()
+      }
+    }
+
+    chrome.storage.onChanged.addListener(listener)
+
+    return () => chrome.storage.onChanged.removeListener(listener)
+  }, [refresh])
+
+  // Ticks once a second while a cleanup is pending. At the deadline the view reloads, which removes the ring.
+  const deadline = view?.pending?.deadlineMs
+
+  useEffect(() => {
+    if (deadline === undefined) {
+      return
+    }
+
+    const timer = setInterval(() => {
+      const nowMs = Temporal.Now.instant().epochMilliseconds
+
+      if (nowMs >= deadline) {
+        clearInterval(timer)
+        void refresh()
+      } else {
+        setNow(nowMs)
+      }
+    }, COUNTDOWN_TICK_MS)
+
+    return () => clearInterval(timer)
+  }, [deadline, refresh])
+
+  useEffect(() => () => clearTimeout(noticeTimerRef.current), [])
+
+  if (view === null) {
+    return null
+  }
+
+  const origin = view.origin
+
+  /** Pauses or resumes capture for the site. The permission stays granted; only capture stops. */
+  const setPaused = async (paused: boolean): Promise<void> => {
+    if (origin === null) {
+      return
+    }
+
+    const prefs = await getPrefs()
+    const pausedOrigins = paused
+      ? [...new Set([...prefs.pausedOrigins, origin])]
+      : prefs.pausedOrigins.filter((item) => item !== origin)
+
+    await setPrefs({ pausedOrigins })
+    await refresh()
+  }
+
+  const enable = (): void => {
+    if (origin === null) {
+      return
+    }
+    // The permission request is the first call in the click handler, so Chrome treats it as user-initiated.
+    void chrome.permissions
+      .request({ origins: [originPattern(origin)] })
+      .then((granted) => (granted ? refresh() : undefined))
+  }
+
+  const copy = async (row: TokenRowModel): Promise<void> => {
+    const ok = await copyText(row.item.token)
+
+    setFlashes((current) => ({ ...current, [row.fingerprint]: ok ? 'copied' : 'failed' }))
+    setNotice({ ok, id: Date.now() })
+    clearTimeout(noticeTimerRef.current)
+    noticeTimerRef.current = setTimeout(() => setNotice(null), CONFIRMATION_MS)
+
+    if (ok && view.tabId !== undefined) {
+      // The background owns the cleanup timer, so it keeps running after the popup closes.
+      void chrome.runtime.sendMessage({ type: 'copied-token', token: row.item.token, tabId: view.tabId })
+    }
+    await refresh()
+    setTimeout(() => {
+      setFlashes((current) => {
+        const next = { ...current }
+
+        delete next[row.fingerprint]
+
+        return next
+      })
+    }, COPY_SUCCESS_MS)
+  }
+
+  return (
+    <>
+      <Header
+        hostname={view.hostname}
+        status={view.status}
+        onOpenSettings={() => void chrome.runtime.openOptionsPage()}
+      />
+      {view.mode === 'unsupported' && <UnsupportedView />}
+      {view.mode === 'permission' && <DisabledView onEnable={enable} />}
+      {view.mode === 'paused' && <PausedView onResume={() => void setPaused(false)} />}
+      {view.mode === 'waiting' && (
+        <WaitingView
+          onReload={() => {
+            if (view.tabId !== undefined) {
+              void chrome.tabs.reload(view.tabId)
+            }
+          }}
+        />
+      )}
+      {view.mode === 'tokens' && (
+        <TokenList
+          rows={view.rows}
+          flashes={flashes}
+          pending={view.pending}
+          nowMs={now}
+          clipboardTimeoutMs={view.clipboardTimeoutMs}
+          notice={notice}
+          onCopy={(row) => void copy(row)}
+          onPause={() => void setPaused(true)}
+        />
+      )}
+      <Footer version={version} />
+    </>
+  )
+}

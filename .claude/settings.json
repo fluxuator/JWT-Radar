@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "allow": ["Bash(pnpm test:*)", "Bash(pnpm check-types:*)", "Bash(pnpm lint:*)", "Bash(pnpm build)"]
+  }
+}

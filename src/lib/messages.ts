@@ -1,0 +1,41 @@
+import { DiagnosticError } from './diagnostic-errors'
+import { TokenSource } from './token-store'
+
+/** Messages between the content script, background, popup and DevTools panel. */
+export type Message =
+  /** names[i] is the storage key or cookie name of values[i], when known. */
+  | { type: 'candidates'; source: 'local-storage' | 'session-storage' | 'cookie'; values: string[]; names?: string[] }
+  | { type: 'list-tokens'; tabId: number }
+  | { type: 'clear-tokens' }
+  /** Asked by the content script before it reads page storage. Fails closed. */
+  | { type: 'reader-status' }
+  /** Asked by the Settings page for the support report. The answer holds counters only. */
+  | { type: 'diagnostics' }
+  /** Sent by a popup or DevTools panel after its copy succeeded, so the background can schedule clipboard cleanup. */
+  | { type: 'copied-token'; token: string; tabId: number }
+
+export interface DiagnosticsResponse {
+  errors: DiagnosticError[]
+  /** How long this service worker has been running. */
+  uptimeMs: number
+}
+
+export interface ReaderStatus {
+  reading: boolean
+}
+
+export interface TokenListItem {
+  token: string
+  sources: TokenSource[]
+  names: string[]
+  firstSeen: number
+  lastSeen: number
+}
+
+export interface TabTokensResponse {
+  authorized: boolean
+  /** Allowed but monitoring is paused for this site. */
+  paused: boolean
+  origin: string | null
+  tokens: TokenListItem[]
+}

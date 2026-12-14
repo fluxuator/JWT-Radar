@@ -1,0 +1,86 @@
+import { CLIPBOARD_TIMEOUT_DEFAULT_MS, CLIPBOARD_TIMEOUT_OPTIONS_MS, ClipboardTimeoutMs } from './clipboard-cleanup'
+import { RETENTION_OPTIONS, RetentionMs } from './retention'
+
+export type Theme = 'system' | 'light' | 'dark'
+
+/** User preferences. Stored in chrome.storage.local. Tokens never go here. */
+export interface Prefs {
+  /** Short message on the page after Quick Copy. Uses no extra permission. Off leaves only the toolbar icon. */
+  quickCopyFeedback: boolean
+  /** One radar sweep when the first token of a tab is found. */
+  animateOnDetection: boolean
+  /** Show the number of distinct tokens as a badge when there is more than one. */
+  showTokenCount: boolean
+  theme: Theme
+  /** Extra exact origins (APIs, auth hosts) per allowed site. Permissions are granted separately. */
+  relatedOrigins: Record<string, string[]>
+  /** Match patterns or origins where monitoring is paused. Covers every target inside the entry. The permission stays granted. */
+  pausedOrigins: string[]
+  /** Replace the copied token on the clipboard after a delay. Takes effect only with the clipboardRead permission. */
+  autoClearClipboard: boolean
+  clipboardTimeoutMs: ClipboardTimeoutMs
+  /** How long a token stays listed after it was last seen. `null` means until the browser session ends. */
+  tokenRetentionMs: RetentionMs
+}
+
+export const DEFAULT_PREFS: Prefs = {
+  quickCopyFeedback: true,
+  animateOnDetection: false,
+  showTokenCount: true,
+  theme: 'system',
+  relatedOrigins: {},
+  pausedOrigins: [],
+  autoClearClipboard: false,
+  clipboardTimeoutMs: CLIPBOARD_TIMEOUT_DEFAULT_MS,
+  tokenRetentionMs: null,
+}
+
+const isTheme = (value: unknown): value is Theme => value === 'system' || value === 'light' || value === 'dark'
+const isTimeout = (value: unknown): value is ClipboardTimeoutMs =>
+  CLIPBOARD_TIMEOUT_OPTIONS_MS.some((option) => option === value)
+const isRetention = (value: unknown): value is RetentionMs =>
+  value === null || (typeof value === 'number' && RETENTION_OPTIONS.some((option) => option.ms === value))
+const isStringArray = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string')
+
+/**
+ * Builds preferences from whatever is stored. Missing or malformed values fall back to the defaults,
+ * so older or damaged storage keeps working without a separate migration step.
+ */
+export function withDefaults(stored: Record<string, unknown>): Prefs {
+  const related = stored.relatedOrigins
+  const relatedOrigins: Record<string, string[]> = {}
+
+  if (related !== null && typeof related === 'object' && !Array.isArray(related)) {
+    for (const [site, hosts] of Object.entries(related)) {
+      if (isStringArray(hosts)) {
+        relatedOrigins[site] = hosts
+      }
+    }
+  }
+
+  return {
+    quickCopyFeedback:
+      typeof stored.quickCopyFeedback === 'boolean' ? stored.quickCopyFeedback : DEFAULT_PREFS.quickCopyFeedback,
+    animateOnDetection:
+      typeof stored.animateOnDetection === 'boolean' ? stored.animateOnDetection : DEFAULT_PREFS.animateOnDetection,
+    showTokenCount: typeof stored.showTokenCount === 'boolean' ? stored.showTokenCount : DEFAULT_PREFS.showTokenCount,
+    theme: isTheme(stored.theme) ? stored.theme : DEFAULT_PREFS.theme,
+    relatedOrigins,
+    pausedOrigins: isStringArray(stored.pausedOrigins) ? stored.pausedOrigins : [],
+    autoClearClipboard:
+      typeof stored.autoClearClipboard === 'boolean' ? stored.autoClearClipboard : DEFAULT_PREFS.autoClearClipboard,
+    clipboardTimeoutMs: isTimeout(stored.clipboardTimeoutMs)
+      ? stored.clipboardTimeoutMs
+      : DEFAULT_PREFS.clipboardTimeoutMs,
+    tokenRetentionMs: isRetention(stored.tokenRetentionMs) ? stored.tokenRetentionMs : DEFAULT_PREFS.tokenRetentionMs,
+  }
+}
+
+export async function getPrefs(): Promise<Prefs> {
+  return withDefaults(await chrome.storage.local.get(null))
+}
+
+export async function setPrefs(patch: Partial<Prefs>): Promise<void> {
+  await chrome.storage.local.set(patch)
+}

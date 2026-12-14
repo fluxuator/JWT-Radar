@@ -1,0 +1,149 @@
+// @vitest-environment jsdom
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+import { ClaimsTable, TokenInspector } from './inspector'
+
+const MASK = '•'.repeat(24)
+const ZONE = 'Europe/Berlin'
+
+function base64Url(value: unknown): string {
+  return btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
+}
+
+const HEADER = base64Url({ alg: 'HS256', typ: 'JWT' })
+const PAYLOAD = { iss: 'https://demo.example.invalid', sub: 'demo-user', exp: 4102444800, role: 'admin' }
+const TOKEN = [HEADER, base64Url(PAYLOAD), 'c2ln'].join('.')
+
+const ITEM = {
+  token: TOKEN,
+  sources: ['local-storage'],
+  names: ['auth.token'],
+  firstSeen: 1,
+  lastSeen: 2,
+} as unknown as Parameters<typeof TokenInspector>[0]['item']
+
+const PRESENTATION = {
+  fingerprint: '0123456789abcdef',
+  title: 'auth.token',
+  secondary: '01234567 · Local storage',
+  sources: 'Local storage',
+}
+
+beforeEach(() => {
+  // The countdown hook reads the pending cleanup and the clipboard timeout from extension storage.
+  globalThis.chrome = {
+    storage: {
+      session: { get: () => Promise.resolve({}) },
+      local: { get: () => Promise.resolve({}) },
+      onChanged: { addListener: () => undefined, removeListener: () => undefined },
+    },
+  } as unknown as typeof chrome
+})
+
+const renderInspector = () => render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+
+describe('ClaimsTable', () => {
+  it('hides unset registered claims behind a control that counts them', async () => {
+    render(<ClaimsTable payload={PAYLOAD} zone={ZONE} />)
+
+    // Role queries skip hidden content, so the unset rows only count once the control opens them.
+    expect(screen.queryAllByRole('row', { name: /not set/ })).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'Show unset claims (4)' }).getAttribute('aria-expanded')).toBe('false')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show unset claims (4)' }))
+
+    expect(screen.getAllByRole('row', { name: /not set/ })).toHaveLength(4)
+    expect(screen.getByRole('button', { name: 'Hide unset claims (4)' })).toBeTruthy()
+  })
+
+  it('shows claims that are present with a falsy value, and does not list them as unset', () => {
+    const payload = { iss: '', sub: null, aud: 0, jti: false, custom: [] }
+
+    render(<ClaimsTable payload={payload} zone={ZONE} />)
+
+    for (const name of ['iss', 'sub', 'aud', 'jti', 'custom']) {
+      expect(screen.getByRole('rowheader', { name })).toBeTruthy()
+    }
+    expect(screen.getByRole('button', { name: 'Show unset claims (3)' })).toBeTruthy()
+  })
+
+  it('shows custom claim values as the token has them', () => {
+    render(<ClaimsTable payload={PAYLOAD} zone={ZONE} />)
+
+    expect(screen.getByText('"admin"')).toBeTruthy()
+  })
+
+  it('shows the original timestamp with a readable time and the zone under it', () => {
+    render(<ClaimsTable payload={{ exp: 4102444800 }} zone={ZONE} />)
+
+    const row = screen.getByRole('row', { name: /^exp/ })
+
+    expect(within(row).getByText('4102444800')).toBeTruthy()
+    expect(within(row).getByText('2100-01-01 01:00 Europe/Berlin')).toBeTruthy()
+  })
+
+  it('says so when a time claim is not a valid timestamp', () => {
+    render(<ClaimsTable payload={{ iat: 'yesterday' }} zone={ZONE} />)
+
+    expect(screen.getByText('Not a valid timestamp')).toBeTruthy()
+  })
+
+  it('has no hidden control when every registered claim is set', () => {
+    const all = { iss: 'a', sub: 'b', aud: 'c', exp: 1, iat: 1, nbf: 1, jti: 'd' }
+
+    render(<ClaimsTable payload={all} zone={ZONE} />)
+
+    expect(screen.queryByRole('button', { name: /unset claims/ })).toBeNull()
+  })
+})
+
+describe('TokenInspector', () => {
+  it('names the token like the popup and shows source and algorithm as secondary text', () => {
+    renderInspector()
+
+    expect(screen.getByRole('heading', { name: 'auth.token' })).toBeTruthy()
+    expect(screen.getByText('01234567 · Local storage · HS256')).toBeTruthy()
+    expect(screen.queryByText(/latest first/)).toBeNull()
+  })
+
+  it('says the token decoded and that its signature was not verified', () => {
+    renderInspector()
+
+    expect(screen.getByText('Decoded successfully')).toBeTruthy()
+    expect(screen.getByText('Signature not verified')).toBeTruthy()
+  })
+
+  it('keeps the raw token masked until the user reveals it', async () => {
+    renderInspector()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Raw JWT' }))
+
+    expect(screen.getByText(MASK)).toBeTruthy()
+    expect(screen.queryByText(HEADER)).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reveal token' }))
+
+    expect(screen.getByText(HEADER)).toBeTruthy()
+  })
+
+  it('moves between tabs with the arrow keys', async () => {
+    renderInspector()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Decoded' }))
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(screen.getByRole('tab', { name: 'Raw JWT' }).getAttribute('aria-selected')).toBe('true')
+
+    await userEvent.keyboard('{ArrowLeft}')
+
+    expect(screen.getByRole('tab', { name: 'Decoded' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('collapses the signature section by default', () => {
+    renderInspector()
+
+    expect(screen.getByRole('button', { name: /Signature/ }).getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByRole('button', { name: /Payload/ }).getAttribute('aria-expanded')).toBe('true')
+  })
+})

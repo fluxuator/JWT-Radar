@@ -1,0 +1,172 @@
+import { useLayoutEffect, useRef } from 'react'
+
+import { TimedCleanup } from '../lib/clipboard-cleanup'
+import { ActionButton } from '../ui/buttons'
+import { ExpiryChip } from '../ui/chip'
+import { CountdownRing } from '../ui/countdown-ring'
+import { Icon } from '../ui/icon'
+import { syncScrollEdges } from '../ui/scroll-edges'
+
+import { cardLabel, Flash } from './cards'
+import { CopyNotice, CopyStatus, InspectHint } from './footnotes'
+import { TokenRowModel } from './view'
+
+export interface TokenListProps {
+  rows: TokenRowModel[]
+  flashes: Record<string, Flash>
+  pending: TimedCleanup | undefined
+  nowMs: number
+  clipboardTimeoutMs: number
+  notice: CopyNotice | null
+  onCopy: (row: TokenRowModel) => void
+  onPause: () => void
+}
+
+export function TokenList({
+  rows,
+  flashes,
+  pending,
+  nowMs,
+  clipboardTimeoutMs,
+  notice,
+  onCopy,
+  onPause,
+}: TokenListProps) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  // Fade state follows the content, so it is re-read after every render that can change the list height.
+  useLayoutEffect(() => {
+    if (listRef.current) {
+      syncScrollEdges(listRef.current)
+    }
+  })
+
+  return (
+    <div className="stack">
+      <h2 className="section-title">
+        <span>Detected tokens</span>
+        <span className="count" aria-label={`${rows.length} tokens`}>
+          {rows.length}
+        </span>
+      </h2>
+      <div className="token-list-frame scroll-frame">
+        <div
+          ref={listRef}
+          className="token-list scroll-list"
+          onScroll={() => {
+            if (listRef.current) {
+              syncScrollEdges(listRef.current)
+            }
+          }}
+        >
+          {rows.map((row) => {
+            const cleanupHere = pending?.fingerprint === row.fingerprint ? pending : undefined
+
+            return (
+              <TokenCard
+                key={row.fingerprint}
+                row={row}
+                flash={flashes[row.fingerprint]}
+                cleanup={cleanupHere}
+                nowMs={nowMs}
+                totalMs={clipboardTimeoutMs}
+                onCopy={onCopy}
+              />
+            )
+          })}
+        </div>
+      </div>
+      {/* The copy result takes the 12px band between the list and this hint, so it never moves anything. */}
+      <div className="list-footnote">
+        <CopyStatus notice={notice} />
+        <InspectHint />
+      </div>
+      <div className="row center">
+        <ActionButton tone="pause" icon="pause" label="Pause monitoring" onClick={onPause} />
+      </div>
+    </div>
+  )
+}
+
+interface TokenCardProps {
+  row: TokenRowModel
+  flash: Flash | undefined
+  cleanup: TimedCleanup | undefined
+  nowMs: number
+  totalMs: number
+  onCopy: (row: TokenRowModel) => void
+}
+
+/** The card is the only control: one tab stop, Enter or Space copies. The copy icon is decorative. */
+function TokenCard({ row, flash, cleanup, nowMs, totalMs, onCopy }: TokenCardProps) {
+  const label = cardLabel(row.title, flash, cleanup, nowMs)
+
+  return (
+    <div
+      className="token-row"
+      role="button"
+      tabIndex={0}
+      data-fingerprint={row.fingerprint}
+      aria-label={label}
+      title={label}
+      // A mouse click copies without leaving the keyboard focus ring behind. Keyboard users keep their focus.
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={(event) => {
+        event.currentTarget.blur()
+        onCopy(row)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onCopy(row)
+        }
+      }}
+    >
+      <div className="token-main">
+        <span className="token-name" title={row.title}>
+          {row.title}
+        </span>
+        <span className="muted token-meta">{row.secondary}</span>
+        <ExpiryChip view={row.expiry} />
+      </div>
+      <CopySlot flash={flash} cleanup={cleanup} nowMs={nowMs} totalMs={totalMs} />
+    </div>
+  )
+}
+
+/** The copy state on a card: a flash, a countdown, or the copy icon. Decorative; the card carries the name. */
+function CopySlot({
+  flash,
+  cleanup,
+  nowMs,
+  totalMs,
+}: {
+  flash: Flash | undefined
+  cleanup: TimedCleanup | undefined
+  nowMs: number
+  totalMs: number
+}) {
+  if (flash === 'failed') {
+    return (
+      <span className="copy-slot">
+        <Icon name="alertCircle" className="copy-icon status-danger" />
+      </span>
+    )
+  }
+  if (flash === 'copied') {
+    return (
+      <span className="copy-slot">
+        <Icon name="check" className="copy-icon status-privacy" />
+      </span>
+    )
+  }
+  if (cleanup) {
+    return <CountdownRing remainingMs={cleanup.deadlineMs - nowMs} totalMs={totalMs} />
+  }
+
+  return (
+    <span className="copy-slot">
+      <Icon name="copy" className="copy-icon" />
+    </span>
+  )
+}

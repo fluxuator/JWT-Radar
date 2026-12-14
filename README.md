@@ -1,0 +1,86 @@
+# JWT Radar
+
+Detect, copy and inspect JWT tokens used by the websites you allow.
+
+JWT Radar is a Chrome extension (Manifest V3). It watches only the sites you explicitly allow, finds JSON Web
+Tokens in their requests and page storage, and lets you copy them or decode them in a DevTools panel.
+
+## Single purpose
+
+Find, copy and decode JWTs on sites the user has allowed. Nothing else.
+
+## Keyboard shortcuts
+
+| Command               | Default on macOS       | Default on Windows and Linux | What it does                                                                                                 |
+| --------------------- | ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Quick Copy            | ⌥ ⇧ J (Option Shift J) | Alt Shift J                  | Copies the single detected token and shows a short message on the page. Several or no tokens open the popup. |
+| Open popup            | Not assigned           | Not assigned                 | Opens the popup. The toolbar icon does the same.                                                             |
+| Clear detected tokens | Not assigned           | Not assigned                 | Removes detected tokens from memory. A pending clipboard cleanup is kept.                                    |
+| Clear copied token    | Not assigned           | Not assigned                 | Clears the clipboard only if it still holds the token JWT Radar copied, then resets its countdown.           |
+
+Assign or change shortcuts in Chrome: open `chrome://extensions/shortcuts`, or use the "Configure shortcuts" link in the
+settings page. JWT Radar does not offer its own editor. The settings page reads the assigned shortcuts from Chrome, so a
+shortcut changed there shows up when the settings page regains focus. Chrome does not report conflicts with other
+extensions; a shortcut that Chrome could not assign shows as "Not assigned".
+
+Shortcuts work on pages where JWT Radar can act. They do not run on `chrome://` pages or in the Chrome Web Store.
+
+## Permissions and why they are needed
+
+| Permission                        | Why it is needed                                                                                                                                                                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `activeTab`                       | Gives access to the URL of the tab only after the user clicks the toolbar icon, so the popup can show the current site and offer to allow it. Nothing runs in the background from this permission.                                   |
+| `storage`                         | Keeps tokens for the current tab in `chrome.storage.session` and stores preferences and allowed sites in `chrome.storage.local`.                                                                                                     |
+| `webRequest`                      | Reads the `Authorization` header of requests made by allowed sites. Only reads headers, never changes requests.                                                                                                                      |
+| `scripting`                       | Runs the reader on allowed sites and copies a token to the clipboard after the user clicks.                                                                                                                                          |
+| `alarms`                          | Wakes the background worker when a clipboard cleanup is due. Used only after the user has turned auto-clear on.                                                                                                                      |
+| `offscreen`                       | Hosts the clipboard read and write for cleanup, because the service worker has no clipboard access.                                                                                                                                  |
+| `clipboardRead`, `clipboardWrite` | Optional, requested together and only when the user turns on auto-clear. Let JWT Radar check whether the clipboard still holds the copied token before replacing it. Without them, nothing is read from or written to the clipboard. |
+| Optional host access              | Requested per site when the user allows it. Nothing is granted at install time.                                                                                                                                                      |
+
+JWT Radar does not send data anywhere. See [PRIVACY.md](PRIVACY.md).
+
+Clipboard cleanup is best effort. It replaces a copied token with a single space after the chosen delay, but only if the clipboard still holds that token. It cannot remove the token from clipboard history, clipboard managers, other apps or synced clipboards, and it does not run while Chrome is closed or the device is asleep.
+
+## Supported browsers
+
+Chrome 120 or newer. Automated checks were run on Chrome for Testing 159 only.
+
+## Development
+
+```bash
+pnpm install
+pnpm build          # build the extension into dist/
+pnpm test           # Vitest unit tests
+pnpm lint           # ESLint
+pnpm check-types    # TypeScript
+pnpm package        # build and zip into release/ for upload
+```
+
+Load `dist/` as an unpacked extension from `chrome://extensions` (Developer mode).
+
+## Commits and releases
+
+Commits follow Conventional Commits, checked by commitlint. Pushing to `main` runs CI and, when a release is due,
+semantic-release tags the version, updates `CHANGELOG.md` and the manifest, and attaches the zip to a GitHub release.
+Patch and minor dependency updates merge automatically once CI passes. Major updates are reviewed by hand.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
+
+## License
+
+JWT Radar is free to use. Copyright (c) 2026 Andrii Shkodiak, all rights reserved. See [LICENSE](LICENSE).
+Third-party components bundled in the extension keep their own licenses, listed in
+[THIRD-PARTY-NOTICES.txt](public/THIRD-PARTY-NOTICES.txt).
+
+---
+
+<p align="center">If you find JWT Radar useful, consider buying me a cup of coffee.</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/fluxuator">
+    <img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-334155?style=flat&logo=kofi&logoColor=white" height="28" alt="Buy me a coffee on Ko-fi" />
+  </a>
+</p>

@@ -1,0 +1,325 @@
+# JWT Radar: design
+
+Status: draft, waiting for approval.
+Date: 2026-12-13
+
+## Intent
+
+Developers often need the JWT their browser session uses: to call an API by hand,
+to debug a token, or to check its claims. Today that means opening DevTools,
+finding the request, and copying the header value. JWT Radar makes this a single
+click on the toolbar, and gives a DevTools tab that shows the decoded token.
+
+The extension does not send anything anywhere. It is a local developer tool.
+
+## Goals
+
+- Show a toolbar icon that is grey when the current page has no JWT, and coloured
+  when it has one.
+- One click on a coloured icon copies the most recent JWT of the current tab to
+  the clipboard.
+- A DevTools panel "JWT" lists the JWTs seen in the inspected tab, decodes header
+  and payload, shows `exp`, `iat` and `nbf` as human dates, and offers copy buttons.
+- Reading a page's tokens requires an explicit, per-site user decision.
+- An options page lists the sites the user allowed and lets the user revoke them.
+
+## Non-goals
+
+- Verifying JWT signatures. We have no keys. The signature is shown as raw text,
+  labelled "not verified".
+- Editing or re-signing tokens.
+- Reading HttpOnly cookies. Extensions cannot see them; this is a known limit.
+- Syncing anything across devices or machines.
+
+## Anti-goals
+
+- Reading any page that the user did not allow.
+- Writing tokens to disk, to `chrome.storage.local`, or to the network.
+- Adding analytics, remote config, or remote code.
+- Asking for `<all_urls>` at install time. The broad right is requested per site,
+  at runtime, by the user.
+
+## Constraints
+
+- Chrome Manifest V3. The background is a service worker, which can stop at any time.
+- Chrome Web Store review. The extension must justify each permission, and the
+  store listing needs a privacy policy.
+- Team conventions (from the Flix CLAUDE.md): TypeScript, pnpm, Vitest with
+  `*.spec.ts` or `*.spec.tsx` next to the code, dates through Temporal (`temporal-polyfill`), never
+  native `Date`, single quotes, 120-char lines, no em or en dashes anywhere.
+
+## Approaches considered
+
+**A. webRequest plus content script, with per-site opt-in (chosen).**
+The service worker watches `Authorization: Bearer` headers on granted sites. A content
+script scans `localStorage`, `sessionStorage` and `document.cookie` on granted sites.
+The toolbar icon reacts on its own, which is the only way the grey-to-coloured
+requirement works without DevTools open.
+Trade-off: needs the `webRequest` permission and per-site host grants. The consent
+flow in this design keeps the reviewer's and the user's concerns small.
+
+**B. DevTools Network API only.**
+No site permissions. But tokens are only visible while DevTools is open, and the
+toolbar icon cannot light up before that. Fails the main requirement.
+
+**C. `activeTab` click-only.**
+Minimal rights. But the icon cannot know whether a token exists, so it is always
+active. Fails the grey-until-token requirement.
+
+Decision: A, as the user chose.
+
+## Permissions model
+
+Manifest (sketch):
+
+```json
+{
+  "manifest_version": 3,
+  "permissions": ["webRequest", "storage", "scripting", "activeTab", "offscreen"],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_icon": "icons/grey-128.png" },
+  "devtools_page": "devtools.html",
+  "options_ui": { "page": "options.html", "open_in_tab": true }
+}
+```
+
+- Nothing is granted at install. `optional_host_permissions` only.
+- The user clicks the icon on a site that is not allowed yet. The popup shows what
+  JWT Radar will read on this site and why. A button calls `chrome.permissions.request`
+  for that origin, and Chrome shows its own native prompt ("Read and change your data
+  on example.com"). The gesture is the user's click, so the call is allowed.
+- Once granted, the background starts watching that origin:
+  - `webRequest.onBeforeSendHeaders` with a URL filter for the origin.
+  - `chrome.scripting.registerContentScripts` for the origin, so the content script
+    also runs after future navigations.
+- Revoking in the options page calls `chrome.permissions.remove` and unregisters the
+  content script. The options page reads the allowed list from
+  `chrome.permissions.getAll()`, so there is no second copy of the list to drift.
+
+## Components
+
+| Part                                 | Responsibility                                                                                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `background.ts` (service worker)     | Listens to `webRequest`, receives messages from content script, keeps the per-tab token list, sets icon, badge and popup per tab, runs copy through the offscreen document |
+| `content.ts`                         | Scans storage and cookies of the page on granted origins, sends candidates to background                                                                                   |
+| `offscreen.html/ts`                  | Clipboard write. The service worker has no document focus, so it cannot write to the clipboard itself                                                                      |
+| `popup.html/ts`                      | Permission request for the current site, or a short status ("no JWT on this page")                                                                                         |
+| `devtools.html/ts` + `panel.html/ts` | Registers the "JWT" panel and renders the tokens of the inspected tab                                                                                                      |
+| `options.html/ts`                    | Lists allowed sites, revokes them, clears the token cache                                                                                                                  |
+| `lib/jwt.ts`                         | Pure functions: detect candidates, decode base64url, parse header and payload, read claims                                                                                 |
+
+`lib/jwt.ts` has no Chrome API calls, so it is easy to test with Vitest.
+
+## Detection rules
+
+A candidate is a string matching three base64url segments separated by dots, with the
+first segment starting with `eyJ`. It is a JWT only if:
+
+- the header decodes to a JSON object with a string `alg`,
+- the payload decodes to a JSON object.
+
+Anything else is dropped. This keeps random `eyJ...` strings out of the list.
+
+Where candidates come from:
+
+- Header: `Authorization: Bearer <token>` on requests of the granted origin.
+- Storage: values in `localStorage` and `sessionStorage` (keys are ignored, values are checked),
+  and non-HttpOnly cookies. The content script scans on page load and then every 3 seconds
+  while the tab is visible. A cheap check per scan keeps this light.
+
+Limitations to state in the store listing: tokens kept only in JavaScript memory
+(for example, a SPA that never writes to storage) are not seen unless they appear
+in a request header.
+
+## Token lifecycle
+
+- Tokens live in `chrome.storage.session` only, keyed by tab id. The session storage
+  is cleared when the browser closes.
+- A tab's list is cleared when the tab navigates to a different origin, and when the tab closes.
+- Duplicate tokens are merged. The list is ordered by when each token was first seen.
+- The toolbar copy takes the most recently seen token of the tab.
+
+## Toolbar behaviour (per tab)
+
+The popup is set per tab with `chrome.action.setPopup`, so one click does the right thing:
+
+| State                | Icon     | Popup           | Click                                                    |
+| -------------------- | -------- | --------------- | -------------------------------------------------------- |
+| Site not allowed     | grey     | permission page | opens permission page                                    |
+| Allowed, no token    | grey     | status page     | opens status page                                        |
+| Allowed, token found | coloured | empty           | copies latest token, badge shows a check for about 1.5 s |
+
+`chrome.action.openPopup` is not used. Chrome's support for it is recent, and the
+per-tab `setPopup` covers the same need.
+
+## Popup and DevTools UI
+
+Every popup state is built from the same shared parts: `PopupHeader` (logo, title, Settings), `WebsiteStatus`
+(hostname and status label), `EmptyState` (icon, heading, description, optional actions), `PauseButton` and
+`PopupFooter`. A new popup state must use these parts. It must not add its own spacing, type sizes or state-specific
+CSS beyond the icon tone and its actions.
+
+Popup states (light and dark use the same layout):
+
+```
+Waiting                       Paused                        Disabled                      Unsupported
+JWT Radar                     JWT Radar                     JWT Radar                     JWT Radar
+example.com  Monitoring       example.com  Paused           example.com  Monitoring disabled
+(activity icon)               (pause-circle icon)           (shield-off icon)             (globe icon)
+Waiting for JWT tokens        Monitoring paused             Monitoring disabled           No supported website
+Sign in or interact with      Resume monitoring to detect   Allow access to Authorization Open an HTTP or HTTPS
+this website to detect JWT    new tokens on this website.   headers, page storage and     website to use JWT Radar.
+tokens.                                                     cookies to detect JWTs.
+[ Reload page ]               [ Resume monitoring ]         [ Enable for this site ]      (no actions)
+                                                            Manage allowed websites
+```
+
+Rules:
+
+- Waiting has no "Disable monitoring" action. Removing a site's permission stays in Settings.
+- Waiting offers only "Reload page". It uses the dark primary style of "Enable for this site", because it is the
+  next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
+  Pause appears in the token list, and Settings still has the site switch.
+  Reload reloads only the tab the popup belongs to and runs only on click. Enabling a site does not reload it,
+  because the page's Authorization header is read only for requests sent after the permission is granted. The
+  reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.
+- Disabled keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
+- Unsupported shows no website status and no monitoring actions.
+- Header: logo 32px, title 16px / 20px line-height, Settings icon 16px in a 32px hit area, with a hover background, 12px vertical padding.
+- EmptyState: icon 28px with 12px below it, heading 14px / 20px, description 13px / 18px with 4px above it, 16px
+  padding above and none below, so the last action sits 12px above the footer divider like in every other state.
+
+Popup, allowed with tokens:
+
+```
+example.com   Monitoring
+Detected tokens 3
+[ token card: name, meta, expiry chip, one 32px action slot ]   (scrolls after 4 rows)
+     v Copied to clipboard            (16px line, always reserved, centred)
+</> Inspect tokens in DevTools (violet, 12px / 500)
+    Press ⌥⌘I and select the JWT Radar tab. (secondary, 11px; Ctrl+Shift+I on Windows and Linux)
+[ Pause monitoring ]
+Local processing only.                                      v0.x
+```
+
+Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--space-lg` 16):
+
+- Token list to copy line 8px, copy line to DevTools hint 8px, hint to the Pause action 12px.
+- Last action (or last text, when there is no action) to the footer divider 12px in every popup state.
+- Cards, site status and footer all end on the same right edge. The scrollbar sits in the popup padding.
+
+Copy feedback:
+
+- "Copied to clipboard" is 12px, weight 500, success green with a check icon, centred. It shows for 2 seconds and only
+  after a successful clipboard write. A failure shows "Could not copy the token. Try again." in the error colour.
+- The line is always rendered, so showing or hiding it never changes the popup height.
+- The action slot on a card is one 32px box. The copy icon, the success check, the failure mark and the cleanup
+  countdown ring all fit it, so the card never changes size. The ring keeps its colours and timing.
+
+Token card states are separate:
+
+- Default: neutral 1px border. Hover: stronger neutral border. Successful copy: no border change, the check in the
+  slot and the copy line carry it. Keyboard focus: `:focus-visible` shows a 2px violet inset ring. A mouse click
+  copies and releases focus, so a ring is shown only to keyboard users. The ring is inset, so the scroll container
+  never clips it. There is no selected state in the popup.
+
+Verification matrix. Check each state in light and dark before a popup change is done: unsupported, disabled, waiting,
+paused, one token, several tokens, scrolling list, successful copy, countdown, countdown completion, copy failure,
+keyboard focus.
+
+DevTools panel (`src/panel`, two-pane inspector):
+
+```
+[ Filter tokens ............ ] [refresh]    | Token 1 of 2 (latest first)     [Copy JWT]
+Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signature not verified]
+ > Token 1 · HS256                          | Decoded | Raw JWT | Claims
+   Local storage                            | v Header      2 properties            [copy]
+   [Expires in 2 h]                         | v Payload     4 claims                [copy]
+[ Manual decoder ] (collapsed)              | > Signature   HS256 · Not verified    [copy]
+                                            | Timestamps / History
+                                            | Local processing only.        v1.0.0
+```
+
+- Decoded is the default tab. Raw JWT is masked until the user reveals it.
+- Claims lists the standard claims (iss, sub, aud, exp, iat, nbf, jti) even when the token does not set them
+  ("not set"), then custom claims with their values.
+- Header and payload are open by default, the signature is collapsed.
+- Expired tokens show "expired" in red. The payload is shown as a JSON tree.
+
+## UI consistency rules
+
+These rules apply to every UI change in the popup, Settings and DevTools, not only to one redesign.
+
+- Before a UI change, read this section and the "Popup and DevTools UI" section. Reuse shared components
+  (`EmptyState`, the popup buttons in `src/ui/buttons.tsx`, `CopyButton`, `Footer`, `Icon`, `Logo`, `Chip`) and the tokens in `src/ui/theme.css`.
+  Do not create a second implementation of a component that already exists.
+- Spacing and type come from the shared values: header 12px vertical padding, 12px between major sections,
+  12px before the footer divider, 13px body text, 12px secondary text, 13px semibold section headings.
+- Colours are semantic tokens, in light and dark themes: active cyan, paused amber, disabled grey, error red,
+  privacy and copy success green, JWT header cyan, payload violet, signature pink. Colour never carries
+  meaning alone: every status has an icon and a text label.
+- Every state keeps its approved behaviour: Waiting offers Reload page, Paused offers Resume, Disabled asks
+  for explicit consent, Unsupported has no actions. Do not reintroduce removed elements.
+- A change to one state must be checked against every other state and both themes. Isolated visual fixes that
+  create inconsistencies elsewhere are not accepted.
+- Intentional deviations (for example DevTools density) are written down here with the reason.
+- Verification: render all affected states in light and dark, compare with the current popup and Settings, check
+  computed dimensions, and report what was not verified. Passing unit tests alone does not prove visual
+  consistency.
+
+## Options page
+
+- Allowed sites: one row per origin from `chrome.permissions.getAll()`, with a Revoke button.
+- Clear all cached tokens.
+- Short text: what is read, why, and that nothing leaves the browser. Link to PRIVACY.md.
+- Support & diagnostics: a full-width card under the Ko-fi row, as wide as the trust block (680px) and centred. Title
+  with the help icon, one hint line, then "Copy diagnostics" (clipboard icon) and "Contact support" (mail icon) as
+  plain secondary buttons in one row. Copy diagnostics opens a preview of the exact report (12px monospace, 18px line
+  height, max 240px tall, scrolls, focusable) with "Copy report" (primary) and "Cancel". The result line below is a
+  polite live region, in the error colour when the copy fails. A last line with the shield icon says that nothing is
+  sent automatically. The report is built from an allowlist of fields (see `src/lib/diagnostics.ts`). Contact
+  support opens a pre-addressed email with a fixed subject and no report attached, or the contact page while no
+  support address is configured. This section is not in the popup.
+
+## Errors and edge cases
+
+- Service worker asleep: state is in `chrome.storage.session`, so nothing is lost when it restarts.
+- Permission revoked while open: background unregisters listeners and content scripts, icon goes grey.
+- Clipboard fails (for example, no focus in offscreen): badge shows an error mark, the panel still works.
+- Malformed tokens: dropped by the detection rules above, never shown.
+- A page with many tokens: the list is capped at 20 per tab, oldest dropped.
+
+## Testing
+
+- Vitest specs next to the code (`*.spec.ts`, UI specs `*.spec.tsx` with React Testing Library): `lib/jwt.spec.ts` covers detection (valid, invalid,
+  `eyJ` false positives), base64url edge cases, claim dates, and expiry. Dates in
+  tests come from Temporal, not `Date`.
+- Permission-state logic (per-tab state table above) is a pure function with a spec.
+- Manual checklist, with the unpacked extension loaded from `chrome://extensions`:
+  allow a site, confirm the icon colours, copy, check the DevTools tab, revoke,
+  confirm the icon goes grey and the content script stops.
+- Spike first: confirm that `Authorization` is visible in `onBeforeSendHeaders` for
+  an MV3 extension without `extraHeaders`, and that the offscreen clipboard write works.
+  If either fails, the design changes before any other code is written.
+
+## Decisions made by me (change any of these)
+
+- TypeScript, pnpm, Vitest, React 19 for the popup, Settings and DevTools panel pages (the
+  service worker, content scripts, offscreen document and `lib/` stay framework-free), no
+  bundler beyond what the build needs.
+- `temporal-polyfill` is the one runtime dependency, for dates (team rule).
+- No signature verification.
+- Per-site permission is requested only from the popup, after a user click.
+- Tokens are never persisted outside `chrome.storage.session`.
+
+## Open questions for the user
+
+- Name: JWT Radar (decided).
+- Where the coloured icon should come from: a simple key glyph, or your brand.
+
+## Left to the builder
+
+- Icon artwork, exact colours, layout details.
+- Build tool choice within the constraints above.
+- Exact error text.

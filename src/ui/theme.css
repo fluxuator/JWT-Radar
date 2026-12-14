@@ -1,0 +1,1060 @@
+/*
+ * JWT Radar design tokens.
+ *
+ * Neutral surfaces. Accents come from the logo and each has one job (see the semantic roles below).
+ * Components use only the semantic --color-* tokens, never a raw palette value.
+ * Contrast targets: 4.5:1 for text, 3:1 for icons and other meaningful graphics. Checked by ui/contrast.spec.ts.
+ */
+:root {
+  /* Neutral surfaces and text */
+  --bg: #f7f7f8;
+  --panel: #ffffff;
+  /* Popup background: clean white in light mode, #18181B in dark mode. */
+  --popup-surface: #ffffff;
+  --surface: #f4f4f5;
+  --fg: #18181b;
+  --muted: #62626c;
+  --border: #e4e4e7;
+  --border-strong: #a1a1aa;
+
+  /* Graphite: primary controls and neutral branding */
+  --graphite: #1e293b;
+  --primary: var(--graphite);
+  --primary-fg: #ffffff;
+  --primary-hover: #334155;
+  --focus: #1e293b;
+
+  /* Accent palette, light theme */
+  --cyan: #0e7490;
+  --violet: #7c3aed;
+  --pink: #db2777;
+  --green: #15803d;
+  --amber: #b45309;
+  --red: #b91c1c;
+
+  /* Semantic roles. Change a role here, not in components. */
+  --color-active: var(--cyan);
+  --color-inspect: var(--violet);
+  --color-privacy: var(--green);
+  --color-copy-success: var(--green);
+  --color-success: var(--green);
+  --color-expiring: var(--amber);
+  --color-expired: var(--red);
+  --color-error: var(--red);
+  --color-support: var(--pink);
+  --color-normal: var(--muted);
+
+  --part-header: #3f3f46;
+  --part-payload: #52525b;
+  --part-signature: #71717a;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  color-scheme: light dark;
+
+  /* Spacing scale shared by the popup, Settings and the DevTools panel. */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+}
+
+/* Theme preference: data-theme on <html> wins. Without it the base `light dark` above lets the system decide, which
+   also sets the native scrollbar and form controls. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #18181b;
+    --popup-surface: #18181b;
+    --panel: #232327;
+    --surface: #27272a;
+    --fg: #fafafa;
+    --muted: #b0b0ba;
+    --border: #3f3f46;
+    --border-strong: #71717a;
+    --graphite: #cbd5e1;
+    --primary: var(--graphite);
+    --primary-fg: #1e293b;
+    --primary-hover: #e2e8f0;
+    --focus: #cbd5e1;
+    --cyan: #22d3ee;
+    --violet: #a78bfa;
+    --pink: #f472b6;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --part-header: #e4e4e7;
+    --part-payload: #a1a1aa;
+    --part-signature: #71717a;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #18181b;
+  --popup-surface: #18181b;
+  --panel: #232327;
+  --surface: #27272a;
+  --fg: #fafafa;
+  --muted: #b0b0ba;
+  --border: #3f3f46;
+  --border-strong: #71717a;
+  --graphite: #cbd5e1;
+  --primary: var(--graphite);
+  --primary-fg: #1e293b;
+  --primary-hover: #e2e8f0;
+  --focus: #cbd5e1;
+  --cyan: #22d3ee;
+  --violet: #a78bfa;
+  --pink: #f472b6;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --part-header: #e4e4e7;
+  --part-payload: #a1a1aa;
+  --part-signature: #71717a;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* No top or bottom padding here: the header and footer supply their own 12px, so nothing stacks up at the edges.
+   Grows with its content up to Chrome's 600px popup limit. Past that, only the token list shrinks and scrolls. */
+.popup {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-height: 600px;
+  padding: 0 12px;
+}
+
+/* Fills the native popup frame. Chrome draws the outer shape, so no radius, margin or shadow is added here. */
+body.popup,
+html:has(body.popup) {
+  background: var(--popup-surface);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hostname {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.button {
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  /* Popup and DevTools controls: 32px high, 13px text, 6px corners. Settings has its own 36px scale. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--border-strong);
+}
+
+.button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+  font-weight: 600;
+}
+
+.button.icon {
+  width: 32px;
+  padding: 0;
+}
+
+/* Monitoring action: ghost button with no persistent background or border. Both states share one size. */
+.button.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 180px;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 10px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.button.ghost:hover {
+  border-color: transparent;
+  background: var(--surface);
+}
+
+.button.ghost.monitor-pause {
+  color: var(--color-expiring);
+}
+
+.button.ghost.monitor-resume {
+  color: var(--color-active);
+}
+
+.link {
+  color: var(--fg);
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.token-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.token-row:hover {
+  border-color: var(--border-strong);
+}
+
+/* Status chips: icon plus text. Colour reinforces the status, it never carries it alone. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--color-normal);
+}
+
+.chip-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.chip.status-normal,
+.chip.status-pending,
+.chip.status-none,
+.chip.status-info {
+  color: var(--muted);
+}
+
+.chip.status-success {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.chip.status-warning,
+.chip.status-expiring {
+  color: var(--color-expiring);
+  border-color: var(--color-expiring);
+}
+
+.chip.status-error {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.chip.status-expired,
+.chip.status-invalid {
+  color: var(--color-expired);
+  border-color: var(--color-expired);
+}
+
+.chip.status-invalid {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+/* Reserves room for "Copied" or "Copy failed" so the row does not jump. */
+.feedback {
+  display: inline-block;
+  min-width: 4.5em;
+  font-size: 11px;
+}
+
+.inspect-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.inspect-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--color-inspect);
+}
+
+.icon,
+.button-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* Visually hidden, still read by screen readers. Used for the live status region. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.footer {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+}
+
+td,
+th {
+  text-align: left;
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+textarea,
+input[type='text'],
+input[type='search'],
+input:not([type]) {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 8px;
+  width: 100%;
+  height: 32px;
+  font-size: 13px;
+}
+
+textarea {
+  height: auto;
+  padding: 6px 8px;
+  font-size: 12px;
+  min-height: 70px;
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+/* ---- brand and logo (popup, settings, DevTools) ---- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.logo {
+  display: inline-flex;
+  flex: none;
+}
+
+.logo img {
+  display: block;
+}
+
+/* Logo variant follows the resolved theme: dark square for light UI, lighter square for dark UI. */
+.logo .logo-dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .logo .logo-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .logo .logo-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .logo .logo-light {
+    display: none;
+  }
+
+  :root:not([data-theme]) .logo .logo-dark {
+    display: block;
+  }
+}
+
+.danger {
+  color: var(--color-error);
+}
+
+/* Keyboard focus is always visible, on every control and token row. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Reduced motion: no transitions or animations from the UI. The radar sweep is also off, see background/icon.ts. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Forced colors (Windows High Contrast): keep outlines and text, let the system colours apply. */
+@media (forced-colors: active) {
+  .chip,
+  .token-row,
+  .button,
+  .appearance-select {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+
+  .chip-icon,
+  .icon,
+  .inspect-icon,
+  .button-icon {
+    forced-color-adjust: auto;
+  }
+}
+
+/* ---- Popup header, site status, token cards, copy states, footer ---- */
+
+/* 12px above and below. The popup root adds no top padding, so the header is the only source of that space. */
+.header-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Logo, title and Settings button share one centre line. The logo is the 32px size, so its artwork is not scaled. */
+.header-row .brand {
+  gap: 10px;
+}
+
+.header-row .brand .logo img {
+  width: 32px;
+  height: 32px;
+}
+
+.header-row .title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* One empty state for every popup view without a token list. Only the icon tone and the actions vary by state. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-lg) 0 0;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.empty-icon-neutral {
+  color: var(--muted);
+}
+
+.empty-icon-paused {
+  color: var(--color-expiring);
+}
+
+.empty-icon-active {
+  color: var(--color-active);
+}
+
+.empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.empty-description {
+  margin: 4px 0 0;
+  max-width: 260px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.empty-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Three classes: .button.icon sets its own padding, and this rule must win to keep the 32px hit area exact. */
+.button.icon.settings-button {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Ghost: no resting background or border. Hover and keyboard focus show the control. */
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Same specificity as the base rule above, otherwise its transparent background wins and hover shows nothing. */
+.button.icon.settings-button:hover {
+  background: var(--surface);
+  border-color: transparent;
+}
+
+.settings-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings-button .button-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.site-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.site-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.site-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--muted);
+}
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.status-label.status-active {
+  color: var(--color-active);
+}
+
+.status-label.status-paused {
+  color: var(--color-expiring);
+}
+
+.status-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.status-privacy {
+  color: var(--color-privacy);
+}
+
+.status-danger {
+  color: var(--color-error);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.section-title .count {
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Only the list shrinks. Header, status, heading, hint, action and footer keep their size. */
+body.popup > #app {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+body.popup > #app > * {
+  flex-shrink: 0;
+}
+
+body.popup > #app > .stack:has(> .token-list-frame) {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
+  flex-shrink: 0;
+}
+
+/* The frame only exists to hold the scroll-edge fades, which must not scroll with the cards. It has no surface of its
+   own. The negative right margin lets the scrollbar sit in the popup padding, so the cards end exactly where the site
+   status box and the footer end. Below the cards, the stack gap of 8px is the only spacing. */
+.token-list-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -10px 0 0;
+}
+
+/* The list has no surface of its own: no border, background, radius or shadow. Cards keep theirs. The scrollbar sits
+   in a 6px gutter, with 4px between it and the cards and 2px to the popup edge. scrollbar-gutter keeps the width the same whether or not the list
+   scrolls. scroll-padding keeps a card that keyboard focus scrolls into view clear of the fade zone. */
+.token-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-right: 4px;
+  scroll-padding: 12px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.token-list > * {
+  flex-shrink: 0;
+}
+
+.scroll-frame {
+  position: relative;
+}
+
+/* Scroll-edge fades. Each one is shown only while cards are hidden on that side: the scroll handler sets the
+   fade-top and fade-bottom attributes on the frame. They fade into the popup surface, never into black, and sit
+   beside the scrollbar (right: 6px), not over it. pointer-events: none keeps them from blocking clicks. */
+.scroll-frame::before,
+.scroll-frame::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  left: 0;
+  height: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.scroll-frame::before {
+  top: 0;
+  background: linear-gradient(var(--fade-surface, var(--popup-surface)), transparent);
+}
+
+.scroll-frame::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--fade-surface, var(--popup-surface)));
+}
+
+.scroll-frame[data-fade-top]::before,
+.scroll-frame[data-fade-bottom]::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-frame::before,
+  .scroll-frame::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .scroll-frame::before,
+  .scroll-frame::after {
+    display: none;
+  }
+}
+
+/* Thin, transparent track, neutral rounded thumb. Chrome 120 has no scrollbar-width, so the WebKit pseudo-elements
+   set the 6px size. Hover raises the thumb contrast. Forced colours use the system colour instead. */
+.scroll-list::-webkit-scrollbar {
+  width: 6px;
+  height: 0;
+}
+
+.scroll-list::-webkit-scrollbar-track {
+  background: transparent;
+  border: 0;
+}
+
+.scroll-list::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border: 0;
+  border-radius: 3px;
+}
+
+.scroll-list::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.scroll-list::-webkit-scrollbar-button,
+.scroll-list::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+@media (forced-colors: active) {
+  .scroll-list::-webkit-scrollbar-thumb {
+    background: CanvasText;
+  }
+}
+
+.token-list .token-row {
+  cursor: pointer;
+  padding: 10px;
+}
+
+.token-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Storage key or cookie name. Long names wrap inside the card instead of pushing it wider. */
+.token-name {
+  max-width: 100%;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.token-meta {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Fixed 40x40 slot: no layout shift between copy states. */
+.copy-slot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.copy-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Clipboard cleanup countdown: a violet ring with the time left inside. Its arc is set from the deadline. */
+.countdown {
+  --countdown-color: var(--color-inspect);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--countdown-color);
+}
+
+/* Colour bands from countdownTone(). The number is always shown, so colour is never the only signal. */
+.countdown-warning {
+  --countdown-color: var(--color-expiring);
+}
+
+.countdown-critical {
+  --countdown-color: var(--color-expired);
+}
+
+.countdown svg {
+  position: absolute;
+  inset: 0;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke-width: 3;
+}
+
+.countdown .countdown-track {
+  stroke: var(--border);
+}
+
+.countdown .countdown-arc {
+  stroke: var(--countdown-color);
+  stroke-linecap: round;
+}
+
+/* Not animated: the arc steps with the deadline, so reduced motion needs no change here. */
+.countdown-text {
+  position: relative;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--countdown-color);
+}
+
+/* Inset ring inside the card edge: the list container cannot clip it, and the card size does not change. */
+.token-row:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: -2px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.footer-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.inspect-hint {
+  align-items: flex-start;
+}
+
+/* Title and description are 16px lines, so the 14px icon sits 1px down to share the title's centre line. */
+.inspect-hint .inspect-icon {
+  margin-top: 1px;
+}
+
+.inspect-title,
+.inspect-description {
+  margin: 0;
+  line-height: 16px;
+}
+
+.inspect-title {
+  color: var(--color-inspect);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.inspect-description {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Compact status row, 32px copy slot, white cards, 16px gap above the footer. */
+.site-status {
+  padding: 12px 10px;
+}
+
+.status-label {
+  font-size: 12px;
+}
+
+.token-list .token-row {
+  background: var(--panel);
+}
+
+.copy-slot {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  background: var(--surface);
+}
+
+/* The stack gap of 8px adds to this margin, so the divider sits 12px below the last action in every popup state. */
+.footer {
+  margin-top: var(--space-xs);
+  padding: var(--space-md) 0;
+}
+
+/* Buttons that carry an icon: centre the icon on the text line. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Popup: not-allowed state ---- */
+
+.button.primary.centered {
+  justify-content: center;
+  width: 100%;
+}
+
+.row.center {
+  justify-content: center;
+}
+
+.link.secondary {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.status-label.status-disabled {
+  color: var(--muted);
+}
+
+/* Footer: installed version as plain text, next to the GitHub icon link. */
+.footer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Status line under the token list. It always takes the same 16px, so a result appearing or disappearing never moves
+   the layout. Centred, 12px, medium weight, with no border and no paste hint. */
+.copy-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The list, the copy result and the DevTools hint. The stack gap puts the result band 8px under the list and the hint
+   8px under the band. The bottom padding plus the stack gap put the monitoring action 12px under the hint. */
+.list-footnote {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-xs);
+}
+
+.list-footnote .inspect-hint {
+  margin: var(--space-sm) 0 0;
+}
+
+.copy-status-ok,
+.copy-status-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copy-status-ok {
+  color: var(--color-copy-success);
+}
+
+.copy-status-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.copy-status-error {
+  color: var(--color-error);
+}

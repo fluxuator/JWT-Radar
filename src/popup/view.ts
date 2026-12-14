@@ -1,0 +1,118 @@
+import { Temporal } from 'temporal-polyfill'
+
+import { isTimed, PENDING_KEY, PendingCleanup, TimedCleanup } from '../lib/clipboard-cleanup'
+import { TabTokensResponse, TokenListItem } from '../lib/messages'
+import { originOf } from '../lib/origin'
+import { getPrefs } from '../lib/prefs'
+import { presentToken } from '../lib/token-presentation'
+import { describeExpiry, ExpiryView } from '../lib/token-view'
+import { applyTheme } from '../ui/theme'
+
+export type Status = 'on' | 'off' | 'paused'
+
+/** What the popup shows below the header. Decided once per load, from the background's answer. */
+export type Mode = 'unsupported' | 'permission' | 'paused' | 'waiting' | 'tokens'
+
+export interface TokenRowModel {
+  item: TokenListItem
+  fingerprint: string
+  /** The storage key name when there is one, otherwise a short fingerprint. */
+  title: string
+  /** Fingerprint and sources, or only the sources when the title is a key name. */
+  secondary: string
+  expiry: ExpiryView
+}
+
+export interface PopupView {
+  mode: Mode
+  tabId: number | undefined
+  /** Host shown in the header, without scheme. Null on pages JWT Radar cannot read. */
+  hostname: string | null
+  status: Status | null
+  origin: string | null
+  rows: TokenRowModel[]
+  pending: TimedCleanup | undefined
+  clipboardTimeoutMs: number
+  nowMs: number
+}
+
+/** Loads everything the popup shows from the active tab, the background and storage. */
+export async function loadPopupView(): Promise<PopupView> {
+  const prefs = await getPrefs()
+  const nowMs = Temporal.Now.instant().epochMilliseconds
+
+  // Apply the theme before any early return, so the empty state also follows the preference.
+  applyTheme(prefs.theme)
+
+  // Chrome types the first tab as defined, but the query can match no tab at all.
+  const [tab] = (await chrome.tabs.query({ active: true, currentWindow: true })) as (chrome.tabs.Tab | undefined)[]
+  const origin = originOf(tab?.url)
+
+  if (!tab?.id || !origin) {
+    return unsupported(nowMs, prefs.clipboardTimeoutMs)
+  }
+
+  const data: TabTokensResponse = await chrome.runtime.sendMessage({ type: 'list-tokens', tabId: tab.id })
+  const base = {
+    tabId: tab.id,
+    hostname: origin.replace(/^https?:\/\//, ''),
+    origin,
+    status: statusOf(data),
+    nowMs,
+    clipboardTimeoutMs: prefs.clipboardTimeoutMs,
+  }
+
+  if (!data.authorized) {
+    return { ...base, mode: 'permission', rows: [], pending: undefined }
+  }
+  if (data.paused) {
+    return { ...base, mode: 'paused', rows: [], pending: undefined }
+  }
+  if (data.tokens.length === 0) {
+    return { ...base, mode: 'waiting', rows: [], pending: undefined }
+  }
+
+  // The live pending copy and the token rows do not depend on each other.
+  const [pending, rows] = await Promise.all([
+    livePending(nowMs),
+    Promise.all(data.tokens.map((item) => tokenRow(item, nowMs))),
+  ])
+
+  return { ...base, mode: 'tokens', rows, pending }
+}
+
+function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
+  return {
+    mode: 'unsupported',
+    tabId: undefined,
+    hostname: null,
+    status: null,
+    origin: null,
+    rows: [],
+    pending: undefined,
+    clipboardTimeoutMs,
+    nowMs,
+  }
+}
+
+function statusOf(data: TabTokensResponse): Status {
+  if (!data.authorized) {
+    return 'off'
+  }
+
+  return data.paused ? 'paused' : 'on'
+}
+
+/** Live pending cleanup, if it still has time left. Read from session storage, so a reopened popup shows it too. */
+async function livePending(nowMs: number): Promise<TimedCleanup | undefined> {
+  const stored = await chrome.storage.session.get(PENDING_KEY)
+  const pending = stored[PENDING_KEY] as PendingCleanup | undefined
+
+  return isTimed(pending) && pending.deadlineMs > nowMs ? pending : undefined
+}
+
+async function tokenRow(item: TokenListItem, nowMs: number): Promise<TokenRowModel> {
+  const { fingerprint, title, secondary } = await presentToken(item)
+
+  return { item, fingerprint, title, secondary, expiry: describeExpiry(item.token, nowMs) }
+}

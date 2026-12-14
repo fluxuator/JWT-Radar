@@ -1,0 +1,408 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+import {
+  coveringGrant,
+  includedGrants,
+  isPausedFor,
+  isSamePattern,
+  isWithinPattern,
+  parseSitePattern,
+} from '../lib/match-pattern'
+import { normalizeRelatedHost, originPattern } from '../lib/origin'
+import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
+import { Icon } from '../ui/icon'
+import { syncScrollEdges } from '../ui/scroll-edges'
+
+import { Toggle } from './controls'
+
+const DOCS_URL = 'https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns'
+
+interface WebsitesCardProps {
+  prefs: Prefs
+  grants: string[]
+  reload: () => Promise<void>
+}
+
+export function WebsitesCard({ prefs, grants, reload }: WebsitesCardProps) {
+  // Related hosts are granted too, so they are listed under their site, not as separate sites.
+  const related = new Set(Object.values(prefs.relatedOrigins).flat().map(originPattern))
+  const sites = grants.filter((grant) => !related.has(grant))
+
+  return (
+    <section className="card">
+      <div className="card-title">
+        <Icon name="globe" className="card-icon card-icon-active" />
+        <span>Allowed websites</span>
+        <small>({sites.length})</small>
+        <HelpControl />
+      </div>
+      <SiteList sites={sites} grants={grants} prefs={prefs} reload={reload} />
+      <AddSite grants={grants} reload={reload} />
+    </section>
+  )
+}
+
+/** The list scrolls inside its frame (four rows), so a long list never stretches the page. */
+function SiteList({
+  sites,
+  grants,
+  prefs,
+  reload,
+}: {
+  sites: string[]
+  grants: string[]
+  prefs: Prefs
+  reload: () => Promise<void>
+}) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (listRef.current) {
+      syncScrollEdges(listRef.current)
+    }
+  })
+
+  return (
+    <div className="scroll-frame">
+      <div
+        ref={listRef}
+        className="scroll-list"
+        onScroll={() => {
+          if (listRef.current) {
+            syncScrollEdges(listRef.current)
+          }
+        }}
+      >
+        {sites.length === 0 ? (
+          <p className="muted-text">No websites allowed yet. Enable JWT Radar on a site, or add one below.</p>
+        ) : (
+          sites.map((site) => <SiteItem key={site} site={site} grants={grants} prefs={prefs} reload={reload} />)
+        )}
+      </div>
+    </div>
+  )
+}
+
+function SiteItem({
+  site,
+  grants,
+  prefs,
+  reload,
+}: {
+  site: string
+  grants: string[]
+  prefs: Prefs
+  reload: () => Promise<void>
+}) {
+  const [open, setOpen] = useState(false)
+  const paused = isPausedFor(prefs.pausedOrigins, site)
+  const related = prefs.relatedOrigins[site] ?? []
+
+  const setMonitoring = async (on: boolean): Promise<void> => {
+    // Resuming removes pauses inside this grant. A pause from a broader grant still applies.
+    const current = await getPrefs()
+    const kept = current.pausedOrigins.filter((entry) => !isWithinPattern(entry, site))
+
+    await setPrefs({ pausedOrigins: on ? kept : [...kept, site] })
+  }
+
+  const remove = (): void => {
+    // Overlapping grants: removing this entry keeps access that another grant still gives.
+    const others = grants.filter((grant) => grant !== site && isWithinPattern(site, grant))
+    const note = others.length > 0 ? ` Access stays through ${others[0]}.` : ''
+
+    if (window.confirm(`Remove ${site} and its related hosts?${note}`)) {
+      void chrome.permissions.remove({ origins: [site, ...related.map(originPattern)] }).then(reload)
+    }
+  }
+
+  return (
+    <div>
+      <div className="site-item">
+        <div className="site-info">
+          <div className="site-pattern">{site}</div>
+          <div className="site-state">
+            <span className={paused ? 'state-dot paused' : 'state-dot on'} />
+            <span>{paused ? 'Paused' : 'Monitoring'}</span>
+          </div>
+          <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <Icon name={open ? 'chevronDown' : 'chevronRight'} className="disclosure-icon" />
+            <span>Related hosts ({related.length})</span>
+          </button>
+        </div>
+        <Toggle label={`Monitor ${site}`} checked={!paused} onChange={(on) => void setMonitoring(on)} />
+        <button
+          type="button"
+          className="icon-button remove-site"
+          aria-label="Remove website"
+          title="Remove website"
+          onClick={remove}
+        >
+          <Icon name="trash2" className="remove-icon" />
+        </button>
+      </div>
+      {open && <RelatedPanel site={site} related={related} reload={reload} onClose={() => setOpen(false)} />}
+    </div>
+  )
+}
+
+/** Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. */
+function RelatedPanel({
+  site,
+  related,
+  reload,
+  onClose,
+}: {
+  site: string
+  related: string[]
+  reload: () => Promise<void>
+  onClose: () => void
+}) {
+  const [value, setValue] = useState('')
+
+  const add = (): void => {
+    const origin = normalizeRelatedHost(value)
+
+    if (!origin) {
+      return
+    }
+    // Exact origin only: no wildcards, no subdomains. The permission is requested from this click.
+    void chrome.permissions.request({ origins: [originPattern(origin)] }).then(async (ok) => {
+      if (ok) {
+        const current = await getPrefs()
+        const list = current.relatedOrigins[site] ?? []
+
+        await setPrefs({ relatedOrigins: { ...current.relatedOrigins, [site]: [...new Set([...list, origin])] } })
+      }
+    })
+  }
+
+  return (
+    <div className="related-panel">
+      {related.length > 0 && (
+        <ul>
+          {related.map((origin) => (
+            <li key={origin}>
+              <span>{origin}</span>
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  void chrome.permissions.remove({ origins: [originPattern(origin)] }).then(reload)
+                }}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="add-row">
+        <input
+          type="text"
+          placeholder="api.example.com"
+          aria-label={`Related host for ${site}`}
+          value={value}
+          onChange={(event) => setValue(event.currentTarget.value)}
+        />
+        <button type="button" className="button" onClick={add}>
+          Add host
+        </button>
+        <button type="button" className="button" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Question icon next to the heading. Opens a compact popover with the supported syntax. */
+function HelpControl() {
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+      }
+    }
+    const onPointer = (event: MouseEvent): void => {
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('click', onPointer)
+
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('click', onPointer)
+    }
+  }, [open])
+
+  return (
+    <div className="help" ref={containerRef}>
+      <button
+        type="button"
+        className="help-trigger"
+        aria-label="About website patterns"
+        aria-expanded={open}
+        aria-controls="pattern-help"
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="help" className="help-icon" />
+      </button>
+      <div className="help-popover" id="pattern-help" role="dialog" aria-label="Website patterns" hidden={!open}>
+        <ul className="help-examples">
+          <Example pattern="https://example.com/*" meaning="HTTPS only" />
+          <Example pattern="*://example.com/*" meaning="HTTP and HTTPS" />
+          <Example pattern="https://*.example.com/*" meaning="The domain and its subdomains" />
+          <Example pattern="http://localhost:3000/*" meaning="One local port, such as a dev server" />
+        </ul>
+        <p>
+          Partial hostname wildcards such as *example.com and regular expressions are not supported. A wildcard must be
+          the whole first label.
+        </p>
+        <p>
+          Paths are not part of a permission: it covers every path of the host. Ports are: localhost:3000 and
+          localhost:8080 need separate grants, and a port needs http:// or https://.
+        </p>
+        <p>Ordinary URLs are converted to a pattern, and the result is shown before access is requested.</p>
+        <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
+          Chrome match pattern reference
+        </a>
+      </div>
+    </div>
+  )
+}
+
+function Example({ pattern, meaning }: { pattern: string; meaning: string }) {
+  return (
+    <li>
+      <code>{pattern}</code>
+      <span> - {meaning}</span>
+    </li>
+  )
+}
+
+/** Pure validation of the add form. Returns the message, whether the pattern can be requested, and the preview. */
+export function evaluatePattern(value: string, grants: string[]): { message: string; valid: boolean; preview: string } {
+  if (value.trim() === '') {
+    return { message: '', valid: false, preview: '' }
+  }
+
+  const result = parseSitePattern(value)
+
+  if (!result.ok) {
+    return { message: result.error, valid: false, preview: '' }
+  }
+  if (isSamePattern(result.pattern, grants)) {
+    return { message: `${result.pattern} is already allowed.`, valid: false, preview: '' }
+  }
+
+  const cover = coveringGrant(result.pattern, grants)
+
+  if (cover) {
+    return { message: `Already allowed through ${cover}.`, valid: false, preview: '' }
+  }
+
+  const inside = includedGrants(result.pattern, grants)
+  const preview = [
+    `Will request: ${result.pattern}`,
+    ...result.notes,
+    ...(inside.length > 0 ? [`Already includes: ${inside.join(', ')}`] : []),
+  ].join(' ')
+
+  return { message: '', valid: true, preview }
+}
+
+function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<void> }) {
+  const [value, setValue] = useState('')
+  const [touched, setTouched] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [status, setStatus] = useState('')
+
+  const checked = useMemo(() => evaluatePattern(value, grants), [value, grants])
+
+  const submit = async (): Promise<void> => {
+    const result = parseSitePattern(value)
+
+    if (!result.ok || busy) {
+      return
+    }
+    setBusy(true)
+    setStatus('')
+
+    let granted = false
+    let failure = ''
+
+    try {
+      // Called synchronously from the click or Enter key, so Chrome treats it as user-initiated.
+      granted = await chrome.permissions.request({ origins: [result.pattern] })
+    } catch (error) {
+      failure = `Chrome did not accept the request: ${error instanceof Error ? error.message : 'unknown error'}.`
+    }
+    setBusy(false)
+
+    if (granted) {
+      setValue('')
+      setTouched(false)
+      setStatus('')
+      await reload()
+    } else {
+      setStatus(failure || 'Chrome did not grant access. Nothing was added.')
+    }
+  }
+
+  return (
+    <div className="add-block">
+      <div className="add-row">
+        <input
+          type="text"
+          placeholder="*://*.example.com/*"
+          aria-label="Website or match pattern"
+          aria-describedby="add-scope add-error"
+          autoComplete="off"
+          spellCheck={false}
+          value={value}
+          onChange={(event) => {
+            setValue(event.currentTarget.value)
+            setTouched(true)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && checked.valid && !busy) {
+              event.preventDefault()
+              void submit()
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="button primary"
+          disabled={!checked.valid || busy}
+          onClick={() => void submit()}
+        >
+          + Add
+        </button>
+      </div>
+      {/* Errors show only after the user has typed. */}
+      <p className="field-error" id="add-error" role="alert">
+        {touched ? checked.message : ''}
+      </p>
+      <p className="muted-text scope" id="add-scope" aria-live="polite">
+        {checked.valid ? checked.preview : ''}
+      </p>
+      <p className="muted-text scope" aria-live="polite">
+        {status}
+      </p>
+      <p className="hint">Supports Chrome match patterns.</p>
+      <p className="hint">Only explicitly allowed websites are monitored.</p>
+    </div>
+  )
+}

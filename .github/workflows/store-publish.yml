@@ -1,0 +1,61 @@
+name: Store publish
+
+# Manual only. Uploads a GitHub release ZIP to the Chrome Web Store and, if publish is true, submits it for review.
+# Runs in the chrome-web-store environment, so a required reviewer must approve each run.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released version to upload, for example 1.2.0"
+        required: true
+        type: string
+      publish:
+        description: "Submit for review after the upload (false = upload only)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  store:
+    name: Upload to Chrome Web Store
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    env:
+      VERSION: ${{ inputs.version }}
+      PUBLISH: ${{ inputs.publish }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download the release ZIP
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version must look like 1.2.3, got: $VERSION" >&2
+            exit 1
+          fi
+          gh release download "$VERSION" --pattern "jwt-radar-$VERSION.zip" --dir release-zip
+          echo "ZIP_PATH=release-zip/jwt-radar-$VERSION.zip" >> "$GITHUB_ENV"
+
+      - name: Check the ZIP matches the version
+        run: |
+          zip_version="$(unzip -p "$ZIP_PATH" manifest.json | jq -r .version)"
+          if [ "$zip_version" != "$VERSION" ]; then
+            echo "ZIP manifest says $zip_version, expected $VERSION" >&2
+            exit 1
+          fi
+
+      - name: Upload (and submit if publish is true)
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+        run: node scripts/store-publish.ts "$ZIP_PATH" "$PUBLISH"

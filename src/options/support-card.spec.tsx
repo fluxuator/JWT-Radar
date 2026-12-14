@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+import { LINKS } from '../lib/links'
+
+import { SupportCard } from './support-card'
+
+const REPORT_LINE = 'JWT Radar diagnostics'
+
+vi.mock('./collect-diagnostics', () => ({
+  collectDiagnostics: () =>
+    Promise.resolve({
+      extensionVersion: '1.0.3',
+      manifestVersion: 3,
+      browser: 'Chrome 131.0.6778.86',
+      operatingSystem: 'macOS',
+      architecture: null,
+      serviceWorker: { uptimeMs: 60_000 },
+      apis: {},
+      clipboardRead: false,
+      clipboardWrite: false,
+      sites: { allowed: 1, active: 1, paused: 0 },
+      prefs: null,
+      errors: [],
+    }),
+}))
+
+function stubClipboard(writeText: () => Promise<void>): void {
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+}
+
+const SUPPORT_EMAIL = LINKS.supportEmail
+
+afterEach(() => {
+  LINKS.supportEmail = SUPPORT_EMAIL
+})
+
+describe('SupportCard', () => {
+  it('shows the explanation, the privacy notice and no report until asked', () => {
+    render(<SupportCard />)
+
+    expect(screen.getByText('Support & diagnostics')).toBeTruthy()
+    expect(screen.getByText(/Nothing is sent automatically/)).toBeTruthy()
+    expect(screen.queryByText(/This is exactly what will be copied/)).toBeNull()
+  })
+
+  it('shows the full report first, and copies nothing until Copy report is clicked', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+
+    stubClipboard(writeText)
+    render(<SupportCard />)
+    await userEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
+
+    expect(await screen.findByText(/This is exactly what will be copied/)).toBeTruthy()
+    expect(screen.getByDisplayValue(new RegExp(REPORT_LINE))).toBeTruthy()
+    expect(writeText).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Copy report' }))
+
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect((writeText.mock.calls[0] as unknown as string[])[0]).toContain(REPORT_LINE)
+    expect(screen.getByText(/Report copied\. Paste it/)).toBeTruthy()
+  })
+
+  it('says so, and keeps the preview, when the clipboard refuses the write', async () => {
+    stubClipboard(() => Promise.reject(new Error('denied')))
+    render(<SupportCard />)
+    await userEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Copy report' }))
+
+    expect(screen.getByText(/Could not copy the report\. Select/)).toBeTruthy()
+    expect(screen.getByDisplayValue(new RegExp(REPORT_LINE))).toBeTruthy()
+  })
+
+  it('closes the preview on Cancel without copying', async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+
+    stubClipboard(writeText)
+    render(<SupportCard />)
+    await userEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByDisplayValue(new RegExp(REPORT_LINE))).toBeNull()
+    expect(writeText).not.toHaveBeenCalled()
+  })
+
+  it('opens the email app with a fixed subject and no report attached', () => {
+    render(<SupportCard />)
+
+    const href = screen.getByRole('link', { name: 'Contact support' }).getAttribute('href') ?? ''
+
+    expect(href).toBe(`mailto:${LINKS.supportEmail}?subject=JWT%20Radar%20-%20Support%20request`)
+    expect(href).not.toContain('body=')
+  })
+
+  it('falls back to the contact page while no support address is set', () => {
+    LINKS.supportEmail = null
+    render(<SupportCard />)
+
+    expect(screen.getByRole('link', { name: 'Contact support' }).getAttribute('href')).toBe(LINKS.contactPage)
+  })
+})

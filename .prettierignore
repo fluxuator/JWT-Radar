@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+.claude/
+dist/
+release/
+dev-assets/
+docs/superpowers/
+CHANGELOG.md

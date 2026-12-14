@@ -1,0 +1,36 @@
+name: Semgrep
+
+# Semgrep Community Edition (LGPL-2.1) runs on the CI runner. The source never leaves it: metrics are off, no login
+# and no Semgrep cloud service is used. The runner only downloads the public rule sets.
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    env:
+      SEMGREP_VERSION: 1.188.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Pinned to a release that is more than seven days old, like every other dependency of this project.
+      - name: Install Semgrep CE
+        run: pipx install "semgrep==${SEMGREP_VERSION}"
+
+      - name: Scan
+        run: >-
+          semgrep scan
+          --config p/typescript --config p/javascript --config p/security-audit
+          --metrics=off --disable-version-check --error
+          --exclude '*.spec.ts' --exclude '*.spec.tsx'
+          src scripts

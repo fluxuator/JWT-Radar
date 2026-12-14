@@ -1,0 +1,62 @@
+# dependencies
+node_modules
+
+# production
+dist
+
+# development
+*.local
+
+# misc
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.tsbuildinfo
+logs
+*.log
+*.log*
+
+# test
+coverage
+
+# infrastructure
+.terraform
+
+# monorepo verrides
+**/.npmrc
+
+# Local AI configuration
+.claude/settings.local.json
+CLAUDE.local.md
+.ai-local/
+
+# AI & Agents
+.claude/*.local.*
+.claude/worktrees
+.superpowers
+docs/superpowers
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# e2e
+app/e2e/.auth
+app/e2e/test-results
+app/e2e/playwright-report
+
+# design source assets and store materials (not shipped)
+/dev-assets/
+
+# Packaged extension zips from release and package scripts
+release/
+
+# Local build counter for pnpm build:dev
+.dev-build-number
