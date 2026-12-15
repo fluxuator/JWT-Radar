@@ -414,7 +414,7 @@ DevTools panel (`src/panel`, two-pane inspector):
 ```
 [ Filter tokens ............ ] [refresh]    | Token 1 of 2 (latest first)     [Copy JWT]
 Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signature not verified]
- > Token 1 · HS256                          | Decoded | Raw JWT | Claims
+ > Token 1 · HS256                          | Decoded | Claims
    Local storage                            | v Header      2 properties            [copy]
    [Expires in 2 h]                         | v Payload     4 claims                [copy]
 [ Manual decoder ] (collapsed)              | > Signature   HS256 · Not verified    [copy]
@@ -422,7 +422,11 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
                                             | Local processing only.        v1.0.0
 ```
 
-- Decoded is the default tab. Raw JWT is masked until the user reveals it.
+- Two tabs: Decoded (default) and Claims. Decoded has Header, Payload, Signature, Timestamps, History, Token comparison
+  and, at the bottom, a Raw JWT section. By default Header, Payload and Timestamps are expanded; Signature, History,
+  Token comparison and Raw JWT are collapsed. Raw JWT renders the token only while it is expanded, shows it unmasked
+  with the Header, Payload and Signature colours, and collapses again whenever the selected token changes. The global
+  Copy JWT button stays in the header.
 - Tabs: the violet underline marks the selected tab. Keyboard focus shows a 1px inset ring in the focus colour; the
   mouse does not draw one.
 - Claims: the Claim column is compact, Description is 340px on wide panels and wraps on narrow ones, and Value takes

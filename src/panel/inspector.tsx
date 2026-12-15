@@ -16,18 +16,16 @@ import { describeClaim, STANDARD_CLAIMS } from './claims'
 import { CopyButton } from './copy-button'
 import { useCleanupCountdown } from './use-cleanup-countdown'
 
-const MASK = '•'.repeat(24)
 const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
 const TIME_CLAIMS = ['iat', 'nbf', 'exp'] as const
 const TIME_LABELS = { iat: 'Issued at', nbf: 'Not before', exp: 'Expires at' } as const
 
 export const nowMs = (): number => Temporal.Now.instant().epochMilliseconds
 
-type Tab = 'decoded' | 'raw' | 'claims'
+type Tab = 'decoded' | 'claims'
 
 const TABS: readonly { id: Tab; label: string }[] = [
   { id: 'decoded', label: 'Decoded' },
-  { id: 'raw', label: 'Raw JWT' },
   { id: 'claims', label: 'Claims' },
 ]
 
@@ -46,7 +44,7 @@ export function TokenInspector({
   presentations?: Map<string, TokenPresentation>
 }) {
   const [tab, setTab] = useState<Tab>('decoded')
-  const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, raw: null, claims: null })
+  const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, claims: null })
   const countdown = useCleanupCountdown(item.token)
   const parsed = parseJwt(item.token)
 
@@ -117,7 +115,6 @@ export function TokenInspector({
         {tab === 'decoded' && (
           <DecodedView parsed={parsed} item={item} zone={zone} tokens={tokens} presentations={presentations} />
         )}
-        {tab === 'raw' && <RawView token={item.token} />}
         {tab === 'claims' && <ClaimsTable payload={parsed.payload} zone={zone} />}
       </div>
     </>
@@ -131,6 +128,7 @@ function InspectorSection({
   meta,
   copy,
   defaultOpen = true,
+  lazy = false,
   children,
 }: {
   title: string
@@ -138,6 +136,8 @@ function InspectorSection({
   meta?: ReactNode
   copy?: ReactNode
   defaultOpen?: boolean
+  /** Renders the body only while the section is open, so collapsed content is not in the DOM at all. */
+  lazy?: boolean
   children: ReactNode
 }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -150,7 +150,7 @@ function InspectorSection({
           type="button"
           className="section-toggle"
           aria-expanded={open}
-          aria-controls={bodyId}
+          aria-controls={lazy && !open ? undefined : bodyId}
           onClick={() => setOpen(!open)}
         >
           <Icon name={open ? 'chevronDown' : 'chevronRight'} className="section-chevron" />
@@ -159,9 +159,11 @@ function InspectorSection({
         </button>
         {copy}
       </div>
-      <div id={bodyId} className="section-body" hidden={!open}>
-        {children}
-      </div>
+      {(!lazy || open) && (
+        <div id={bodyId} className="section-body" hidden={!open}>
+          {children}
+        </div>
+      )}
     </section>
   )
 }
@@ -212,7 +214,7 @@ function DecodedView({
       <InspectorSection title="Timestamps">
         <TimestampTable payload={parsed.payload} zone={zone} />
       </InspectorSection>
-      <InspectorSection title="History">
+      <InspectorSection title="History" defaultOpen={false}>
         <table className="timestamp-table history-table">
           <thead>
             <tr>
@@ -231,32 +233,16 @@ function DecodedView({
         </table>
       </InspectorSection>
       <TokenComparison parsed={parsed} current={item} tokens={tokens} presentations={presentations} />
-    </div>
-  )
-}
-
-/** The token is hidden until the user reveals it. The segments keep their semantic colours and text is never HTML. */
-function RawView({ token }: { token: string }) {
-  const [revealed, setRevealed] = useState(false)
-  const segments = token.split('.')
-
-  return (
-    <div className="stack-lg">
-      <div>
-        <button type="button" className="button" aria-pressed={revealed} onClick={() => setRevealed(!revealed)}>
-          {revealed ? 'Hide token' : 'Reveal token'}
-        </button>
-      </div>
-      <p className="raw-text" aria-label={revealed ? 'Raw token' : 'Raw token hidden'}>
-        {revealed
-          ? segments.map((segment, position) => (
-              <Fragment key={segment}>
-                {position > 0 && '.'}
-                <span className={SEGMENT_CLASSES[position]}>{segment}</span>
-              </Fragment>
-            ))
-          : MASK}
-      </p>
+      <InspectorSection key={item.token} title="Raw JWT" defaultOpen={false} lazy>
+        <p className="raw-text">
+          {item.token.split('.').map((segment, position) => (
+            <Fragment key={segment}>
+              {position > 0 && '.'}
+              <span className={SEGMENT_CLASSES[position]}>{segment}</span>
+            </Fragment>
+          ))}
+        </p>
+      </InspectorSection>
     </div>
   )
 }
@@ -422,7 +408,11 @@ function TokenComparison({
     presentations?.get(token.token)?.title ?? `Token ${tokens.indexOf(token) + 1}`
 
   return (
-    <InspectorSection title="Token comparison" meta={other ? <ChangeCounts changes={changes} /> : undefined}>
+    <InspectorSection
+      title="Token comparison"
+      meta={other ? <ChangeCounts changes={changes} /> : undefined}
+      defaultOpen={false}
+    >
       {candidates.length === 0 ? (
         <p className="muted">No other token to compare with.</p>
       ) : (
