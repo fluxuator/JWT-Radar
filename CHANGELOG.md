@@ -1,3 +1,9 @@
+## [1.3.2](https://github.com/fluxuator/JWT-Radar/compare/1.3.1...1.3.2) (2026-12-15)
+
+### Bug Fixes
+
+* clear the related host field after a host is added ([#28](https://github.com/fluxuator/JWT-Radar/issues/28)) ([e33f8a6](https://github.com/fluxuator/JWT-Radar/commit/e33f8a6ae56d1d97c04ef990f1a8d65ff959c363))
+
 ## [1.3.1](https://github.com/fluxuator/JWT-Radar/compare/1.3.0...1.3.1) (2026-12-15)
 
 ### Bug Fixes
