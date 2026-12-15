@@ -28,12 +28,14 @@ Paused sites are not read until you resume them.
 
 ## What is stored, and where
 
-| Data                                                                                       | Where                                     | Lifetime                                                                                |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| Detected JWTs, per browser tab, with the source and the name of the storage key or cookie  | `chrome.storage.session` (browser memory) | Until the tab is closed, the site is revoked or you clear tokens, or the browser closes |
-| Allowed sites, related API hosts, pauses and preferences                                   | `chrome.storage.local`                    | Until you change or remove them, or uninstall the extension                             |
-| Your OS dark-mode setting, mirrored for the toolbar icon                                   | `chrome.storage.local`                    | Updated when a JWT Radar page opens or the setting changes                              |
-| Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                 |
+| Data                                                                                                                                    | Where                                     | Lifetime                                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| Detected JWTs, per browser tab, with the source and the name of the storage key or cookie                                               | `chrome.storage.session` (browser memory) | Until the tab is closed, the site is revoked or you clear tokens, or the browser closes |
+| Allowed sites, related API hosts, pauses and preferences                                                                                | `chrome.storage.local`                    | Until you change or remove them, or uninstall the extension                             |
+| Your OS dark-mode setting, mirrored for the toolbar icon                                                                                | `chrome.storage.local`                    | Updated when a JWT Radar page opens or the setting changes                              |
+| Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on                                              | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                 |
+| A short note for the one-time restart after the first allowed site: where the Settings page was open, or a flag to open the popup again | `chrome.storage.local`                    | Removed when the extension starts again                                                 |
+| The time the popup last asked for a site permission, so the restart knows to open the popup again                                       | `chrome.storage.session`                  | Removed when read, after two minutes at most, or when the browser closes                |
 
 Raw JWTs are never written to disk or to `chrome.storage.local`. They are not written to the console either.
 Browsers can keep session storage in memory and may discard it earlier than you expect.
