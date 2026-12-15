@@ -267,6 +267,23 @@
   cursor: not-allowed;
 }
 
+/* "Website added" after a successful add. Empty, it takes no room. */
+.add-notice {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.add-notice:empty {
+  margin: 0;
+}
+
+/* The two helper lines under the field sit close together. */
+.add-block .hint + .hint {
+  margin-top: 2px;
+}
+
 .field-error {
   margin: 6px 0 0;
   font-size: 12px;

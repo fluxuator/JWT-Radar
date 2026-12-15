@@ -167,12 +167,31 @@ next step without opening the popup:
   does not bring the popup back. Allowing a site in Settings reopens Settings instead.
 - The hint reloads nothing and sends no notification. It needs no extra permission.
 - The same message is written out where the user looks next: the popup's Waiting text ("One more step left: reload
-  this page so JWT Radar can read its requests.") and a hint under the Add field in Settings ("After adding a
-  website, reload its open tabs so JWT Radar can read their requests."). No system notification is used: it would
-  need the `notifications` permission.
+  this page so JWT Radar can read its requests.") and a confirmation under the Add field in Settings, shown only after
+  a website was added ("Website added. Reload its open tabs to start monitoring."). No system notification is used:
+  it would need the `notifications` permission.
 
 `chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
 popup the restart closed. Everywhere else the per-tab `setPopup` covers the need.
+
+## Adding a website (Settings)
+
+A host permission covers a whole host, never one path. The Add field therefore removes a path where the user can see
+it:
+
+- A pasted address with a path is replaced at once by the host pattern (`https://example.com/app` becomes
+  `https://example.com/*`).
+- A typed one is replaced when the field loses focus. The field is never rewritten while the user types.
+- A line under the field says "Removed the path: a permission covers the whole website." It goes away on the next
+  keystroke. An address without a path, or with only `/` or `/*`, is left as typed.
+- Under the field there are only two helper lines, in the muted text style and close together: "Supports Chrome match
+  patterns." and "Only explicitly allowed websites are monitored."
+- After a website is added, a confirmation with a check mark in the success colour appears under the field: "Website
+  added. Reload its open tabs to start monitoring." It is the same status component as "Report copied", it reserves
+  no room while empty, and it goes away when the user starts typing again. After the one-time restart that follows
+  the first site added here, Settings opens with `#site-added` so the confirmation is shown again, and the hash is
+  removed.
+- Path-limited detection is not offered. It would be a filter, not a permission, so it needs its own decision.
 
 ## Popup and DevTools UI
 

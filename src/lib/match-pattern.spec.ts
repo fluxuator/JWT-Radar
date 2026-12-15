@@ -6,6 +6,7 @@ import {
   isWithinPattern,
   parseSitePattern,
   within,
+  withoutPath,
 } from './match-pattern'
 
 function pattern(input: string): string {
@@ -271,4 +272,22 @@ describe('isPausedFor', () => {
   it('is false when nothing is paused', () => {
     expect(isPausedFor([], 'https://example.com')).toBe(false)
   })
+})
+
+describe(withoutPath, () => {
+  it.each([
+    ['https://hub.example.com/br', 'https://hub.example.com/*'],
+    ['https://hub.example.com/app/login?next=1', 'https://hub.example.com/*'],
+    ['example.com/app', 'https://example.com/*'],
+    ['http://localhost:3000/login', 'http://localhost:3000/*'],
+  ])('cuts the path of %s', (input, expected) => {
+    expect(withoutPath(input)).toBe(expected)
+  })
+
+  it.each(['https://example.com', 'https://example.com/', 'https://example.com/*', 'example.com', '', 'https://'])(
+    'leaves %j as it is, because there is no path to cut',
+    (input) => {
+      expect(withoutPath(input)).toBeNull()
+    }
+  )
 })

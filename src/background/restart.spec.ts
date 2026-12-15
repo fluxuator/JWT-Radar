@@ -4,7 +4,9 @@ import { markPopupGrant } from '../lib/popup-grant'
 
 import { continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
 
-const SETTINGS_URL = 'chrome-extension://ext-id/options/options.html'
+const SETTINGS_PAGE = 'chrome-extension://ext-id/options/options.html'
+// Settings opens again with the hash that makes it show "Website added", which the restart would have closed.
+const SETTINGS_URL = `${SETTINGS_PAGE}#site-added`
 
 let local: Record<string, unknown>
 let contexts: Partial<chrome.runtime.ExtensionContext>[]
@@ -53,7 +55,7 @@ afterEach(() => {
 
 describe(restartForRequestReader, () => {
   it('remembers where Settings was open, then reloads the extension', async () => {
-    contexts = [{ tabId: 12, windowId: 3, documentUrl: SETTINGS_URL }]
+    contexts = [{ tabId: 12, windowId: 3, documentUrl: SETTINGS_PAGE }]
 
     await restartForRequestReader()
 

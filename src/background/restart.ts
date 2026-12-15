@@ -14,6 +14,7 @@
  */
 
 import { takePopupGrant } from '../lib/popup-grant'
+import { SITE_ADDED_HASH } from '../lib/site-added'
 
 export const RESTART_KEY = 'requestReaderRestart'
 
@@ -59,7 +60,7 @@ export async function resumeAfterRestart(): Promise<RestartOutcome | null> {
   }
   await chrome.storage.local.remove(RESTART_KEY)
   if (note.settings) {
-    const url = chrome.runtime.getURL(SETTINGS_PATH)
+    const url = chrome.runtime.getURL(SETTINGS_PATH) + SITE_ADDED_HASH
 
     // The window is gone when Settings was its only tab: open Settings in a new tab instead.
     await chrome.tabs
