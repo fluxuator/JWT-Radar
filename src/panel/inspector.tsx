@@ -393,7 +393,7 @@ function CompareView({
   const changes = useMemo(() => (other ? diffClaims(parsed.payload, other.payload) : []), [other, parsed.payload])
 
   return (
-    <div className="stack">
+    <div className="compare-layout">
       <div className="compare-field">
         <select
           className="compare-select"
@@ -412,23 +412,26 @@ function CompareView({
         </select>
         <Icon name="chevronDown" className="compare-chevron" />
       </div>
-      {other &&
-        (changes.length === 0 ? (
-          <p className="muted">Same claims.</p>
-        ) : (
-          <table>
-            <tbody>
-              {changes.map((change) => (
-                <tr key={change.key}>
-                  <td>{change.key}</td>
-                  <td>{change.kind}</td>
-                  <td>{change.kind === 'added' ? '' : JSON.stringify(change.before)}</td>
-                  <td>{change.kind === 'removed' ? '' : JSON.stringify(change.after)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ))}
+      <div className="compare-result">
+        {!other && <p className="muted">Choose a token to see the claims that differ.</p>}
+        {other &&
+          (changes.length === 0 ? (
+            <p className="muted">Same claims.</p>
+          ) : (
+            <table>
+              <tbody>
+                {changes.map((change) => (
+                  <tr key={change.key}>
+                    <td>{change.key}</td>
+                    <td>{change.kind}</td>
+                    <td>{change.kind === 'added' ? '' : JSON.stringify(change.before)}</td>
+                    <td>{change.kind === 'removed' ? '' : JSON.stringify(change.after)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+      </div>
     </div>
   )
 }

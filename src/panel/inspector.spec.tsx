@@ -157,3 +157,42 @@ describe('TokenInspector', () => {
     expect(screen.getByRole('button', { name: /Payload/ }).getAttribute('aria-expanded')).toBe('true')
   })
 })
+
+describe(TokenInspector, () => {
+  // Synthetic token with the same claims except sub and role, and one with the same claims and another signature.
+  const OTHER_TOKEN = [HEADER, base64Url({ ...PAYLOAD, sub: 'other-user', role: 'viewer' }), 'c2ln'].join('.')
+  const SAME_CLAIMS_TOKEN = [HEADER, base64Url(PAYLOAD), 'c2lh'].join('.')
+  const other = { ...ITEM, token: OTHER_TOKEN }
+  const same = { ...ITEM, token: SAME_CLAIMS_TOKEN }
+  const flush = (): Promise<void> =>
+    new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+  it('shows the claims that differ to the right of a compact picker', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    await act(flush)
+
+    expect(screen.getByText('Choose a token to see the claims that differ.')).toBeTruthy()
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), OTHER_TOKEN)
+
+    expect(screen.queryByText('Choose a token to see the claims that differ.')).toBeNull()
+
+    // The claims table comes first in the panel, the difference table is the last one.
+    const tables = screen.getAllByRole('table')
+    const diff = within(tables[tables.length - 1])
+
+    expect(diff.getByText('sub')).toBeTruthy()
+    expect(diff.getByText('role')).toBeTruthy()
+  })
+
+  it('says the claims are the same when only the signature differs', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, same]} />)
+    await act(flush)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), SAME_CLAIMS_TOKEN)
+
+    expect(screen.getByText('Same claims.')).toBeTruthy()
+  })
+})

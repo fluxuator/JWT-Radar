@@ -291,6 +291,10 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   ("not set"), then custom claims with their values.
 - Header and payload are open by default, the signature is collapsed.
 - Expired tokens show "expired" in red. The payload is shown as a JSON tree.
+- History holds "Compare with...", two columns: a compact picker on the left (200px, the same look as the filter
+  input, full width below 560px) and the result on the right. With nothing chosen the result says "Choose a token to
+  see the claims that differ." (12px muted text). With a token chosen, the result is a table of the claims that
+  differ (claim, change, before, after), or "Same claims." when none differ. Narrow panels stack the two columns.
 
 ## UI consistency rules
 

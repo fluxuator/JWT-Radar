@@ -507,9 +507,39 @@ body {
   margin-top: 8px;
 }
 
-/* Compare field: same look as the filter input (6px radius, surface background), full width, custom arrow. */
+/* Compare: a compact picker on the left, the claim differences on the right. Narrow panels stack them. */
+.compare-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.compare-result {
+  min-width: 0;
+}
+
+.compare-result table {
+  width: 100%;
+}
+
+@media (max-width: 560px) {
+  .compare-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Compare field: same look as the filter input (6px radius, surface background), custom arrow. */
 .compare-field {
   position: relative;
+  width: 200px;
+}
+
+@media (max-width: 560px) {
+  .compare-field {
+    width: 100%;
+  }
 }
 
 .compare-select {
