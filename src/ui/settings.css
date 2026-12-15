@@ -120,6 +120,11 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
+}
+
+/* One website with its expanded content. The divider sits under the whole entry, never between the Related hosts
+   heading and its panel. */
+.site-entry {
   border-bottom: 1px solid var(--border);
 }
 
@@ -296,8 +301,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Nested under the website: 16px in, with a thin line at its left that ties it to the parent. */
 .related-panel {
-  padding: 4px 0 10px;
+  margin: 0 0 14px 16px;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--border-strong);
   font-size: 12px;
 }
 

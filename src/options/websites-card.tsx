@@ -143,7 +143,7 @@ function SiteItem({
   }
 
   return (
-    <div>
+    <div className="site-entry">
       <div className="site-item">
         <div className="site-info">
           <div className="site-pattern">{site}</div>
@@ -167,29 +167,32 @@ function SiteItem({
           <Icon name="trash2" className="remove-icon" />
         </button>
       </div>
-      {open && <RelatedPanel site={site} related={related} reload={reload} onClose={() => setOpen(false)} />}
+      {open && <RelatedPanel site={site} related={related} reload={reload} />}
     </div>
   )
 }
 
-/** Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. */
+/**
+ * Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. The panel is
+ * nested under its website (indented, with a thin line at its left) and is opened and closed by the chevron above it.
+ */
 export function RelatedPanel({
   site,
   related,
   reload,
-  onClose,
 }: {
   site: string
   related: string[]
   reload: () => Promise<void>
-  onClose: () => void
 }) {
   const [value, setValue] = useState('')
+  const origin = normalizeRelatedHost(value)
+  // The site itself and the hosts already listed cannot be added again.
+  const duplicate = origin !== null && (related.includes(origin) || originPattern(origin) === site)
+  const canAdd = origin !== null && !duplicate
 
   const add = (): void => {
-    const origin = normalizeRelatedHost(value)
-
-    if (!origin) {
+    if (origin === null || duplicate) {
       return
     }
     // Exact origin only: no wildcards, no subdomains. The permission is requested from this click.
@@ -209,14 +212,14 @@ export function RelatedPanel({
     <div className="related-panel">
       {related.length > 0 && (
         <ul>
-          {related.map((origin) => (
-            <li key={origin}>
-              <span>{origin}</span>
+          {related.map((host) => (
+            <li key={host}>
+              <span>{host}</span>
               <button
                 type="button"
                 className="button"
                 onClick={() => {
-                  void chrome.permissions.remove({ origins: [originPattern(origin)] }).then(reload)
+                  void chrome.permissions.remove({ origins: [originPattern(host)] }).then(reload)
                 }}
               >
                 Remove
@@ -230,16 +233,22 @@ export function RelatedPanel({
           type="text"
           placeholder="api.example.com"
           aria-label={`Related host for ${site}`}
+          autoComplete="off"
+          spellCheck={false}
           value={value}
           onChange={(event) => setValue(event.currentTarget.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && canAdd) {
+              event.preventDefault()
+              add()
+            }
+          }}
         />
-        <button type="button" className="button" onClick={add}>
-          Add host
-        </button>
-        <button type="button" className="button" onClick={onClose}>
-          Close
+        <button type="button" className="button primary" disabled={!canAdd} onClick={add}>
+          + Add host
         </button>
       </div>
+      {duplicate && <p className="muted-text scope">Already added.</p>}
     </div>
   )
 }

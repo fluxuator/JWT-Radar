@@ -314,6 +314,12 @@ Rules:
   tab on the Auto-clear clipboard switch (`#security`: the page scrolls to it, focuses it and drops the hash). It is a
   link, not a button: no card, no tinted background. It is shown once (`clipboardHintSeen` in local storage records
   that) and never while auto-clear is on. It does not switch auto-clear on.
+- Related hosts (Settings, Allowed websites): the panel is nested under its website, 16px in, with a thin line at its
+  left and 12px of padding. It has no Close button (the chevron opens and closes it) and no divider between the
+  "Related hosts" heading and its content. The divider sits under the whole website entry, expanded content included.
+  The field and "+ Add host" share the main "+ Add" row styling (36px, primary button, 45% opacity when disabled). The
+  button is disabled for an empty or invalid host and for a host that is already listed or is the website itself
+  ("Already added." shows in the last two cases). Enter adds a valid host. Existing hosts sit in the same nested column.
 - Security card (Settings): a short paragraph at the top explains the clipboard timeout: after the delay JWT Radar
   replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
   default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.

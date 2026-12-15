@@ -131,8 +131,8 @@ describe(AddSite, () => {
 })
 
 describe(RelatedPanel, () => {
-  function setupPanel() {
-    render(<RelatedPanel site={SITE} related={[]} reload={() => Promise.resolve()} onClose={vi.fn()} />)
+  function setupPanel(related: string[] = []) {
+    render(<RelatedPanel site={SITE} related={related} reload={() => Promise.resolve()} />)
 
     return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
   }
@@ -141,7 +141,7 @@ describe(RelatedPanel, () => {
     const field = setupPanel()
 
     await userEvent.type(field, HOST)
-    await userEvent.click(screen.getByRole('button', { name: 'Add host' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
 
     await waitFor(() => expect(field.value).toBe(''))
   })
@@ -152,7 +152,7 @@ describe(RelatedPanel, () => {
     const field = setupPanel()
 
     await userEvent.type(field, HOST)
-    await userEvent.click(screen.getByRole('button', { name: 'Add host' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
 
     await waitFor(() => expect(chrome.permissions.request).toHaveBeenCalledTimes(1))
     await new Promise<void>((resolve) => {
@@ -160,6 +160,50 @@ describe(RelatedPanel, () => {
     })
 
     expect(field.value).toBe(HOST)
+  })
+})
+
+describe('RelatedPanel add button', () => {
+  function setupPanel(related: string[] = []) {
+    render(<RelatedPanel site={SITE} related={related} reload={() => Promise.resolve()} />)
+
+    return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
+  }
+
+  const addButton = () => screen.getByRole<HTMLButtonElement>('button', { name: '+ Add host' })
+
+  it('has no Close button: the chevron opens and closes the panel', () => {
+    setupPanel()
+
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
+  })
+
+  it('is disabled while the field is empty or holds something that is not a host', async () => {
+    const field = setupPanel()
+
+    expect(addButton().disabled).toBe(true)
+
+    await userEvent.type(field, '*.example.com')
+    expect(addButton().disabled).toBe(true)
+  })
+
+  it('is enabled for a valid new host', async () => {
+    const field = setupPanel()
+
+    await userEvent.type(field, HOST)
+    expect(addButton().disabled).toBe(false)
+  })
+
+  it('is disabled for a host that is already listed or is the website itself, and says why', async () => {
+    const field = setupPanel(['https://api.example.com'])
+
+    await userEvent.type(field, 'api.example.com')
+    expect(addButton().disabled).toBe(true)
+    expect(screen.getByText('Already added.')).toBeTruthy()
+
+    await userEvent.clear(field)
+    await userEvent.type(field, new URL(SITE.replace('*', '')).host)
+    expect(addButton().disabled).toBe(true)
   })
 })
 
