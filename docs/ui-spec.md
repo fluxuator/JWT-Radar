@@ -249,7 +249,8 @@ Rules:
   and has no token shows the Idle view instead, with the cyan "Monitoring" status. Once a token is read, the status is "Monitoring" again.
 - Idle ("No tokens yet", activity icon, "JWT Radar is watching this page. A token shows up here as soon as the page
   uses one.") has no action button and no progress line. It keeps the related hosts hint (title "Still no tokens?")
-  with the same two links as Waiting.
+  with the same two links as Waiting. It is as tall as Waiting (the hint sits at the bottom), so the how-to sheet has
+  the same room in both and never needs a scrollbar.
 - Waiting shows a two-step progress line above the badge, centred: "Website allowed" with a green check in a 20px
   circle tinted 16% green, then a 1px line, then "2 Reload page" in amber in a 20px circle tinted 16% amber. The
   labels are 12px, weight 500. Green is the completed step, amber the current one.
