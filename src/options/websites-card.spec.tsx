@@ -1,10 +1,18 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { AddSite } from './websites-card'
+import { AddSite, RelatedPanel } from './websites-card'
+
+vi.mock('../lib/prefs', () => ({
+  getPrefs: vi.fn(() => Promise.resolve({ relatedOrigins: {} })),
+  setPrefs: vi.fn(() => Promise.resolve()),
+}))
 
 const FIELD = 'Website or match pattern'
+const SITE = 'https://oms-uat.train-dev.flix.tech/*'
+const HOST_FIELD = `Related host for ${SITE}`
+const HOST = 'krokodil-uat.train-dev.flix.tech'
 
 const NOTICE = 'Website added. Reload its open tabs to start monitoring.'
 
@@ -117,5 +125,38 @@ describe(AddSite, () => {
     expect(screen.getByText('Supports Chrome match patterns.')).toBeTruthy()
     expect(screen.getByText('Only explicitly allowed websites are monitored.')).toBeTruthy()
     expect(screen.queryByText(/After adding a website/)).toBeNull()
+  })
+})
+
+describe(RelatedPanel, () => {
+  function setupPanel() {
+    render(<RelatedPanel site={SITE} related={[]} reload={() => Promise.resolve()} onClose={vi.fn()} />)
+
+    return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
+  }
+
+  it('clears the host field once Chrome grants it and the host is saved', async () => {
+    const field = setupPanel()
+
+    await userEvent.type(field, HOST)
+    await userEvent.click(screen.getByRole('button', { name: 'Add host' }))
+
+    await waitFor(() => expect(field.value).toBe(''))
+  })
+
+  it('keeps the typed host when Chrome does not grant it, so it can be fixed', async () => {
+    granted = false
+
+    const field = setupPanel()
+
+    await userEvent.type(field, HOST)
+    await userEvent.click(screen.getByRole('button', { name: 'Add host' }))
+
+    await waitFor(() => expect(chrome.permissions.request).toHaveBeenCalledTimes(1))
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+    expect(field.value).toBe(HOST)
   })
 })

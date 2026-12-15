@@ -150,7 +150,7 @@ function SiteItem({
 }
 
 /** Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. */
-function RelatedPanel({
+export function RelatedPanel({
   site,
   related,
   reload,
@@ -176,6 +176,8 @@ function RelatedPanel({
         const list = current.relatedOrigins[site] ?? []
 
         await setPrefs({ relatedOrigins: { ...current.relatedOrigins, [site]: [...new Set([...list, origin])] } })
+        // Cleared only once the host is saved. A refused request keeps the typed text so it can be fixed.
+        setValue('')
       }
     })
   }
