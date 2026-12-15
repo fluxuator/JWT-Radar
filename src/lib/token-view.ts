@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill'
 
 import { claimTimes, expiryState, parseJwt } from './jwt'
-import { formatRelative } from './time'
+import { formatAbsolute, formatCompactSpan, formatRelative } from './time'
 import { TokenSource } from './token-store'
 
 /**
@@ -24,44 +24,61 @@ export type ExpiryStatus = 'normal' | 'expiring' | 'expired' | 'pending' | 'none
 export interface ExpiryView {
   status: ExpiryStatus
   text: string
+  /** One short word or span for tight places: "4 days", "2 h", "5 min", "Expired", "No expiry". */
+  short: string
+  /** The full wording for a tooltip and screen readers, with the exact local time when the token has one. */
+  detail: string
 }
 
 /**
  * Expiry wording shared by the popup and the DevTools panel. The status describes the exp and nbf claims only.
  * It says nothing about the signature or whether the token is authentic.
  */
-export function describeExpiry(token: string, nowMs: number): ExpiryView {
+export function describeExpiry(token: string, nowMs: number, timeZone = Temporal.Now.timeZoneId()): ExpiryView {
   const parsed = parseJwt(token)
 
   if (!parsed) {
-    return { status: 'invalid', text: 'Not a JWT' }
+    return plain('invalid', 'Not a JWT')
   }
 
   const now = Temporal.Instant.fromEpochMilliseconds(nowMs)
   const { exp, nbf } = claimTimes(parsed.payload)
+  const at = (instant: Temporal.Instant): string => `(${formatAbsolute(instant, timeZone)})`
 
   if (parsed.payload.exp !== undefined && exp === undefined) {
-    return { status: 'invalid', text: 'Expiry claim is not a valid time' }
+    return plain('invalid', 'Expiry claim is not a valid time')
   }
 
   switch (expiryState(parsed.payload, nowMs)) {
-    case 'expired':
-      return { status: 'expired', text: exp ? `Expired ${formatRelative(exp, now)}` : 'Expired' }
-    case 'not-yet-valid':
-      return { status: 'pending', text: nbf ? `Not yet valid, starts ${formatRelative(nbf, now)}` : 'Not yet valid' }
+    case 'expired': {
+      const text = exp ? `Expired ${formatRelative(exp, now)}` : 'Expired'
+
+      return { status: 'expired', text, short: 'Expired', detail: exp ? `${text} ${at(exp)}` : text }
+    }
+    case 'not-yet-valid': {
+      const text = nbf ? `Not yet valid, starts ${formatRelative(nbf, now)}` : 'Not yet valid'
+
+      return { status: 'pending', text, short: 'Not yet valid', detail: nbf ? `${text} ${at(nbf)}` : text }
+    }
     case 'none':
-      return { status: 'none', text: 'No expiry claim' }
+      return { status: 'none', text: 'No expiry claim', short: 'No expiry', detail: 'No expiry claim' }
     case 'valid': {
       if (!exp) {
-        return { status: 'none', text: 'No expiry claim' }
+        return { status: 'none', text: 'No expiry claim', short: 'No expiry', detail: 'No expiry claim' }
       }
 
       const remainingMs = exp.epochMilliseconds - nowMs
       const status: ExpiryStatus = remainingMs < EXPIRING_SOON_MS ? 'expiring' : 'normal'
+      const text = `Expires ${formatRelative(exp, now)}`
 
-      return { status, text: `Expires ${formatRelative(exp, now)}` }
+      return { status, text, short: formatCompactSpan(remainingMs), detail: `${text} ${at(exp)}` }
     }
   }
+}
+
+/** A status whose short and full wording are the same. */
+function plain(status: ExpiryStatus, text: string): ExpiryView {
+  return { status, text, short: text, detail: text }
 }
 
 /** Readable name of where a token was found. Shared by the popup and the DevTools panel. */

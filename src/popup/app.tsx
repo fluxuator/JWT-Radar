@@ -11,7 +11,7 @@ import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'
 import { Header } from './header'
-import { DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
+import { DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
 import { useCloseOnReload } from './use-close-on-reload'
 import { loadPopupView, PopupView, TokenRowModel } from './view'
@@ -182,6 +182,7 @@ export function App({ version }: { version: string }) {
           onManageRelatedHosts={openRelatedHosts}
         />
       )}
+      {view.mode === 'idle' && <IdleView onManageRelatedHosts={openRelatedHosts} />}
       {view.mode === 'tokens' && (
         <TokenList
           rows={view.rows}

@@ -11,7 +11,7 @@ describe('TokenList', () => {
     fingerprint: 'abc123',
     title: 'Token abc123',
     secondary: 'Authorization header',
-    expiry: { status: 'normal', text: 'Expires in 1 h' },
+    expiry: { status: 'normal', text: 'Expires in 1 h', short: '1 h', detail: 'Expires in 1 h (2026-12-13 13:00)' },
   } as unknown as TokenRowModel
 
   const props = {

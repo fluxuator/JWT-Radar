@@ -18,6 +18,8 @@ describe('deriveIconState', () => {
   it.each<[string, TabIconInput, string]>([
     ['not authorized is inactive even with tokens', { ...base, authorized: false, tokens: [fresh] }, 'inactive'],
     ['authorized without tokens is waiting', base, 'waiting'],
+    ['a page read from the start without tokens is idle', { ...base, needsReload: false }, 'idle'],
+    ['a token beats idle', { ...base, needsReload: false, tokens: [fresh] }, 'active'],
     ['a paused site is paused, even with tokens', { ...base, paused: true, tokens: [fresh] }, 'paused'],
     ['no access beats paused', { ...base, authorized: false, paused: true }, 'inactive'],
     ['a fresh token is active', { ...base, tokens: [fresh] }, 'active'],
@@ -33,6 +35,7 @@ describe('deriveIconState', () => {
 describe('tooltipFor and badgeFor', () => {
   it('uses the spec wording for each state', () => {
     expect(tooltipFor('inactive', 0)).toBe('JWT Radar - Site access required')
+    expect(tooltipFor('idle', 0)).toBe('JWT Radar - Monitoring, no tokens yet')
     expect(tooltipFor('waiting', 0)).toBe('JWT Radar - Reload the page to find tokens')
     expect(tooltipFor('active', 1)).toBe('JWT Radar - Click to copy JWT')
     expect(tooltipFor('active', 3)).toBe('JWT Radar - 3 tokens detected')
@@ -60,6 +63,7 @@ describe('staticIconPaths', () => {
   it('selects the icon set per theme, for every state', () => {
     expect(staticIconPaths('active', 'dark')[32]).toBe('icons/dark/active-32.png')
     expect(staticIconPaths('expired', 'light')[24]).toBe('icons/light/expired-24.png')
+    expect(staticIconPaths('idle', 'dark')[16]).toBe('icons/dark/inactive-16.png')
     expect(staticIconPaths('copied', 'dark')[16]).toBe('icons/dark/copied-16.png')
   })
 })

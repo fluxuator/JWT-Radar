@@ -23,6 +23,31 @@ export async function removeTab(tabId: number): Promise<void> {
   await chrome.storage.session.remove(tabKey(tabId))
 }
 
+const RELOAD_PREFIX = 'reload:'
+const reloadKey = (tabId: number): string => `${RELOAD_PREFIX}${tabId}`
+
+/** Marks a tab whose page was open before its site was allowed, so only a reload shows earlier requests. */
+export async function markNeedsReload(tabId: number): Promise<void> {
+  await chrome.storage.session.set({ [reloadKey(tabId)]: true })
+}
+
+export async function needsReload(tabId: number): Promise<boolean> {
+  const stored = await chrome.storage.session.get(reloadKey(tabId))
+
+  return stored[reloadKey(tabId)] === true
+}
+
+export async function clearNeedsReload(tabId: number): Promise<void> {
+  await chrome.storage.session.remove(reloadKey(tabId))
+}
+
+/** A page that starts loading is read from its first request, so its reload mark goes. */
+export async function clearReloadMarkOnLoad(tabId: number, status: string | undefined): Promise<void> {
+  if (status === 'loading') {
+    await clearNeedsReload(tabId)
+  }
+}
+
 export async function clearAllTabs(): Promise<void> {
   const all = await chrome.storage.session.get(null)
   const keys = Object.keys(all).filter((key) => key.startsWith(TAB_PREFIX))

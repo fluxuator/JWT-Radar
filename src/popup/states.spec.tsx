@@ -2,7 +2,27 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
+import { DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
+
+describe('IdleView', () => {
+  it('says the page is watched and offers no reload', () => {
+    render(<IdleView onManageRelatedHosts={vi.fn()} />)
+
+    expect(screen.getByText('No tokens yet')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
+    expect(screen.queryByText('Reload required')).toBeNull()
+  })
+
+  it('keeps the related hosts help and Settings link', async () => {
+    const onManageRelatedHosts = vi.fn()
+
+    render(<IdleView onManageRelatedHosts={onManageRelatedHosts} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Manage related hosts' }))
+
+    expect(onManageRelatedHosts).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'How to find related hosts' })).toBeTruthy()
+  })
+})
 
 describe('WaitingView', () => {
   it('offers Reload page and no Pause or Disable action', () => {
@@ -28,7 +48,7 @@ describe('WaitingView', () => {
   it('says that tokens may go to another domain, as text', () => {
     render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
-    expect(screen.getByText('Still no tokens?')).toBeTruthy()
+    expect(screen.getByText('No tokens after reloading?')).toBeTruthy()
     expect(screen.getByText('Your application may send authenticated requests to another domain.')).toBeTruthy()
   })
 
@@ -41,15 +61,29 @@ describe('WaitingView', () => {
     expect(onManageRelatedHosts).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the DevTools steps to find a related host from How to find related hosts', async () => {
+  it('shows four DevTools steps and the Fetch/XHR caveat from How to find related hosts', async () => {
     render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
-
     await userEvent.click(screen.getByRole('button', { name: 'How to find related hosts' }))
 
     const dialog = screen.getByRole('dialog', { name: 'How to find related hosts' })
 
-    expect(within(dialog).getByText('Under Request Headers, look for Authorization: Bearer.')).toBeTruthy()
-    expect(within(dialog).getByText(/Chrome.s host permission restrictions/)).toBeTruthy()
+    expect(within(within(dialog).getByRole('list')).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(dialog).getByText('Authorization: Bearer')).toBeTruthy()
+    expect(within(dialog).getByText(/Fetch\/XHR does not cover every authenticated request/)).toBeTruthy()
+  })
+
+  it('opens the related hosts settings from the button at the bottom of the popover', async () => {
+    const onManageRelatedHosts = vi.fn()
+
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={onManageRelatedHosts} />)
+    await userEvent.click(screen.getByRole('button', { name: 'How to find related hosts' }))
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'How to find related hosts' })).getByRole('button', {
+        name: 'Manage related hosts',
+      })
+    )
+
+    expect(onManageRelatedHosts).toHaveBeenCalledTimes(1)
   })
 
   it('calls onReload when Reload page is clicked', async () => {
@@ -111,10 +145,12 @@ describe('DisabledView', () => {
 })
 
 describe('UnsupportedView', () => {
-  it('has no monitoring actions', () => {
+  it('has no monitoring actions and no setup steps', () => {
     render(<UnsupportedView />)
 
-    expect(screen.getByText('No supported website')).toBeTruthy()
+    expect(screen.getByText('Unsupported page')).toBeTruthy()
+    expect(screen.getByText('Open an HTTP or HTTPS website to use JWT Radar.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Setup progress' })).toBeNull()
   })
 })

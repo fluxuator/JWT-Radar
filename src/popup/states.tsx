@@ -27,54 +27,86 @@ export function WaitingView({
       description="Reload this page to start monitoring requests."
       lead={<SetupProgress step="reload" />}
       actions={<ActionButton tone="reload" icon="refresh" label="Reload page" onClick={onReload} />}
-      hint={
-        <>
-          <p className="hint-title">Still no tokens?</p>
-          <p>Your application may send authenticated requests to another domain.</p>
-          <div className="empty-links">
-            <HelpPopover
-              id="related-hosts-help"
-              dialogLabel="How to find related hosts"
-              triggerClassName="link secondary link-with-icon"
-              triggerContent={
-                <>
-                  <Icon name="external" className="link-icon" />
-                  How to find related hosts
-                </>
-              }
-              above
-            >
-              <RelatedHostsSteps />
-            </HelpPopover>
-            <span className="link-dot" aria-hidden="true" />
-            <button type="button" className="link secondary link-with-icon" onClick={onManageRelatedHosts}>
-              <Icon name="gear" className="link-icon" />
-              Manage related hosts
-            </button>
-          </div>
-        </>
-      }
+      hint={<RelatedHostsHint title="No tokens after reloading?" onManage={onManageRelatedHosts} />}
     />
   )
 }
 
-/** How to find the destination of an authenticated request in Chrome DevTools. Plain steps, no screens. */
-function RelatedHostsSteps() {
+/** The related hosts hint shared by the states that wait for a first token: a short reason, help and Settings. */
+function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => void }) {
+  return (
+    <>
+      <p className="hint-title">{title}</p>
+      <p>Your application may send authenticated requests to another domain.</p>
+      <div className="empty-links">
+        <HelpPopover
+          id="related-hosts-help"
+          dialogLabel="How to find related hosts"
+          heading="How to find related hosts"
+          triggerClassName="link secondary link-with-icon"
+          triggerContent={
+            <>
+              <Icon name="help" className="link-icon" />
+              How to find related hosts
+            </>
+          }
+          sheet
+        >
+          <RelatedHostsSteps onManage={onManage} />
+        </HelpPopover>
+        <button type="button" className="link secondary link-with-icon" onClick={onManage}>
+          <Icon name="gear" className="link-icon" />
+          Manage related hosts
+        </button>
+      </div>
+    </>
+  )
+}
+
+/**
+ * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to do, so
+ * there is no Reload button: the status bar says Monitoring and the toolbar icon stays grey.
+ */
+export function IdleView({ onManageRelatedHosts }: { onManageRelatedHosts: () => void }) {
+  return (
+    <EmptyState
+      icon="activity"
+      tone="active"
+      title="No tokens yet"
+      description="JWT Radar is watching this page. A token shows up here as soon as the page uses one."
+      hint={<RelatedHostsHint title="Still no tokens?" onManage={onManageRelatedHosts} />}
+    />
+  )
+}
+
+/** Four DevTools steps to find where an authenticated request goes. DevTools labels are set in medium weight. */
+function RelatedHostsSteps({ onManage }: { onManage: () => void }) {
   return (
     <>
       <ol className="help-steps">
-        <li>Open Chrome DevTools and select the Network tab.</li>
-        <li>Reload the page or perform an action that sends an authenticated request.</li>
-        <li>Select a request and open Headers.</li>
-        <li>Under Request Headers, look for Authorization: Bearer.</li>
-        <li>Find the destination hostname in General → Request URL.</li>
-        <li>Add that hostname as a related host in JWT Radar Settings, reload the page, and repeat the action.</li>
+        <li>
+          Open Chrome DevTools and select the <b className="help-label">Network</b> tab.
+        </li>
+        <li>
+          Reload the page or repeat the action. The <b className="help-label">Fetch/XHR</b> filter narrows the list.
+        </li>
+        <li>
+          Select a request. Under <b className="help-label">Headers</b>, <b className="help-label">Request Headers</b>,
+          look for <b className="help-label">Authorization: Bearer</b>.
+        </li>
+        <li>
+          Copy the host from <b className="help-label">General</b>, <b className="help-label">Request URL</b>. Add it as
+          a related host, then reload.
+        </li>
       </ol>
-      <p>The Fetch/XHR filter in the Network tab shows only API requests, which narrows the list.</p>
-      <p>
-        Chrome&apos;s host permission restrictions prevent JWT Radar from discovering some request destinations on its
-        own, so this check is manual.
+      <p className="help-note">
+        Fetch/XHR does not cover every authenticated request. JWT Radar cannot see requests to hosts you have not
+        allowed, so this check is manual.
       </p>
+      <button type="button" className="button help-action" onClick={onManage}>
+        <Icon name="gear" className="link-icon" />
+        Manage related hosts
+      </button>
     </>
   )
 }
@@ -137,7 +169,8 @@ export function UnsupportedView() {
   return (
     <EmptyState
       icon="globe"
-      title="No supported website"
+      tone="inactive"
+      title="Unsupported page"
       description="Open an HTTP or HTTPS website to use JWT Radar."
     />
   )

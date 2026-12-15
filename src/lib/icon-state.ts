@@ -9,7 +9,8 @@ const statePaths = (theme: IconTheme, name: string): IconPaths => ({
   32: `icons/${theme}/${name}-32.png`,
 })
 
-export type IconState = 'inactive' | 'paused' | 'waiting' | 'active' | 'expired' | 'copied'
+/** 'idle': monitored and already reading the page, no token yet. It uses the grey inactive icon. */
+export type IconState = 'inactive' | 'idle' | 'paused' | 'waiting' | 'active' | 'expired' | 'copied'
 
 export interface TabIconInput {
   authorized: boolean
@@ -17,6 +18,8 @@ export interface TabIconInput {
   paused?: boolean
   tokens: { expired: boolean }[]
   copiedActive: boolean
+  /** The page was open before it was allowed and has not been reloaded since. Missing means true. */
+  needsReload?: boolean
 }
 
 /** How long the toolbar shows the green copied icon. */
@@ -26,7 +29,7 @@ export const SCAN_FRAME_MS = 40
 
 /** Static toolbar icon for a state in the given icon set. */
 export function staticIconPaths(state: IconState, theme: IconTheme): IconPaths {
-  return statePaths(theme, state)
+  return statePaths(theme, state === 'idle' ? 'inactive' : state)
 }
 
 /**
@@ -44,7 +47,7 @@ export function deriveIconState(input: TabIconInput): IconState {
     return 'copied'
   }
   if (input.tokens.length === 0) {
-    return 'waiting'
+    return input.needsReload === false ? 'idle' : 'waiting'
   }
 
   return input.tokens.every((token) => token.expired) ? 'expired' : 'active'
@@ -54,6 +57,8 @@ export function tooltipFor(state: IconState, tokenCount: number): string {
   switch (state) {
     case 'inactive':
       return 'JWT Radar - Site access required'
+    case 'idle':
+      return 'JWT Radar - Monitoring, no tokens yet'
     case 'paused':
       return 'JWT Radar - Monitoring paused'
     case 'waiting':

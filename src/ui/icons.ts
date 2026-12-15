@@ -128,6 +128,11 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'path', attrs: { d: 'M20 4 10 14' } },
     { tag: 'path', attrs: { d: 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' } },
   ],
+  // A cross: close.
+  close: [
+    { tag: 'line', attrs: { x1: '6', y1: '6', x2: '18', y2: '18' } },
+    { tag: 'line', attrs: { x1: '18', y1: '6', x2: '6', y2: '18' } },
+  ],
   // Question mark in a circle: help.
   help: [
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
@@ -203,6 +208,7 @@ export type IconName =
   | 'code'
   | 'external'
   | 'help'
+  | 'close'
   | 'github'
   | 'globe'
   | 'activity'

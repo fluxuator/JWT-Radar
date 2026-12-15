@@ -284,6 +284,16 @@ html:has(body.popup) {
   color: var(--color-normal);
 }
 
+/* Expiry as plain metadata: icon and short text, no border or background. The 2px vertical padding keeps the height the
+   old pill had (1px padding plus 1px border), so a token card does not change size. */
+.expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+
 .chip-icon {
   width: 12px;
   height: 12px;
@@ -293,7 +303,10 @@ html:has(body.popup) {
 .chip.status-normal,
 .chip.status-pending,
 .chip.status-none,
-.chip.status-info {
+.chip.status-info,
+.expiry.status-normal,
+.expiry.status-pending,
+.expiry.status-none {
   color: var(--muted);
 }
 
@@ -306,6 +319,10 @@ html:has(body.popup) {
 .chip.status-expiring {
   color: var(--color-expiring);
   border-color: var(--color-expiring);
+}
+
+.expiry.status-expiring {
+  color: var(--color-expiring);
 }
 
 .chip.status-error {
@@ -322,6 +339,14 @@ html:has(body.popup) {
 .chip.status-invalid {
   color: var(--color-error);
   border-color: var(--color-error);
+}
+
+.expiry.status-expired {
+  color: var(--color-expired);
+}
+
+.expiry.status-invalid {
+  color: var(--color-error);
 }
 
 /* Reserves room for "Copied" or "Copy failed" so the row does not jump. */
@@ -477,6 +502,7 @@ textarea {
 /* Forced colors (Windows High Contrast): keep outlines and text, let the system colours apply. */
 @media (forced-colors: active) {
   .chip,
+  .expiry,
   .token-row,
   .button,
   .appearance-select {
@@ -559,7 +585,7 @@ textarea {
   color: var(--muted);
 }
 
-/* Reload required: a 44px amber badge with the reload icon. Only the tint and the icon size are special. */
+/* A 44px badge with a 22px icon, amber for the setup states (Reload, Not allowed). Only the tint is special. */
 .empty-badge {
   display: inline-flex;
   align-items: center;
@@ -576,6 +602,15 @@ textarea {
   height: 22px;
   margin-bottom: 0;
   color: var(--color-expiring);
+}
+
+/* Unsupported page: the same badge in neutral grey, with a grey icon. No amber. */
+.empty-badge-inactive {
+  background: var(--surface);
+}
+
+.empty-badge-inactive .empty-icon {
+  color: var(--muted);
 }
 
 /* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
@@ -662,7 +697,7 @@ textarea {
   cursor: pointer;
 }
 
-/* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons on one line. */
+/* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons, one per line. */
 .empty-hint:has(.hint-title) {
   align-self: stretch;
   margin-top: var(--space-md);
@@ -683,10 +718,10 @@ textarea {
 
 .empty-links {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-top: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--space-sm);
 }
 
 .link-with-icon {
@@ -699,13 +734,6 @@ textarea {
   width: 12px;
   height: 12px;
   flex: none;
-}
-
-.link-dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--muted);
 }
 
 .empty-actions {
@@ -1148,17 +1176,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 /* ---- Popup: not-allowed state ---- */
 
-/* Amber primary: Enable for this site. The text colour is --primary-fg, which reads on amber in both themes. */
-.button.primary.attention {
-  background: var(--color-expiring);
-  border-color: var(--color-expiring);
-}
-
-.button.primary.attention:hover {
-  background: var(--color-expiring);
-  filter: brightness(0.92);
-}
-
 .button.primary.centered {
   justify-content: center;
   width: 100%;
@@ -1218,16 +1235,17 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   white-space: nowrap;
 }
 
-/* The list, the copy result and the DevTools hint. The stack gap puts the result band 8px under the list and the hint
-   8px under the band. The bottom padding plus the stack gap put the monitoring action 12px under the hint. */
+/* The list, the copy result and the DevTools hint. The 16px result band is always reserved. The stack gap minus 4px
+   puts it 4px under the list, so the hint sits 20px under the cards. The bottom padding plus the stack gap put the monitoring action 12px under the hint. */
 .list-footnote {
   display: flex;
   flex-direction: column;
+  margin-top: calc(var(--space-xs) * -1);
   padding-bottom: var(--space-xs);
 }
 
 .list-footnote .inspect-hint {
-  margin: var(--space-sm) 0 0;
+  margin: 0;
 }
 
 .copy-status-ok,
@@ -1328,21 +1346,95 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   text-underline-offset: 3px;
 }
 
-/* Help popover, shared by Settings (icon trigger) and the popup (text link). The popup opens it above its link, centred. */
-.help-popover.help-popover-above {
+/* Help popover, shared by Settings (icon trigger) and the popup (text link). The popup shows it as a sheet that ends 4px
+   below the divider of the hint block it belongs to, so it covers the divider and the content above and leaves the header
+   visible. It is anchored to that block, not to the top of the popup, so it follows the block if the content above
+   changes height. The offset is measured from the block's padding box, which starts at the divider's lower edge. It
+   scrolls only when there is less room above the block than the sheet needs. */
+.empty-hint:has(.help-popover-sheet) {
+  position: relative;
+}
+
+.help:has(> .help-popover-sheet) {
+  position: static;
+}
+
+.help-popover.help-popover-sheet {
+  position: absolute;
   top: auto;
-  right: auto;
-  bottom: calc(100% + 8px);
+  right: 0;
+  bottom: calc(100% - 4px);
   left: 0;
-  width: 288px;
-  max-height: 320px;
+  width: auto;
+  max-height: min(320px, calc(100vh - 160px));
+  padding: var(--space-md);
   overflow-y: auto;
 }
 
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.help-popover .help-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--fg);
+}
+
+.help-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.help-close:hover {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.help-close-icon {
+  width: 14px;
+  height: 14px;
+}
+
 .help-steps {
-  margin: 8px 0 0;
+  margin: var(--space-sm) 0 0;
   padding-left: 18px;
   display: grid;
-  gap: 6px;
+  gap: var(--space-xs);
   color: var(--fg);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.help-label {
+  font-weight: 500;
+}
+
+.help-popover .help-note {
+  margin: var(--space-sm) 0 0;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.help-action {
+  width: 100%;
+  min-height: 28px;
+  margin-top: var(--space-sm);
+  justify-content: center;
 }

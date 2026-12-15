@@ -37,5 +37,7 @@ export interface TabTokensResponse {
   /** Allowed but monitoring is paused for this site. */
   paused: boolean
   origin: string | null
+  /** Allowed after the page was opened and not reloaded since, so earlier requests were not seen. */
+  needsReload: boolean
   tokens: TokenListItem[]
 }

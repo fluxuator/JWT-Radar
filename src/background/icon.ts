@@ -27,7 +27,7 @@ import { ScanScheduler } from '../lib/scan-scheduler'
 
 import { copyTextToTab } from './copy'
 import { scanFrameData } from './scan-frames'
-import { getTab } from './session'
+import { getTab, needsReload } from './session'
 
 const FAILURE_FEEDBACK_MS = 3000
 
@@ -248,6 +248,7 @@ export async function renderTab(tabId: number): Promise<void> {
     paused,
     tokens: views,
     copiedActive: copyActive.has(tabId),
+    needsReload: await needsReload(tabId),
   })
 
   iconTheme = await resolveIconTheme(prefs.theme)

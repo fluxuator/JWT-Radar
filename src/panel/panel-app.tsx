@@ -17,7 +17,7 @@ import { nowMs, TokenInspector } from './inspector'
 const POLL_INTERVAL_MS = 2000
 const tabId = chrome.devtools.inspectedWindow.tabId
 
-const EMPTY: TabTokensResponse = { authorized: false, paused: false, origin: null, tokens: [] }
+const EMPTY: TabTokensResponse = { authorized: false, paused: false, origin: null, needsReload: false, tokens: [] }
 
 function matches(item: TokenListItem, query: string): boolean {
   if (query === '') {

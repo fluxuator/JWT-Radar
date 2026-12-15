@@ -76,7 +76,7 @@ export function TokenList({
           })}
         </div>
       </div>
-      {/* The copy result takes the 12px band between the list and this hint, so it never moves anything. */}
+      {/* The copy result takes the reserved 16px band between the list and this hint, so it never moves anything. */}
       <div className="list-footnote">
         <CopyStatus notice={notice} />
         <InspectHint />
@@ -127,7 +127,7 @@ function TokenCard({ row, flash, cleanup, nowMs, totalMs, onCopy }: TokenCardPro
           {row.title}
         </span>
         <span className="muted token-meta">{row.secondary}</span>
-        <ExpiryChip view={row.expiry} />
+        <ExpiryChip view={row.expiry} plain />
       </div>
       <CopySlot flash={flash} cleanup={cleanup} nowMs={nowMs} totalMs={totalMs} />
     </div>

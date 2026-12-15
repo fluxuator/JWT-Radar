@@ -44,7 +44,12 @@ describe('describeExpiry', () => {
   })
 
   it('reports a token without exp as none, with a descriptive label', () => {
-    expect(describeExpiry(tokenWith({ sub: 'alice' }), NOW)).toEqual({ status: 'none', text: 'No expiry claim' })
+    expect(describeExpiry(tokenWith({ sub: 'alice' }), NOW)).toEqual({
+      status: 'none',
+      text: 'No expiry claim',
+      short: 'No expiry',
+      detail: 'No expiry claim',
+    })
   })
 
   it('reports a non-numeric exp as invalid instead of guessing', () => {
@@ -55,7 +60,12 @@ describe('describeExpiry', () => {
   })
 
   it('reports input that is not a JWT as invalid', () => {
-    expect(describeExpiry('not-a-token', NOW)).toEqual({ status: 'invalid', text: 'Not a JWT' })
+    expect(describeExpiry('not-a-token', NOW)).toEqual({
+      status: 'invalid',
+      text: 'Not a JWT',
+      short: 'Not a JWT',
+      detail: 'Not a JWT',
+    })
   })
 
   it('never claims the token is valid or authentic', () => {
@@ -68,5 +78,37 @@ describe('describeExpiry', () => {
       expect(text.toLowerCase()).not.toContain('valid token')
       expect(text.toLowerCase()).not.toContain('authentic')
     }
+  })
+
+  describe('short wording and tooltip', () => {
+    const view = (offsetMs: number, zone = 'UTC') => describeExpiry(tokenWith({ exp: seconds(offsetMs) }), NOW, zone)
+
+    it('shortens a valid token to one unit, in days, hours or minutes', () => {
+      expect(view(4 * 24 * 60 * 60 * 1000).short).toBe('4 days')
+      expect(view(2 * 60 * 60 * 1000 + 30 * 60 * 1000).short).toBe('2 h')
+      expect(view(5 * 60 * 1000 + 1000).short).toBe('5 min')
+    })
+
+    it('keeps the status thresholds unchanged by the short wording', () => {
+      expect(view(3 * 60 * 1000).status).toBe('expiring')
+      expect(view(3 * 60 * 1000).short).toBe('3 min')
+      expect(view(EXPIRING_SOON_MS).status).toBe('normal')
+    })
+
+    it('says Expired and No expiry in short form', () => {
+      expect(view(-15 * 60 * 1000).short).toBe('Expired')
+      expect(describeExpiry(tokenWith({ sub: 'alice' }), NOW).short).toBe('No expiry')
+    })
+
+    it('puts the exact local time of exp in the tooltip, in the given time zone', () => {
+      expect(view(2 * 60 * 60 * 1000).detail).toBe('Expires in 2 h (2026-12-13 14:00)')
+      expect(view(2 * 60 * 60 * 1000, 'Asia/Tokyo').detail).toBe('Expires in 2 h (2026-12-13 23:00)')
+      expect(view(-15 * 60 * 1000).detail).toBe('Expired 15 min ago (2026-12-13 11:45)')
+    })
+
+    it('has no timestamp to give for a token without exp or one that is not a JWT', () => {
+      expect(describeExpiry(tokenWith({}), NOW).detail).toBe('No expiry claim')
+      expect(describeExpiry('not-a-token', NOW).detail).toBe('Not a JWT')
+    })
   })
 })

@@ -6,8 +6,7 @@ const TONE_CLASSES = {
   pause: 'ghost monitor-pause',
   resume: 'ghost monitor-resume',
   reload: 'primary centered',
-  // Amber: the one action that is needed before anything works. Reload keeps the graphite primary style.
-  enable: 'primary centered attention',
+  enable: 'primary centered',
 } as const
 
 export type ActionTone = keyof typeof TONE_CLASSES

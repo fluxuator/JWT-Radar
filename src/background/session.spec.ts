@@ -1,4 +1,14 @@
-import { clearAllTabs, getTab, removeTab, serialize, setTab } from './session'
+import {
+  clearAllTabs,
+  clearNeedsReload,
+  clearReloadMarkOnLoad,
+  getTab,
+  markNeedsReload,
+  needsReload,
+  removeTab,
+  serialize,
+  setTab,
+} from './session'
 
 let session: Record<string, unknown>
 let sessionRemove: ReturnType<typeof vi.fn>
@@ -100,5 +110,29 @@ describe(serialize, () => {
 
     await expect(failed).rejects.toThrow('write failed')
     await expect(next).resolves.toBe('next')
+  })
+})
+
+describe(markNeedsReload, () => {
+  it('marks one tab until the mark is cleared', async () => {
+    await markNeedsReload(7)
+
+    expect(await needsReload(7)).toBe(true)
+    expect(await needsReload(8)).toBe(false)
+
+    await clearNeedsReload(7)
+    expect(await needsReload(7)).toBe(false)
+  })
+})
+
+describe(clearReloadMarkOnLoad, () => {
+  it('drops the mark when the tab starts loading and keeps it for other statuses', async () => {
+    await markNeedsReload(7)
+    await clearReloadMarkOnLoad(7, 'complete')
+    await clearReloadMarkOnLoad(7, undefined)
+    expect(await needsReload(7)).toBe(true)
+
+    await clearReloadMarkOnLoad(7, 'loading')
+    expect(await needsReload(7)).toBe(false)
   })
 })

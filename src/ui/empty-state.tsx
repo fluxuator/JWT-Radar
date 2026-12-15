@@ -4,7 +4,7 @@ import { Icon } from './icon'
 import { IconName } from './icons'
 
 /** Shared empty state: one icon, a heading, a description and optional actions, centred. Popup and panel use it. */
-export type EmptyTone = 'neutral' | 'active' | 'paused' | 'attention'
+export type EmptyTone = 'neutral' | 'active' | 'paused' | 'attention' | 'inactive'
 
 export function EmptyState({
   icon,
@@ -30,7 +30,11 @@ export function EmptyState({
   return (
     <div className="empty-state" data-testid="empty-state">
       {lead}
-      {tone === 'attention' ? <span className="empty-badge">{iconNode}</span> : iconNode}
+      {tone === 'attention' || tone === 'inactive' ? (
+        <span className={`empty-badge empty-badge-${tone}`}>{iconNode}</span>
+      ) : (
+        iconNode
+      )}
       <p className="empty-title">{title}</p>
       <p className="empty-description">{description}</p>
       {actions !== undefined && <div className="empty-actions">{actions}</div>}

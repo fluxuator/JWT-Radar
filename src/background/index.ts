@@ -16,7 +16,18 @@ import { CLEANUP_ALARM, disarmCleanup, isIconStepAlarm, runCleanup, scheduleClea
 import { clearTabRuntime, isAuthorized, isCopyActive, renderTab, scanner } from './icon'
 import { runQuickCopy } from './quick-copy'
 import { continueAfterRestart, restartForRequestReader } from './restart'
-import { clearAllTabs, getTab, removeTab, serialize, setTab, TabState } from './session'
+import {
+  clearAllTabs,
+  clearNeedsReload,
+  clearReloadMarkOnLoad,
+  getTab,
+  markNeedsReload,
+  needsReload,
+  removeTab,
+  serialize,
+  setTab,
+  TabState,
+} from './session'
 
 const now = (): number => Temporal.Now.instant().epochMilliseconds
 
@@ -231,7 +242,7 @@ async function listTokens(tabId: number): Promise<TabTokensResponse> {
 
   const origin = originOf(tab?.url)
   // Stored tab state and preferences are independent reads, so they are fetched together.
-  const [state, prefs] = await Promise.all([getTab(tabId), getPrefs()])
+  const [state, prefs, reloadNeeded] = await Promise.all([getTab(tabId), getPrefs(), needsReload(tabId)])
   const authorized = origin !== null && (await isAuthorized(origin))
   const paused = origin !== null && isPausedFor(prefs.pausedOrigins, origin)
   const tokens =
@@ -242,7 +253,7 @@ async function listTokens(tabId: number): Promise<TabTokensResponse> {
         }))
       : []
 
-  return { authorized, paused, origin, tokens }
+  return { authorized, paused, origin, needsReload: reloadNeeded, tokens }
 }
 
 async function renderAll(): Promise<void> {
@@ -346,6 +357,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     if (changeInfo.url !== undefined) {
       scanner.cancel(tabId)
     }
+    await clearReloadMarkOnLoad(tabId, changeInfo.status)
 
     const state = await getTab(tabId)
     // A hidden URL gives origin null, which never matches a recorded origin, so tokens are cleared.
@@ -361,7 +373,10 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   clearTabRuntime(tabId)
-  void serialize(() => removeTab(tabId)).catch(() => undefined)
+  void serialize(async () => {
+    await removeTab(tabId)
+    await clearNeedsReload(tabId)
+  }).catch(() => undefined)
 })
 
 // ---- permissions: granted and revoked sites, including changes made in Chrome settings ----
@@ -443,7 +458,9 @@ async function reconcile(changedPatterns: string[] = []): Promise<void> {
     const origin = originOf(tab.url)
 
     if (origin && added.some((pattern) => isWithinPattern(origin, pattern))) {
-      // Content scripts registered now run on the next navigation, so inject into the open page too.
+      // Content scripts registered now run on the next navigation, so inject into the open page too. Requests the
+      // page made before are lost, so the tab is marked until it loads again.
+      await markNeedsReload(tab.id)
       await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] }).catch(() => undefined)
     }
 
