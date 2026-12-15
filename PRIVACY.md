@@ -28,15 +28,15 @@ Paused sites are not read until you resume them.
 
 ## What is stored, and where
 
-| Data                                                                                                                                    | Where                                     | Lifetime                                                                                |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| Detected JWTs, per browser tab, with the source and the name of the storage key or cookie                                               | `chrome.storage.session` (browser memory) | Until the tab is closed, the site is revoked or you clear tokens, or the browser closes |
-| Allowed sites, related API hosts, pauses and preferences                                                                                | `chrome.storage.local`                    | Until you change or remove them, or uninstall the extension                             |
-| Your OS dark-mode and reduced-motion settings, mirrored for the toolbar icon                                                            | `chrome.storage.local`                    | Updated when a JWT Radar page opens or the setting changes                              |
-| A per-tab flag that the open page needs a reload before its earlier requests can be read (tab number only, no address)                  | `chrome.storage.session`                  | Until the tab loads again, a token is found, the tab closes, or the browser closes      |
-| Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on                                              | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                 |
-| A short note for the one-time restart after the first allowed site: where the Settings page was open, or a flag to open the popup again | `chrome.storage.local`                    | Removed when the extension starts again                                                 |
-| The time the popup last asked for a site permission, so the restart knows to open the popup again                                       | `chrome.storage.session`                  | Removed when read, after two minutes at most, or when the browser closes                |
+| Data                                                                                                                                    | Where                                     | Lifetime                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Detected JWTs, per browser tab, with the source and the name of the storage key or cookie                                               | `chrome.storage.session` (browser memory) | Until the tab is closed, the site is revoked or you clear tokens, or the browser closes                  |
+| Allowed sites, related API hosts, pauses and preferences                                                                                | `chrome.storage.local`                    | Until you change or remove them, or uninstall the extension                                              |
+| Your OS dark-mode and reduced-motion settings, mirrored for the toolbar icon                                                            | `chrome.storage.local`                    | Updated when a JWT Radar page opens or the setting changes                                               |
+| A per-tab flag that the open page needs a reload before its earlier requests can be read (tab number only, no address)                  | `chrome.storage.session`                  | Until the tab loads again, a token is found, the tab closes, or the browser closes                       |
+| Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on                                              | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                                  |
+| A short note for the one-time restart after the first allowed site: where the Settings page was open, or a flag to open the popup again | `chrome.storage.local`                    | Removed when the extension starts again                                                                  |
+| The time the popup last asked for a site permission, so the restart knows to open the popup again                                       | `chrome.storage.session`                  | Removed when the restart reads it. Counts as expired after two minutes, and gone when the browser closes |
 
 Raw JWTs are never written to disk or to `chrome.storage.local`. They are not written to the console either.
 Browsers can keep session storage in memory and may discard it earlier than you expect.
@@ -82,10 +82,11 @@ This is your choice each time, and it is not telemetry:
 - The report is built on your device when you click "Copy diagnostics". You see the whole text first and then choose
   to copy it or cancel. JWT Radar never sends it anywhere and never attaches it to an email. You decide whether to
   paste it into a support request.
-- It holds the extension and browser version, the operating system, whether the service worker answers, whether the
-  needed browser APIs exist, whether the clipboard permissions are granted, counts of allowed, active and paused
-  sites, a few settings (retention, animation, badge, theme, clipboard auto-clear and its delay), and counters of
-  internal error codes.
+- It holds the extension version and its manifest version, the browser version, the operating system and CPU
+  architecture, whether the service worker answers and how long it has been running, whether the needed browser APIs
+  exist, whether the clipboard permissions are granted, counts of allowed, active and paused sites, these settings:
+  token retention, radar animation, token count badge, quick copy feedback, theme, clipboard auto-clear and its delay,
+  and counters of internal error codes.
 - It never holds tokens, decoded claims, headers, cookies, website addresses or permission patterns, page content,
   clipboard content, user identifiers, or error messages.
 - The error counters live in the memory of the service worker only. They are not written to disk, and they start
