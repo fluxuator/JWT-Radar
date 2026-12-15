@@ -62,8 +62,12 @@ function buildApi(state: State) {
         return Promise.resolve()
       }),
       remove: vi.fn((keys: string | string[]) => {
-        for (const key of Array.isArray(keys) ? keys : [keys]) {
-          delete data()[key]
+        const present = (Array.isArray(keys) ? keys : [keys]).filter((key) => key in data())
+        const changes = Object.fromEntries(present.map((key) => [key, { oldValue: data()[key] }]))
+
+        present.forEach((key) => delete data()[key])
+        if (present.length > 0) {
+          onChanged.fire(changes, name)
         }
 
         return Promise.resolve()

@@ -192,6 +192,13 @@ popup the restart closed. Everywhere else the per-tab `setPopup` covers the need
 - Keyboard shortcuts card (Settings): the two clear commands also have a "Clear now" button, which sends the same
   action as the shortcut. Quick Copy and Open popup have no button, because they act on the active tab, which is the
   Settings page itself. The action is announced to screen readers, not shown as a status line.
+- "Clear now" is a compact link-style button (`link secondary link-with-icon`): muted 12px text with underline, a
+  12px icon (trash for detected tokens, clipboard with a cross for the copied token), 8px below the description.
+  Hover takes the foreground colour, focus shows the shared focus ring. The shortcut or "Not assigned" stays
+  vertically centred on the right.
+- Each "Clear now" is enabled only when there is something to clear: a detected token in any tab, or a copied token
+  still tracked for cleanup. Otherwise it is disabled (dimmed to 0.45, no underline) with a tooltip saying why, and it
+  updates as soon as session storage changes.
 
 ## Adding a website (Settings)
 

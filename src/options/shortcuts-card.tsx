@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { ClearAvailability, clearAvailability, touchesClearAvailability } from '../lib/clear-availability'
 import { Message } from '../lib/messages'
 import { currentPlatform, formatShortcut } from '../lib/shortcut-format'
 import { announce } from '../ui/announce'
@@ -21,12 +22,54 @@ const SHORTCUT_COMMANDS = [
  * The clear commands also run from the Settings page, through the same background action as the shortcut. Quick Copy and
  * Open popup have no button: they act on the active tab, which is this Settings page.
  */
-const CLEAR_ACTIONS: Partial<Record<string, { message: Message; done: string }>> = {
-  'clear-detected-tokens': { message: { type: 'clear-tokens' }, done: 'Tokens cleared' },
+interface ClearAction {
+  message: Message
+  done: string
+  icon: IconName
+  /** Which part of the session state this action clears. The button is disabled while there is nothing to clear. */
+  clears: keyof ClearAvailability
+  /** Tooltip of the disabled button. */
+  idle: string
+}
+
+const CLEAR_ACTIONS: Partial<Record<string, ClearAction>> = {
+  'clear-detected-tokens': {
+    message: { type: 'clear-tokens' },
+    done: 'Tokens cleared',
+    icon: 'trash2',
+    clears: 'tokens',
+    idle: 'No detected tokens to clear',
+  },
   'clear-copied-token': {
     message: { type: 'clear-copied-token' },
     done: 'Copied token cleared if it was still on the clipboard',
+    icon: 'clipboardX',
+    clears: 'copied',
+    idle: 'No copied token to clear',
   },
+}
+
+/** What the clear actions have to clear, kept current from session storage. */
+function useClearAvailability(): ClearAvailability {
+  const [available, setAvailable] = useState<ClearAvailability>({ tokens: false, copied: false })
+
+  useEffect(() => {
+    const read = (): void => {
+      void chrome.storage.session.get(null).then((session) => setAvailable(clearAvailability(session)))
+    }
+    const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string): void => {
+      if (area === 'session' && touchesClearAvailability(changes)) {
+        read()
+      }
+    }
+
+    read()
+    chrome.storage.onChanged.addListener(onChanged)
+
+    return () => chrome.storage.onChanged.removeListener(onChanged)
+  }, [])
+
+  return available
 }
 
 /** macOS modifier symbols are drawn as icons: the font glyphs are small next to a letter. */
@@ -50,6 +93,7 @@ async function readAssigned(): Promise<Map<string, string>> {
  */
 export function ShortcutsCard() {
   const [assigned, setAssigned] = useState<Map<string, string>>(() => new Map())
+  const available = useClearAvailability()
 
   // Chrome shortcut settings live in another tab, so re-read whenever this page regains focus.
   useEffect(() => {
@@ -77,6 +121,7 @@ export function ShortcutsCard() {
             hint={command.hint}
             shortcut={assigned.get(command.name) ?? ''}
             action={CLEAR_ACTIONS[command.name]}
+            available={available}
           />
         ))}
         {/* Chrome keeps a shortcut the user set on the old Quick Copy command, so the new one may start unassigned. */}
@@ -105,11 +150,13 @@ function ShortcutRow({
   hint,
   shortcut,
   action,
+  available,
 }: {
   title: string
   hint: string
   shortcut: string
-  action?: { message: Message; done: string }
+  action?: ClearAction
+  available: ClearAvailability
 }) {
   const keys = formatShortcut(shortcut, currentPlatform())
 
@@ -121,12 +168,15 @@ function ShortcutRow({
         {action && (
           <button
             type="button"
-            className="button"
+            className="link secondary link-with-icon shortcut-action"
             aria-label={`${title} now`}
+            title={available[action.clears] ? undefined : action.idle}
+            disabled={!available[action.clears]}
             onClick={() => {
               void chrome.runtime.sendMessage(action.message).then(() => announce(action.done))
             }}
           >
+            <Icon name={action.icon} className="link-icon" />
             Clear now
           </button>
         )}

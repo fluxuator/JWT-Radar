@@ -191,6 +191,13 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'path', attrs: { d: 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z' } },
     { tag: 'path', attrs: { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' } },
   ],
+  // Clipboard with a cross: clear the copied token. Paths from Lucide "clipboard-x" (ISC licence).
+  clipboardX: [
+    { tag: 'path', attrs: { d: 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z' } },
+    { tag: 'path', attrs: { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' } },
+    { tag: 'path', attrs: { d: 'm15 11-6 6' } },
+    { tag: 'path', attrs: { d: 'm9 11 6 6' } },
+  ],
   // Envelope: contact support by email. Path from Lucide "mail" (ISC licence).
   mail: [
     { tag: 'path', attrs: { d: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' } },
@@ -231,6 +238,7 @@ export type IconName =
   | 'keyboard'
   | 'trash2'
   | 'clipboard'
+  | 'clipboardX'
   | 'mail'
   | 'chevronRight'
   | 'chevronDown'

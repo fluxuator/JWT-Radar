@@ -1270,6 +1270,18 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   text-underline-offset: 3px;
 }
 
+.link.secondary:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+/* A link button with nothing to act on: same place and size, dimmed, no underline, no pointer. Same 0.45 as the
+   disabled Add button in Settings. */
+.link:disabled {
+  opacity: 0.45;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
 .status-label.status-not-allowed {
   color: var(--color-expiring);
 }

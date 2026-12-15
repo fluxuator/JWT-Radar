@@ -865,6 +865,13 @@
   font-family: inherit;
 }
 
+/* Manual Clear now under a command's description: the shared muted link with a 12px icon, 8px below the text. */
+.shortcut-action {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
 .shortcut-empty {
   flex: none;
   min-height: 28px;
