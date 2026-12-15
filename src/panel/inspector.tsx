@@ -1,7 +1,7 @@
 import { Fragment, KeyboardEvent, ReactNode, useId, useMemo, useRef, useState } from 'react'
 import { Temporal } from 'temporal-polyfill'
 
-import { diffClaims } from '../lib/claims-diff'
+import { ClaimChange, diffClaims } from '../lib/claims-diff'
 import { claimTimes, JsonObject, ParsedJwt, parseJwt } from '../lib/jwt'
 import { TokenListItem } from '../lib/messages'
 import { formatAbsolute, formatRelative } from '../lib/time'
@@ -37,10 +37,13 @@ export function TokenInspector({
   item,
   presentation,
   tokens,
+  presentations,
 }: {
   item: TokenListItem
   presentation: TokenPresentation
   tokens: TokenListItem[]
+  /** Names and fingerprints of the tab's tokens, for the comparison picker. */
+  presentations?: Map<string, TokenPresentation>
 }) {
   const [tab, setTab] = useState<Tab>('decoded')
   const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, raw: null, claims: null })
@@ -111,7 +114,9 @@ export function TokenInspector({
         ))}
       </div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="inspector-body">
-        {tab === 'decoded' && <DecodedView parsed={parsed} item={item} zone={zone} tokens={tokens} />}
+        {tab === 'decoded' && (
+          <DecodedView parsed={parsed} item={item} zone={zone} tokens={tokens} presentations={presentations} />
+        )}
         {tab === 'raw' && <RawView token={item.token} />}
         {tab === 'claims' && <ClaimsTable payload={parsed.payload} zone={zone} />}
       </div>
@@ -130,7 +135,7 @@ function InspectorSection({
 }: {
   title: string
   part?: string
-  meta?: string
+  meta?: ReactNode
   copy?: ReactNode
   defaultOpen?: boolean
   children: ReactNode
@@ -166,11 +171,13 @@ function DecodedView({
   item,
   zone,
   tokens,
+  presentations,
 }: {
   parsed: ParsedJwt
   item: TokenListItem
   zone: string
   tokens: TokenListItem[]
+  presentations?: Map<string, TokenPresentation>
 }) {
   const alg = String(parsed.header.alg)
 
@@ -206,11 +213,24 @@ function DecodedView({
         <TimestampTable payload={parsed.payload} zone={zone} />
       </InspectorSection>
       <InspectorSection title="History">
-        <p className="muted">{`Sources: ${item.sources.map(sourceLabel).join(', ')}`}</p>
-        <p className="muted">{`First seen: ${formatAbsolute(Temporal.Instant.fromEpochMilliseconds(item.firstSeen), zone)}`}</p>
-        <p className="muted">{`Last seen: ${formatAbsolute(Temporal.Instant.fromEpochMilliseconds(item.lastSeen), zone)}`}</p>
-        <CompareView parsed={parsed} current={item} tokens={tokens} />
+        <table className="timestamp-table history-table">
+          <thead>
+            <tr>
+              <th scope="col">Source</th>
+              <th scope="col">First seen</th>
+              <th scope="col">Last seen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{item.sources.map(sourceLabel).join(', ')}</td>
+              <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(item.firstSeen), zone)}</td>
+              <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(item.lastSeen), zone)}</td>
+            </tr>
+          </tbody>
+        </table>
       </InspectorSection>
+      <TokenComparison parsed={parsed} current={item} tokens={tokens} presentations={presentations} />
     </div>
   )
 }
@@ -379,56 +399,124 @@ function TimestampTable({ payload, zone }: { payload: JsonObject; zone: string }
   )
 }
 
-function CompareView({
+/** Compares the inspected token with another token of the tab. The picker lists the candidates, the result shows the
+ * claims that differ. The picker is a list on wide panels and a native select on narrow ones (see panel.css). */
+function TokenComparison({
   parsed,
   current,
   tokens,
+  presentations,
 }: {
   parsed: ParsedJwt
   current: TokenListItem
   tokens: TokenListItem[]
+  presentations?: Map<string, TokenPresentation>
 }) {
   const [compareWith, setCompareWith] = useState<string | null>(null)
+  const candidates = tokens.filter((token) => token.token !== current.token)
   const other = compareWith ? parseJwt(compareWith) : null
   const changes = useMemo(() => (other ? diffClaims(parsed.payload, other.payload) : []), [other, parsed.payload])
+  const label = (token: TokenListItem): string =>
+    presentations?.get(token.token)?.title ?? `Token ${tokens.indexOf(token) + 1}`
 
   return (
-    <div className="stack">
-      <div className="compare-field">
-        <select
-          className="compare-select"
-          aria-label="Compare with token"
-          value={compareWith ?? ''}
-          onChange={(event) => setCompareWith(event.currentTarget.value || null)}
-        >
-          <option value="">Compare with...</option>
-          {tokens
-            .filter((token) => token.token !== current.token)
-            .map((token) => (
-              <option key={token.token} value={token.token}>
-                {`Token ${tokens.indexOf(token) + 1}`}
-              </option>
-            ))}
-        </select>
-        <Icon name="chevronDown" className="compare-chevron" />
-      </div>
-      {other &&
-        (changes.length === 0 ? (
-          <p className="muted">Same claims.</p>
-        ) : (
-          <table>
-            <tbody>
-              {changes.map((change) => (
-                <tr key={change.key}>
-                  <td>{change.key}</td>
-                  <td>{change.kind}</td>
-                  <td>{change.kind === 'added' ? '' : JSON.stringify(change.before)}</td>
-                  <td>{change.kind === 'removed' ? '' : JSON.stringify(change.after)}</td>
-                </tr>
+    <InspectorSection title="Token comparison" meta={other ? <ChangeCounts changes={changes} /> : undefined}>
+      {candidates.length === 0 ? (
+        <p className="muted">No other token to compare with.</p>
+      ) : (
+        <div className="compare-layout">
+          <div className="compare-picker">
+            <div className="compare-list" role="group" aria-label="Compare with token">
+              {candidates.map((token) => (
+                <div key={token.token}>
+                  <button
+                    type="button"
+                    className="panel-token compare-token"
+                    aria-current={token.token === compareWith ? 'true' : undefined}
+                    onClick={() => setCompareWith(token.token)}
+                  >
+                    <span className="panel-token-name">{label(token)}</span>
+                    <span className="panel-token-source">
+                      {presentations?.get(token.token)?.secondary ?? token.sources.map(sourceLabel).join(', ')}
+                    </span>
+                  </button>
+                </div>
               ))}
-            </tbody>
-          </table>
-        ))}
-    </div>
+            </div>
+            <div className="compare-field">
+              <select
+                className="compare-select"
+                aria-label="Compare with token"
+                value={compareWith ?? ''}
+                onChange={(event) => setCompareWith(event.currentTarget.value || null)}
+              >
+                <option value="">Compare with...</option>
+                {candidates.map((token) => (
+                  <option key={token.token} value={token.token}>
+                    {label(token)}
+                  </option>
+                ))}
+              </select>
+              <Icon name="chevronDown" className="compare-chevron" />
+            </div>
+          </div>
+          <div className="compare-result">
+            {!other && <p className="muted">Choose a token to see the claims that differ.</p>}
+            {other &&
+              (changes.length === 0 ? (
+                <p className="muted">Same claims.</p>
+              ) : (
+                <table className="compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Claim</th>
+                      <th scope="col">Compared token</th>
+                      <th scope="col">Selected token</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {changes.map((change) => (
+                      <tr key={change.key}>
+                        <th scope="row">
+                          <span className={`diff-name diff-${change.kind}`}>{change.key}</span>{' '}
+                          <DiffMark kind={change.kind} />
+                        </th>
+                        <td className="claim-value">{change.kind === 'added' ? '' : JSON.stringify(change.before)}</td>
+                        <td className="claim-value">{change.kind === 'removed' ? '' : JSON.stringify(change.after)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ))}
+          </div>
+        </div>
+      )}
+    </InspectorSection>
+  )
+}
+
+const KIND_LABEL: Record<ClaimChange['kind'], string> = { changed: 'changed', added: 'added', removed: 'removed' }
+const KIND_MARK: Record<ClaimChange['kind'], string> = { changed: '~', added: '+', removed: '-' }
+
+/** A symbol plus its accessible label, so the kind is not carried by colour alone. */
+function DiffMark({ kind }: { kind: ClaimChange['kind'] }) {
+  return (
+    <span className={`diff-mark diff-${kind}`} role="img" aria-label={KIND_LABEL[kind]}>
+      {KIND_MARK[kind]}
+    </span>
+  )
+}
+
+function ChangeCounts({ changes }: { changes: ClaimChange[] }) {
+  const count = (kind: ClaimChange['kind']): number => changes.filter((change) => change.kind === kind).length
+
+  return (
+    <span className="compare-counts">
+      <span className="diff-changed">{`${count('changed')} changed`}</span>
+      {' · '}
+      <span className="diff-added">{`${count('added')} added`}</span>
+      {' · '}
+      <span className="diff-removed">{`${count('removed')} removed`}</span>
+    </span>
   )
 }

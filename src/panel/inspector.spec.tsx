@@ -157,3 +157,112 @@ describe('TokenInspector', () => {
     expect(screen.getByRole('button', { name: /Payload/ }).getAttribute('aria-expanded')).toBe('true')
   })
 })
+
+describe(TokenInspector, () => {
+  // Synthetic token with the same claims except sub and role, and one with the same claims and another signature.
+  const OTHER_TOKEN = [HEADER, base64Url({ ...PAYLOAD, sub: 'other-user', role: 'viewer' }), 'c2ln'].join('.')
+  const SAME_CLAIMS_TOKEN = [HEADER, base64Url(PAYLOAD), 'c2lh'].join('.')
+  const other = { ...ITEM, token: OTHER_TOKEN }
+  const same = { ...ITEM, token: SAME_CLAIMS_TOKEN }
+  const flush = (): Promise<void> =>
+    new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+  it('shows the claims that differ to the right of a compact picker', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    await act(flush)
+
+    expect(screen.getByText('Choose a token to see the claims that differ.')).toBeTruthy()
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), OTHER_TOKEN)
+
+    expect(screen.queryByText('Choose a token to see the claims that differ.')).toBeNull()
+
+    // The claims table comes first in the panel, the difference table is the last one.
+    const tables = screen.getAllByRole('table')
+    const diff = within(tables[tables.length - 1])
+
+    expect(diff.getByText('sub')).toBeTruthy()
+    expect(diff.getByText('role')).toBeTruthy()
+  })
+
+  it('says the claims are the same when only the signature differs', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, same]} />)
+    await act(flush)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), SAME_CLAIMS_TOKEN)
+
+    expect(screen.getByText('Same claims.')).toBeTruthy()
+  })
+})
+
+describe(TokenInspector, () => {
+  const OTHER_TOKEN = [HEADER, base64Url({ ...PAYLOAD, sub: 'other-user', role: 'viewer' }), 'c2ln'].join('.')
+  const other = { ...ITEM, token: OTHER_TOKEN }
+  const flush = (): Promise<void> =>
+    new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+  it('shows the history as a table with one row for the token', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    await act(flush)
+
+    expect(screen.getByRole('columnheader', { name: 'Source' })).toBeTruthy()
+    expect(screen.getByRole('columnheader', { name: 'First seen' })).toBeTruthy()
+    expect(screen.getByRole('columnheader', { name: 'Last seen' })).toBeTruthy()
+    expect(screen.getByRole('cell', { name: 'Local storage' })).toBeTruthy()
+  })
+
+  it('lists only the other tokens as candidates, and counts the changes in the section header', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    await act(flush)
+
+    const candidates = screen.getByRole('group', { name: 'Compare with token' })
+
+    expect(within(candidates).getAllByRole('button')).toHaveLength(1)
+
+    await userEvent.click(within(candidates).getByRole('button'))
+
+    expect(screen.getByText('2 changed')).toBeTruthy()
+    expect(screen.getAllByRole('img', { name: 'changed' })).toHaveLength(2)
+  })
+
+  it('marks an added and a removed claim with their own symbols and counts', async () => {
+    const scoped = [
+      HEADER,
+      base64Url({ iss: PAYLOAD.iss, sub: PAYLOAD.sub, exp: PAYLOAD.exp, scope: 'read' }),
+      'c2ln',
+    ].join('.')
+
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, { ...ITEM, token: scoped }]} />)
+    await act(flush)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), scoped)
+
+    expect(screen.getByText('1 added')).toBeTruthy()
+    expect(screen.getByText('1 removed')).toBeTruthy()
+    expect(screen.getAllByRole('img', { name: 'added' })).toHaveLength(1)
+    expect(screen.getAllByRole('img', { name: 'removed' })).toHaveLength(1)
+  })
+
+  it('names the candidates from their presentation when one is given', async () => {
+    const named = new Map([
+      [
+        OTHER_TOKEN,
+        {
+          fingerprint: 'abcd1234',
+          title: 'Named token',
+          secondary: 'abcd1234 · Local storage',
+          sources: 'Local storage',
+        },
+      ],
+    ])
+
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} presentations={named} />)
+    await act(flush)
+
+    expect(screen.getByRole('button', { name: /Named token/ })).toBeTruthy()
+  })
+})
