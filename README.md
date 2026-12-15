@@ -1,5 +1,9 @@
 # JWT Radar
 
+[![CI](https://github.com/fluxuator/JWT-Radar/actions/workflows/ci.yml/badge.svg)](https://github.com/fluxuator/JWT-Radar/actions/workflows/ci.yml)
+[![Chrome Web Store version](https://img.shields.io/chrome-web-store/v/nkebohofkgdaknjhkodhepccomfbhima)](https://chromewebstore.google.com/detail/nkebohofkgdaknjhkodhepccomfbhima)
+[![Chrome Web Store users](https://img.shields.io/chrome-web-store/users/nkebohofkgdaknjhkodhepccomfbhima)](https://chromewebstore.google.com/detail/nkebohofkgdaknjhkodhepccomfbhima)
+
 Detect, copy and inspect JWT tokens used by the websites you allow.
 
 JWT Radar is a Chrome extension (Manifest V3). It watches only the sites you explicitly allow, finds JSON Web
