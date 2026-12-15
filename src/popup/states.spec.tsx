@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
+import { ClipboardTip, DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
 
 describe('WaitingView', () => {
   it('offers only Reload page, with no Pause and no Disable action', () => {
@@ -67,6 +67,15 @@ describe('UnsupportedView', () => {
     render(<UnsupportedView />)
 
     expect(screen.getByText('No supported website')).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+})
+
+describe(ClipboardTip, () => {
+  it('points to the Auto-clear setting in Settings, as text only', () => {
+    render(<ClipboardTip />)
+
+    expect(screen.getByRole('status').textContent).toContain('Turn on Auto-clear clipboard in Settings, Security.')
     expect(screen.queryByRole('button')).toBeNull()
   })
 })
