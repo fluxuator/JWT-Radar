@@ -19,7 +19,8 @@ export async function copyTextToTab(tabId: number, text: string): Promise<boolea
   }
 }
 
-function writeClipboardInPage(text: string): Promise<boolean> {
+// Runs inside the page, injected by copyTextToTab. Exported for specs only.
+export function writeClipboardInPage(text: string): Promise<boolean> {
   return navigator.clipboard.writeText(text).then(
     () => true,
     () => {
@@ -63,7 +64,8 @@ export async function showToastInTab(tabId: number, view: ToastView): Promise<bo
 }
 
 // Runs inside the page. It must not reference anything outside its own body: Chrome serialises the function.
-function showToastInPage(view: ToastView): boolean {
+// Exported for specs only.
+export function showToastInPage(view: ToastView): boolean {
   const HOST_ID = 'jwt-radar-toast-host'
   const root = document.documentElement as HTMLElement | null
 

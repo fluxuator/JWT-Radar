@@ -1,0 +1,104 @@
+import { isWithinPattern } from '../lib/match-pattern'
+import { originOf, originPattern } from '../lib/origin'
+import { diffContentScripts, scriptIdFor } from '../lib/permission-sync'
+import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
+
+import { clearAllowedCache, grantedPatterns, isAllowedOrigin } from './access'
+import { clearTabRuntime, renderTab } from './icon'
+import { getTab, markNeedsReload, removeTab, serialize } from './session'
+
+/**
+ * Brings content scripts, stored preferences and open tabs in line with Chrome's grants. Grants are match patterns
+ * (for example https://*.example.com/*), so there is one script per grant. `changedPatterns` are the grants just
+ * added or removed: open pages inside an added one get the content script now and are marked for a reload.
+ */
+export async function reconcile(changedPatterns: string[] = []): Promise<void> {
+  clearAllowedCache()
+
+  // Both reads are independent: the granted patterns and the scripts already registered.
+  const [grants, registered] = await Promise.all([grantedPatterns(), chrome.scripting.getRegisteredContentScripts()])
+  const diff = diffContentScripts(
+    registered.map((script) => script.id),
+    grants
+  )
+
+  if (diff.unregister.length > 0) {
+    await chrome.scripting.unregisterContentScripts({ ids: diff.unregister.map(scriptIdFor) })
+  }
+  if (diff.register.length > 0) {
+    await chrome.scripting.registerContentScripts(
+      diff.register.map((pattern) => ({
+        id: scriptIdFor(pattern),
+        matches: [pattern],
+        js: ['content.js'],
+        runAt: 'document_idle',
+        persistAcrossSessions: true,
+      }))
+    )
+  }
+
+  const prefs = await getPrefs()
+
+  await setPrefs({
+    relatedOrigins: pruneRelated(prefs, grants),
+    // A pause survives as long as some grant still covers it.
+    pausedOrigins: prefs.pausedOrigins.filter((entry) => grants.some((grant) => isWithinPattern(entry, grant))),
+  })
+
+  const added = changedPatterns.filter((pattern) => grants.includes(pattern))
+
+  for (const tab of await chrome.tabs.query({})) {
+    if (tab.id === undefined) {
+      continue
+    }
+
+    const origin = originOf(tab.url)
+
+    if (origin && added.some((pattern) => isWithinPattern(origin, pattern))) {
+      // Content scripts registered now run on the next navigation, so inject into the open page too. Requests the
+      // page made before are lost, so the tab is marked until it loads again.
+      await markNeedsReload(tab.id)
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] }).catch(() => undefined)
+    }
+
+    const state = await getTab(tab.id)
+
+    // Tokens go only when no grant covers the tab any more. An overlapping grant keeps monitoring alive.
+    if (state && !(await isAllowedOrigin(state.origin))) {
+      await serialize(() => removeTab(tab.id as number))
+      clearTabRuntime(tab.id)
+    }
+    await renderTab(tab.id)
+  }
+}
+
+/** Drops related-host entries whose site or host is no longer granted. */
+export function pruneRelated(prefs: Pick<Prefs, 'relatedOrigins'>, grants: string[]): Record<string, string[]> {
+  const pruned: Record<string, string[]> = {}
+
+  for (const [site, related] of Object.entries(prefs.relatedOrigins)) {
+    if (!grants.includes(site)) {
+      continue
+    }
+
+    const kept = related.filter((origin) => grants.includes(originPattern(origin)))
+
+    if (kept.length > 0) {
+      pruned[site] = kept
+    }
+  }
+
+  return pruned
+}
+
+/** Marks the open tabs of the given site patterns as needing a reload, and redraws their toolbar icon. */
+export async function markOpenTabs(sites: string[]): Promise<void> {
+  for (const tab of await chrome.tabs.query({})) {
+    const origin = originOf(tab.url)
+
+    if (tab.id !== undefined && origin && sites.some((site) => isWithinPattern(origin, site))) {
+      await markNeedsReload(tab.id)
+      await renderTab(tab.id)
+    }
+  }
+}

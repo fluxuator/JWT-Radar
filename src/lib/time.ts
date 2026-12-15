@@ -8,7 +8,7 @@ function plural(count: number, one: string, many: string): string {
  * Human span for expiry and claim times: seconds, minutes, hours (with minutes), days, months, years.
  * Months and years are approximate; the wording is only for reading, never for a decision.
  */
-function spanText(ms: number): string {
+function spanText(ms: number, compact = false): string {
   const seconds = Math.max(1, Math.round(ms / 1000))
 
   if (seconds < 60) {
@@ -24,7 +24,7 @@ function spanText(ms: number): string {
     const hours = Math.floor(minutes / 60)
     const rest = minutes % 60
 
-    return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+    return rest === 0 || compact ? `${hours} h` : `${hours} h ${rest} min`
   }
 
   const days = Math.floor(minutes / (24 * 60))
@@ -37,6 +37,11 @@ function spanText(ms: number): string {
   }
 
   return plural(Math.floor(days / 365.25), 'year', 'years')
+}
+
+/** One-unit span for tight places: "4 days", "2 h", "5 min", "42 s". Hours drop the minutes. */
+export function formatCompactSpan(ms: number): string {
+  return spanText(ms, true)
 }
 
 /** "in 42 min" for the future, "3 min ago" for the past. */

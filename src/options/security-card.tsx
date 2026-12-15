@@ -1,14 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { CLIPBOARD_PERMISSIONS, CLIPBOARD_TIMEOUT_OPTIONS_MS, ClipboardTimeoutMs } from '../lib/clipboard-cleanup'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { RETENTION_OPTIONS, RetentionMs } from '../lib/retention'
+import { isSecurityHash } from '../lib/security-link'
 import { Icon } from '../ui/icon'
 
 import { PrefItem, SelectField, Toggle } from './controls'
 
 export function SecurityCard({ prefs }: { prefs: Prefs }) {
   const [hint, setHint] = useState('')
+  const autoClearRef = useRef<HTMLInputElement>(null)
+
+  // The popup's clipboard tip links to this switch: scroll to it and focus it, then drop the hash.
+  useEffect(() => {
+    if (isSecurityHash(window.location.hash)) {
+      autoClearRef.current?.focus()
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [])
 
   // A permission revoked in Chrome turns the feature off here too, so the switch never claims a state it cannot keep.
   useEffect(() => {
@@ -57,7 +67,14 @@ export function SecurityCard({ prefs }: { prefs: Prefs }) {
       <PrefItem
         title="Auto-clear clipboard"
         hint="Automatically clear copied tokens from the clipboard. Only clears if the copied token is still there."
-        control={<Toggle label="Auto-clear clipboard" checked={prefs.autoClearClipboard} onChange={setAutoClear} />}
+        control={
+          <Toggle
+            label="Auto-clear clipboard"
+            checked={prefs.autoClearClipboard}
+            onChange={setAutoClear}
+            inputRef={autoClearRef}
+          />
+        }
       />
       <PrefItem
         title="Clipboard timeout"

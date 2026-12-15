@@ -1,33 +1,112 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { ClipboardTip, DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
+import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 
-describe('WaitingView', () => {
-  it('offers only Reload page, with no Pause and no Disable action', () => {
-    render(<WaitingView onReload={vi.fn()} />)
+describe('IdleView', () => {
+  it('says the page is watched, offers Pause monitoring and no reload', async () => {
+    const onPause = vi.fn()
+
+    render(<IdleView onPause={onPause} onManageRelatedHosts={vi.fn()} />)
 
     expect(screen.getByText('Waiting for JWT tokens')).toBeTruthy()
-    expect(screen.getByText('One more step left: reload this page so JWT Radar can read its requests.')).toBeTruthy()
+    expect(screen.getByText('Tokens will appear here as soon as they are detected.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
+    expect(screen.queryByText('Reload required')).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pause monitoring' }))
+    expect(onPause).toHaveBeenCalledTimes(1)
+  })
+
+  it('explains cleared tokens and suggests a reload, without a reload button', () => {
+    render(<IdleView cleared onPause={vi.fn()} onManageRelatedHosts={vi.fn()} />)
+
+    expect(
+      screen.getByText('Tokens were cleared. If the site sends them only when it loads, reload the page.')
+    ).toBeTruthy()
+    expect(screen.queryByText('Tokens will appear here as soon as they are detected.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
+  })
+
+  it('keeps the related hosts help and Settings link under the Missing tokens heading', async () => {
+    const onManageRelatedHosts = vi.fn()
+
+    render(<IdleView onPause={vi.fn()} onManageRelatedHosts={onManageRelatedHosts} />)
+    expect(screen.getByText('Missing tokens?')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Manage related hosts' }))
+
+    expect(onManageRelatedHosts).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'How to find related hosts' })).toBeTruthy()
+  })
+})
+
+describe('WaitingView', () => {
+  it('offers Reload page and no Pause or Disable action', () => {
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
+
+    expect(screen.getByText('Reload required')).toBeTruthy()
+    expect(screen.getByText('Reload this page to start monitoring requests.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Reload page' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /disable monitoring/i })).toBeNull()
   })
 
-  it('hints that a token sent to another website needs that website allowed, as text and not as a button', () => {
-    render(<WaitingView onReload={vi.fn()} />)
+  it('shows the two setup steps, with the website already allowed and the reload as the current step', () => {
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
-    expect(
-      screen.getByText('Does the token go to another website? Allow that website in Settings, then reload.')
-    ).toBeTruthy()
-    expect(screen.getAllByRole('button')).toHaveLength(1)
+    const progress = screen.getByRole('list', { name: 'Setup progress' })
+
+    expect(within(progress).getByText('Website allowed')).toBeTruthy()
+    expect(within(progress).getByText('Reload page')).toBeTruthy()
+    expect(within(progress).getByText('2')).toBeTruthy()
+  })
+
+  it('says that tokens may go to another domain, as text', () => {
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
+
+    expect(screen.getByText('No tokens after reloading?')).toBeTruthy()
+    expect(screen.getByText('Your application may send authenticated requests to another domain.')).toBeTruthy()
+  })
+
+  it('opens the related hosts settings from Manage related hosts', async () => {
+    const onManageRelatedHosts = vi.fn()
+
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={onManageRelatedHosts} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Manage related hosts' }))
+
+    expect(onManageRelatedHosts).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows four DevTools steps and the Fetch/XHR caveat from How to find related hosts', async () => {
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'How to find related hosts' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'How to find related hosts' })
+
+    expect(within(within(dialog).getByRole('list')).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(dialog).getByText('Authorization: Bearer')).toBeTruthy()
+    expect(within(dialog).getByText(/Fetch\/XHR does not cover every authenticated request/)).toBeTruthy()
+  })
+
+  it('opens the related hosts settings from the button at the bottom of the popover', async () => {
+    const onManageRelatedHosts = vi.fn()
+
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={onManageRelatedHosts} />)
+    await userEvent.click(screen.getByRole('button', { name: 'How to find related hosts' }))
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: 'How to find related hosts' })).getByRole('button', {
+        name: 'Manage related hosts',
+      })
+    )
+
+    expect(onManageRelatedHosts).toHaveBeenCalledTimes(1)
   })
 
   it('calls onReload when Reload page is clicked', async () => {
     const onReload = vi.fn()
 
-    render(<WaitingView onReload={onReload} />)
+    render(<WaitingView onReload={onReload} onManageRelatedHosts={vi.fn()} />)
     await userEvent.click(screen.getByRole('button', { name: 'Reload page' }))
 
     expect(onReload).toHaveBeenCalledTimes(1)
@@ -52,30 +131,61 @@ describe('DisabledView', () => {
   it('asks for consent with the enable button and the manage link', () => {
     render(<DisabledView onEnable={vi.fn()} />)
 
-    expect(screen.getByText('Monitoring disabled')).toBeTruthy()
+    expect(screen.getByText('Enable JWT detection')).toBeTruthy()
     expect(
-      screen.getByText('Allow access to Authorization headers, page storage and cookies to detect JWTs.')
+      screen.getByText('Allow JWT Radar to detect tokens on this website. All processing stays in your browser.')
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Enable for this site' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Manage allowed websites' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
   })
+
+  it('shows the same two steps with the first one current and the reload still waiting', () => {
+    render(<DisabledView onEnable={vi.fn()} />)
+
+    const progress = screen.getByRole('list', { name: 'Setup progress' })
+
+    expect(within(progress).getByText('Allow website')).toBeTruthy()
+    expect(within(progress).getByText('Reload page')).toBeTruthy()
+    expect(within(progress).getByText('1')).toBeTruthy()
+    expect(within(progress).getByText('2')).toBeTruthy()
+  })
+
+  it('calls onEnable from the Enable for this site button', async () => {
+    const onEnable = vi.fn()
+
+    render(<DisabledView onEnable={onEnable} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Enable for this site' }))
+
+    expect(onEnable).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('UnsupportedView', () => {
-  it('has no monitoring actions', () => {
+  it('has no monitoring actions and no setup steps', () => {
     render(<UnsupportedView />)
 
-    expect(screen.getByText('No supported website')).toBeTruthy()
+    expect(screen.getByText('Unsupported page')).toBeTruthy()
+    expect(screen.getByText('Open an HTTP or HTTPS website to use JWT Radar.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Setup progress' })).toBeNull()
   })
 })
 
 describe(ClipboardTip, () => {
-  it('points to the Auto-clear setting in Settings, as text only', () => {
-    render(<ClipboardTip />)
+  it('says what auto-clear does in one sentence and has no other control than the link', () => {
+    render(<ClipboardTip onOpenSecurity={vi.fn()} />)
 
-    expect(screen.getByRole('status').textContent).toContain('Turn on Auto-clear clipboard in Settings, Security.')
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('Automatically clear copied tokens after a delay.')).toBeTruthy()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
+
+  it('opens Settings on the auto-clear switch from the link', async () => {
+    const onOpenSecurity = vi.fn()
+
+    render(<ClipboardTip onOpenSecurity={onOpenSecurity} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Enable clipboard auto-clear' }))
+
+    expect(onOpenSecurity).toHaveBeenCalledTimes(1)
   })
 })

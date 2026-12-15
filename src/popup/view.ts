@@ -8,10 +8,11 @@ import { presentToken } from '../lib/token-presentation'
 import { describeExpiry, ExpiryView } from '../lib/token-view'
 import { applyTheme } from '../ui/theme'
 
-export type Status = 'on' | 'off' | 'paused'
+/** 'reload': allowed and not paused, no token, and the page was open before it was allowed, so it needs a reload. */
+export type Status = 'on' | 'off' | 'paused' | 'reload'
 
 /** What the popup shows below the header. Decided once per load, from the background's answer. */
-export type Mode = 'unsupported' | 'permission' | 'paused' | 'waiting' | 'tokens'
+export type Mode = 'unsupported' | 'permission' | 'paused' | 'waiting' | 'idle' | 'tokens'
 
 export interface TokenRowModel {
   item: TokenListItem
@@ -34,6 +35,8 @@ export interface PopupView {
   pending: TimedCleanup | undefined
   clipboardTimeoutMs: number
   nowMs: number
+  /** The user cleared the tokens of this tab and none came back yet. */
+  cleared: boolean
 }
 
 /** Loads everything the popup shows from the active tab, the background and storage. */
@@ -60,6 +63,7 @@ export async function loadPopupView(): Promise<PopupView> {
     status: statusOf(data),
     nowMs,
     clipboardTimeoutMs: prefs.clipboardTimeoutMs,
+    cleared: data.cleared,
   }
 
   if (!data.authorized) {
@@ -69,7 +73,7 @@ export async function loadPopupView(): Promise<PopupView> {
     return { ...base, mode: 'paused', rows: [], pending: undefined }
   }
   if (data.tokens.length === 0) {
-    return { ...base, mode: 'waiting', rows: [], pending: undefined }
+    return { ...base, mode: data.needsReload ? 'waiting' : 'idle', rows: [], pending: undefined }
   }
 
   // The live pending copy and the token rows do not depend on each other.
@@ -86,6 +90,7 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
     mode: 'unsupported',
     tabId: undefined,
     hostname: null,
+    cleared: false,
     status: null,
     origin: null,
     rows: [],
@@ -95,12 +100,18 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
   }
 }
 
-function statusOf(data: TabTokensResponse): Status {
+/** Status shown in the popup header. Exported so the rule can be tested without Chrome. */
+export function statusOf(data: TabTokensResponse): Status {
   if (!data.authorized) {
     return 'off'
   }
 
-  return data.paused ? 'paused' : 'on'
+  if (data.paused) {
+    return 'paused'
+  }
+
+  // Only a page that was open before it was allowed asks for a reload. A page read from the start just has no token.
+  return data.tokens.length === 0 && data.needsReload ? 'reload' : 'on'
 }
 
 /** Live pending cleanup, if it still has time left. Read from session storage, so a reopened popup shows it too. */

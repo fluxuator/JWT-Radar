@@ -8,9 +8,10 @@ import { withinRetention } from '../lib/retention'
 import { ToastView, toastView } from '../lib/toast'
 import { latestToken } from '../lib/token-store'
 
+import { isAuthorized } from './access'
 import { scheduleCleanup } from './clipboard'
 import { showToastInTab } from './copy'
-import { copyWithFeedback, isAuthorized, renderTab, resolveIconTheme } from './icon'
+import { copyWithFeedback, renderTab, resolveIconTheme } from './icon'
 import { getTab } from './session'
 
 /**

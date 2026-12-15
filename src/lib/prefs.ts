@@ -27,7 +27,7 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = {
   quickCopyFeedback: true,
-  animateOnDetection: false,
+  animateOnDetection: true,
   showTokenCount: true,
   theme: 'system',
   relatedOrigins: {},

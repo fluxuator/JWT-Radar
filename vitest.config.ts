@@ -12,10 +12,10 @@ export default defineConfig({
       exclude: ['src/**/*.spec.{ts,tsx}', 'src/testing/**'],
       // Floors at the measured coverage on 2026-12-15. Raise them when coverage grows, never lower them.
       thresholds: {
-        statements: 44,
-        branches: 51,
-        functions: 45,
-        lines: 44,
+        statements: 93,
+        branches: 86,
+        functions: 90,
+        lines: 93,
       },
     },
   },

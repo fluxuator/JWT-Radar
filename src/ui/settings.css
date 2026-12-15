@@ -120,6 +120,11 @@
   align-items: center;
   gap: 12px;
   padding: 14px 0;
+}
+
+/* One website with its expanded content. The divider sits under the whole entry, never between the Related hosts
+   heading and its panel. */
+.site-entry {
   border-bottom: 1px solid var(--border);
 }
 
@@ -296,8 +301,11 @@
   overflow-wrap: anywhere;
 }
 
+/* Nested under the website: 16px in, with a thin line at its left that ties it to the parent. */
 .related-panel {
-  padding: 4px 0 10px;
+  margin: 0 0 14px 16px;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--border-strong);
   font-size: 12px;
 }
 
@@ -313,85 +321,6 @@
   align-items: center;
   gap: 8px;
   padding: 4px 0;
-}
-
-/* ---- match pattern help popover ---- */
-
-.help {
-  position: relative;
-  display: inline-flex;
-}
-
-.help-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.help-trigger:hover,
-.help-trigger[aria-expanded='true'] {
-  color: var(--fg);
-  border-color: var(--border-strong);
-}
-
-.help-popover {
-  position: absolute;
-  top: 28px;
-  right: 0;
-  z-index: 10;
-  width: 340px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-  /* The trigger sits in the card heading, so the popover must reset the heading's bold weight. */
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.45;
-  color: var(--fg);
-  text-align: left;
-}
-
-.help-popover[hidden] {
-  display: none;
-}
-
-.help-popover p {
-  margin: 8px 0 0;
-  color: var(--muted);
-}
-
-.help-examples {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.help-examples code {
-  font-family: ui-monospace, Menlo, monospace;
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--fg);
-}
-
-.help-popover a {
-  display: inline-block;
-  margin-top: 10px;
-  color: var(--fg);
-  text-underline-offset: 3px;
 }
 
 /* ---- switches (neutral graphite, never green) ---- */
@@ -934,6 +863,29 @@
   color: var(--fg);
   font: 500 13px/1 inherit;
   font-family: inherit;
+}
+
+/* Manual Clear now under a command's description: the shared muted link with a 12px icon, 8px below the text. Its
+   result shows on the same line for 3 seconds, so the row height never changes. */
+.shortcut-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.shortcut-result {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+}
+
+.shortcut-result .copy-status-icon {
+  width: 12px;
+  height: 12px;
 }
 
 .shortcut-empty {

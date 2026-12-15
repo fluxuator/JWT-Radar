@@ -68,16 +68,19 @@ describe('fingerprintOf', () => {
   })
 })
 
-describe('countdownTone', () => {
-  it.each([
-    [11_000, 'normal'],
-    [10_001, 'normal'],
-    [10_000, 'warning'],
-    [6_000, 'warning'],
-    [5_000, 'critical'],
-    [1, 'critical'],
-    [0, 'critical'],
-  ])('%i ms is %s', (remaining, tone) => {
-    expect(countdownTone(remaining)).toBe(tone)
+describe(countdownTone, () => {
+  it('is green while more than 30 seconds are left', () => {
+    expect(countdownTone(300_000)).toBe('safe')
+    expect(countdownTone(30_001)).toBe('safe')
+  })
+
+  it('turns amber for the final 30 seconds', () => {
+    expect(countdownTone(30_000)).toBe('warning')
+    expect(countdownTone(10_001)).toBe('warning')
+  })
+
+  it('turns red for the final 10 seconds, also past zero', () => {
+    expect(countdownTone(10_000)).toBe('critical')
+    expect(countdownTone(-1_000)).toBe('critical')
   })
 })

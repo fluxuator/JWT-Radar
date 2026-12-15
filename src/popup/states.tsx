@@ -1,23 +1,149 @@
-import { CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
+import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
 import { ActionButton, ManageWebsitesLink } from '../ui/buttons'
 import { EmptyState } from '../ui/empty-state'
+import { HelpPopover } from '../ui/help-popover'
+import { Icon } from '../ui/icon'
 
 /**
  * The popup states that have no token list. Each one is built from EmptyState and the shared buttons, so the spacing
  * and type match between states.
  */
 
-/** Monitoring is on but no token has been read yet. Reload is the only action: Pause shows once tokens are listed. */
-export function WaitingView({ onReload }: { onReload: () => void }) {
+/**
+ * Monitoring is on but no token has been read yet, so the page needs a reload. Reload is the only action: Pause shows
+ * once tokens are listed. The two-step progress shows the site is allowed and the reload is what is left.
+ */
+export function WaitingView({
+  onReload,
+  onManageRelatedHosts,
+}: {
+  onReload: () => void
+  onManageRelatedHosts: () => void
+}) {
+  return (
+    <EmptyState
+      icon="refresh"
+      tone="attention"
+      title="Reload required"
+      description="Reload this page to start monitoring requests."
+      lead={<SetupProgress step="reload" />}
+      actions={<ActionButton tone="reload" icon="refresh" label="Reload page" onClick={onReload} />}
+      hint={<RelatedHostsHint title="No tokens after reloading?" onManage={onManageRelatedHosts} />}
+    />
+  )
+}
+
+/** The related hosts hint shared by the states that wait for a first token: a short reason, help and Settings. */
+function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => void }) {
+  return (
+    <>
+      <p className="hint-title">{title}</p>
+      <p>Your application may send authenticated requests to another domain.</p>
+      <div className="empty-links">
+        <HelpPopover
+          id="related-hosts-help"
+          dialogLabel="How to find related hosts"
+          heading="How to find related hosts"
+          triggerClassName="link secondary link-with-icon"
+          triggerContent={
+            <>
+              <Icon name="help" className="link-icon" />
+              How to find related hosts
+            </>
+          }
+          sheet
+        >
+          <RelatedHostsSteps onManage={onManage} />
+        </HelpPopover>
+        <button type="button" className="link secondary link-with-icon" onClick={onManage}>
+          <Icon name="gear" className="link-icon" />
+          Manage related hosts
+        </button>
+      </div>
+    </>
+  )
+}
+
+/**
+ * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload, so
+ * the one action is Pause monitoring, the same button the token list has.
+ */
+export function IdleView({
+  cleared = false,
+  onPause,
+  onManageRelatedHosts,
+}: {
+  cleared?: boolean
+  onPause: () => void
+  onManageRelatedHosts: () => void
+}) {
   return (
     <EmptyState
       icon="activity"
       tone="active"
       title="Waiting for JWT tokens"
-      description="One more step left: reload this page so JWT Radar can read its requests."
-      actions={<ActionButton tone="reload" icon="refresh" label="Reload page" onClick={onReload} />}
-      hint="Does the token go to another website? Allow that website in Settings, then reload."
+      description={
+        cleared
+          ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
+          : 'Tokens will appear here as soon as they are detected.'
+      }
+      actions={<ActionButton tone="pause" icon="pause" label="Pause monitoring" onClick={onPause} />}
+      hint={<RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />}
     />
+  )
+}
+
+/** Four DevTools steps to find where an authenticated request goes. DevTools labels are set in medium weight. */
+function RelatedHostsSteps({ onManage }: { onManage: () => void }) {
+  return (
+    <>
+      <ol className="help-steps">
+        <li>
+          Open Chrome DevTools and select the <b className="help-label">Network</b> tab.
+        </li>
+        <li>
+          Reload the page or repeat the action. The <b className="help-label">Fetch/XHR</b> filter narrows the list.
+        </li>
+        <li>
+          Select a request. Under <b className="help-label">Headers</b>, <b className="help-label">Request Headers</b>,
+          look for <b className="help-label">Authorization: Bearer</b>.
+        </li>
+        <li>
+          Copy the host from <b className="help-label">General</b>, <b className="help-label">Request URL</b>. Add it as
+          a related host, then reload.
+        </li>
+      </ol>
+      <p className="help-note">
+        Fetch/XHR does not cover every authenticated request. JWT Radar cannot see requests to hosts you have not
+        allowed, so this check is manual.
+      </p>
+      <button type="button" className="button help-action" onClick={onManage}>
+        <Icon name="gear" className="link-icon" />
+        Manage related hosts
+      </button>
+    </>
+  )
+}
+
+/**
+ * Two steps of the initial website setup. "allow": step 1 is current (amber) and step 2 waits (grey). "reload": step 1
+ * is done (green check) and step 2 is current. It describes the setup, not whether a token will be found.
+ */
+function SetupProgress({ step }: { step: 'allow' | 'reload' }) {
+  const allowing = step === 'allow'
+
+  return (
+    <ol className="setup-progress" aria-label="Setup progress">
+      <li className={`setup-step ${allowing ? 'setup-step-current' : 'setup-step-done'}`}>
+        <span className="setup-dot">{allowing ? '1' : <Icon name="check" className="setup-dot-icon" />}</span>
+        <span>{allowing ? 'Allow website' : 'Website allowed'}</span>
+      </li>
+      <li className="setup-line" aria-hidden="true" />
+      <li className={`setup-step ${allowing ? 'setup-step-pending' : 'setup-step-current'}`}>
+        <span className="setup-dot">2</span>
+        <span>Reload page</span>
+      </li>
+    </ol>
   )
 }
 
@@ -37,9 +163,11 @@ export function PausedView({ onResume }: { onResume: () => void }) {
 export function DisabledView({ onEnable }: { onEnable: () => void }) {
   return (
     <EmptyState
-      icon="shieldOff"
-      title="Monitoring disabled"
-      description="Allow access to Authorization headers, page storage and cookies to detect JWTs."
+      icon="shieldPlus"
+      tone="attention"
+      title="Enable JWT detection"
+      description="Allow JWT Radar to detect tokens on this website. All processing stays in your browser."
+      lead={<SetupProgress step="allow" />}
       actions={
         <>
           <ActionButton tone="enable" icon="shieldPlus" label="Enable for this site" onClick={onEnable} />
@@ -55,17 +183,27 @@ export function UnsupportedView() {
   return (
     <EmptyState
       icon="globe"
-      title="No supported website"
+      tone="inactive"
+      title="Unsupported page"
       description="Open an HTTP or HTTPS website to use JWT Radar."
     />
   )
 }
 
-/** One-time tip under the token list, after the first copy. Text only, so it adds no control to the popup. */
-export function ClipboardTip() {
+/**
+ * One-time tip under the monitoring action, after the first copy while auto-clear is off. A divider, a neutral
+ * lightbulb on the first line, one sentence and one link to the Auto-clear switch in Settings. No card, no button.
+ */
+export function ClipboardTip({ onOpenSecurity }: { onOpenSecurity: () => void }) {
   return (
-    <p className="popup-hint" role="status">
-      {CLIPBOARD_HINT_TEXT}
-    </p>
+    <div className="clipboard-tip" role="status">
+      <Icon name="lightbulb" className="clipboard-tip-icon" />
+      <div className="clipboard-tip-text">
+        <p>{CLIPBOARD_HINT_TEXT}</p>
+        <button type="button" className="link" onClick={onOpenSecurity}>
+          {CLIPBOARD_HINT_LINK}
+        </button>
+      </div>
+    </div>
   )
 }

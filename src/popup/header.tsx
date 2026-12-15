@@ -24,7 +24,9 @@ export function Header({ hostname, status, onOpenSettings }: HeaderProps) {
         <div className="site-status">
           <span className="site-host">
             <Icon name="globe" className="site-icon" />
-            <span>{hostname}</span>
+            <span className="site-host-name" title={hostname}>
+              {hostname}
+            </span>
           </span>
           {status !== null && <StatusLabel status={status} />}
         </div>
@@ -43,6 +45,14 @@ function StatusLabel({ status }: { status: Status }) {
       </span>
     )
   }
+  if (status === 'reload') {
+    return (
+      <span className="status-label status-reload">
+        <Icon name="refresh" className="status-icon" />
+        <span>Reload</span>
+      </span>
+    )
+  }
   if (status === 'paused') {
     return (
       <span className="status-label status-paused">
@@ -52,11 +62,11 @@ function StatusLabel({ status }: { status: Status }) {
     )
   }
 
-  // Not allowed yet: neutral grey, so it does not read as an active or a paused state.
+  // Not allowed yet: amber with its own icon, because the next step is the user's. Paused keeps its pause icon.
   return (
-    <span className="status-label status-disabled">
-      <Icon name="circleX" className="status-icon" />
-      <span>Monitoring disabled</span>
+    <span className="status-label status-not-allowed">
+      <Icon name="ban" className="status-icon" />
+      <span>Not allowed</span>
     </span>
   )
 }

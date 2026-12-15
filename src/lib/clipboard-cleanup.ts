@@ -43,6 +43,9 @@ export function isTimed(pending: PendingCleanup | undefined): pending is TimedCl
 
 export type CleanupDecision = 'clear' | 'keep-unrelated' | 'drop'
 
+/** What a cleanup did: replaced the token, left a clipboard that no longer held it, or found nothing tracked. */
+export type CleanupOutcome = 'cleared' | 'unchanged' | 'none'
+
 /**
  * Decides what to do when the cleanup alarm fires.
  * - `drop`: permission was revoked, so nothing can be read. The pending record is removed.
@@ -91,18 +94,22 @@ export async function fingerprintOf(token: string): Promise<string> {
   return hex.slice(0, 16)
 }
 
-/** Colour band of the cleanup countdown. Read from whole seconds, the same way the label reads them. */
-export type CountdownTone = 'normal' | 'warning' | 'critical'
+/** Seconds left at which the cleanup countdown turns amber, then red. Fixed, whatever delay is configured. */
+export const COUNTDOWN_WARNING_MS = 30_000
+export const COUNTDOWN_CRITICAL_MS = 10_000
 
-/** More than 10 seconds: normal. 6 to 10: warning. 5 or less: critical. The number is always shown too. */
+export type CountdownTone = 'safe' | 'warning' | 'critical'
+
+/**
+ * Colour role of the cleanup countdown: green while there is time, amber in the final 30 seconds, red in the final
+ * 10. Each tone maps to a semantic colour token in CSS, so light and dark themes keep their contrast.
+ */
 export function countdownTone(remainingMs: number): CountdownTone {
-  const seconds = Math.ceil(Math.max(0, remainingMs) / 1000)
-
-  if (seconds > 10) {
-    return 'normal'
+  if (remainingMs <= COUNTDOWN_CRITICAL_MS) {
+    return 'critical'
   }
 
-  return seconds > 5 ? 'warning' : 'critical'
+  return remainingMs <= COUNTDOWN_WARNING_MS ? 'warning' : 'safe'
 }
 
 /** Share of the cleanup delay still left, 0 to 1. The ring and the arc both follow this. */

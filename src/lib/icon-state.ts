@@ -9,7 +9,8 @@ const statePaths = (theme: IconTheme, name: string): IconPaths => ({
   32: `icons/${theme}/${name}-32.png`,
 })
 
-export type IconState = 'inactive' | 'paused' | 'waiting' | 'active' | 'expired' | 'copied'
+/** 'idle': monitored and already reading the page, no token yet. It uses the grey inactive icon. */
+export type IconState = 'inactive' | 'idle' | 'paused' | 'waiting' | 'active' | 'expired' | 'copied'
 
 export interface TabIconInput {
   authorized: boolean
@@ -17,6 +18,8 @@ export interface TabIconInput {
   paused?: boolean
   tokens: { expired: boolean }[]
   copiedActive: boolean
+  /** The page was open before it was allowed and has not been reloaded since. Missing means true. */
+  needsReload?: boolean
 }
 
 /** How long the toolbar shows the green copied icon. */
@@ -26,7 +29,7 @@ export const SCAN_FRAME_MS = 40
 
 /** Static toolbar icon for a state in the given icon set. */
 export function staticIconPaths(state: IconState, theme: IconTheme): IconPaths {
-  return statePaths(theme, state)
+  return statePaths(theme, state === 'idle' ? 'inactive' : state)
 }
 
 /**
@@ -44,7 +47,7 @@ export function deriveIconState(input: TabIconInput): IconState {
     return 'copied'
   }
   if (input.tokens.length === 0) {
-    return 'waiting'
+    return input.needsReload === false ? 'idle' : 'waiting'
   }
 
   return input.tokens.every((token) => token.expired) ? 'expired' : 'active'
@@ -54,6 +57,8 @@ export function tooltipFor(state: IconState, tokenCount: number): string {
   switch (state) {
     case 'inactive':
       return 'JWT Radar - Site access required'
+    case 'idle':
+      return 'JWT Radar - Monitoring, no tokens yet'
     case 'paused':
       return 'JWT Radar - Monitoring paused'
     case 'waiting':
@@ -102,33 +107,4 @@ export function quickCopyAction(input: { authorized: boolean; count: number }): 
   }
 
   return input.count === 1 ? 'copy' : 'select'
-}
-
-/** Share of the clipboard cleanup still left, 0 to 1. Null when there is no timed cleanup or it is over. */
-export function cleanupIconShare(
-  pending: { deadlineMs: number } | undefined,
-  totalMs: number,
-  nowMs: number
-): number | null {
-  if (!pending || totalMs <= 0) {
-    return null
-  }
-
-  const remaining = pending.deadlineMs - nowMs
-
-  return remaining > 0 ? Math.min(1, remaining / totalMs) : null
-}
-
-/** Shares at which the toolbar ring is redrawn. Alarms, not timers: a timer would keep the worker awake. */
-export const COUNTDOWN_STEPS = [0.75, 0.5, 0.25] as const
-
-/** Seconds before the deadline where the countdown changes colour band (see countdownTone). */
-export const TONE_BOUNDARY_MS = [10_000, 5_000] as const
-
-/** Absolute times of the redraws that still lie ahead: the share steps and the colour boundaries. */
-export function cleanupStepTimes(deadlineMs: number, totalMs: number, nowMs: number): number[] {
-  const shareTimes = COUNTDOWN_STEPS.map((share) => deadlineMs - share * totalMs)
-  const toneTimes = TONE_BOUNDARY_MS.map((ms) => deadlineMs - ms)
-
-  return [...shareTimes, ...toneTimes].filter((time) => time > nowMs).sort((a, b) => a - b)
 }

@@ -1,14 +1,15 @@
+import { isAuthorized } from './access'
 import { scheduleCleanup } from './clipboard'
 import { showToastInTab } from './copy'
-import { copyWithFeedback, isAuthorized, renderTab } from './icon'
+import { copyWithFeedback, renderTab } from './icon'
 import { runQuickCopy } from './quick-copy'
 import { getTab } from './session'
 
+vi.mock('./access', () => ({ isAuthorized: vi.fn(() => Promise.resolve(true)) }))
 vi.mock('./clipboard', () => ({ scheduleCleanup: vi.fn(() => Promise.resolve()) }))
 vi.mock('./copy', () => ({ showToastInTab: vi.fn(() => Promise.resolve(true)) }))
 vi.mock('./icon', () => ({
   copyWithFeedback: vi.fn(() => Promise.resolve(true)),
-  isAuthorized: vi.fn(() => Promise.resolve(true)),
   renderTab: vi.fn(() => Promise.resolve()),
   resolveIconTheme: vi.fn(() => Promise.resolve('light')),
 }))

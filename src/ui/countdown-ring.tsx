@@ -1,26 +1,35 @@
 import { cleanupLabel, countdownTone, formatCountdown, remainingShare } from '../lib/clipboard-cleanup'
 
+import { Icon } from './icon'
+import { IconName } from './icons'
+
 const RING_RADIUS = 16
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
-/** Violet ring with the remaining time inside. The arc is set from the time left, so it never drifts. */
+/**
+ * Ring with the remaining time inside: green, amber for the final 30 seconds, red for the final 10. The arc is set
+ * from the time left, so it never drifts. It has the size of the copy button (32px), so the card does not move.
+ */
 export function CountdownRing({
   remainingMs,
   totalMs,
   caption,
+  description,
 }: {
   remainingMs: number
   totalMs: number
-  /** Short text shown to the left of the ring. The ring stays the same size. */
-  caption?: string
+  /** Icon and short text under the ring, outside the layout, so the ring stays where the copy button is. */
+  caption?: { icon: IconName; text: string }
+  /** What the ring counts down: its tooltip and accessible name. Without it the name is the time left. */
+  description?: string
 }) {
   const arcOffset = RING_LENGTH * (1 - remainingShare(remainingMs, totalMs))
   const ring = (
     <span
       className={`countdown countdown-${countdownTone(remainingMs)}`}
       role="img"
-      aria-label={cleanupLabel(remainingMs)}
-      title="Clipboard cleanup countdown. It is not the token expiry."
+      aria-label={description ?? cleanupLabel(remainingMs)}
+      title={description}
     >
       <svg
         viewBox="0 0 40 40"
@@ -62,11 +71,12 @@ export function CountdownRing({
 
   return (
     <span className="countdown-with-caption">
-      {/* The card's accessible name already says what the ring counts down. */}
-      <span className="countdown-caption" aria-hidden="true">
-        {caption}
-      </span>
       {ring}
+      {/* The card's accessible name already says what the ring counts down. */}
+      <span className="countdown-caption" aria-hidden="true" title={description}>
+        <Icon name={caption.icon} className="countdown-caption-icon" />
+        {caption.text}
+      </span>
     </span>
   )
 }

@@ -1,5 +1,6 @@
 import { Mock } from 'vitest'
 
+import { diagnosticSnapshot, resetDiagnostics } from '../lib/diagnostic-errors'
 import { markPopupGrant } from '../lib/popup-grant'
 
 import { continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
@@ -71,6 +72,15 @@ describe(restartForRequestReader, () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
+  it('asks for the popup back too when the popup asked for the grant while Settings was open', async () => {
+    contexts = [{ tabId: 12, windowId: 3, documentUrl: SETTINGS_PAGE }]
+    await markPopupGrant()
+    await restartForRequestReader()
+
+    expect(local[RESTART_KEY]).toEqual({ settings: { windowId: 3, index: 4 }, popup: true })
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
   it('does not ask for the popup when the grant was made elsewhere, such as chrome://extensions', async () => {
     await restartForRequestReader()
 
@@ -94,6 +104,13 @@ describe(resumeAfterRestart, () => {
 
     expect(await resumeAfterRestart()).toEqual({ openPopup: false })
     expect(createTab).toHaveBeenLastCalledWith({ url: SETTINGS_URL, active: true })
+  })
+
+  it('reopens Settings in the background when the popup comes back with it', async () => {
+    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 }, popup: true }
+    await resumeAfterRestart()
+
+    expect(createTab).toHaveBeenCalledWith({ url: SETTINGS_URL, windowId: 3, index: 4, active: false })
   })
 
   it('opens no tab, and asks for the popup, after a restart that had no Settings open', async () => {
@@ -129,6 +146,13 @@ describe(continueAfterRestart, () => {
     expect(order).toEqual(['reconcile', 'popup'])
   })
 
+  it('opens the popup after a restart that reopened Settings for a popup grant', async () => {
+    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 }, popup: true }
+    await continueAfterRestart(() => Promise.resolve())
+
+    expect(openPopup).toHaveBeenCalledOnce()
+  })
+
   it('opens no popup after a restart that reopened Settings', async () => {
     local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
     await continueAfterRestart(() => Promise.resolve())
@@ -146,8 +170,10 @@ describe(continueAfterRestart, () => {
   it('carries on when Chrome refuses to open the popup, for example before Chrome 127', async () => {
     local[RESTART_KEY] = { popup: true }
     openPopup.mockRejectedValueOnce(new Error('openPopup is not available'))
+    resetDiagnostics()
 
     await expect(continueAfterRestart(() => Promise.resolve())).resolves.toBeUndefined()
+    expect(diagnosticSnapshot()).toEqual([{ component: 'popup', code: 'OPEN_FAILED', count: 1 }])
   })
 
   it('does not open the popup when reconcile fails, and lets the caller record it', async () => {

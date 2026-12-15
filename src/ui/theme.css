@@ -63,6 +63,8 @@
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
+  /* Action area of a token card, wide enough for the countdown caption on one line. */
+  --copy-action-width: 72px;
   --space-lg: 16px;
 }
 
@@ -284,6 +286,16 @@ html:has(body.popup) {
   color: var(--color-normal);
 }
 
+/* Expiry as plain metadata: icon and short text, no border or background. The 2px vertical padding keeps the height the
+   old pill had (1px padding plus 1px border), so a token card does not change size. */
+.expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+
 .chip-icon {
   width: 12px;
   height: 12px;
@@ -293,7 +305,10 @@ html:has(body.popup) {
 .chip.status-normal,
 .chip.status-pending,
 .chip.status-none,
-.chip.status-info {
+.chip.status-info,
+.expiry.status-normal,
+.expiry.status-pending,
+.expiry.status-none {
   color: var(--muted);
 }
 
@@ -306,6 +321,10 @@ html:has(body.popup) {
 .chip.status-expiring {
   color: var(--color-expiring);
   border-color: var(--color-expiring);
+}
+
+.expiry.status-expiring {
+  color: var(--color-expiring);
 }
 
 .chip.status-error {
@@ -322,6 +341,14 @@ html:has(body.popup) {
 .chip.status-invalid {
   color: var(--color-error);
   border-color: var(--color-error);
+}
+
+.expiry.status-expired {
+  color: var(--color-expired);
+}
+
+.expiry.status-invalid {
+  color: var(--color-error);
 }
 
 /* Reserves room for "Copied" or "Copy failed" so the row does not jump. */
@@ -477,6 +504,7 @@ textarea {
 /* Forced colors (Windows High Contrast): keep outlines and text, let the system colours apply. */
 @media (forced-colors: active) {
   .chip,
+  .expiry,
   .token-row,
   .button,
   .appearance-select {
@@ -552,11 +580,108 @@ textarea {
 }
 
 .empty-description {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   max-width: 260px;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 20px;
   color: var(--muted);
+}
+
+/* A 44px badge with a 22px icon shared by every popup state. Only the tone changes the colour: amber for setup and
+   paused, cyan for monitoring, grey for unsupported pages. */
+.empty-badge {
+  --badge-color: var(--color-expiring);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--badge-color) 16%, transparent);
+}
+
+.empty-badge .empty-icon {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 0;
+  color: var(--badge-color);
+}
+
+.empty-badge-active {
+  --badge-color: var(--color-active);
+}
+
+/* Unsupported page: the same badge in neutral grey, with a grey icon. No amber. */
+.empty-badge-inactive {
+  --badge-color: var(--muted);
+  background: var(--surface);
+}
+
+/* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
+.setup-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.setup-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.setup-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.setup-dot-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.setup-step-done {
+  color: var(--color-success);
+}
+
+.setup-step-done .setup-dot {
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+}
+
+.setup-step-current {
+  color: var(--color-expiring);
+}
+
+.setup-step-current .setup-dot {
+  background: color-mix(in srgb, var(--color-expiring) 16%, transparent);
+}
+
+.setup-step-pending {
+  color: var(--muted);
+}
+
+.setup-step-pending .setup-dot {
+  background: var(--surface);
+}
+
+.setup-line {
+  width: 24px;
+  height: 1px;
+  background: var(--border);
 }
 
 .empty-hint {
@@ -567,11 +692,96 @@ textarea {
   color: var(--muted);
 }
 
-.popup-hint {
-  margin: 12px 12px 0;
+/* The hint link reads as the hint text, not as a button. */
+.empty-hint .link {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons, one per line. */
+.empty-hint:has(.hint-title) {
+  align-self: stretch;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  max-width: none;
+  text-align: left;
+}
+
+.empty-hint p {
+  margin: 0;
+}
+
+.empty-hint .hint-title {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* Heading, 6px, description at 1.5 line height, 12px, then the links 8px apart. */
+.empty-hint .hint-title + p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.empty-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.link-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* Clipboard tip under the monitoring action: a divider, then a neutral lightbulb beside two left-aligned lines. The
+   icon is 14px and sits 1px down to share the first line's centre line, like the DevTools hint. */
+.clipboard-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
   font-size: 12px;
   line-height: 16px;
   color: var(--muted);
+}
+
+.clipboard-tip-icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  flex: none;
+}
+
+.clipboard-tip-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.clipboard-tip-text p {
+  margin: 0;
+}
+
+.clipboard-tip .link {
+  font: inherit;
+  text-underline-offset: 3px;
 }
 
 .empty-actions {
@@ -623,10 +833,17 @@ textarea {
   min-width: 0;
 }
 
+/* The host takes the space the status leaves. Only the name is cut with an ellipsis: the icon and the status never
+   are. */
 .site-host {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.site-host-name {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -657,9 +874,14 @@ textarea {
   color: var(--color-expiring);
 }
 
+.status-label.status-reload {
+  color: var(--color-expiring);
+}
+
 .status-icon {
   width: 14px;
   height: 14px;
+  flex: none;
 }
 
 .status-privacy {
@@ -868,9 +1090,24 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   height: 18px;
 }
 
-/* Clipboard cleanup countdown: a violet ring with the time left inside. Its arc is set from the deadline. */
+/* Action area of a token card: the copy button, the copied or failed mark, or the countdown, all 32x32 in the
+   same spot. Its width fits the countdown caption, so the token text keeps its width in every state. */
+.copy-action {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--copy-action-width);
+  height: 32px;
+  /* Takes 4px of the card padding, so the button and ring sit close to the border and the centred caption keeps
+     6px from it. */
+  margin-right: -4px;
+}
+
+/* Clipboard cleanup countdown: a ring with the time left inside, the size of the copy button. Green, then amber for
+   the final 30 seconds, red for the final 10 (countdownTone). The colour eases between tones. */
 .countdown {
-  --countdown-color: var(--color-inspect);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -878,16 +1115,16 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   flex: none;
   width: 32px;
   height: 32px;
-  color: var(--countdown-color);
+  color: var(--color-success);
+  transition: color 600ms ease;
 }
 
-/* Colour bands from countdownTone(). The number is always shown, so colour is never the only signal. */
 .countdown-warning {
-  --countdown-color: var(--color-expiring);
+  color: var(--color-expiring);
 }
 
 .countdown-critical {
-  --countdown-color: var(--color-expired);
+  color: var(--color-error);
 }
 
 .countdown svg {
@@ -900,36 +1137,55 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 }
 
 .countdown .countdown-track {
-  stroke: var(--border);
+  stroke: currentColor;
+  opacity: 0.18;
 }
 
 .countdown .countdown-arc {
-  stroke: var(--countdown-color);
+  stroke: currentColor;
   stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
 }
 
-/* Caption to the left of the ring while the clipboard countdown runs. It never wraps, so the card size stays fixed. */
+/* The caption hangs under the ring, outside the layout, so the ring stays where the copy button is. */
 .countdown-with-caption {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
+  display: contents;
 }
 
 .countdown-caption {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   font-size: 11px;
   line-height: 14px;
   white-space: nowrap;
   color: var(--muted);
 }
 
-/* Not animated: the arc steps with the deadline, so reduced motion needs no change here. */
+.countdown-caption-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* The number is always shown, so colour is never the only signal. */
 .countdown-text {
   position: relative;
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--countdown-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown,
+  .countdown .countdown-arc {
+    transition: none;
+  }
 }
 
 /* Inset ring inside the card edge: the list container cannot clip it, and the card size does not change. */
@@ -1033,8 +1289,20 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   text-underline-offset: 3px;
 }
 
-.status-label.status-disabled {
-  color: var(--muted);
+.link.secondary:hover:not(:disabled) {
+  color: var(--fg);
+}
+
+/* A link button with nothing to act on: same place and size, dimmed, no underline, no pointer. Same 0.45 as the
+   disabled Add button in Settings. */
+.link:disabled {
+  opacity: 0.45;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.status-label.status-not-allowed {
+  color: var(--color-expiring);
 }
 
 /* Footer: installed version as plain text, next to the GitHub icon link. */
@@ -1071,14 +1339,18 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   align-items: center;
   justify-content: center;
   height: 16px;
-  font-size: 12px;
+  /* 12px under the result before the DevTools hint. The band is always reserved, so nothing shifts. */
+  margin-bottom: 12px;
+  /* Slightly smaller than the 12px DevTools hint title. */
+  font-size: 11px;
   line-height: 16px;
   font-weight: 500;
   white-space: nowrap;
 }
 
-/* The list, the copy result and the DevTools hint. The stack gap puts the result band 8px under the list and the hint
-   8px under the band. The bottom padding plus the stack gap put the monitoring action 12px under the hint. */
+/* The list, the copy result and the DevTools hint. The 16px result band is always reserved. The stack gap puts it 8px
+   under the list and its margin puts the hint 12px under it. The bottom padding plus the stack gap put the monitoring
+   action 12px under the hint. */
 .list-footnote {
   display: flex;
   flex-direction: column;
@@ -1086,7 +1358,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 }
 
 .list-footnote .inspect-hint {
-  margin: var(--space-sm) 0 0;
+  margin: 0;
 }
 
 .copy-status-ok,
@@ -1107,4 +1379,172 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .copy-status-error {
   color: var(--color-error);
+}
+/* ---- match pattern help popover ---- */
+
+.help {
+  position: relative;
+  display: inline-flex;
+}
+
+.help-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.help-trigger:hover,
+.help-trigger[aria-expanded='true'] {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+
+.help-popover {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  z-index: 10;
+  width: 340px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  /* The trigger sits in the card heading, so the popover must reset the heading's bold weight. */
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--fg);
+  text-align: left;
+}
+
+.help-popover[hidden] {
+  display: none;
+}
+
+.help-popover p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.help-examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.help-examples code {
+  font-family: ui-monospace, Menlo, monospace;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+
+.help-popover a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
+/* Help popover, shared by Settings (icon trigger) and the popup (text link). The popup shows it as a sheet anchored to
+   the popup itself: its top is 53px down, just below the logo of the header, and it grows downward by its content.
+   The popup height follows the state's content, so the sheet may cover the hint block under it, divider included. It
+   adds no height and needs no scrollbar. */
+body.popup > #app {
+  position: relative;
+}
+
+.help:has(> .help-popover-sheet) {
+  position: static;
+}
+
+.help-popover.help-popover-sheet {
+  position: absolute;
+  top: 53px;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  padding: var(--space-md);
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.help-popover .help-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--fg);
+}
+
+.help-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.help-close:hover {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.help-close-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.help-steps {
+  margin: var(--space-sm) 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.help-label {
+  font-weight: 500;
+}
+
+.help-popover .help-note {
+  margin: var(--space-sm) 0 0;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.help-action {
+  width: 100%;
+  min-height: 28px;
+  margin-top: var(--space-sm);
+  justify-content: center;
 }

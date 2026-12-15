@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill'
 
-import { formatAbsolute, formatRelative } from './time'
+import { formatAbsolute, formatCompactSpan, formatRelative } from './time'
 
 const now = Temporal.Instant.from('2026-12-13T12:00:00Z')
 
@@ -44,5 +44,24 @@ describe('formatAbsolute', () => {
   it('formats in the given time zone', () => {
     expect(formatAbsolute(now, 'Europe/Berlin')).toBe('2026-12-13 13:00')
     expect(formatAbsolute(now, 'UTC')).toBe('2026-12-13 12:00')
+  })
+})
+
+describe('formatCompactSpan', () => {
+  const minute = 60_000
+
+  it('uses one unit for minutes, hours and days', () => {
+    expect(formatCompactSpan(5 * minute)).toBe('5 min')
+    expect(formatCompactSpan(2 * 60 * minute)).toBe('2 h')
+    expect(formatCompactSpan(4 * 24 * 60 * minute)).toBe('4 days')
+  })
+
+  it('drops the minutes after the hours, which the longer wording keeps', () => {
+    expect(formatCompactSpan(150 * minute)).toBe('2 h')
+  })
+
+  it('reads one day as singular and seconds as seconds', () => {
+    expect(formatCompactSpan(24 * 60 * minute)).toBe('1 day')
+    expect(formatCompactSpan(42_000)).toBe('42 s')
   })
 })
