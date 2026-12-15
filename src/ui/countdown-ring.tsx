@@ -4,10 +4,18 @@ const RING_RADIUS = 16
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 /** Violet ring with the remaining time inside. The arc is set from the time left, so it never drifts. */
-export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
+export function CountdownRing({
+  remainingMs,
+  totalMs,
+  caption,
+}: {
+  remainingMs: number
+  totalMs: number
+  /** Short text shown to the left of the ring. The ring stays the same size. */
+  caption?: string
+}) {
   const arcOffset = RING_LENGTH * (1 - remainingShare(remainingMs, totalMs))
-
-  return (
+  const ring = (
     <span
       className={`countdown countdown-${countdownTone(remainingMs)}`}
       role="img"
@@ -45,6 +53,20 @@ export function CountdownRing({ remainingMs, totalMs }: { remainingMs: number; t
         />
       </svg>
       <span className="countdown-text">{formatCountdown(remainingMs)}</span>
+    </span>
+  )
+
+  if (caption === undefined) {
+    return ring
+  }
+
+  return (
+    <span className="countdown-with-caption">
+      {/* The card's accessible name already says what the ring counts down. */}
+      <span className="countdown-caption" aria-hidden="true">
+        {caption}
+      </span>
+      {ring}
     </span>
   )
 }

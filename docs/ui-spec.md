@@ -264,6 +264,9 @@ Copy feedback:
 - The line is always rendered, so showing or hiding it never changes the popup height.
 - The action slot on a card is one 32px box. The copy icon, the success check, the failure mark and the cleanup
   countdown ring all fit it, so the card never changes size. The ring keeps its colours and timing.
+  While the clipboard countdown runs, the caption "Clipboard clears in" (11px, muted, one line, no wrap) sits to the
+  left of the ring. It is placed beside the ring, not above it, because a caption above would add height to the card.
+  The name is shortened first when space runs out. This placement needs a visual check in both themes.
 
 Token card states are separate:
 
