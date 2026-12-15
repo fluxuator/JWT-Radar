@@ -1,3 +1,9 @@
+## [1.3.1](https://github.com/fluxuator/JWT-Radar/compare/1.3.0...1.3.1) (2026-12-15)
+
+### Bug Fixes
+
+* show a reload hint on the toolbar icon while a site waits for its first token ([#12](https://github.com/fluxuator/JWT-Radar/issues/12)) ([57e5b93](https://github.com/fluxuator/JWT-Radar/commit/57e5b93b96fdd46116636c55d16b86fe4f51d892))
+
 ## [1.3.0](https://github.com/fluxuator/JWT-Radar/compare/1.2.1...1.3.0) (2026-12-14)
 
 ### Features
