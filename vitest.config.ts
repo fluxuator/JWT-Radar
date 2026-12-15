@@ -7,6 +7,7 @@ export default defineConfig({
     include: ['src/**/*.spec.{ts,tsx}', 'scripts/**/*.spec.ts'],
     coverage: {
       provider: 'v8',
+      reporter: ['text', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.spec.{ts,tsx}', 'src/testing/**'],
       // Floors at the measured coverage on 2026-12-15. Raise them when coverage grows, never lower them.

@@ -48,5 +48,12 @@ jobs:
       - name: Test with coverage thresholds
         run: pnpm test:coverage
 
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@2320916714171c258d01dbd81040d64d798c6f8e # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/lcov.info
+          fail_ci_if_error: false
+
       - name: Build extension
         run: pnpm build
