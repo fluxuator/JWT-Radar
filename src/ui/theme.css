@@ -559,6 +559,14 @@ textarea {
   color: var(--muted);
 }
 
+.empty-hint {
+  margin: 12px 0 0;
+  max-width: 260px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
 .empty-actions {
   display: flex;
   flex-direction: column;

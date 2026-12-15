@@ -15,6 +15,7 @@ export function WaitingView({ onReload }: { onReload: () => void }) {
       title="Waiting for JWT tokens"
       description="One more step left: reload this page so JWT Radar can read its requests."
       actions={<ActionButton tone="reload" icon="refresh" label="Reload page" onClick={onReload} />}
+      hint="Does the token go to another website? Allow that website in Settings, then reload."
     />
   )
 }
