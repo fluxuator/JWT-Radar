@@ -1,7 +1,7 @@
 import { originOf } from '../lib/origin'
 
 import { clearTabRuntime, renderTab, scanner } from './icon'
-import { clearNeedsReload, clearReloadMarkOnLoad, getTab, removeTab, serialize } from './session'
+import { clearClearedMark, clearNeedsReload, clearReloadMarkOnLoad, getTab, removeTab, serialize } from './session'
 
 /**
  * A tab navigated or changed its loading state. A new origin clears its tokens. Chrome hides the URL of tabs without
@@ -26,6 +26,7 @@ export async function handleTabUpdated(
 
     if (state && state.origin !== origin) {
       await removeTab(tabId)
+      await clearClearedMark(tabId)
       clearTabRuntime(tabId)
     }
     await renderTab(tabId)
@@ -38,5 +39,6 @@ export async function handleTabRemoved(tabId: number): Promise<void> {
   await serialize(async () => {
     await removeTab(tabId)
     await clearNeedsReload(tabId)
+    await clearClearedMark(tabId)
   })
 }

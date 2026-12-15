@@ -19,6 +19,16 @@ describe('IdleView', () => {
     expect(onPause).toHaveBeenCalledTimes(1)
   })
 
+  it('explains cleared tokens and suggests a reload, without a reload button', () => {
+    render(<IdleView cleared onPause={vi.fn()} onManageRelatedHosts={vi.fn()} />)
+
+    expect(
+      screen.getByText('Tokens were cleared. If the site sends them only when it loads, reload the page.')
+    ).toBeTruthy()
+    expect(screen.queryByText('Tokens will appear here as soon as they are detected.')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
+  })
+
   it('keeps the related hosts help and Settings link under the Missing tokens heading', async () => {
     const onManageRelatedHosts = vi.fn()
 

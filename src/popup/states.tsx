@@ -68,13 +68,25 @@ function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => 
  * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload, so
  * the one action is Pause monitoring, the same button the token list has.
  */
-export function IdleView({ onPause, onManageRelatedHosts }: { onPause: () => void; onManageRelatedHosts: () => void }) {
+export function IdleView({
+  cleared = false,
+  onPause,
+  onManageRelatedHosts,
+}: {
+  cleared?: boolean
+  onPause: () => void
+  onManageRelatedHosts: () => void
+}) {
   return (
     <EmptyState
       icon="activity"
       tone="active"
       title="Waiting for JWT tokens"
-      description="Tokens will appear here as soon as they are detected."
+      description={
+        cleared
+          ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
+          : 'Tokens will appear here as soon as they are detected.'
+      }
       actions={<ActionButton tone="pause" icon="pause" label="Pause monitoring" onClick={onPause} />}
       hint={<RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />}
     />

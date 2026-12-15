@@ -72,6 +72,14 @@ describe(recordToken, () => {
     expect(renderTab).toHaveBeenCalledWith(TAB_ID)
   })
 
+  it('drops the cleared note when a new token arrives', async () => {
+    fake.session[`cleared:${TAB_ID}`] = true
+
+    await recordToken(TAB_ID, SITE, JWT, 'header')
+
+    expect(fake.session[`cleared:${TAB_ID}`]).toBeUndefined()
+  })
+
   it('starts one radar sweep for the first token only, when the animation is on', async () => {
     fake.local.animateOnDetection = true
 

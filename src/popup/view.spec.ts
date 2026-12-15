@@ -1,6 +1,13 @@
 import { statusOf } from './view'
 
-const ALLOWED = { authorized: true, paused: false, origin: 'https://example.com', needsReload: true, tokens: [] }
+const ALLOWED = {
+  authorized: true,
+  paused: false,
+  origin: 'https://example.com',
+  needsReload: true,
+  cleared: false,
+  tokens: [],
+}
 const TOKEN = {
   token: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl',
   sources: [],

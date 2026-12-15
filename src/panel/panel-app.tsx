@@ -15,7 +15,14 @@ import { nowMs, TokenInspector } from './inspector'
 import { PanelEmpty } from './panel-empty'
 
 const POLL_INTERVAL_MS = 2000
-const EMPTY: TabTokensResponse = { authorized: false, paused: false, origin: null, needsReload: false, tokens: [] }
+const EMPTY: TabTokensResponse = {
+  authorized: false,
+  paused: false,
+  origin: null,
+  needsReload: false,
+  cleared: false,
+  tokens: [],
+}
 
 function matches(item: TokenListItem, query: string): boolean {
   if (query === '') {

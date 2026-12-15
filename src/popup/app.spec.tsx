@@ -20,6 +20,7 @@ const allowed = (overrides: Partial<TabTokensResponse> = {}): TabTokensResponse 
   paused: false,
   origin: SITE,
   needsReload: false,
+  cleared: false,
   tokens: [],
   ...overrides,
 })
@@ -66,6 +67,16 @@ describe(App, () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Reload page' }))
 
     expect(fake.spies.tabs.reload).toHaveBeenCalledWith(TAB_ID)
+  })
+
+  it('says the tokens were cleared when the user cleared them, without a reload button', async () => {
+    data = allowed({ cleared: true })
+    renderApp()
+
+    expect(
+      await screen.findByText('Tokens were cleared. If the site sends them only when it loads, reload the page.')
+    ).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
   })
 
   it('pauses the site from the waiting view, before any token is found', async () => {

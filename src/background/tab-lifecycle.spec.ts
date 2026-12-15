@@ -61,6 +61,14 @@ describe(handleTabUpdated, () => {
 })
 
 describe(handleTabRemoved, () => {
+  it('drops the cleared note with the tab', async () => {
+    fake.session[`cleared:${TAB_ID}`] = true
+
+    await handleTabRemoved(TAB_ID)
+
+    expect(fake.session[`cleared:${TAB_ID}`]).toBeUndefined()
+  })
+
   it('drops the tab tokens, its reload mark and its runtime state', async () => {
     await handleTabRemoved(TAB_ID)
 

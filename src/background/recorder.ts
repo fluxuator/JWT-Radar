@@ -11,7 +11,7 @@ import { addToken, isRecentDuplicate, TokenSource } from '../lib/token-store'
 
 import { isAllowedOrigin, isAuthorized } from './access'
 import { isCopyActive, renderTab, scanner } from './icon'
-import { clearNeedsReload, getTab, serialize, setTab, TabState } from './session'
+import { clearClearedMark, clearNeedsReload, getTab, serialize, setTab, TabState } from './session'
 
 /** Token intake: from request headers (webRequest) and from page storage (the content script). */
 
@@ -53,6 +53,7 @@ export async function recordToken(
     const tokens = addToken(withinRetention(base.tokens, now(), retention), token, source, now(), name)
 
     await setTab(tabId, { origin, tokens })
+    await clearClearedMark(tabId)
     if (before === 0) {
       // The page is being read, so it no longer needs a reload, also after its tokens are cleared or expire.
       await clearNeedsReload(tabId)

@@ -72,12 +72,20 @@ describe(listTokens, () => {
       paused: false,
       origin: null,
       needsReload: false,
+      cleared: false,
       tokens: [],
     })
   })
 })
 
 describe(clearEverything, () => {
+  it('notes the tab that held tokens, and the note shows until a token arrives', async () => {
+    await clearEverything()
+
+    expect(fake.session[`cleared:${TAB_ID}`]).toBe(true)
+    expect(await listTokens(TAB_ID)).toMatchObject({ cleared: true, tokens: [] })
+  })
+
   it('removes every tab list and redraws each tab that has an id', async () => {
     await clearEverything()
 

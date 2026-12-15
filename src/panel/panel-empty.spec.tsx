@@ -10,6 +10,7 @@ const ALLOWED: TabTokensResponse = {
   paused: false,
   origin: 'https://app.example.test',
   needsReload: false,
+  cleared: false,
   tokens: [],
 }
 

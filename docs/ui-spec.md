@@ -265,7 +265,9 @@ Rules:
   open before it was allowed), the same condition as the Waiting view. An allowed page that was read from the start
   and has no token shows the Idle view instead, with the cyan "Monitoring" status. Once a token is read, the status is "Monitoring" again.
 - Idle ("Waiting for JWT tokens", activity icon in a cyan 44px badge, "Tokens will appear here as soon as they are
-  detected.") has no progress line and no Reload. Its one action is "Pause monitoring", the same button as the token
+  detected.") has no progress line and no Reload. After the user clears the tokens of the tab (Settings or the clear
+  shortcut), until a new token arrives, the description says "Tokens were cleared. If the site sends them only when it
+  loads, reload the page." in the same place, still without a button. Its one action is "Pause monitoring", the same button as the token
   list, so a site can be paused before any token is found. It keeps the related hosts hint (title "Missing tokens?")
   with the same two links as Waiting. The popup is as tall as its content.
 - Every state with an icon uses the same 44px badge with a 22px icon and a 16% tint: cyan for monitoring, amber for

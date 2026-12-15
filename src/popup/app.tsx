@@ -192,7 +192,7 @@ export function App({ version }: { version: string }) {
         />
       )}
       {view.mode === 'idle' && (
-        <IdleView onPause={() => void setPaused(true)} onManageRelatedHosts={openRelatedHosts} />
+        <IdleView cleared={view.cleared} onPause={() => void setPaused(true)} onManageRelatedHosts={openRelatedHosts} />
       )}
       {view.mode === 'tokens' && (
         <TokenList

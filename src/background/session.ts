@@ -1,4 +1,4 @@
-import { RELOAD_PREFIX, TOKENS_PREFIX } from '../lib/tab-keys'
+import { CLEARED_PREFIX, RELOAD_PREFIX, TOKENS_PREFIX } from '../lib/tab-keys'
 import { TokenRecord } from '../lib/token-store'
 
 /** Per-tab token state. Lives in chrome.storage.session only, never in local storage. */
@@ -46,6 +46,23 @@ export async function clearReloadMarkOnLoad(tabId: number, status: string | unde
   if (status === 'loading') {
     await clearNeedsReload(tabId)
   }
+}
+
+const clearedKey = (tabId: number): string => `${CLEARED_PREFIX}${tabId}`
+
+/** Marks a tab whose tokens the user cleared, until a new token arrives. The popup then explains what happened. */
+export async function markCleared(tabId: number): Promise<void> {
+  await chrome.storage.session.set({ [clearedKey(tabId)]: true })
+}
+
+export async function isCleared(tabId: number): Promise<boolean> {
+  const stored = await chrome.storage.session.get(clearedKey(tabId))
+
+  return stored[clearedKey(tabId)] === true
+}
+
+export async function clearClearedMark(tabId: number): Promise<void> {
+  await chrome.storage.session.remove(clearedKey(tabId))
 }
 
 export async function clearAllTabs(): Promise<void> {

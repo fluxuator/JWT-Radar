@@ -35,6 +35,8 @@ export interface PopupView {
   pending: TimedCleanup | undefined
   clipboardTimeoutMs: number
   nowMs: number
+  /** The user cleared the tokens of this tab and none came back yet. */
+  cleared: boolean
 }
 
 /** Loads everything the popup shows from the active tab, the background and storage. */
@@ -61,6 +63,7 @@ export async function loadPopupView(): Promise<PopupView> {
     status: statusOf(data),
     nowMs,
     clipboardTimeoutMs: prefs.clipboardTimeoutMs,
+    cleared: data.cleared,
   }
 
   if (!data.authorized) {
@@ -87,6 +90,7 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
     mode: 'unsupported',
     tabId: undefined,
     hostname: null,
+    cleared: false,
     status: null,
     origin: null,
     rows: [],
