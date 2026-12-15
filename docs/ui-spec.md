@@ -427,10 +427,20 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   ("not set"), then custom claims with their values.
 - Header and payload are open by default, the signature is collapsed.
 - Expired tokens show "expired" in red. The payload is shown as a JSON tree.
-- History holds "Compare with...", two columns: a compact picker on the left (200px, the same look as the filter
-  input, full width below 560px) and the result on the right. With nothing chosen the result says "Choose a token to
-  see the claims that differ." (12px muted text). With a token chosen, the result is a table of the claims that
-  differ (claim, change, before, after), or "Same claims." when none differ. Narrow panels stack the two columns.
+- History is a compact table with one row: Source, First seen, Last seen (timestamps use the panel's time zone and
+  the timestamp table styles). The data has no timestamps per detection source, so there is one row per token and no
+  invented per-source times.
+- Token comparison is its own collapsible section. Its header shows "N changed · N added · N removed" once a token is
+  chosen, each count in its semantic colour. Left: a compact picker (200px) listing the other tokens of the tab with
+  their name and source, in the sidebar's token style, with its own scroll above 240px. The current token is never a
+  candidate. Right: a table with three columns, Claim, Compared token (the inspected token) and Selected token. Claim
+  names and change marks use the semantic colours, values are monospace, and each mark has an accessible label
+  ("changed", "added", "removed"), so the kind is not carried by colour alone. Nothing else in the rows is coloured.
+  With nothing chosen the result says "Choose a token to see the claims that differ.", with identical claims
+  "Same claims.". Below 560px the picker is a native select and the two columns stack.
+- Colours come from the existing theme tokens: changed amber (`--amber`), added green (`--green`), removed red
+  (`--red`). Intentional deviation: the light-theme red is the product's error red (#b91c1c), not #DC2626, so the
+  DevTools panel uses the same red as the rest of the product in both themes.
 
 ## UI consistency rules
 

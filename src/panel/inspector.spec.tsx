@@ -196,3 +196,36 @@ describe(TokenInspector, () => {
     expect(screen.getByText('Same claims.')).toBeTruthy()
   })
 })
+
+describe(TokenInspector, () => {
+  const OTHER_TOKEN = [HEADER, base64Url({ ...PAYLOAD, sub: 'other-user', role: 'viewer' }), 'c2ln'].join('.')
+  const other = { ...ITEM, token: OTHER_TOKEN }
+  const flush = (): Promise<void> =>
+    new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+  it('shows the history as a table with one row for the token', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    await act(flush)
+
+    expect(screen.getByRole('columnheader', { name: 'Source' })).toBeTruthy()
+    expect(screen.getByRole('columnheader', { name: 'First seen' })).toBeTruthy()
+    expect(screen.getByRole('columnheader', { name: 'Last seen' })).toBeTruthy()
+    expect(screen.getByRole('cell', { name: 'Local storage' })).toBeTruthy()
+  })
+
+  it('lists only the other tokens as candidates, and counts the changes in the section header', async () => {
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    await act(flush)
+
+    const candidates = screen.getByRole('group', { name: 'Compare with token' })
+
+    expect(within(candidates).getAllByRole('button')).toHaveLength(1)
+
+    await userEvent.click(within(candidates).getByRole('button'))
+
+    expect(screen.getByText('2 changed')).toBeTruthy()
+    expect(screen.getAllByRole('img', { name: 'changed' })).toHaveLength(2)
+  })
+})

@@ -133,7 +133,7 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
         </aside>
         <main id="detail" className="detail">
           {item && presentation ? (
-            <TokenInspector item={item} presentation={presentation} tokens={data.tokens} />
+            <TokenInspector item={item} presentation={presentation} tokens={data.tokens} presentations={names} />
           ) : (
             <PanelEmpty data={data} />
           )}
