@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event'
 
 import { ClaimsTable, TokenInspector } from './inspector'
 
-const MASK = '•'.repeat(24)
 const ZONE = 'Europe/Berlin'
 
 function base64Url(value: unknown): string {
@@ -40,6 +39,15 @@ beforeEach(() => {
     },
   } as unknown as typeof chrome
 })
+
+/** Opens a collapsed section by its title, the way a user would, so its content is in the DOM. */
+const expand = async (title: string) => {
+  const toggle = screen.getByRole('button', { name: new RegExp(`^${title}`) })
+
+  if (toggle.getAttribute('aria-expanded') === 'false') {
+    await userEvent.click(toggle)
+  }
+}
 
 // The countdown hook reads extension storage asynchronously. Flushing those reads inside act keeps every
 // state update in the test, so none lands outside act.
@@ -84,13 +92,21 @@ describe('ClaimsTable', () => {
     expect(screen.getByText('"admin"')).toBeTruthy()
   })
 
-  it('shows the original timestamp with a readable time and the zone under it', () => {
+  it('shows the original timestamp with a readable time, and the zone once above the table', () => {
     render(<ClaimsTable payload={{ exp: 4102444800 }} zone={ZONE} />)
 
     const row = screen.getByRole('row', { name: /^exp/ })
 
     expect(within(row).getByText('4102444800')).toBeTruthy()
-    expect(within(row).getByText('2100-01-01 01:00 Europe/Berlin')).toBeTruthy()
+    expect(within(row).getByText('2100-01-01 01:00')).toBeTruthy()
+    expect(within(row).queryByText(/Europe\/Berlin/)).toBeNull()
+    expect(screen.getByText(`Time zone: ${ZONE}`)).toBeTruthy()
+  })
+
+  it('shows no time zone when the token has no time claims', () => {
+    render(<ClaimsTable payload={{ iss: 'a' }} zone={ZONE} />)
+
+    expect(screen.queryByText(/Time zone/)).toBeNull()
   })
 
   it('says so when a time claim is not a valid timestamp', () => {
@@ -124,17 +140,39 @@ describe('TokenInspector', () => {
     expect(screen.getByText('Signature not verified')).toBeTruthy()
   })
 
-  it('keeps the raw token masked until the user reveals it', async () => {
+  it('has only the Decoded and Claims tabs', async () => {
     await renderInspector()
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Raw JWT' }))
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Decoded', 'Claims'])
+  })
 
-    expect(screen.getByText(MASK)).toBeTruthy()
+  it('keeps the raw token out of the DOM until the Raw JWT section is expanded', async () => {
+    await renderInspector()
+
+    const toggle = screen.getByRole('button', { name: 'Raw JWT' })
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByText(HEADER)).toBeNull()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Reveal token' }))
+    await userEvent.click(toggle)
 
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
     expect(screen.getByText(HEADER)).toBeTruthy()
+    expect(screen.getByText(HEADER).className).toBe('raw-part-header')
+  })
+
+  it('collapses the Raw JWT section again when the selected token changes', async () => {
+    const { rerender } = render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Raw JWT' }))
+    expect(screen.getByText(HEADER)).toBeTruthy()
+
+    const other = { ...ITEM, token: [HEADER, base64Url({ sub: 'other-user' }), 'b3RoZXI'].join('.') }
+
+    rerender(<TokenInspector item={other} presentation={PRESENTATION} tokens={[other]} />)
+
+    expect(screen.getByRole('button', { name: 'Raw JWT' }).getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText(HEADER)).toBeNull()
   })
 
   it('moves between tabs with the arrow keys', async () => {
@@ -143,18 +181,25 @@ describe('TokenInspector', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Decoded' }))
     await userEvent.keyboard('{ArrowRight}')
 
-    expect(screen.getByRole('tab', { name: 'Raw JWT' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: 'Claims' }).getAttribute('aria-selected')).toBe('true')
 
     await userEvent.keyboard('{ArrowLeft}')
 
     expect(screen.getByRole('tab', { name: 'Decoded' }).getAttribute('aria-selected')).toBe('true')
   })
 
-  it('collapses the signature section by default', async () => {
+  it('expands Header, Payload and Timestamps, and collapses the rest by default', async () => {
     await renderInspector()
 
-    expect(screen.getByRole('button', { name: /Signature/ }).getAttribute('aria-expanded')).toBe('false')
-    expect(screen.getByRole('button', { name: /Payload/ }).getAttribute('aria-expanded')).toBe('true')
+    const expanded = (name: RegExp) => screen.getByRole('button', { name }).getAttribute('aria-expanded')
+
+    expect(expanded(/^Header/)).toBe('true')
+    expect(expanded(/^Payload/)).toBe('true')
+    expect(expanded(/^Timestamps/)).toBe('true')
+    expect(expanded(/^Signature/)).toBe('false')
+    expect(expanded(/^History/)).toBe('false')
+    expect(expanded(/^Token comparison/)).toBe('false')
+    expect(expanded(/^Raw JWT/)).toBe('false')
   })
 })
 
@@ -171,6 +216,7 @@ describe(TokenInspector, () => {
 
   it('shows the claims that differ to the right of a compact picker', async () => {
     render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    await expand('Token comparison')
     await act(flush)
 
     expect(screen.getByText('Choose a token to see the claims that differ.')).toBeTruthy()
@@ -189,6 +235,7 @@ describe(TokenInspector, () => {
 
   it('says the claims are the same when only the signature differs', async () => {
     render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, same]} />)
+    await expand('Token comparison')
     await act(flush)
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), SAME_CLAIMS_TOKEN)
@@ -207,6 +254,7 @@ describe(TokenInspector, () => {
 
   it('shows the history as a table with one row for the token', async () => {
     render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    await expand('History')
     await act(flush)
 
     expect(screen.getByRole('columnheader', { name: 'Source' })).toBeTruthy()
@@ -217,6 +265,7 @@ describe(TokenInspector, () => {
 
   it('lists only the other tokens as candidates, and counts the changes in the section header', async () => {
     render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    await expand('Token comparison')
     await act(flush)
 
     const candidates = screen.getByRole('group', { name: 'Compare with token' })
@@ -237,6 +286,7 @@ describe(TokenInspector, () => {
     ].join('.')
 
     render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, { ...ITEM, token: scoped }]} />)
+    await expand('Token comparison')
     await act(flush)
 
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), scoped)
@@ -261,6 +311,7 @@ describe(TokenInspector, () => {
     ])
 
     render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} presentations={named} />)
+    await expand('Token comparison')
     await act(flush)
 
     expect(screen.getByRole('button', { name: /Named token/ })).toBeTruthy()
