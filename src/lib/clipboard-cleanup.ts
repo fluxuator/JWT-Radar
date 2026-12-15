@@ -91,37 +91,22 @@ export async function fingerprintOf(token: string): Promise<string> {
   return hex.slice(0, 16)
 }
 
-/**
- * Colour progression of the cleanup countdown, as shares of the configured delay left: green at the start, yellow
- * at half, orange at a third, red from a sixth. For a 60 second delay that is 60, 30, 20 and 10 seconds. The stops
- * scale with the delay, so any configured timeout reads the same way.
- */
-const COUNTDOWN_STOPS = [
-  { share: 1, token: 'green' },
-  { share: 1 / 2, token: 'yellow' },
-  { share: 1 / 3, token: 'orange' },
-  { share: 1 / 6, token: 'red' },
-] as const
+/** Seconds left at which the cleanup countdown turns amber, then red. Fixed, whatever delay is configured. */
+export const COUNTDOWN_WARNING_MS = 30_000
+export const COUNTDOWN_CRITICAL_MS = 10_000
+
+export type CountdownTone = 'safe' | 'warning' | 'critical'
 
 /**
- * A CSS colour between the two stops around the share left. The colours are theme tokens (`--countdown-green` and
- * so on), so light and dark each get a palette with enough contrast. Below the last stop it stays red.
+ * Colour role of the cleanup countdown: green while there is time, amber in the final 30 seconds, red in the final
+ * 10. Each tone maps to a semantic colour token in CSS, so light and dark themes keep their contrast.
  */
-export function countdownColor(remainingMs: number, totalMs: number): string {
-  const share = remainingShare(remainingMs, totalMs)
-  const last = COUNTDOWN_STOPS[COUNTDOWN_STOPS.length - 1]
-
-  if (share <= last.share) {
-    return `var(--countdown-${last.token})`
+export function countdownTone(remainingMs: number): CountdownTone {
+  if (remainingMs <= COUNTDOWN_CRITICAL_MS) {
+    return 'critical'
   }
 
-  const index = COUNTDOWN_STOPS.findIndex((_stop, position) => share >= COUNTDOWN_STOPS[position + 1].share)
-  const from = COUNTDOWN_STOPS[index]
-  const to = COUNTDOWN_STOPS[index + 1]
-  // 100 at the earlier stop, 0 at the later one.
-  const fromPercent = Math.round(((share - to.share) / (from.share - to.share)) * 100)
-
-  return `color-mix(in srgb, var(--countdown-${from.token}) ${fromPercent}%, var(--countdown-${to.token}))`
+  return remainingMs <= COUNTDOWN_WARNING_MS ? 'warning' : 'safe'
 }
 
 /** Share of the cleanup delay still left, 0 to 1. The ring and the arc both follow this. */

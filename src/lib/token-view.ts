@@ -24,7 +24,7 @@ export type ExpiryStatus = 'normal' | 'expiring' | 'expired' | 'pending' | 'none
 export interface ExpiryView {
   status: ExpiryStatus
   text: string
-  /** One short word or span for tight places: "4 days", "2 h", "5 min", "Expired", "No expiry". */
+  /** Short wording for tight places: "Expires in 4 days", "Expires in 5 min", "Expired", "No expiry". */
   short: string
   /** The full wording for a tooltip and screen readers, with the exact local time when the token has one. */
   detail: string
@@ -71,7 +71,7 @@ export function describeExpiry(token: string, nowMs: number, timeZone = Temporal
       const status: ExpiryStatus = remainingMs < EXPIRING_SOON_MS ? 'expiring' : 'normal'
       const text = `Expires ${formatRelative(exp, now)}`
 
-      return { status, text, short: formatCompactSpan(remainingMs), detail: `${text} ${at(exp)}` }
+      return { status, text, short: `Expires in ${formatCompactSpan(remainingMs)}`, detail: `${text} ${at(exp)}` }
     }
   }
 }

@@ -31,8 +31,6 @@
   --green: #15803d;
   --amber: #b45309;
   --red: #b91c1c;
-  --yellow: #a16207;
-  --orange: #c2410c;
 
   /* Semantic roles. Change a role here, not in components. */
   --color-active: var(--cyan);
@@ -45,12 +43,6 @@
   --color-error: var(--red);
   --color-support: var(--pink);
   --color-normal: var(--muted);
-
-  /* Clipboard countdown progression, green to red. Yellow and orange exist only for this. */
-  --countdown-green: var(--green);
-  --countdown-yellow: var(--yellow);
-  --countdown-orange: var(--orange);
-  --countdown-red: var(--red);
 
   --part-header: #3f3f46;
   --part-payload: #52525b;
@@ -71,6 +63,8 @@
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
+  /* Action area of a token card, wide enough for the countdown caption on one line. */
+  --copy-action-width: 72px;
   --space-lg: 16px;
 }
 
@@ -105,8 +99,6 @@
     --green: #4ade80;
     --amber: #fbbf24;
     --red: #f87171;
-    --yellow: #facc15;
-    --orange: #fb923c;
     --part-header: #e4e4e7;
     --part-payload: #a1a1aa;
     --part-signature: #71717a;
@@ -134,8 +126,6 @@
   --green: #4ade80;
   --amber: #fbbf24;
   --red: #f87171;
-  --yellow: #facc15;
-  --orange: #fb923c;
   --part-header: #e4e4e7;
   --part-payload: #a1a1aa;
   --part-signature: #71717a;
@@ -1100,8 +1090,23 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   height: 18px;
 }
 
-/* Clipboard cleanup countdown: a ring with the time left inside, green to red. Its colour is set inline from the time
-   left (countdownColor) and eases between the one-second updates. */
+/* Action area of a token card: the copy button, the copied or failed mark, or the countdown, all 32x32 in the
+   same spot. Its width fits the countdown caption, so the token text keeps its width in every state. */
+.copy-action {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--copy-action-width);
+  height: 32px;
+  /* Takes 4px of the card padding, so the button and ring sit close to the border and the centred caption keeps
+     6px from it. */
+  margin-right: -4px;
+}
+
+/* Clipboard cleanup countdown: a ring with the time left inside, the size of the copy button. Green, then amber for
+   the final 30 seconds, red for the final 10 (countdownTone). The colour eases between tones. */
 .countdown {
   position: relative;
   display: inline-flex;
@@ -1110,8 +1115,16 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   flex: none;
   width: 32px;
   height: 32px;
-  color: var(--countdown-green);
-  transition: color 1s linear;
+  color: var(--color-success);
+  transition: color 600ms ease;
+}
+
+.countdown-warning {
+  color: var(--color-expiring);
+}
+
+.countdown-critical {
+  color: var(--color-error);
 }
 
 .countdown svg {
@@ -1134,24 +1147,30 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   transition: stroke-dashoffset 1s linear;
 }
 
-/* Ring with its caption under it, centred. The caption is one line, so the card keeps its size. */
+/* The caption hangs under the ring, outside the layout, so the ring stays where the copy button is. */
 .countdown-with-caption {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  flex: none;
-  /* 32 + 2 + 14 = 48px of content would make the card 8px taller than the 40px its text column gives it. The
-     negative margin lets the ring and caption use 4px of the card padding instead, so the card never changes size. */
-  margin: -4px 0;
+  display: contents;
 }
 
 .countdown-caption {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   font-size: 11px;
   line-height: 14px;
-  text-align: center;
   white-space: nowrap;
   color: var(--muted);
+}
+
+.countdown-caption-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
 }
 
 /* The number is always shown, so colour is never the only signal. */

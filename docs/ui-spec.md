@@ -367,20 +367,25 @@ Copy feedback:
 - "Copied to clipboard" is 12px, weight 500, success green with a check icon, centred. It shows for 2 seconds and only
   after a successful clipboard write. A failure shows "Could not copy the token. Try again." in the error colour.
 - The line is always rendered, so showing or hiding it never changes the popup height.
-- The action slot on a card is one 32px box. The copy icon, the success check and the failure mark fit it. The cleanup
-  countdown ring (32px) with its caption below it is 48px tall, and it takes 4px of the card padding above and below,
-  so the card never changes size.
-- Clipboard countdown: the caption "Clipboard clears in" (11px, muted, one line, centred) sits under the ring. The ring
-  and the number inside share one colour that moves smoothly (1s linear transition, none under reduced motion) from
-  green at the start through yellow at half the delay and orange at a third to red for the last sixth. For 60 seconds
-  that is green at 60, yellow at 30, orange at 20 and red from 10. The stops scale with the configured delay. The
-  colours are the tokens `--countdown-green/yellow/orange/red`, set per theme (light: #15803d, #a16207, #c2410c,
-  #b91c1c, dark: #4ade80, #facc15, #fb923c, #f87171). The number is always shown, and there is no tooltip. The
+- The action area on a card is fixed: 72px wide (`--copy-action-width`, the width of the countdown caption) and 32px
+  tall, centred in the card. It takes 4px of the card's right padding, so the controls sit close to the border and
+  the caption keeps 6px from it. The copy button, the success check, the failure mark and the countdown ring are all
+  32px and sit in the same spot, so the token text keeps its width and position in every state. The countdown
+  caption hangs 2px under the ring, outside the layout, inside the card padding, so the card height (76px for a
+  three-line card) never changes.
+- Clipboard countdown: the caption under the ring is the clipboard icon (12px) and "Auto-clear" on one line, 4px
+  apart, 11px, muted, centred under the ring. The ring and the caption have the tooltip "Time until the copied token
+  is cleared from the clipboard", which is also the ring's accessible name (the card's name keeps the seconds left).
+  The ring and the number inside share one semantic colour: `--color-success` (green) while more than 30 seconds are
+  left, `--color-expiring` (amber) for the final 30 seconds and `--color-error` (red) for the final 10, whatever
+  delay is configured. The colour eases between tones (600ms) and the arc follows the time left (1s linear); both
+  are instant under reduced motion. The track is the same colour at 18% opacity. The number is always shown. The
   countdown is shown in the popup only: the toolbar icon never carries it.
 
 Expiry on a popup token card is metadata, not a control: an icon followed by a short text, with no border and no
-background, 11px, with the icon at the left edge of the card text. The texts are one unit: "4 days", "2 h", "5 min",
-"42 s", "Expired", and "No expiry" with the infinity icon. A token that is not yet valid reads "Not yet valid". The
+background, 11px, with the icon at the left edge of the card text. A valid token reads "Expires in" with one unit:
+"Expires in 4 days", "Expires in 2 h", "Expires in 33 min", "Expires in 42 s". Otherwise "Expired", and "No expiry" with
+the infinity icon. A token that is not yet valid reads "Not yet valid". The
 icons and colours are unchanged: neutral for valid, amber for expiring soon (under 5 minutes, the triangle icon), red
 for expired. The tooltip, also read by screen readers, has the full wording and the exact local time, for example
 "Expires in 2 h (2026-12-13 14:00)" or "Expired 15 min ago (2026-12-13 11:45)". The thresholds and the card size do not

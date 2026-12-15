@@ -129,7 +129,10 @@ function TokenCard({ row, flash, cleanup, nowMs, totalMs, onCopy }: TokenCardPro
         <span className="muted token-meta">{row.secondary}</span>
         <ExpiryChip view={row.expiry} plain />
       </div>
-      <CopySlot flash={flash} cleanup={cleanup} nowMs={nowMs} totalMs={totalMs} />
+      {/* One fixed action area for every copy state, so the button and the ring sit in the same place. */}
+      <span className="copy-action">
+        <CopySlot flash={flash} cleanup={cleanup} nowMs={nowMs} totalMs={totalMs} />
+      </span>
     </div>
   )
 }
@@ -161,7 +164,14 @@ function CopySlot({
     )
   }
   if (cleanup) {
-    return <CountdownRing remainingMs={cleanup.deadlineMs - nowMs} totalMs={totalMs} caption="Clipboard clears in" />
+    return (
+      <CountdownRing
+        remainingMs={cleanup.deadlineMs - nowMs}
+        totalMs={totalMs}
+        caption={{ icon: 'clipboard', text: 'Auto-clear' }}
+        description="Time until the copied token is cleared from the clipboard"
+      />
+    )
   }
 
   return (

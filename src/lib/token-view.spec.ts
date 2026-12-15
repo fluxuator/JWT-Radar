@@ -83,15 +83,15 @@ describe('describeExpiry', () => {
   describe('short wording and tooltip', () => {
     const view = (offsetMs: number, zone = 'UTC') => describeExpiry(tokenWith({ exp: seconds(offsetMs) }), NOW, zone)
 
-    it('shortens a valid token to one unit, in days, hours or minutes', () => {
-      expect(view(4 * 24 * 60 * 60 * 1000).short).toBe('4 days')
-      expect(view(2 * 60 * 60 * 1000 + 30 * 60 * 1000).short).toBe('2 h')
-      expect(view(5 * 60 * 1000 + 1000).short).toBe('5 min')
+    it('labels a valid token Expires in one unit, days, hours or minutes', () => {
+      expect(view(4 * 24 * 60 * 60 * 1000).short).toBe('Expires in 4 days')
+      expect(view(2 * 60 * 60 * 1000 + 30 * 60 * 1000).short).toBe('Expires in 2 h')
+      expect(view(5 * 60 * 1000 + 1000).short).toBe('Expires in 5 min')
     })
 
     it('keeps the status thresholds unchanged by the short wording', () => {
       expect(view(3 * 60 * 1000).status).toBe('expiring')
-      expect(view(3 * 60 * 1000).short).toBe('3 min')
+      expect(view(3 * 60 * 1000).short).toBe('Expires in 3 min')
       expect(view(EXPIRING_SOON_MS).status).toBe('normal')
     })
 

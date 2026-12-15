@@ -1,6 +1,6 @@
 import {
   cleanupLabel,
-  countdownColor,
+  countdownTone,
   decideCleanup,
   fingerprintOf,
   formatCountdown,
@@ -68,35 +68,19 @@ describe('fingerprintOf', () => {
   })
 })
 
-describe('countdownColor', () => {
-  const TOTAL = 60_000
-
-  it('is pure green at the start and reaches yellow, orange and red at 30, 20 and 10 seconds', () => {
-    expect(countdownColor(60_000, TOTAL)).toBe(
-      'color-mix(in srgb, var(--countdown-green) 100%, var(--countdown-yellow))'
-    )
-    expect(countdownColor(30_000, TOTAL)).toBe('color-mix(in srgb, var(--countdown-green) 0%, var(--countdown-yellow))')
-    expect(countdownColor(20_000, TOTAL)).toBe(
-      'color-mix(in srgb, var(--countdown-yellow) 0%, var(--countdown-orange))'
-    )
-    expect(countdownColor(10_000, TOTAL)).toBe('var(--countdown-red)')
+describe(countdownTone, () => {
+  it('is green while more than 30 seconds are left', () => {
+    expect(countdownTone(300_000)).toBe('safe')
+    expect(countdownTone(30_001)).toBe('safe')
   })
 
-  it('blends between the stops instead of switching', () => {
-    // 45 s is halfway between green (60 s) and yellow (30 s).
-    expect(countdownColor(45_000, TOTAL)).toBe(
-      'color-mix(in srgb, var(--countdown-green) 50%, var(--countdown-yellow))'
-    )
+  it('turns amber for the final 30 seconds', () => {
+    expect(countdownTone(30_000)).toBe('warning')
+    expect(countdownTone(10_001)).toBe('warning')
   })
 
-  it('stays red for the final seconds, also past zero', () => {
-    expect(countdownColor(5_000, TOTAL)).toBe('var(--countdown-red)')
-    expect(countdownColor(-1_000, TOTAL)).toBe('var(--countdown-red)')
-  })
-
-  it('scales the stops with another configured timeout', () => {
-    // 5 minutes: yellow at 150 s, orange at 100 s, red from 50 s.
-    expect(countdownColor(150_000, 300_000)).toBe(countdownColor(30_000, TOTAL))
-    expect(countdownColor(50_000, 300_000)).toBe('var(--countdown-red)')
+  it('turns red for the final 10 seconds, also past zero', () => {
+    expect(countdownTone(10_000)).toBe('critical')
+    expect(countdownTone(-1_000)).toBe('critical')
   })
 })
