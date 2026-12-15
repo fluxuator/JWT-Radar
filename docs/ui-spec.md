@@ -144,20 +144,21 @@ in a request header.
 
 The popup is set per tab with `chrome.action.setPopup`, so one click does the right thing:
 
-| State             | Icon | Popup           | Click                 |
-| ----------------- | ---- | --------------- | --------------------- |
-| Site not allowed  | grey | permission page | opens permission page |
-| Allowed, no token | grey | status page     | opens status page     |
+| State                | Icon     | Popup           | Click                                                    |
+| -------------------- | -------- | --------------- | -------------------------------------------------------- |
+| Site not allowed     | grey     | permission page | opens permission page                                    |
+| Allowed, no token    | grey     | status page     | opens status page                                        |
+| Allowed, token found | coloured | empty           | copies latest token, badge shows a check for about 1.5 s |
 
 The grey icon is three thin, evenly spaced concentric rings on a transparent background, in one mid grey (#7d8390)
 for both icon sets, so it reads on a light and a dark toolbar. At 16px each ring is a 1px line on whole pixels. The
 files are drawn by `node scripts/inactive-icons.ts`. The coloured icons keep their dark square.
 
 The row above covers both "Allowed, no token" cases: the grey icon is the same file as the no-access icon.
-| Allowed, token found | coloured | empty | copies latest token, badge shows a check for about 1.5 s |
 
 A page that was already open when its site was allowed is marked in session storage (`reload:<tabId>`, set when the
-extension injects its script into the open page, cleared when the tab starts loading or closes). Only a marked page
+extension injects its script into the open page, cleared when the tab starts loading, a token is found for it, or it closes). Adding a related host marks the open
+tabs of its website too, because requests to the new host are read only after a reload. Only a marked page
 is "waiting": a reload is the one thing that shows its earlier requests. An allowed page with no mark was read from
 its first request, so the toolbar icon is grey (the inactive file) with the tooltip "JWT Radar - Monitoring, no tokens
 yet", no `↻` badge, and the popup shows the Idle view below instead of Reload required.
@@ -314,6 +315,9 @@ Rules:
   tab on the Auto-clear clipboard switch (`#security`: the page scrolls to it, focuses it and drops the hash). It is a
   link, not a button: no card, no tinted background. It is shown once (`clipboardHintSeen` in local storage records
   that) and never while auto-clear is on. It does not switch auto-clear on.
+- DevTools panel empty states use the popup's headings, icons and badges: "Enable JWT detection" (amber shield),
+  "Monitoring paused", "Reload required" (amber refresh, only for a marked page) and "Waiting for JWT tokens" (cyan
+  activity). The panel has no actions; its descriptions point to the popup.
 - Related hosts (Settings, Allowed websites): the panel is nested under its website, 16px in, with a thin line at its
   left and 12px of padding. It has no Close button (the chevron opens and closes it) and no divider between the
   "Related hosts" heading and its content. The divider sits under the whole website entry, expanded content included.
