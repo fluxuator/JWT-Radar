@@ -174,6 +174,12 @@ next step without opening the popup:
 `chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
 popup the restart closed. Everywhere else the per-tab `setPopup` covers the need.
 
+## Settings: keyboard shortcuts
+
+- Keyboard shortcuts card (Settings): the two clear commands also have a "Clear now" button, which sends the same
+  action as the shortcut. Quick Copy and Open popup have no button, because they act on the active tab, which is the
+  Settings page itself. The action is announced to screen readers, not shown as a status line.
+
 ## Adding a website (Settings)
 
 A host permission covers a whole host, never one path. The Add field therefore removes a path where the user can see

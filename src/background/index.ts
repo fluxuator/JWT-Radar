@@ -17,6 +17,7 @@ import { clearTabRuntime, isAuthorized, isCopyActive, renderTab, scanner } from 
 import { runQuickCopy } from './quick-copy'
 import { continueAfterRestart, restartForRequestReader } from './restart'
 import { clearAllTabs, getTab, removeTab, serialize, setTab, TabState } from './session'
+import { clearCopiedFromSettings } from './settings-clear'
 
 const now = (): number => Temporal.Now.instant().epochMilliseconds
 
@@ -167,6 +168,11 @@ chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) =>
   }
   if (message.type === 'clear-tokens') {
     void clearEverything().then(() => sendResponse({ ok: true }))
+
+    return true
+  }
+  if (message.type === 'clear-copied-token') {
+    void clearCopiedFromSettings(sender, runCleanupAndRefresh).then(sendResponse)
 
     return true
   }
