@@ -1,3 +1,9 @@
+## [1.7.0](https://github.com/fluxuator/JWT-Radar/compare/1.6.0...1.7.0) (2026-12-15)
+
+### Features
+
+* split the token history and the token comparison in the DevTools panel ([#34](https://github.com/fluxuator/JWT-Radar/issues/34)) ([e164cc3](https://github.com/fluxuator/JWT-Radar/commit/e164cc3b92a998a5d6227a3adf37cab0c0921a6f))
+
 ## [1.6.0](https://github.com/fluxuator/JWT-Radar/compare/1.5.0...1.6.0) (2026-12-15)
 
 ### Features
