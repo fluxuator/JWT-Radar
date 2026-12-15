@@ -12,9 +12,9 @@ vi.mock('../lib/prefs', () => ({
 }))
 
 const FIELD = 'Website or match pattern'
-const SITE = 'https://oms-uat.train-dev.flix.tech/*'
+const SITE = 'https://app.staging.example.test/*'
 const HOST_FIELD = `Related host for ${SITE}`
-const HOST = 'krokodil-uat.train-dev.flix.tech'
+const HOST = 'api.staging.example.test'
 
 const NOTICE = 'Website added. Reload its open tabs to start monitoring.'
 
@@ -202,14 +202,14 @@ describe('RelatedPanel add button', () => {
     expect(screen.getByText('Already added.')).toBeTruthy()
 
     await userEvent.clear(field)
-    await userEvent.type(field, new URL(SITE.replace('*', '')).host)
+    await userEvent.type(field, new URL(SITE.replaceAll('*', '')).host)
     expect(addButton().disabled).toBe(true)
   })
 })
 
 describe(WebsitesCard, () => {
   it('opens the wildcard grant that covers the site named in the hash', () => {
-    const wildcard = 'https://*.train-dev.flix.tech/*'
+    const wildcard = 'https://*.staging.example.test/*'
 
     window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
 
