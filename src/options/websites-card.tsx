@@ -70,6 +70,8 @@ function SiteList({
   openSite: string | null
 }) {
   const listRef = useRef<HTMLDivElement>(null)
+  // The popup names the tab's exact origin. A wildcard or scheme-wildcard grant can cover it, so open that one.
+  const openTarget = openSite === null ? null : sites.includes(openSite) ? openSite : coveringGrant(openSite, sites)
 
   useEffect(() => {
     if (listRef.current) {
@@ -98,7 +100,7 @@ function SiteList({
               grants={grants}
               prefs={prefs}
               reload={reload}
-              openRelated={site === openSite}
+              openRelated={site === openTarget}
             />
           ))
         )}

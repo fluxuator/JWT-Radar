@@ -208,6 +208,18 @@ describe('RelatedPanel add button', () => {
 })
 
 describe(WebsitesCard, () => {
+  it('opens the wildcard grant that covers the site named in the hash', () => {
+    const wildcard = 'https://*.train-dev.flix.tech/*'
+
+    window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
+
+    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+
+    render(<WebsitesCard prefs={prefs} grants={[wildcard]} reload={() => Promise.resolve()} />)
+
+    expect(screen.getByRole('textbox', { name: `Related host for ${wildcard}` })).toBeTruthy()
+  })
+
   it('opens the related hosts panel of the site named in the hash, then removes the hash from the URL', () => {
     window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
 
