@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/fluxuator/JWT-Radar/compare/1.3.2...1.4.0) (2026-12-15)
+
+### Features
+
+* hint in the Waiting popup for a token sent to another website ([#29](https://github.com/fluxuator/JWT-Radar/issues/29)) ([c4e2461](https://github.com/fluxuator/JWT-Radar/commit/c4e246139c770835346a556eca29792e0ac24ffa))
+
 ## [1.3.2](https://github.com/fluxuator/JWT-Radar/compare/1.3.1...1.3.2) (2026-12-15)
 
 ### Bug Fixes
