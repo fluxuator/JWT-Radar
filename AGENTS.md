@@ -76,5 +76,7 @@ place for dimensions, colours, typography, spacing and state definitions.
 ## Security
 
 - Report vulnerabilities through `SECURITY.md`. Do not open public issues for them.
+- Pull requests that add or update a dependency with a known vulnerability fail the Dependency review check. CodeQL
+  and Semgrep scan the code. Do not weaken or skip these checks to get a pull request through.
 - Do not add remote scripts, analytics or third-party network calls. Permissions stay minimal and documented in
   `README.md`, and `PRIVACY.md` must match what the code does.
