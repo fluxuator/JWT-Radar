@@ -5,5 +5,17 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['src/**/*.spec.{ts,tsx}', 'scripts/**/*.spec.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.spec.{ts,tsx}', 'src/testing/**'],
+      // Floors at the measured coverage on 2026-12-15. Raise them when coverage grows, never lower them.
+      thresholds: {
+        statements: 44,
+        branches: 51,
+        functions: 45,
+        lines: 44,
+      },
+    },
   },
 })
