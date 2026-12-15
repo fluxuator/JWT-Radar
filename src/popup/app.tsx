@@ -5,6 +5,7 @@ import { COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
 import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
 import { getPrefs, setPrefs } from '../lib/prefs'
+import { relatedHashFor } from '../lib/related-link'
 import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
 
@@ -128,6 +129,15 @@ export function App({ version }: { version: string }) {
     void request.then((granted) => (granted ? refresh() : undefined))
   }
 
+  /** Opens Settings on this site's Related hosts panel, in a new tab. */
+  const openRelatedHosts = (): void => {
+    if (origin === null) {
+      return
+    }
+
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${relatedHashFor(origin)}`) })
+  }
+
   const copy = async (row: TokenRowModel): Promise<void> => {
     const ok = await copyText(row.item.token)
 
@@ -169,6 +179,7 @@ export function App({ version }: { version: string }) {
               void chrome.tabs.reload(view.tabId)
             }
           }}
+          onManageRelatedHosts={openRelatedHosts}
         />
       )}
       {view.mode === 'tokens' && (

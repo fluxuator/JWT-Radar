@@ -203,36 +203,71 @@ CSS beyond the icon tone and its actions.
 Popup states (light and dark use the same layout):
 
 ```
-Waiting                       Paused                        Disabled                      Unsupported
-JWT Radar                     JWT Radar                     JWT Radar                     JWT Radar
-example.com  Monitoring       example.com  Paused           example.com  Monitoring disabled
-(activity icon)               (pause-circle icon)           (shield-off icon)             (globe icon)
-Waiting for JWT tokens        Monitoring paused             Monitoring disabled           No supported website
-One more step left: reload    Resume monitoring to detect   Allow access to Authorization Open an HTTP or HTTPS
-this page so JWT Radar can    new tokens on this website.   headers, page storage and     website to use JWT Radar.
-read its requests.                                          cookies to detect JWTs.
-[ Reload page ]               [ Resume monitoring ]         [ Enable for this site ]      (no actions)
-                                                            Manage allowed websites
+Waiting                            Paused                             Disabled                           Unsupported
+JWT Radar                          JWT Radar                          JWT Radar                          JWT Radar
+example.com  Reload                example.com  Paused                example.com  Not allowed           (no site status)
+(refresh icon in a                 (pause-circle icon)                (shield-plus icon in an            (globe icon)
+amber badge, 44px)                 Monitoring paused                  amber badge, 44px)                 No supported website
+Website allowed > (2) Reload page  Resume monitoring to detect        (1) Allow website > Reload page    Open an HTTP or HTTPS
+Reload required                    new tokens on this website.        Enable JWT detection               website to use JWT Radar.
+Reload this page to start          [ Resume monitoring ]              Allow JWT Radar to detect          (no actions)
+monitoring requests.                                                  tokens on this website. All
+[ Reload page ]                                                       processing stays in your browser.
+----------------------------                                          [ Enable for this site ] (amber)
+Still no tokens?                                                      Manage allowed websites
+Your application may send
+authenticated requests to another
+domain.
+(link) How to find related hosts
+(link) Manage related hosts
 ```
 
 Rules:
 
+- The website status bar states the current state in one short word and never explains it: "Not allowed" (amber, ban
+  icon), "Reload" (amber, refresh icon), "Monitoring" (cyan, activity icon) or "Paused" (amber, pause icon). The
+  detail is in the heading, description and action below. The hostname takes the remaining width and is cut with an
+  ellipsis when it is too long, with the full name in its tooltip. The status icon (14px) and its label never shrink or
+  wrap, so the bar keeps one height in every state.
+- Waiting is the "reload required" state. The header status is an amber "Reload" label with a refresh icon,
+  not the cyan "Monitoring". It is derived from the data (allowed, not paused, no token read yet), the same condition
+  as the Waiting view. Once a token is read, the status is "Monitoring" again.
+- Waiting shows a two-step progress line above the badge, centred: "Website allowed" with a green check in a 20px
+  circle tinted 16% green, then a 1px line, then "2 Reload page" in amber in a 20px circle tinted 16% amber. The
+  labels are 12px, weight 500. Green is the completed step, amber the current one.
+- The two-step line is the initial website setup. It does not promise that tokens will be found.
+- The hint under the button sits below a 1px divider (12px above and below it), left-aligned, in 12px muted text: the
+  title "Still no tokens?" (weight 600, foreground colour) and "Your application may send authenticated requests to
+  another domain.". Under it, on one line with a 3px dot between them, two secondary text links (the Settings link
+  style, each with a 12px icon): "How to find related hosts" (external-link icon) opens a popover above the link, and
+  "Manage related hosts" (gear icon) opens Settings in a new tab on this website's Related hosts panel, expanded. The
+  popover is 288px wide, anchored to the left of its link, scrolls past 320px, and lists the six DevTools steps
+  (Network tab, reload or act, Headers, Authorization: Bearer, General, Request URL, add the host in Settings and
+  repeat). It notes the Fetch/XHR filter and says that Chrome's host permission restrictions prevent JWT Radar from
+  discovering some destinations, so the check is manual. It reuses `HelpPopover` (styles in theme.css), is absolutely
+  positioned and adds no height. No permission is requested from it. The links stay in the muted secondary colour, not
+  the violet of the mockup, because violet is the DevTools accent.
+- Waiting's icon is a 22px refresh icon in a 44px amber circle (16% tint), 12px above the heading. The heading is
+  "Reload required" and the description "Reload this page to start monitoring requests.". The reload button keeps the
+  graphite primary style.
 - Waiting has no "Disable monitoring" action. Removing a site's permission stays in Settings.
-- Waiting shows a plain-text hint under the button: "Does the token go to another website? Allow that website in
-  Settings, then reload." It explains the case where the page is monitored but the token goes to an API host the user
-  has not allowed. It is text only: no button, no extra data is stored, and no permission is requested.
-- Waiting offers only "Reload page". It uses the dark primary style of "Enable for this site", because it is the
-  next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
+- Waiting offers only "Reload page". It uses the dark primary style, because it is the next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
   Pause appears in the token list, and Settings still has the site switch.
   The Waiting popup closes by itself when its tab starts loading (also after a reload with the keyboard), so it never
   keeps asking for a reload that already happened. A token list does not close.
   Reload reloads only the tab the popup belongs to and runs only on click. Enabling a site does not reload it,
   because the page's Authorization header is read only for requests sent after the permission is granted. The
   reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.
-- Disabled keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
+- Disabled ("not allowed") keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
+  The header status is an amber "Not allowed" label with a ban icon. The same two-step line is shown with step 1 "Allow
+  website" current (amber, 1) and step 2 "Reload page" waiting (muted grey, 2). The icon is a shield-plus in the same
+  44px amber badge. The heading is "Enable JWT detection" and the description "Allow JWT Radar to detect tokens on this
+  website. All processing stays in your browser.". "Enable for this site" is the amber primary button (the `attention`
+  tone, text in `--primary-fg`), with "Manage allowed websites" below it. After the grant the state becomes Waiting,
+  where step 1 is complete.
 - Unsupported shows no website status and no monitoring actions.
 - Header: logo 32px, title 16px / 20px line-height, Settings icon 16px in a 32px hit area, with a hover background, 12px vertical padding.
-- EmptyState: icon 28px with 12px below it, heading 14px / 20px, description 13px / 18px with 4px above it, 16px
+- EmptyState: an optional `lead` slot above the icon (used for the setup progress). Icon 28px with 12px below it, heading 14px / 20px, description 13px / 18px with 4px above it, 16px
   padding above and none below, so the last action sits 12px above the footer divider like in every other state.
 
 Popup, allowed with tokens:

@@ -2,7 +2,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { AddSite, RelatedPanel } from './websites-card'
+import { Prefs } from '../lib/prefs'
+
+import { AddSite, RelatedPanel, WebsitesCard } from './websites-card'
 
 vi.mock('../lib/prefs', () => ({
   getPrefs: vi.fn(() => Promise.resolve({ relatedOrigins: {} })),
@@ -158,5 +160,26 @@ describe(RelatedPanel, () => {
     })
 
     expect(field.value).toBe(HOST)
+  })
+})
+
+describe(WebsitesCard, () => {
+  it('opens the related hosts panel of the site named in the hash, then removes the hash from the URL', () => {
+    window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
+
+    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+
+    render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
+
+    expect(screen.getByRole('textbox', { name: HOST_FIELD })).toBeTruthy()
+    expect(window.location.hash).toBe('')
+  })
+
+  it('keeps every related hosts panel closed without the hash', () => {
+    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+
+    render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
+
+    expect(screen.queryByRole('textbox', { name: HOST_FIELD })).toBeNull()
   })
 })

@@ -8,7 +8,8 @@ import { presentToken } from '../lib/token-presentation'
 import { describeExpiry, ExpiryView } from '../lib/token-view'
 import { applyTheme } from '../ui/theme'
 
-export type Status = 'on' | 'off' | 'paused'
+/** 'reload': allowed and not paused, but no token yet, so the page needs a reload before it can be read. */
+export type Status = 'on' | 'off' | 'paused' | 'reload'
 
 /** What the popup shows below the header. Decided once per load, from the background's answer. */
 export type Mode = 'unsupported' | 'permission' | 'paused' | 'waiting' | 'tokens'
@@ -95,12 +96,18 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
   }
 }
 
-function statusOf(data: TabTokensResponse): Status {
+/** Status shown in the popup header. Exported so the rule can be tested without Chrome. */
+export function statusOf(data: TabTokensResponse): Status {
   if (!data.authorized) {
     return 'off'
   }
 
-  return data.paused ? 'paused' : 'on'
+  if (data.paused) {
+    return 'paused'
+  }
+
+  // Same condition as the Waiting mode below: allowed, not paused, and no token read yet.
+  return data.tokens.length === 0 ? 'reload' : 'on'
 }
 
 /** Live pending cleanup, if it still has time left. Read from session storage, so a reopened popup shows it too. */

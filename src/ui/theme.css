@@ -559,12 +559,153 @@ textarea {
   color: var(--muted);
 }
 
+/* Reload required: a 44px amber badge with the reload icon. Only the tint and the icon size are special. */
+.empty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-expiring) 16%, transparent);
+}
+
+.empty-badge .empty-icon {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 0;
+  color: var(--color-expiring);
+}
+
+/* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
+.setup-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.setup-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.setup-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.setup-dot-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.setup-step-done {
+  color: var(--color-success);
+}
+
+.setup-step-done .setup-dot {
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+}
+
+.setup-step-current {
+  color: var(--color-expiring);
+}
+
+.setup-step-current .setup-dot {
+  background: color-mix(in srgb, var(--color-expiring) 16%, transparent);
+}
+
+.setup-step-pending {
+  color: var(--muted);
+}
+
+.setup-step-pending .setup-dot {
+  background: var(--surface);
+}
+
+.setup-line {
+  width: 24px;
+  height: 1px;
+  background: var(--border);
+}
+
 .empty-hint {
   margin: 12px 0 0;
   max-width: 260px;
   font-size: 12px;
   line-height: 16px;
   color: var(--muted);
+}
+
+/* The hint link reads as the hint text, not as a button. */
+.empty-hint .link {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons on one line. */
+.empty-hint:has(.hint-title) {
+  align-self: stretch;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  max-width: none;
+  text-align: left;
+}
+
+.empty-hint p {
+  margin: 0;
+}
+
+.empty-hint .hint-title {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.empty-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-top: 6px;
+}
+
+.link-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.link-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted);
 }
 
 .empty-actions {
@@ -616,10 +757,16 @@ textarea {
   min-width: 0;
 }
 
+/* The host takes the space the status leaves. Only the name is cut with an ellipsis: the icon and the status never are. */
 .site-host {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.site-host-name {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -650,9 +797,14 @@ textarea {
   color: var(--color-expiring);
 }
 
+.status-label.status-reload {
+  color: var(--color-expiring);
+}
+
 .status-icon {
   width: 14px;
   height: 14px;
+  flex: none;
 }
 
 .status-privacy {
@@ -996,6 +1148,17 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 /* ---- Popup: not-allowed state ---- */
 
+/* Amber primary: Enable for this site. The text colour is --primary-fg, which reads on amber in both themes. */
+.button.primary.attention {
+  background: var(--color-expiring);
+  border-color: var(--color-expiring);
+}
+
+.button.primary.attention:hover {
+  background: var(--color-expiring);
+  filter: brightness(0.92);
+}
+
 .button.primary.centered {
   justify-content: center;
   width: 100%;
@@ -1011,8 +1174,8 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   text-underline-offset: 3px;
 }
 
-.status-label.status-disabled {
-  color: var(--muted);
+.status-label.status-not-allowed {
+  color: var(--color-expiring);
 }
 
 /* Footer: installed version as plain text, next to the GitHub icon link. */
@@ -1085,4 +1248,101 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .copy-status-error {
   color: var(--color-error);
+}
+/* ---- match pattern help popover ---- */
+
+.help {
+  position: relative;
+  display: inline-flex;
+}
+
+.help-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.help-trigger:hover,
+.help-trigger[aria-expanded='true'] {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+
+.help-popover {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  z-index: 10;
+  width: 340px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  /* The trigger sits in the card heading, so the popover must reset the heading's bold weight. */
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--fg);
+  text-align: left;
+}
+
+.help-popover[hidden] {
+  display: none;
+}
+
+.help-popover p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.help-examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.help-examples code {
+  font-family: ui-monospace, Menlo, monospace;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+
+.help-popover a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+
+/* Help popover, shared by Settings (icon trigger) and the popup (text link). The popup opens it above its link, centred. */
+.help-popover.help-popover-above {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 288px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.help-steps {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--fg);
 }

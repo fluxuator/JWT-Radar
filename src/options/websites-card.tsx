@@ -11,7 +11,9 @@ import {
 } from '../lib/match-pattern'
 import { normalizeRelatedHost, originPattern } from '../lib/origin'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
+import { sitePatternFromHash } from '../lib/related-link'
 import { SITE_ADDED_HASH } from '../lib/site-added'
+import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
 import { syncScrollEdges } from '../ui/scroll-edges'
 import { SuccessStatus } from '../ui/success-status'
@@ -30,6 +32,14 @@ export function WebsitesCard({ prefs, grants, reload }: WebsitesCardProps) {
   // Related hosts are granted too, so they are listed under their site, not as separate sites.
   const related = new Set(Object.values(prefs.relatedOrigins).flat().map(originPattern))
   const sites = grants.filter((grant) => !related.has(grant))
+  // The popup can open one site's Related hosts panel (see lib/related-link.ts). Read once, then removed from the URL.
+  const [openSite] = useState(() => sitePatternFromHash(window.location.hash))
+
+  useEffect(() => {
+    if (openSite !== null) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [openSite])
 
   return (
     <section className="card">
@@ -39,7 +49,7 @@ export function WebsitesCard({ prefs, grants, reload }: WebsitesCardProps) {
         <small>({sites.length})</small>
         <HelpControl />
       </div>
-      <SiteList sites={sites} grants={grants} prefs={prefs} reload={reload} />
+      <SiteList sites={sites} grants={grants} prefs={prefs} reload={reload} openSite={openSite} />
       <AddSite grants={grants} reload={reload} />
     </section>
   )
@@ -51,11 +61,13 @@ function SiteList({
   grants,
   prefs,
   reload,
+  openSite,
 }: {
   sites: string[]
   grants: string[]
   prefs: Prefs
   reload: () => Promise<void>
+  openSite: string | null
 }) {
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -79,7 +91,16 @@ function SiteList({
         {sites.length === 0 ? (
           <p className="muted-text">No websites allowed yet. Enable JWT Radar on a site, or add one below.</p>
         ) : (
-          sites.map((site) => <SiteItem key={site} site={site} grants={grants} prefs={prefs} reload={reload} />)
+          sites.map((site) => (
+            <SiteItem
+              key={site}
+              site={site}
+              grants={grants}
+              prefs={prefs}
+              reload={reload}
+              openRelated={site === openSite}
+            />
+          ))
         )}
       </div>
     </div>
@@ -91,13 +112,15 @@ function SiteItem({
   grants,
   prefs,
   reload,
+  openRelated,
 }: {
   site: string
   grants: string[]
   prefs: Prefs
   reload: () => Promise<void>
+  openRelated: boolean
 }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(openRelated)
   const paused = isPausedFor(prefs.pausedOrigins, site)
   const related = prefs.relatedOrigins[site] ?? []
 
@@ -223,67 +246,33 @@ export function RelatedPanel({
 
 /** Question icon next to the heading. Opens a compact popover with the supported syntax. */
 function HelpControl() {
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) {
-      return
-    }
-
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        setOpen(false)
-      }
-    }
-    const onPointer = (event: MouseEvent): void => {
-      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
-        setOpen(false)
-      }
-    }
-
-    document.addEventListener('keydown', onKey)
-    document.addEventListener('click', onPointer)
-
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.removeEventListener('click', onPointer)
-    }
-  }, [open])
-
   return (
-    <div className="help" ref={containerRef}>
-      <button
-        type="button"
-        className="help-trigger"
-        aria-label="About website patterns"
-        aria-expanded={open}
-        aria-controls="pattern-help"
-        onClick={() => setOpen(!open)}
-      >
-        <Icon name="help" className="help-icon" />
-      </button>
-      <div className="help-popover" id="pattern-help" role="dialog" aria-label="Website patterns" hidden={!open}>
-        <ul className="help-examples">
-          <Example pattern="https://example.com/*" meaning="HTTPS only" />
-          <Example pattern="*://example.com/*" meaning="HTTP and HTTPS" />
-          <Example pattern="https://*.example.com/*" meaning="The domain and its subdomains" />
-          <Example pattern="http://localhost:3000/*" meaning="One local port, such as a dev server" />
-        </ul>
-        <p>
-          Partial hostname wildcards such as *example.com and regular expressions are not supported. A wildcard must be
-          the whole first label.
-        </p>
-        <p>
-          Paths are not part of a permission: it covers every path of the host. Ports are: localhost:3000 and
-          localhost:8080 need separate grants, and a port needs http:// or https://.
-        </p>
-        <p>Ordinary URLs are converted to a pattern, and the result is shown before access is requested.</p>
-        <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
-          Chrome match pattern reference
-        </a>
-      </div>
-    </div>
+    <HelpPopover
+      id="pattern-help"
+      dialogLabel="Website patterns"
+      triggerClassName="help-trigger"
+      triggerLabel="About website patterns"
+      triggerContent={<Icon name="help" className="help-icon" />}
+    >
+      <ul className="help-examples">
+        <Example pattern="https://example.com/*" meaning="HTTPS only" />
+        <Example pattern="*://example.com/*" meaning="HTTP and HTTPS" />
+        <Example pattern="https://*.example.com/*" meaning="The domain and its subdomains" />
+        <Example pattern="http://localhost:3000/*" meaning="One local port, such as a dev server" />
+      </ul>
+      <p>
+        Partial hostname wildcards such as *example.com and regular expressions are not supported. A wildcard must be
+        the whole first label.
+      </p>
+      <p>
+        Paths are not part of a permission: it covers every path of the host. Ports are: localhost:3000 and
+        localhost:8080 need separate grants, and a port needs http:// or https://.
+      </p>
+      <p>Ordinary URLs are converted to a pattern, and the result is shown before access is requested.</p>
+      <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
+        Chrome match pattern reference
+      </a>
+    </HelpPopover>
   )
 }
 

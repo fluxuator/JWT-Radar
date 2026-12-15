@@ -67,6 +67,11 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'line', attrs: { x1: '9', y1: '9', x2: '15', y2: '15' } },
     { tag: 'line', attrs: { x1: '15', y1: '9', x2: '9', y2: '15' } },
   ],
+  // Circle with a slash: not allowed.
+  ban: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+    { tag: 'line', attrs: { x1: '5.6', y1: '5.6', x2: '18.4', y2: '18.4' } },
+  ],
   // Infinity: no expiry claim.
   infinity: [
     { tag: 'path', attrs: { d: 'M18.2 8.6a4 4 0 0 0-6.2 3.4 4 4 0 0 0 6.2 3.4 4 4 0 1 0 0-6.8z' } },
@@ -185,6 +190,7 @@ export type IconName =
   | 'clock'
   | 'triangle'
   | 'circleX'
+  | 'ban'
   | 'infinity'
   | 'alertCircle'
   | 'shieldCheck'
