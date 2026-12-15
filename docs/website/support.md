@@ -6,8 +6,11 @@ in a DevTools panel. It is free. Everything happens in your browser.
 ## Getting started
 
 1. Click the JWT Radar toolbar icon on a website and choose "Enable for this site". Chrome asks for permission.
-2. Use the site as usual. Detected tokens appear in the popup.
-3. Click a token to copy it. Open DevTools and choose the "JWT Radar" panel to decode it.
+2. Reload the page. A page that was already open is read only from its next requests on, so the toolbar icon shows a
+   reload mark until the first token is found. The first site you allow also restarts the extension once, and the
+   popup opens again by itself (Chrome 127 or newer).
+3. Use the site as usual. Detected tokens appear in the popup.
+4. Click a token to copy it. Open DevTools and choose the "JWT Radar" panel to decode it.
 
 A public demo with synthetic tokens is at https://www.shkodiak.com/jwt-radar/demo/.
 
@@ -20,7 +23,8 @@ A public demo with synthetic tokens is at https://www.shkodiak.com/jwt-radar/dem
 
 ## Common questions
 
-**No token is detected.** The site must be allowed (popup shows "Monitoring") and not paused. JWT Radar reads the
+**No token is detected.** The site must be allowed (popup shows "Monitoring") and not paused, and a page that was
+open when you allowed it must be reloaded once. JWT Radar reads the
 Authorization header of requests, localStorage, sessionStorage and cookies that JavaScript can read. HttpOnly cookies
 cannot be read.
 

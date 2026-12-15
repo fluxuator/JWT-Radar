@@ -13,12 +13,22 @@
  * the worker console sees the request, the workaround is no longer needed.
  */
 
+import { takePopupGrant } from '../lib/popup-grant'
+import { SITE_ADDED_HASH } from '../lib/site-added'
+
 export const RESTART_KEY = 'requestReaderRestart'
 
 const SETTINGS_PATH = 'options/options.html'
 
 interface RestartNote {
   settings?: { windowId: number; index: number }
+  /** The grant came from the popup, which the restart closed. Open it again. */
+  popup?: true
+}
+
+/** What the new worker should do after a restart that followed restartForRequestReader. */
+export interface RestartOutcome {
+  openPopup: boolean
 }
 
 /** Saves where Settings is open, then reloads the extension. */
@@ -34,21 +44,23 @@ export async function restartForRequestReader(): Promise<void> {
     const tab = await chrome.tabs.get(settings.tabId)
 
     note.settings = { windowId: settings.windowId, index: tab.index }
+  } else if (await takePopupGrant()) {
+    note.popup = true
   }
   await chrome.storage.local.set({ [RESTART_KEY]: note })
   chrome.runtime.reload()
 }
 
-/** Runs at worker start. Returns true when this start follows restartForRequestReader. */
-export async function resumeAfterRestart(): Promise<boolean> {
+/** Runs at worker start. Returns null on a normal start, and what to do next when it follows a restart. */
+export async function resumeAfterRestart(): Promise<RestartOutcome | null> {
   const note = (await chrome.storage.local.get(RESTART_KEY))[RESTART_KEY] as RestartNote | undefined
 
   if (note === undefined) {
-    return false
+    return null
   }
   await chrome.storage.local.remove(RESTART_KEY)
   if (note.settings) {
-    const url = chrome.runtime.getURL(SETTINGS_PATH)
+    const url = chrome.runtime.getURL(SETTINGS_PATH) + SITE_ADDED_HASH
 
     // The window is gone when Settings was its only tab: open Settings in a new tab instead.
     await chrome.tabs
@@ -56,5 +68,22 @@ export async function resumeAfterRestart(): Promise<boolean> {
       .catch(() => chrome.tabs.create({ url, active: true }))
   }
 
-  return true
+  return { openPopup: note.popup === true }
+}
+
+/**
+ * Runs at worker start. After a restart it brings the extension back in line (`reconcile`), and then opens the popup
+ * the restart closed. openPopup needs Chrome 127, and an older Chrome refuses: the reload mark on the icon is left to
+ * say the same. A failure here must not stop anything else, so it is swallowed.
+ */
+export async function continueAfterRestart(reconcile: () => Promise<void>): Promise<void> {
+  const outcome = await resumeAfterRestart()
+
+  if (outcome === null) {
+    return
+  }
+  await reconcile()
+  if (outcome.openPopup) {
+    await chrome.action.openPopup().catch(() => undefined)
+  }
 }

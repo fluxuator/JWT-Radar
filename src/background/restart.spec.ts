@@ -1,19 +1,27 @@
 import { Mock } from 'vitest'
 
-import { RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
+import { markPopupGrant } from '../lib/popup-grant'
 
-const SETTINGS_URL = 'chrome-extension://ext-id/options/options.html'
+import { continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
+
+const SETTINGS_PAGE = 'chrome-extension://ext-id/options/options.html'
+// Settings opens again with the hash that makes it show "Website added", which the restart would have closed.
+const SETTINGS_URL = `${SETTINGS_PAGE}#site-added`
 
 let local: Record<string, unknown>
 let contexts: Partial<chrome.runtime.ExtensionContext>[]
 let reload: Mock
 let createTab: Mock
+let session: Record<string, unknown>
+let openPopup: Mock
 
 beforeEach(() => {
   local = {}
   contexts = []
   reload = vi.fn()
   createTab = vi.fn(() => Promise.resolve({}))
+  session = {}
+  openPopup = vi.fn(() => Promise.resolve())
   vi.stubGlobal('chrome', {
     runtime: {
       ContextType: { TAB: 'TAB' },
@@ -25,7 +33,13 @@ beforeEach(() => {
       get: vi.fn((tabId: number) => Promise.resolve({ id: tabId, index: 4 })),
       create: createTab,
     },
+    action: { openPopup },
     storage: {
+      session: {
+        get: vi.fn((key: string) => Promise.resolve(key in session ? { [key]: session[key] } : {})),
+        set: vi.fn((items: Record<string, unknown>) => Promise.resolve(void Object.assign(session, items))),
+        remove: vi.fn((key: string) => Promise.resolve(void delete session[key])),
+      },
       local: {
         get: vi.fn((key: string) => Promise.resolve(key in local ? { [key]: local[key] } : {})),
         set: vi.fn((items: Record<string, unknown>) => Promise.resolve(void Object.assign(local, items))),
@@ -41,7 +55,7 @@ afterEach(() => {
 
 describe(restartForRequestReader, () => {
   it('remembers where Settings was open, then reloads the extension', async () => {
-    contexts = [{ tabId: 12, windowId: 3, documentUrl: SETTINGS_URL }]
+    contexts = [{ tabId: 12, windowId: 3, documentUrl: SETTINGS_PAGE }]
 
     await restartForRequestReader()
 
@@ -49,7 +63,15 @@ describe(restartForRequestReader, () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
-  it('reloads without a Settings position when Settings is not open', async () => {
+  it('asks for the popup back when the popup asked for the grant and Settings is not open', async () => {
+    await markPopupGrant()
+    await restartForRequestReader()
+
+    expect(local[RESTART_KEY]).toEqual({ popup: true })
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('does not ask for the popup when the grant was made elsewhere, such as chrome://extensions', async () => {
     await restartForRequestReader()
 
     expect(local[RESTART_KEY]).toEqual({})
@@ -61,7 +83,7 @@ describe(resumeAfterRestart, () => {
   it('reopens Settings where it was and forgets the note', async () => {
     local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
 
-    expect(await resumeAfterRestart()).toBe(true)
+    expect(await resumeAfterRestart()).toEqual({ openPopup: false })
     expect(createTab).toHaveBeenCalledWith({ url: SETTINGS_URL, windowId: 3, index: 4, active: true })
     expect(local).not.toHaveProperty(RESTART_KEY)
   })
@@ -70,19 +92,68 @@ describe(resumeAfterRestart, () => {
     local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
     createTab.mockRejectedValueOnce(new Error('No window with id: 3.'))
 
-    expect(await resumeAfterRestart()).toBe(true)
+    expect(await resumeAfterRestart()).toEqual({ openPopup: false })
     expect(createTab).toHaveBeenLastCalledWith({ url: SETTINGS_URL, active: true })
   })
 
-  it('opens no tab after a restart that had no Settings open', async () => {
-    local[RESTART_KEY] = {}
+  it('opens no tab, and asks for the popup, after a restart that had no Settings open', async () => {
+    local[RESTART_KEY] = { popup: true }
 
-    expect(await resumeAfterRestart()).toBe(true)
+    expect(await resumeAfterRestart()).toEqual({ openPopup: true })
     expect(createTab).not.toHaveBeenCalled()
   })
 
   it('does nothing on a normal start', async () => {
-    expect(await resumeAfterRestart()).toBe(false)
+    expect(await resumeAfterRestart()).toBeNull()
     expect(createTab).not.toHaveBeenCalled()
+  })
+})
+
+describe(continueAfterRestart, () => {
+  it('does nothing on a normal start', async () => {
+    const reconcile = vi.fn(() => Promise.resolve())
+
+    await continueAfterRestart(reconcile)
+
+    expect(reconcile).not.toHaveBeenCalled()
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('brings the extension in line first, and then opens the popup the restart closed', async () => {
+    const order: string[] = []
+
+    local[RESTART_KEY] = { popup: true }
+    openPopup.mockImplementation(() => Promise.resolve(void order.push('popup')))
+    await continueAfterRestart(() => Promise.resolve(void order.push('reconcile')))
+
+    expect(order).toEqual(['reconcile', 'popup'])
+  })
+
+  it('opens no popup after a restart that reopened Settings', async () => {
+    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
+    await continueAfterRestart(() => Promise.resolve())
+
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('opens no popup after a restart for a grant made elsewhere', async () => {
+    local[RESTART_KEY] = {}
+    await continueAfterRestart(() => Promise.resolve())
+
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('carries on when Chrome refuses to open the popup, for example before Chrome 127', async () => {
+    local[RESTART_KEY] = { popup: true }
+    openPopup.mockRejectedValueOnce(new Error('openPopup is not available'))
+
+    await expect(continueAfterRestart(() => Promise.resolve())).resolves.toBeUndefined()
+  })
+
+  it('does not open the popup when reconcile fails, and lets the caller record it', async () => {
+    local[RESTART_KEY] = { popup: true }
+
+    await expect(continueAfterRestart(() => Promise.reject(new Error('sync failed')))).rejects.toThrow('sync failed')
+    expect(openPopup).not.toHaveBeenCalled()
   })
 })

@@ -5,6 +5,7 @@ import { contactHref, LINKS } from '../lib/links'
 import { announce } from '../ui/announce'
 import { copyText } from '../ui/copy-text'
 import { Icon } from '../ui/icon'
+import { SuccessStatus } from '../ui/success-status'
 
 import { collectDiagnostics } from './collect-diagnostics'
 
@@ -101,12 +102,7 @@ export function SupportCard() {
           <div className="support-preview-actions">
             {/* Always in the row, so a result appearing never moves the buttons. The check is decorative. */}
             <div className="support-result" role="status" aria-live="polite">
-              {outcome === 'copied' && (
-                <span className="copy-status-ok">
-                  <Icon name="check" className="copy-status-icon" />
-                  <span>{COPIED}</span>
-                </span>
-              )}
+              {outcome === 'copied' && <SuccessStatus>{COPIED}</SuccessStatus>}
               {outcome === 'failed' && <span className="support-result-error">{FAILED}</span>}
             </div>
             <div className="support-buttons">

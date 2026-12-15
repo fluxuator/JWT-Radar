@@ -11,7 +11,7 @@ import {
 } from '../lib/clipboard-cleanup'
 import { recordDiagnostic } from '../lib/diagnostic-errors'
 import {
-  badgeFor,
+  badgeTextFor,
   cleanupIconShare,
   COPY_FEEDBACK_MS,
   deriveIconState,
@@ -271,7 +271,10 @@ export async function renderTab(tabId: number): Promise<void> {
     tabId,
     title: failed ? 'JWT Radar - Copy failed' : paused ? 'JWT Radar - Monitoring paused' : tooltipFor(iconState, count),
   })
-  await chrome.action.setBadgeText({ tabId, text: failed ? '!' : prefs.showTokenCount ? badgeFor(count) : '' })
+  await chrome.action.setBadgeText({
+    tabId,
+    text: badgeTextFor({ state: iconState, count, showCount: prefs.showTokenCount, failed }),
+  })
   await chrome.action.setBadgeBackgroundColor({ tabId, color: failed ? FAILURE_COLOR : BADGE_COLOR })
   await chrome.action.setBadgeTextColor({ tabId, color: BADGE_TEXT_COLOR })
 }

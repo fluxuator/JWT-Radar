@@ -15,7 +15,7 @@ import { addToken, isRecentDuplicate, sortForDisplay, TokenSource } from '../lib
 import { CLEANUP_ALARM, disarmCleanup, isIconStepAlarm, runCleanup, scheduleCleanup } from './clipboard'
 import { clearTabRuntime, isAuthorized, isCopyActive, renderTab, scanner } from './icon'
 import { runQuickCopy } from './quick-copy'
-import { restartForRequestReader, resumeAfterRestart } from './restart'
+import { continueAfterRestart, restartForRequestReader } from './restart'
 import { clearAllTabs, getTab, removeTab, serialize, setTab, TabState } from './session'
 
 const now = (): number => Temporal.Now.instant().epochMilliseconds
@@ -489,10 +489,6 @@ chrome.runtime.onStartup.addListener(() => {
 
 // After the restart above, pages of allowed sites still run the old content script, which lost its connection.
 // Treating every grant as new injects a fresh one into them.
-void resumeAfterRestart()
-  .then(async (restarted) => {
-    if (restarted) {
-      await reconcileOrRecord(await grantedPatterns())
-    }
-  })
-  .catch(() => recordDiagnostic('request-reader', 'RESTART_FAILED'))
+void continueAfterRestart(async () => reconcileOrRecord(await grantedPatterns())).catch(() =>
+  recordDiagnostic('request-reader', 'RESTART_FAILED')
+)

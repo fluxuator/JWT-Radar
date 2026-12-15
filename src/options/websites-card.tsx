@@ -7,11 +7,14 @@ import {
   isSamePattern,
   isWithinPattern,
   parseSitePattern,
+  withoutPath,
 } from '../lib/match-pattern'
 import { normalizeRelatedHost, originPattern } from '../lib/origin'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
+import { SITE_ADDED_HASH } from '../lib/site-added'
 import { Icon } from '../ui/icon'
 import { syncScrollEdges } from '../ui/scroll-edges'
+import { SuccessStatus } from '../ui/success-status'
 
 import { Toggle } from './controls'
 
@@ -322,13 +325,36 @@ export function evaluatePattern(value: string, grants: string[]): { message: str
   return { message: '', valid: true, preview }
 }
 
-function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<void> }) {
+export function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<void> }) {
   const [value, setValue] = useState('')
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
+  // After the first site added here the extension restarts and Settings opens again with this hash.
+  const [added, setAdded] = useState(() => window.location.hash === SITE_ADDED_HASH)
+
+  useEffect(() => {
+    if (window.location.hash === SITE_ADDED_HASH) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [])
 
   const checked = useMemo(() => evaluatePattern(value, grants), [value, grants])
+
+  // A host permission has no path, so a path is cut as soon as the address is pasted or the field is left. It is not
+  // cut while the user types, or the next character would land after the replacement.
+  const cutPath = (input: string): boolean => {
+    const cut = withoutPath(input)
+
+    if (cut === null) {
+      return false
+    }
+    setValue(cut)
+    setTouched(true)
+    setStatus('Removed the path: a permission covers the whole website.')
+
+    return true
+  }
 
   const submit = async (): Promise<void> => {
     const result = parseSitePattern(value)
@@ -338,6 +364,7 @@ function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<v
     }
     setBusy(true)
     setStatus('')
+    setAdded(false)
 
     let granted = false
     let failure = ''
@@ -354,6 +381,7 @@ function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<v
       setValue('')
       setTouched(false)
       setStatus('')
+      setAdded(true)
       await reload()
     } else {
       setStatus(failure || 'Chrome did not grant access. Nothing was added.')
@@ -374,6 +402,16 @@ function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<v
           onChange={(event) => {
             setValue(event.currentTarget.value)
             setTouched(true)
+            setStatus('')
+            setAdded(false)
+          }}
+          onPaste={(event) => {
+            if (cutPath(event.clipboardData.getData('text').trim())) {
+              event.preventDefault()
+            }
+          }}
+          onBlur={(event) => {
+            cutPath(event.currentTarget.value)
           }}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && checked.valid && !busy) {
@@ -400,6 +438,10 @@ function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<v
       </p>
       <p className="muted-text scope" aria-live="polite">
         {status}
+      </p>
+      {/* Always in the page, so the screen reader hears it when it is filled. It takes no room while empty. */}
+      <p className="add-notice" role="status">
+        {added && <SuccessStatus>Website added. Reload its open tabs to start monitoring.</SuccessStatus>}
       </p>
       <p className="hint">Supports Chrome match patterns.</p>
       <p className="hint">Only explicitly allowed websites are monitored.</p>

@@ -9,7 +9,7 @@ describe('WaitingView', () => {
     render(<WaitingView onReload={vi.fn()} />)
 
     expect(screen.getByText('Waiting for JWT tokens')).toBeTruthy()
-    expect(screen.getByText('Sign in or interact with this website to detect JWT tokens.')).toBeTruthy()
+    expect(screen.getByText('One more step left: reload this page so JWT Radar can read its requests.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Reload page' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /disable monitoring/i })).toBeNull()

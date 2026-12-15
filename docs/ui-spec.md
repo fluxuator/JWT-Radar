@@ -150,8 +150,48 @@ The popup is set per tab with `chrome.action.setPopup`, so one click does the ri
 | Allowed, no token    | grey     | status page     | opens status page                                        |
 | Allowed, token found | coloured | empty           | copies latest token, badge shows a check for about 1.5 s |
 
-`chrome.action.openPopup` is not used. Chrome's support for it is recent, and the
-per-tab `setPopup` covers the same need.
+While an allowed site is waiting for its first token, the toolbar icon carries a reload hint, so the user sees the
+next step without opening the popup:
+
+- Badge text `↻` in the normal graphite badge colour, and the tooltip reads "JWT Radar - Reload the page to find
+  tokens". It is shown whatever the "show token count" preference says, because it is a hint and not a count.
+- It is derived from the same state as the popup's Waiting view, so it appears right after the site is allowed, also
+  after the one-time extension restart, and it disappears when the first token is found, the site is paused or
+  removed, or the tab moves to another site.
+- It never covers the failure mark: the red `!` after a failed copy wins while it is shown.
+- The first site ever allowed makes the extension restart once (see `src/background/restart.ts`), and a restart
+  closes the popup. When the site was allowed from the popup (the popup marks its request, and the mark expires after
+  two minutes), the restarted extension opens the popup again with
+  `chrome.action.openPopup`, so the user lands on the Waiting view and its "Reload page" button. Chrome before 127
+  refuses the call, and the badge stays as the hint. A site allowed anywhere else, for example in `chrome://extensions`,
+  does not bring the popup back. Allowing a site in Settings reopens Settings instead.
+- The hint reloads nothing and sends no notification. It needs no extra permission.
+- The same message is written out where the user looks next: the popup's Waiting text ("One more step left: reload
+  this page so JWT Radar can read its requests.") and a confirmation under the Add field in Settings, shown only after
+  a website was added ("Website added. Reload its open tabs to start monitoring."). No system notification is used:
+  it would need the `notifications` permission.
+
+`chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
+popup the restart closed. Everywhere else the per-tab `setPopup` covers the need.
+
+## Adding a website (Settings)
+
+A host permission covers a whole host, never one path. The Add field therefore removes a path where the user can see
+it:
+
+- A pasted address with a path is replaced at once by the host pattern (`https://example.com/app` becomes
+  `https://example.com/*`).
+- A typed one is replaced when the field loses focus. The field is never rewritten while the user types.
+- A line under the field says "Removed the path: a permission covers the whole website." It goes away on the next
+  keystroke. An address without a path, or with only `/` or `/*`, is left as typed.
+- Under the field there are only two helper lines, in the muted text style and close together: "Supports Chrome match
+  patterns." and "Only explicitly allowed websites are monitored."
+- After a website is added, a confirmation with a check mark in the success colour appears under the field: "Website
+  added. Reload its open tabs to start monitoring." It is the same status component as "Report copied", it reserves
+  no room while empty, and it goes away when the user starts typing again. After the one-time restart that follows
+  the first site added here, Settings opens with `#site-added` so the confirmation is shown again, and the hash is
+  removed.
+- Path-limited detection is not offered. It would be a filter, not a permission, so it needs its own decision.
 
 ## Popup and DevTools UI
 
@@ -168,9 +208,9 @@ JWT Radar                     JWT Radar                     JWT Radar           
 example.com  Monitoring       example.com  Paused           example.com  Monitoring disabled
 (activity icon)               (pause-circle icon)           (shield-off icon)             (globe icon)
 Waiting for JWT tokens        Monitoring paused             Monitoring disabled           No supported website
-Sign in or interact with      Resume monitoring to detect   Allow access to Authorization Open an HTTP or HTTPS
-this website to detect JWT    new tokens on this website.   headers, page storage and     website to use JWT Radar.
-tokens.                                                     cookies to detect JWTs.
+One more step left: reload    Resume monitoring to detect   Allow access to Authorization Open an HTTP or HTTPS
+this page so JWT Radar can    new tokens on this website.   headers, page storage and     website to use JWT Radar.
+read its requests.                                          cookies to detect JWTs.
 [ Reload page ]               [ Resume monitoring ]         [ Enable for this site ]      (no actions)
                                                             Manage allowed websites
 ```
@@ -181,6 +221,8 @@ Rules:
 - Waiting offers only "Reload page". It uses the dark primary style of "Enable for this site", because it is the
   next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
   Pause appears in the token list, and Settings still has the site switch.
+  The Waiting popup closes by itself when its tab starts loading (also after a reload with the keyboard), so it never
+  keeps asking for a reload that already happened. A token list does not close.
   Reload reloads only the tab the popup belongs to and runs only on click. Enabling a site does not reload it,
   because the page's Authorization header is read only for requests sent after the permission is granted. The
   reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.

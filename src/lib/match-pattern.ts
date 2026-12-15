@@ -40,6 +40,8 @@ interface RejectedPattern {
 
 export type PatternResult = ParsedPattern | RejectedPattern
 
+const PATH_NOTE = 'Paths are ignored. A host permission covers the whole host.'
+
 const SCHEME_PREFIX = /^([a-z*][a-z0-9+.-]*):\/\//i
 const DEFAULT_PORT: Record<'http' | 'https', string> = { http: '80', https: '443' }
 
@@ -133,7 +135,7 @@ export function parseSitePattern(input: string): PatternResult {
     port = String(Number(digits))
   }
   if (path !== '' && path !== '/' && path !== '/*') {
-    notes.push('Paths are ignored. A host permission covers the whole host.')
+    notes.push(PATH_NOTE)
   }
 
   if (hostPart === '*') {
@@ -248,4 +250,14 @@ export function isSamePattern(target: string, grants: string[]): boolean {
 /** Pausing is stored as a pattern or origin. It applies to every target inside it. */
 export function isPausedFor(paused: string[], target: string): boolean {
   return paused.some((entry) => isWithinPattern(target, entry))
+}
+
+/**
+ * The pattern that replaces an address which has a path, or null when there is nothing to cut. A host permission
+ * covers the whole host, so the path is removed where the user can see it, instead of staying in the field.
+ */
+export function withoutPath(input: string): string | null {
+  const result = parseSitePattern(input)
+
+  return result.ok && result.notes.includes(PATH_NOTE) ? result.pattern : null
 }

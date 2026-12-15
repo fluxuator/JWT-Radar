@@ -57,7 +57,7 @@ export function tooltipFor(state: IconState, tokenCount: number): string {
     case 'paused':
       return 'JWT Radar - Monitoring paused'
     case 'waiting':
-      return 'JWT Radar - Waiting for tokens'
+      return 'JWT Radar - Reload the page to find tokens'
     case 'copied':
       return 'JWT Radar - JWT copied to clipboard'
     case 'expired':
@@ -70,6 +70,21 @@ export function tooltipFor(state: IconState, tokenCount: number): string {
 /** The distinct token count, shown from one token up. No tokens, no badge. Chrome shortens a long badge itself. */
 export function badgeFor(tokenCount: number): string {
   return tokenCount > 0 ? String(tokenCount) : ''
+}
+
+/** Badge text of the waiting state: a reload mark, so the next step is visible without opening the popup. */
+export const RELOAD_HINT_BADGE = '\u21bb'
+
+/** The failure mark beats the reload hint, which beats the token count (shown only if the user wants it). */
+export function badgeTextFor(input: { state: IconState; count: number; showCount: boolean; failed: boolean }): string {
+  if (input.failed) {
+    return '!'
+  }
+  if (input.state === 'waiting') {
+    return RELOAD_HINT_BADGE
+  }
+
+  return input.showCount ? badgeFor(input.count) : ''
 }
 
 /**
