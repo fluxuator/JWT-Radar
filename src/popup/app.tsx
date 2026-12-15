@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Temporal } from 'temporal-polyfill'
 
 import { COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
-import { isClipboardHintDue } from '../lib/clipboard-hint'
+import { takeClipboardTip } from '../lib/clipboard-hint'
 import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
 import { getPrefs, setPrefs } from '../lib/prefs'
@@ -142,14 +142,8 @@ export function App({ version }: { version: string }) {
       // The background owns the cleanup timer, so it keeps running after the popup closes.
       void chrome.runtime.sendMessage({ type: 'copied-token', token: row.item.token, tabId: view.tabId })
     }
-    if (ok) {
-      const prefs = await getPrefs()
-
-      if (isClipboardHintDue(prefs)) {
-        // Recorded before the tip is shown, so a popup closed at once still counts as having shown it.
-        await setPrefs({ clipboardHintSeen: true })
-        setClipboardTip(true)
-      }
+    if (ok && (await takeClipboardTip())) {
+      setClipboardTip(true)
     }
     await refresh()
     setTimeout(() => {
