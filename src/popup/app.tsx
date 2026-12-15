@@ -7,6 +7,7 @@ import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
 import { getPrefs, setPrefs } from '../lib/prefs'
 import { relatedHashFor } from '../lib/related-link'
+import { touchesTabState } from '../lib/tab-keys'
 import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
 
@@ -57,10 +58,7 @@ export function App({ version }: { version: string }) {
   // stops saying "Waiting" as soon as a token arrives.
   useEffect(() => {
     const listener = (changes: Record<string, unknown>, area: string) => {
-      if (
-        area === 'session' &&
-        (PENDING_KEY in changes || Object.keys(changes).some((key) => key.startsWith('tokens:')))
-      ) {
+      if (area === 'session' && (PENDING_KEY in changes || touchesTabState(changes))) {
         void refresh()
       }
     }
@@ -187,7 +185,9 @@ export function App({ version }: { version: string }) {
           onManageRelatedHosts={openRelatedHosts}
         />
       )}
-      {view.mode === 'idle' && <IdleView onManageRelatedHosts={openRelatedHosts} />}
+      {view.mode === 'idle' && (
+        <IdleView onPause={() => void setPaused(true)} onManageRelatedHosts={openRelatedHosts} />
+      )}
       {view.mode === 'tokens' && (
         <TokenList
           rows={view.rows}

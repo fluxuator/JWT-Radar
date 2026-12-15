@@ -30,11 +30,7 @@ export function EmptyState({
   return (
     <div className="empty-state" data-testid="empty-state">
       {lead}
-      {tone === 'attention' || tone === 'inactive' ? (
-        <span className={`empty-badge empty-badge-${tone}`}>{iconNode}</span>
-      ) : (
-        iconNode
-      )}
+      {tone !== 'neutral' ? <span className={`empty-badge empty-badge-${tone}`}>{iconNode}</span> : iconNode}
       <p className="empty-title">{title}</p>
       <p className="empty-description">{description}</p>
       {actions !== undefined && <div className="empty-actions">{actions}</div>}

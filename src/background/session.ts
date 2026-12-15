@@ -1,3 +1,4 @@
+import { RELOAD_PREFIX, TOKENS_PREFIX } from '../lib/tab-keys'
 import { TokenRecord } from '../lib/token-store'
 
 /** Per-tab token state. Lives in chrome.storage.session only, never in local storage. */
@@ -6,7 +7,7 @@ export interface TabState {
   tokens: TokenRecord[]
 }
 
-const TAB_PREFIX = 'tokens:'
+const TAB_PREFIX = TOKENS_PREFIX
 const tabKey = (tabId: number): string => `${TAB_PREFIX}${tabId}`
 
 export async function getTab(tabId: number): Promise<TabState | undefined> {
@@ -23,7 +24,6 @@ export async function removeTab(tabId: number): Promise<void> {
   await chrome.storage.session.remove(tabKey(tabId))
 }
 
-const RELOAD_PREFIX = 'reload:'
 const reloadKey = (tabId: number): string => `${RELOAD_PREFIX}${tabId}`
 
 /** Marks a tab whose page was open before its site was allowed, so only a reload shows earlier requests. */

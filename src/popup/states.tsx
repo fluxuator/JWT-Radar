@@ -65,17 +65,18 @@ function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => 
 }
 
 /**
- * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to do, so
- * there is no Reload button: the status bar says Monitoring and the toolbar icon stays grey.
+ * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload, so
+ * the one action is Pause monitoring, the same button the token list has.
  */
-export function IdleView({ onManageRelatedHosts }: { onManageRelatedHosts: () => void }) {
+export function IdleView({ onPause, onManageRelatedHosts }: { onPause: () => void; onManageRelatedHosts: () => void }) {
   return (
     <EmptyState
       icon="activity"
       tone="active"
-      title="No tokens yet"
-      description="JWT Radar is watching this page. A token shows up here as soon as the page uses one."
-      hint={<RelatedHostsHint title="Still no tokens?" onManage={onManageRelatedHosts} />}
+      title="Waiting for JWT tokens"
+      description="Tokens will appear here as soon as they are detected."
+      actions={<ActionButton tone="pause" icon="pause" label="Pause monitoring" onClick={onPause} />}
+      hint={<RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />}
     />
   )
 }

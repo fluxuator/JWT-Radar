@@ -5,18 +5,25 @@ import userEvent from '@testing-library/user-event'
 import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 
 describe('IdleView', () => {
-  it('says the page is watched and offers no reload', () => {
-    render(<IdleView onManageRelatedHosts={vi.fn()} />)
+  it('says the page is watched, offers Pause monitoring and no reload', async () => {
+    const onPause = vi.fn()
 
-    expect(screen.getByText('No tokens yet')).toBeTruthy()
+    render(<IdleView onPause={onPause} onManageRelatedHosts={vi.fn()} />)
+
+    expect(screen.getByText('Waiting for JWT tokens')).toBeTruthy()
+    expect(screen.getByText('Tokens will appear here as soon as they are detected.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
     expect(screen.queryByText('Reload required')).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pause monitoring' }))
+    expect(onPause).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the related hosts help and Settings link', async () => {
+  it('keeps the related hosts help and Settings link under the Missing tokens heading', async () => {
     const onManageRelatedHosts = vi.fn()
 
-    render(<IdleView onManageRelatedHosts={onManageRelatedHosts} />)
+    render(<IdleView onPause={vi.fn()} onManageRelatedHosts={onManageRelatedHosts} />)
+    expect(screen.getByText('Missing tokens?')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Manage related hosts' }))
 
     expect(onManageRelatedHosts).toHaveBeenCalledTimes(1)

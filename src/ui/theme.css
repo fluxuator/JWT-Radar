@@ -578,15 +578,18 @@ textarea {
 }
 
 .empty-description {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   max-width: 260px;
   font-size: 13px;
-  line-height: 18px;
+  line-height: 20px;
   color: var(--muted);
 }
 
-/* A 44px badge with a 22px icon, amber for the setup states (Reload, Not allowed). Only the tint is special. */
+/* A 44px badge with a 22px icon shared by every popup state. Only the tone changes the colour: amber for setup and
+   paused, cyan for monitoring, grey for unsupported pages. */
 .empty-badge {
+  --badge-color: var(--color-expiring);
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -594,23 +597,24 @@ textarea {
   height: 44px;
   margin-bottom: 12px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-expiring) 16%, transparent);
+  background: color-mix(in srgb, var(--badge-color) 16%, transparent);
 }
 
 .empty-badge .empty-icon {
   width: 22px;
   height: 22px;
   margin-bottom: 0;
-  color: var(--color-expiring);
+  color: var(--badge-color);
+}
+
+.empty-badge-active {
+  --badge-color: var(--color-active);
 }
 
 /* Unsupported page: the same badge in neutral grey, with a grey icon. No amber. */
 .empty-badge-inactive {
+  --badge-color: var(--muted);
   background: var(--surface);
-}
-
-.empty-badge-inactive .empty-icon {
-  color: var(--muted);
 }
 
 /* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
@@ -697,16 +701,6 @@ textarea {
   cursor: pointer;
 }
 
-/* The states with the related hosts hint keep one height, so the how-to sheet above the hint always has the same room
-   and never needs a scrollbar. The Reload state is the tallest (327px); the hint sits at the bottom of the shorter one. */
-.empty-state:has(.hint-title) {
-  min-height: 327px;
-}
-
-.empty-state:has(.hint-title):not(:has(.empty-actions)) > .empty-hint {
-  margin-top: auto;
-}
-
 /* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons, one per line. */
 .empty-hint:has(.hint-title) {
   align-self: stretch;
@@ -726,12 +720,18 @@ textarea {
   color: var(--fg);
 }
 
+/* Heading, 6px, description at 1.5 line height, 12px, then the links 8px apart. */
+.empty-hint .hint-title + p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
 .empty-links {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  margin-top: var(--space-sm);
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .link-with-icon {
@@ -1261,18 +1261,20 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   align-items: center;
   justify-content: center;
   height: 16px;
-  font-size: 12px;
+  /* 12px under the result before the DevTools hint. The band is always reserved, so nothing shifts. */
+  margin-bottom: 12px;
+  /* Slightly smaller than the 12px DevTools hint title. */
+  font-size: 11px;
   line-height: 16px;
   font-weight: 500;
   white-space: nowrap;
 }
 
-/* The list, the copy result and the DevTools hint. The 16px result band is always reserved. The stack gap minus 4px
-   puts it 4px under the list, so the hint sits 20px under the cards. The bottom padding plus the stack gap put the monitoring action 12px under the hint. */
+/* The list, the copy result and the DevTools hint. The 16px result band is always reserved. The stack gap puts it 8px
+   under the list and its margin puts the hint 12px under it. The bottom padding plus the stack gap put the monitoring action 12px under the hint. */
 .list-footnote {
   display: flex;
   flex-direction: column;
-  margin-top: calc(var(--space-xs) * -1);
   padding-bottom: var(--space-xs);
 }
 
@@ -1378,12 +1380,11 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   text-underline-offset: 3px;
 }
 
-/* Help popover, shared by Settings (icon trigger) and the popup (text link). The popup shows it as a sheet that ends 4px
-   below the divider of the hint block it belongs to, so it covers the divider and the content above and leaves the header
-   visible. It is anchored to that block, not to the top of the popup, so it follows the block if the content above
-   changes height. The offset is measured from the block's padding box, which starts at the divider's lower edge. It
-   scrolls only when there is less room above the block than the sheet needs. */
-.empty-hint:has(.help-popover-sheet) {
+/* Help popover, shared by Settings (icon trigger) and the popup (text link). The popup shows it as a sheet anchored to
+   the popup itself: its top is 53px down, just below the logo of the header, and it grows downward by its content.
+   The popup height follows the state's content, so the sheet may cover the hint block under it, divider included. It
+   adds no height and needs no scrollbar. */
+body.popup > #app {
   position: relative;
 }
 
@@ -1393,14 +1394,12 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .help-popover.help-popover-sheet {
   position: absolute;
-  top: auto;
+  top: 53px;
   right: 0;
-  bottom: calc(100% - 4px);
+  bottom: auto;
   left: 0;
   width: auto;
-  max-height: min(320px, calc(100vh - 160px));
   padding: var(--space-md);
-  overflow-y: auto;
 }
 
 .help-head {

@@ -247,24 +247,28 @@ Rules:
   not the cyan "Monitoring". It is derived from the data (allowed, not paused, no token read yet, and the page was
   open before it was allowed), the same condition as the Waiting view. An allowed page that was read from the start
   and has no token shows the Idle view instead, with the cyan "Monitoring" status. Once a token is read, the status is "Monitoring" again.
-- Idle ("No tokens yet", activity icon, "JWT Radar is watching this page. A token shows up here as soon as the page
-  uses one.") has no action button and no progress line. It keeps the related hosts hint (title "Still no tokens?")
-  with the same two links as Waiting. It is as tall as Waiting (the hint sits at the bottom), so the how-to sheet has
-  the same room in both and never needs a scrollbar.
+- Idle ("Waiting for JWT tokens", activity icon in a cyan 44px badge, "Tokens will appear here as soon as they are
+  detected.") has no progress line and no Reload. Its one action is "Pause monitoring", the same button as the token
+  list, so a site can be paused before any token is found. It keeps the related hosts hint (title "Missing tokens?")
+  with the same two links as Waiting. The popup is as tall as its content.
+- Every state with an icon uses the same 44px badge with a 22px icon and a 16% tint: cyan for monitoring, amber for
+  setup (Not allowed, Reload) and Paused, neutral grey for Unsupported page.
 - Waiting shows a two-step progress line above the badge, centred: "Website allowed" with a green check in a 20px
   circle tinted 16% green, then a 1px line, then "2 Reload page" in amber in a 20px circle tinted 16% amber. The
   labels are 12px, weight 500. Green is the completed step, amber the current one.
 - The two-step line is the initial website setup. It does not promise that tokens will be found.
 - The hint under the button sits below a 1px divider (12px above and below it), left-aligned, in 12px muted text: the
-  title "No tokens after reloading?" (weight 600, foreground colour) and "Your application may send authenticated requests to
-  another domain.". Under it, stacked vertically with 6px between them and their icons in one column, two secondary text links (the Settings link
+  title ("No tokens after reloading?" in Waiting, "Missing tokens?" in Idle; weight 600, foreground colour), 6px below
+  it "Your application may send authenticated requests to another domain." at line height 1.5, and 12px below that the
+  links. This one shared component serves both states. Under it, stacked vertically with 8px between them and their icons in one column, two secondary text links (the Settings link
   style, each with a 12px icon): "How to find related hosts" (circle-help icon, because it opens a popover on this
   page and not another page) opens the how-to popover, and "Manage related hosts" (gear icon) opens Settings in a new
   tab on this website's Related hosts panel, expanded. The links stay in the muted secondary colour, not the violet of
   the mockup, because violet is the DevTools accent. There is no separator between the links.
-- The how-to popover is a sheet 12px from the sides of the popup with 12px padding. Its bottom edge is 4px below the
-  divider of the hint block, so it covers the divider and the Reload button above it. The popup header with the logo
-  stays visible, and the rest of the hint block stays visible under the sheet. It is anchored to that block, and it adds no height to the popup. It has a heading "How to find related hosts" (13px, weight 600) with a
+- The how-to popover is a sheet 12px from the sides of the popup with 12px padding. Its top is 53px
+  from the top of the popup, so the header with the logo stays visible. It grows downward by its content and may cover
+  the hint block under it (in the shorter Idle state, also the divider). It adds no height to the popup and has no
+  scrollbar. It has a heading "How to find related hosts" (13px, weight 600) with a
   Close button (24px hit area, 14px cross) at its right. Then four steps in 12px / 16px text with 4px between them,
   where the DevTools labels (Network, Fetch/XHR, Headers, Request Headers, Authorization: Bearer, General, Request URL)
   are in weight 500: open DevTools and the Network tab; reload or repeat the action (the Fetch/XHR filter narrows the
@@ -307,7 +311,7 @@ Rules:
   replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
   default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.
 - Header: logo 32px, title 16px / 20px line-height, Settings icon 16px in a 32px hit area, with a hover background, 12px vertical padding.
-- EmptyState: an optional `lead` slot above the icon (used for the setup progress). Icon 28px with 12px below it, heading 14px / 20px, description 13px / 18px with 4px above it, 16px
+- EmptyState: an optional `lead` slot above the icon (used for the setup progress). Icon 28px with 12px below it, heading 14px / 20px, description 13px / 20px with 6px above it, 16px
   padding above and none below, so the last action sits 12px above the footer divider like in every other state.
 
 Popup, allowed with tokens:
@@ -325,8 +329,9 @@ Local processing only.                                      v0.x
 
 Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--space-lg` 16):
 
-- Token list to DevTools hint 20px: the 16px copy line is always reserved in that gap (4px under the list, nothing
-  between it and the hint), so a copy result never moves anything. Hint to the Pause action 12px.
+- Token list to DevTools hint 36px: the 16px copy line is always reserved in that gap (8px under the list, 12px
+  between it and the hint), so a copy result never moves anything. The line is centred, green, 11px (the DevTools hint
+  title is 12px). Hint to the Pause action 12px.
 - Last action (or last text, when there is no action) to the footer divider 12px in every popup state.
 - Cards, site status and footer all end on the same right edge. The scrollbar sits in the popup padding.
 - Footer right side: installed version, then the GitHub icon (16px, muted, focus ring violet). It opens the public
