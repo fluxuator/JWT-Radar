@@ -15,6 +15,15 @@ describe('WaitingView', () => {
     expect(screen.queryByRole('button', { name: /disable monitoring/i })).toBeNull()
   })
 
+  it('hints that a token sent to another website needs that website allowed, as text and not as a button', () => {
+    render(<WaitingView onReload={vi.fn()} />)
+
+    expect(
+      screen.getByText('Does the token go to another website? Allow that website in Settings, then reload.')
+    ).toBeTruthy()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
+
   it('calls onReload when Reload page is clicked', async () => {
     const onReload = vi.fn()
 

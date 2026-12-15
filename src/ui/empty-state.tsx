@@ -12,12 +12,15 @@ export function EmptyState({
   title,
   description,
   actions,
+  hint,
 }: {
   icon: IconName
   tone?: EmptyTone
   title: string
   description: string
   actions?: ReactNode
+  /** Optional secondary text under the actions. Plain text only, no buttons. */
+  hint?: string
 }) {
   return (
     <div className="empty-state" data-testid="empty-state">
@@ -25,6 +28,7 @@ export function EmptyState({
       <p className="empty-title">{title}</p>
       <p className="empty-description">{description}</p>
       {actions !== undefined && <div className="empty-actions">{actions}</div>}
+      {hint !== undefined && <p className="empty-hint">{hint}</p>}
     </div>
   )
 }

@@ -218,6 +218,9 @@ read its requests.                                          cookies to detect JW
 Rules:
 
 - Waiting has no "Disable monitoring" action. Removing a site's permission stays in Settings.
+- Waiting shows a plain-text hint under the button: "Does the token go to another website? Allow that website in
+  Settings, then reload." It explains the case where the page is monitored but the token goes to an API host the user
+  has not allowed. It is text only: no button, no extra data is stored, and no permission is requested.
 - Waiting offers only "Reload page". It uses the dark primary style of "Enable for this site", because it is the
   next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
   Pause appears in the token list, and Settings still has the site switch.
