@@ -163,10 +163,19 @@ describe('UnsupportedView', () => {
 })
 
 describe(ClipboardTip, () => {
-  it('points to the Auto-clear setting in Settings, as text only', () => {
-    render(<ClipboardTip />)
+  it('says what auto-clear does in one sentence and has no other control than the link', () => {
+    render(<ClipboardTip onOpenSecurity={vi.fn()} />)
 
-    expect(screen.getByRole('status').textContent).toContain('Turn on Auto-clear clipboard in Settings, Security.')
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByText('Automatically clear copied tokens after a delay.')).toBeTruthy()
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
+
+  it('opens Settings on the auto-clear switch from the link', async () => {
+    const onOpenSecurity = vi.fn()
+
+    render(<ClipboardTip onOpenSecurity={onOpenSecurity} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Enable clipboard auto-clear' }))
+
+    expect(onOpenSecurity).toHaveBeenCalledTimes(1)
   })
 })

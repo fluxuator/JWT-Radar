@@ -1,18 +1,21 @@
-import { ReactNode } from 'react'
+import { ReactNode, Ref } from 'react'
 
 /** Compact on/off switch. The label is announced to assistive technology. */
 export function Toggle({
   label,
   checked,
   onChange,
+  inputRef,
 }: {
   label: string
   checked: boolean
   onChange: (value: boolean) => void
+  inputRef?: Ref<HTMLInputElement>
 }) {
   return (
     <label className="switch">
       <input
+        ref={inputRef}
         type="checkbox"
         aria-label={label}
         checked={checked}

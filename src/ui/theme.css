@@ -758,11 +758,40 @@ textarea {
   flex: none;
 }
 
-.popup-hint {
-  margin: 12px 12px 0;
+/* Clipboard tip under the monitoring action: a divider, then a neutral lightbulb beside two left-aligned lines. The
+   icon is 14px and sits 1px down to share the first line's centre line, like the DevTools hint. */
+.clipboard-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
   font-size: 12px;
   line-height: 16px;
   color: var(--muted);
+}
+
+.clipboard-tip-icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  flex: none;
+}
+
+.clipboard-tip-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.clipboard-tip-text p {
+  margin: 0;
+}
+
+.clipboard-tip .link {
+  font: inherit;
+  text-underline-offset: 3px;
 }
 
 .empty-actions {

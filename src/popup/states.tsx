@@ -1,4 +1,4 @@
-import { CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
+import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
 import { ActionButton, ManageWebsitesLink } from '../ui/buttons'
 import { EmptyState } from '../ui/empty-state'
 import { HelpPopover } from '../ui/help-popover'
@@ -178,11 +178,20 @@ export function UnsupportedView() {
   )
 }
 
-/** One-time tip under the token list, after the first copy. Text only, so it adds no control to the popup. */
-export function ClipboardTip() {
+/**
+ * One-time tip under the monitoring action, after the first copy while auto-clear is off. A divider, a neutral
+ * lightbulb on the first line, one sentence and one link to the Auto-clear switch in Settings. No card, no button.
+ */
+export function ClipboardTip({ onOpenSecurity }: { onOpenSecurity: () => void }) {
   return (
-    <p className="popup-hint" role="status">
-      {CLIPBOARD_HINT_TEXT}
-    </p>
+    <div className="clipboard-tip" role="status">
+      <Icon name="lightbulb" className="clipboard-tip-icon" />
+      <div className="clipboard-tip-text">
+        <p>{CLIPBOARD_HINT_TEXT}</p>
+        <button type="button" className="link" onClick={onOpenSecurity}>
+          {CLIPBOARD_HINT_LINK}
+        </button>
+      </div>
+    </div>
   )
 }

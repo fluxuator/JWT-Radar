@@ -5,8 +5,8 @@ export function isClipboardHintDue(prefs: Pick<Prefs, 'autoClearClipboard' | 'cl
   return !prefs.autoClearClipboard && !prefs.clipboardHintSeen
 }
 
-export const CLIPBOARD_HINT_TEXT =
-  'Tip: JWT Radar can clear copied tokens from the clipboard after a delay. Turn on Auto-clear clipboard in Settings, Security.'
+export const CLIPBOARD_HINT_TEXT = 'Automatically clear copied tokens after a delay.'
+export const CLIPBOARD_HINT_LINK = 'Enable clipboard auto-clear'
 
 /**
  * Decides whether the tip is shown now, and records that it was. Returns true only for the one call that shows it.

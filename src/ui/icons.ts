@@ -133,6 +133,17 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'line', attrs: { x1: '6', y1: '6', x2: '18', y2: '18' } },
     { tag: 'line', attrs: { x1: '18', y1: '6', x2: '6', y2: '18' } },
   ],
+  // Lightbulb: a tip.
+  lightbulb: [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5a6 6 0 0 0-12 0c0 1 .2 2.3 1.5 3.5.8.8 1.3 1.5 1.5 2.5',
+      },
+    },
+    { tag: 'line', attrs: { x1: '9', y1: '18', x2: '15', y2: '18' } },
+    { tag: 'line', attrs: { x1: '10', y1: '22', x2: '14', y2: '22' } },
+  ],
   // Question mark in a circle: help.
   help: [
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
@@ -208,6 +219,7 @@ export type IconName =
   | 'code'
   | 'external'
   | 'help'
+  | 'lightbulb'
   | 'close'
   | 'github'
   | 'globe'

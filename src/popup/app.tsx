@@ -7,6 +7,7 @@ import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
 import { getPrefs, setPrefs } from '../lib/prefs'
 import { relatedHashFor } from '../lib/related-link'
+import { SECURITY_HASH } from '../lib/security-link'
 import { touchesTabState } from '../lib/tab-keys'
 import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
@@ -138,6 +139,11 @@ export function App({ version }: { version: string }) {
     void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${relatedHashFor(origin)}`) })
   }
 
+  /** Opens Settings on the Auto-clear clipboard switch, in a new tab. */
+  const openSecurity = (): void => {
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${SECURITY_HASH}`) })
+  }
+
   const copy = async (row: TokenRowModel): Promise<void> => {
     const ok = await copyText(row.item.token)
 
@@ -200,7 +206,7 @@ export function App({ version }: { version: string }) {
           onPause={() => void setPaused(true)}
         />
       )}
-      {view.mode === 'tokens' && clipboardTip && <ClipboardTip />}
+      {view.mode === 'tokens' && clipboardTip && <ClipboardTip onOpenSecurity={openSecurity} />}
       <Footer version={version} />
     </>
   )

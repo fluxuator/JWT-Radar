@@ -149,6 +149,10 @@ The popup is set per tab with `chrome.action.setPopup`, so one click does the ri
 | Site not allowed  | grey | permission page | opens permission page |
 | Allowed, no token | grey | status page     | opens status page     |
 
+The grey icon is three thin, evenly spaced concentric rings on a transparent background, in one mid grey (#7d8390)
+for both icon sets, so it reads on a light and a dark toolbar. At 16px each ring is a 1px line on whole pixels. The
+files are drawn by `node scripts/inactive-icons.ts`. The coloured icons keep their dark square.
+
 The row above covers both "Allowed, no token" cases: the grey icon is the same file as the no-access icon.
 | Allowed, token found | coloured | empty | copies latest token, badge shows a check for about 1.5 s |
 
@@ -303,10 +307,13 @@ Rules:
   `--muted` globe icon, no amber), then the heading "Unsupported page" and the description "Open an HTTP or HTTPS
   website to use JWT Radar.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
   tall as its content, with the usual header and footer.
-- Clipboard tip (popup): after the first successful copy, while auto-clear is off, one line of plain text appears
-  under the token list: "Tip: JWT Radar can clear copied tokens from the clipboard after a delay. Turn on Auto-clear
-  clipboard in Settings, Security." It is shown once; `clipboardHintSeen` in local storage records that. It has no
-  button and does not switch auto-clear on.
+- Clipboard tip (popup): after the first successful copy, while auto-clear is off, a compact hint appears under the
+  monitoring action. A 1px divider above it, then a neutral 14px lightbulb at the left (1px down, level with the first
+  line) and two left-aligned lines in 12px / 16px muted text: "Automatically clear copied tokens after a delay." and
+  the underlined link "Enable clipboard auto-clear" (foreground colour, 4px below). The link opens Settings in a new
+  tab on the Auto-clear clipboard switch (`#security`: the page scrolls to it, focuses it and drops the hash). It is a
+  link, not a button: no card, no tinted background. It is shown once (`clipboardHintSeen` in local storage records
+  that) and never while auto-clear is on. It does not switch auto-clear on.
 - Security card (Settings): a short paragraph at the top explains the clipboard timeout: after the delay JWT Radar
   replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
   default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.
