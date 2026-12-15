@@ -84,13 +84,21 @@ describe('ClaimsTable', () => {
     expect(screen.getByText('"admin"')).toBeTruthy()
   })
 
-  it('shows the original timestamp with a readable time and the zone under it', () => {
+  it('shows the original timestamp with a readable time, and the zone once above the table', () => {
     render(<ClaimsTable payload={{ exp: 4102444800 }} zone={ZONE} />)
 
     const row = screen.getByRole('row', { name: /^exp/ })
 
     expect(within(row).getByText('4102444800')).toBeTruthy()
-    expect(within(row).getByText('2100-01-01 01:00 Europe/Berlin')).toBeTruthy()
+    expect(within(row).getByText('2100-01-01 01:00')).toBeTruthy()
+    expect(within(row).queryByText(/Europe\/Berlin/)).toBeNull()
+    expect(screen.getByText(`Time zone: ${ZONE}`)).toBeTruthy()
+  })
+
+  it('shows no time zone when the token has no time claims', () => {
+    render(<ClaimsTable payload={{ iss: 'a' }} zone={ZONE} />)
+
+    expect(screen.queryByText(/Time zone/)).toBeNull()
   })
 
   it('says so when a time claim is not a valid timestamp', () => {

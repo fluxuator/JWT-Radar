@@ -98,7 +98,6 @@ body {
 .icon-button:focus-visible,
 .copy-icon-button:focus-visible,
 .section-toggle:focus-visible,
-.inspector-tab:focus-visible,
 .panel-token:focus-visible,
 .decoder summary:focus-visible {
   outline: 2px solid var(--focus);
@@ -254,6 +253,12 @@ body {
 
 .inspector-tab:hover {
   color: var(--fg);
+}
+
+/* Keyboard only (:focus-visible): a thin ring inside the tab, like .token-row, so the purple underline stays. */
+.inspector-tab:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .inspector-tab[aria-selected='true'] {
@@ -701,7 +706,7 @@ details[open] > summary > .decoder-chevron {
   gap: 8px;
 }
 
-/* Claim 80-100px, Description 220-320px, Value takes the rest, Copy stays compact next to the value. */
+/* Claim stays compact, Description is 340px on wide panels and wraps on narrow ones, Value takes the rest. */
 .claims-table th:nth-child(1),
 .claims-table td:nth-child(1) {
   width: 90px;
@@ -709,9 +714,7 @@ details[open] > summary > .decoder-chevron {
 
 .claims-table th:nth-child(2),
 .claims-table td:nth-child(2) {
-  width: 28%;
-  min-width: 220px;
-  max-width: 320px;
+  width: min(340px, 36%);
 }
 
 .claim-time {

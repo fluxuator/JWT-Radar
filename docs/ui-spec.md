@@ -423,6 +423,10 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
 ```
 
 - Decoded is the default tab. Raw JWT is masked until the user reveals it.
+- Tabs: the violet underline marks the selected tab. Keyboard focus shows a 1px inset ring in the focus colour; the
+  mouse does not draw one.
+- Claims: the Claim column is compact, Description is 340px on wide panels and wraps on narrow ones, and Value takes
+  the rest. The time zone is shown once above the table, not after each timestamp.
 - Claims lists the standard claims (iss, sub, aud, exp, iat, nbf, jti) even when the token does not set them
   ("not set"), then custom claims with their values.
 - Header and payload are open by default, the signature is collapsed.

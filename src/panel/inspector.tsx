@@ -261,7 +261,7 @@ function RawView({ token }: { token: string }) {
   )
 }
 
-/** The readable time under a numeric time claim, or a plain note when the value is not a usable timestamp. */
+/** The readable time under a numeric time claim, or a plain note when the value is not a usable timestamp. The zone is shown once above the table. */
 function TimeText({ payload, name, zone }: { payload: JsonObject; name: (typeof TIME_CLAIMS)[number]; zone: string }) {
   const instant = claimTimes(payload)[name]
 
@@ -269,7 +269,7 @@ function TimeText({ payload, name, zone }: { payload: JsonObject; name: (typeof 
     return <span className="claim-time claim-time-invalid">Not a valid timestamp</span>
   }
 
-  return <span className="claim-time">{`${formatAbsolute(instant, zone)} ${zone}`}</span>
+  return <span className="claim-time">{formatAbsolute(instant, zone)}</span>
 }
 
 function ClaimValue({ payload, name, zone }: { payload: JsonObject; name: string; zone: string }) {
@@ -294,9 +294,11 @@ export function ClaimsTable({ payload, zone }: { payload: JsonObject; zone: stri
   const standard = STANDARD_CLAIMS.filter((name) => has(payload, name))
   const custom = Object.keys(payload).filter((name) => !STANDARD_CLAIMS.includes(name))
   const unset = STANDARD_CLAIMS.filter((name) => !has(payload, name))
+  const hasTime = TIME_CLAIMS.some((name) => has(payload, name))
 
   return (
     <div className="claims">
+      {hasTime && <p className="muted">{`Time zone: ${zone}`}</p>}
       <table className="claims-table">
         <thead>
           <tr>
