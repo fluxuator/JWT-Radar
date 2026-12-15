@@ -53,7 +53,23 @@ jobs:
       # Signed provenance for the release archive, so anyone can check that it was built by this workflow from this
       # commit: gh attestation verify <zip> --repo fluxuator/JWT-Radar. Skipped when no release was published.
       - name: Attest the release archive
+        id: attest
         if: ${{ hashFiles('release/jwt-radar-[0-9]*.zip') != '' }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: release/jwt-radar-[0-9]*.zip
+
+      # Scorecard's Signed-Releases check only sees files attached to a release. The attestation itself lives in
+      # GitHub's store, so its Sigstore bundle is attached next to the archive as jwt-radar-<version>.sigstore.json.
+      - name: Attach the provenance bundle to the release
+        if: ${{ hashFiles('release/jwt-radar-[0-9]*.zip') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          archive=$(ls release/jwt-radar-[0-9]*.zip)
+          version=$(basename "$archive" .zip)
+          version=${version#jwt-radar-}
+          cp "$BUNDLE" "release/jwt-radar-${version}.sigstore.json"
+          gh release upload "$version" "release/jwt-radar-${version}.sigstore.json"
