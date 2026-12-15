@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Temporal } from 'temporal-polyfill'
 
 import { COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
+import { takeClipboardTip } from '../lib/clipboard-hint'
 import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
 import { getPrefs, setPrefs } from '../lib/prefs'
@@ -10,7 +11,7 @@ import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'
 import { Header } from './header'
-import { DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
+import { ClipboardTip, DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
 import { useCloseOnReload } from './use-close-on-reload'
 import { loadPopupView, PopupView, TokenRowModel } from './view'
@@ -32,6 +33,7 @@ export function App({ version }: { version: string }) {
   const [view, setView] = useState<PopupView | null>(null)
   const [flashes, setFlashes] = useState<Record<string, Flash>>({})
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [clipboardTip, setClipboardTip] = useState(false)
   const [now, setNow] = useState(() => Temporal.Now.instant().epochMilliseconds)
   const loadSeqRef = useRef(0)
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -140,6 +142,9 @@ export function App({ version }: { version: string }) {
       // The background owns the cleanup timer, so it keeps running after the popup closes.
       void chrome.runtime.sendMessage({ type: 'copied-token', token: row.item.token, tabId: view.tabId })
     }
+    if (ok && (await takeClipboardTip())) {
+      setClipboardTip(true)
+    }
     await refresh()
     setTimeout(() => {
       setFlashes((current) => {
@@ -183,6 +188,7 @@ export function App({ version }: { version: string }) {
           onPause={() => void setPaused(true)}
         />
       )}
+      {view.mode === 'tokens' && clipboardTip && <ClipboardTip />}
       <Footer version={version} />
     </>
   )

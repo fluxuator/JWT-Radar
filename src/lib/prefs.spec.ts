@@ -14,6 +14,11 @@ describe('withDefaults', () => {
     expect(prefs.theme).toBe('system')
   })
 
+  it('starts with the auto-clear tip not yet shown', () => {
+    expect(withDefaults({}).clipboardHintSeen).toBe(false)
+    expect(withDefaults({ clipboardHintSeen: true }).clipboardHintSeen).toBe(true)
+  })
+
   it('keeps values saved by an older version (migration from the first release)', () => {
     const prefs = withDefaults({
       animateOnDetection: true,

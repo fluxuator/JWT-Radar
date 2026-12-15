@@ -62,6 +62,10 @@ export function SecurityCard({ prefs }: { prefs: Prefs }) {
         <Icon name="shieldCheck" className="card-icon" />
         <span>Security</span>
       </div>
+      <p className="pref-hint">
+        Clipboard timeout sets how long a copied token stays on the clipboard. When it passes, JWT Radar replaces the
+        token with a space, but only if the clipboard still holds the token it copied. Auto-clear turns this on.
+      </p>
       <PrefItem
         title="Auto-clear clipboard"
         hint="Automatically clear copied tokens from the clipboard. Only clears if the copied token is still there."

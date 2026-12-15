@@ -231,6 +231,13 @@ Rules:
   reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.
 - Disabled keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
 - Unsupported shows no website status and no monitoring actions.
+- Clipboard tip (popup): after the first successful copy, while auto-clear is off, one line of plain text appears
+  under the token list: "Tip: JWT Radar can clear copied tokens from the clipboard after a delay. Turn on Auto-clear
+  clipboard in Settings, Security." It is shown once; `clipboardHintSeen` in local storage records that. It has no
+  button and does not switch auto-clear on.
+- Security card (Settings): a short paragraph at the top explains the clipboard timeout: after the delay JWT Radar
+  replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
+  default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.
 - Header: logo 32px, title 16px / 20px line-height, Settings icon 16px in a 32px hit area, with a hover background, 12px vertical padding.
 - EmptyState: icon 28px with 12px below it, heading 14px / 20px, description 13px / 18px with 4px above it, 16px
   padding above and none below, so the last action sits 12px above the footer divider like in every other state.

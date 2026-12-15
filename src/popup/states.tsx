@@ -1,3 +1,4 @@
+import { CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
 import { ActionButton, ManageWebsitesLink } from '../ui/buttons'
 import { EmptyState } from '../ui/empty-state'
 
@@ -57,5 +58,14 @@ export function UnsupportedView() {
       title="No supported website"
       description="Open an HTTP or HTTPS website to use JWT Radar."
     />
+  )
+}
+
+/** One-time tip under the token list, after the first copy. Text only, so it adds no control to the popup. */
+export function ClipboardTip() {
+  return (
+    <p className="popup-hint" role="status">
+      {CLIPBOARD_HINT_TEXT}
+    </p>
   )
 }
