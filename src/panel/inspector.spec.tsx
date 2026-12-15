@@ -228,4 +228,41 @@ describe(TokenInspector, () => {
     expect(screen.getByText('2 changed')).toBeTruthy()
     expect(screen.getAllByRole('img', { name: 'changed' })).toHaveLength(2)
   })
+
+  it('marks an added and a removed claim with their own symbols and counts', async () => {
+    const scoped = [
+      HEADER,
+      base64Url({ iss: PAYLOAD.iss, sub: PAYLOAD.sub, exp: PAYLOAD.exp, scope: 'read' }),
+      'c2ln',
+    ].join('.')
+
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, { ...ITEM, token: scoped }]} />)
+    await act(flush)
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Compare with token' }), scoped)
+
+    expect(screen.getByText('1 added')).toBeTruthy()
+    expect(screen.getByText('1 removed')).toBeTruthy()
+    expect(screen.getAllByRole('img', { name: 'added' })).toHaveLength(1)
+    expect(screen.getAllByRole('img', { name: 'removed' })).toHaveLength(1)
+  })
+
+  it('names the candidates from their presentation when one is given', async () => {
+    const named = new Map([
+      [
+        OTHER_TOKEN,
+        {
+          fingerprint: 'abcd1234',
+          title: 'Named token',
+          secondary: 'abcd1234 · Local storage',
+          sources: 'Local storage',
+        },
+      ],
+    ])
+
+    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} presentations={named} />)
+    await act(flush)
+
+    expect(screen.getByRole('button', { name: /Named token/ })).toBeTruthy()
+  })
 })
