@@ -1,3 +1,11 @@
+## [1.5.0](https://github.com/fluxuator/JWT-Radar/compare/1.4.0...1.5.0) (2026-12-15)
+
+### Features
+
+* add Clear now buttons for the two clear shortcuts in Settings ([#31](https://github.com/fluxuator/JWT-Radar/issues/31)) ([f5b1277](https://github.com/fluxuator/JWT-Radar/commit/f5b1277e9dcdaebf48b334b77dee09bb6166b0ce))
+* explain the clipboard timer and tip auto-clear after a first copy ([#30](https://github.com/fluxuator/JWT-Radar/issues/30)) ([5f07177](https://github.com/fluxuator/JWT-Radar/commit/5f0717707ab9b40cf80ab446286040cbbd040d3b))
+* show a caption next to the clipboard countdown ring ([#32](https://github.com/fluxuator/JWT-Radar/issues/32)) ([8266393](https://github.com/fluxuator/JWT-Radar/commit/8266393a70c420d3bea1b1eb2693b3c1b23154cc))
+
 ## [1.4.0](https://github.com/fluxuator/JWT-Radar/compare/1.3.2...1.4.0) (2026-12-15)
 
 ### Features
