@@ -697,6 +697,16 @@ textarea {
   cursor: pointer;
 }
 
+/* The states with the related hosts hint keep one height, so the how-to sheet above the hint always has the same room
+   and never needs a scrollbar. The Reload state is the tallest (327px); the hint sits at the bottom of the shorter one. */
+.empty-state:has(.hint-title) {
+  min-height: 327px;
+}
+
+.empty-state:has(.hint-title):not(:has(.empty-actions)) > .empty-hint {
+  margin-top: auto;
+}
+
 /* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons, one per line. */
 .empty-hint:has(.hint-title) {
   align-self: stretch;
