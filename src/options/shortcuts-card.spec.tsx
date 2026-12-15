@@ -75,6 +75,44 @@ describe(ShortcutsCard, () => {
     await waitFor(() => expect(clearCopied().disabled).toBe(true))
   })
 
+  it('says on the page that the detected tokens were cleared, then hides it', async () => {
+    Object.assign(fake.session, TOKENS)
+    render(<ShortcutsCard />)
+    await waitFor(() => expect(clearTokens().disabled).toBe(false))
+
+    await userEvent.click(clearTokens())
+
+    expect(await screen.findByText('Detected tokens cleared')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Detected tokens cleared')).toBeNull(), { timeout: 4000 })
+  })
+
+  it.each([
+    [{ ok: true, outcome: 'cleared' }, 'Clipboard cleared'],
+    [{ ok: true, outcome: 'unchanged' }, 'Clipboard had changed. Left as is.'],
+    [{ ok: true, outcome: 'none' }, 'Nothing to clear'],
+    [{ ok: false }, 'Could not clear. Try again.'],
+  ])('reports the copied token cleanup %j as "%s"', async (response, text) => {
+    Object.assign(fake.session, PENDING)
+    fake.spies.runtime.sendMessage.mockResolvedValue(response)
+    render(<ShortcutsCard />)
+    await waitFor(() => expect(clearCopied().disabled).toBe(false))
+
+    await userEvent.click(clearCopied())
+
+    expect(await screen.findByText(text)).toBeTruthy()
+  })
+
+  it('reports a failure when the background does not answer', async () => {
+    Object.assign(fake.session, TOKENS)
+    fake.spies.runtime.sendMessage.mockRejectedValue(new Error('Could not establish connection.'))
+    render(<ShortcutsCard />)
+    await waitFor(() => expect(clearTokens().disabled).toBe(false))
+
+    await userEvent.click(clearTokens())
+
+    expect(await screen.findByText('Could not clear. Try again.')).toBeTruthy()
+  })
+
   it('has no button for Quick Copy or Open popup, which act on the Settings tab itself', () => {
     render(<ShortcutsCard />)
 

@@ -121,7 +121,7 @@ describe(scheduleCleanup, () => {
 
 describe(runCleanup, () => {
   it('reads nothing when no copy is tracked', async () => {
-    await runCleanup()
+    expect(await runCleanup()).toBe('none')
 
     expect(messages).toEqual([])
   })
@@ -130,8 +130,7 @@ describe(runCleanup, () => {
     await scheduleCleanup(TOKEN, TAB_ID)
     clipboardText = TOKEN
 
-    await runCleanup()
-
+    expect(await runCleanup()).toBe('cleared')
     expect(clipboardText).toBe(CLEARED_CLIPBOARD_VALUE)
     expect(session[PENDING_KEY]).toBeUndefined()
     expect(offscreenOpen).toBe(false)
@@ -141,7 +140,7 @@ describe(runCleanup, () => {
     await scheduleCleanup(TOKEN, TAB_ID)
     clipboardText = 'something the user copied later'
 
-    await runCleanup()
+    expect(await runCleanup()).toBe('unchanged')
 
     expect(messages.some((message) => (message as { op: string }).op === 'write')).toBe(false)
     expect(clipboardText).toBe('something the user copied later')
@@ -153,7 +152,7 @@ describe(runCleanup, () => {
     granted = false
     clipboardText = TOKEN
 
-    await runCleanup()
+    expect(await runCleanup()).toBe('unchanged')
 
     expect(messages).toEqual([])
     expect(session[PENDING_KEY]).toBeUndefined()

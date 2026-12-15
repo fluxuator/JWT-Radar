@@ -43,6 +43,9 @@ export function isTimed(pending: PendingCleanup | undefined): pending is TimedCl
 
 export type CleanupDecision = 'clear' | 'keep-unrelated' | 'drop'
 
+/** What a cleanup did: replaced the token, left a clipboard that no longer held it, or found nothing tracked. */
+export type CleanupOutcome = 'cleared' | 'unchanged' | 'none'
+
 /**
  * Decides what to do when the cleanup alarm fires.
  * - `drop`: permission was revoked, so nothing can be read. The pending record is removed.

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 
 import { ClearAvailability, clearAvailability, touchesClearAvailability } from '../lib/clear-availability'
-import { Message } from '../lib/messages'
+import { ClearCopiedResponse, Message } from '../lib/messages'
 import { currentPlatform, formatShortcut } from '../lib/shortcut-format'
-import { announce } from '../ui/announce'
 import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
+import { SuccessStatus } from '../ui/success-status'
 
 const SHORTCUT_COMMANDS = [
   { name: 'quick-copy', title: 'Quick Copy', hint: 'Copy the detected token, or open the popup to choose.' },
@@ -22,9 +22,21 @@ const SHORTCUT_COMMANDS = [
  * The clear commands also run from the Settings page, through the same background action as the shortcut. Quick Copy and
  * Open popup have no button: they act on the active tab, which is this Settings page.
  */
+/** What a Clear now press reports on the page, next to the button. */
+export interface ClearResult {
+  tone: 'success' | 'neutral' | 'error'
+  text: string
+}
+
+/** How long the result stays next to the button. */
+export const CLEAR_RESULT_MS = 3000
+
+const FAILED: ClearResult = { tone: 'error', text: 'Could not clear. Try again.' }
+
 interface ClearAction {
   message: Message
-  done: string
+  /** Turns the background's answer into the result shown next to the button. */
+  report: (response: unknown) => ClearResult
   icon: IconName
   /** Which part of the session state this action clears. The button is disabled while there is nothing to clear. */
   clears: keyof ClearAvailability
@@ -35,18 +47,34 @@ interface ClearAction {
 const CLEAR_ACTIONS: Partial<Record<string, ClearAction>> = {
   'clear-detected-tokens': {
     message: { type: 'clear-tokens' },
-    done: 'Tokens cleared',
+    report: (response) =>
+      (response as { ok?: boolean } | undefined)?.ok ? { tone: 'success', text: 'Detected tokens cleared' } : FAILED,
     icon: 'trash2',
     clears: 'tokens',
     idle: 'No detected tokens to clear',
   },
   'clear-copied-token': {
     message: { type: 'clear-copied-token' },
-    done: 'Copied token cleared if it was still on the clipboard',
+    report: (response) => copiedResult(response as ClearCopiedResponse | undefined),
     icon: 'clipboardX',
     clears: 'copied',
     idle: 'No copied token to clear',
   },
+}
+
+/** The clipboard is replaced only while it still holds the copied token, so the result says which case it was. */
+export function copiedResult(response: ClearCopiedResponse | undefined): ClearResult {
+  if (!response?.ok) {
+    return FAILED
+  }
+  if (response.outcome === 'cleared') {
+    return { tone: 'success', text: 'Clipboard cleared' }
+  }
+  if (response.outcome === 'unchanged') {
+    return { tone: 'neutral', text: 'Clipboard had changed. Left as is.' }
+  }
+
+  return { tone: 'neutral', text: 'Nothing to clear' }
 }
 
 /** What the clear actions have to clear, kept current from session storage. */
@@ -165,21 +193,7 @@ function ShortcutRow({
       <div>
         <div className="pref-title">{title}</div>
         <p className="pref-hint">{hint}</p>
-        {action && (
-          <button
-            type="button"
-            className="link secondary link-with-icon shortcut-action"
-            aria-label={`${title} now`}
-            title={available[action.clears] ? undefined : action.idle}
-            disabled={!available[action.clears]}
-            onClick={() => {
-              void chrome.runtime.sendMessage(action.message).then(() => announce(action.done))
-            }}
-          >
-            <Icon name={action.icon} className="link-icon" />
-            Clear now
-          </button>
-        )}
+        {action && <ClearNow title={title} action={action} enabled={available[action.clears]} />}
       </div>
       {keys ? (
         <span className="keycaps">
@@ -201,4 +215,60 @@ function keycapContent(label: string) {
   const icon = MODIFIER_ICONS[label]
 
   return icon ? <Icon name={icon} className="keycap-icon" /> : label
+}
+
+/** Clear now with its result on the same line, so showing the result never changes the row height. */
+function ClearNow({ title, action, enabled }: { title: string; action: ClearAction; enabled: boolean }) {
+  const [result, setResult] = useState<ClearResult | null>(null)
+
+  useEffect(() => {
+    if (result === null) {
+      return
+    }
+
+    const timer = setTimeout(() => setResult(null), CLEAR_RESULT_MS)
+
+    return () => clearTimeout(timer)
+  }, [result])
+
+  return (
+    <div className="shortcut-action-row">
+      <button
+        type="button"
+        className="link secondary link-with-icon"
+        aria-label={`${title} now`}
+        title={enabled ? undefined : action.idle}
+        disabled={!enabled}
+        onClick={() => {
+          void chrome.runtime.sendMessage(action.message).then(
+            (response: unknown) => setResult(action.report(response)),
+            () => setResult(FAILED)
+          )
+        }}
+      >
+        <Icon name={action.icon} className="link-icon" />
+        Clear now
+      </button>
+      {/* Always in the page, so the screen reader hears it when it is filled. It takes no room while empty. */}
+      <span className="shortcut-result" role="status">
+        {result && <ClearResultText result={result} />}
+      </span>
+    </div>
+  )
+}
+
+function ClearResultText({ result }: { result: ClearResult }) {
+  if (result.tone === 'success') {
+    return <SuccessStatus>{result.text}</SuccessStatus>
+  }
+  if (result.tone === 'error') {
+    return (
+      <span className="copy-status-error">
+        <Icon name="alertCircle" className="copy-status-icon" />
+        <span>{result.text}</span>
+      </span>
+    )
+  }
+
+  return <span className="muted">{result.text}</span>
 }

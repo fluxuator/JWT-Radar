@@ -115,6 +115,7 @@ function buildApi(state: State) {
       openPopup: vi.fn(() => Promise.resolve()),
     },
     runtime: {
+      id: 'test',
       getURL: vi.fn((path: string) => `chrome-extension://test/${path}`),
       sendMessage: vi.fn<(message: unknown) => Promise<unknown>>(() => Promise.resolve(undefined)),
       openOptionsPage: vi.fn(() => Promise.resolve()),

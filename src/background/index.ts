@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill'
 
 import { SYSTEM_DARK_KEY } from '../lib/appearance'
-import { PENDING_KEY, PendingCleanup } from '../lib/clipboard-cleanup'
+import { CleanupOutcome, PENDING_KEY, PendingCleanup } from '../lib/clipboard-cleanup'
 import { diagnosticSnapshot, recordDiagnostic } from '../lib/diagnostic-errors'
 import { DiagnosticsResponse, Message } from '../lib/messages'
 import { sitesWithNewRelatedHosts } from '../lib/related-changes'
@@ -102,14 +102,16 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 })
 
 /** Runs the cleanup, then redraws the tab it belonged to, so the toolbar icon is current. */
-async function runCleanupAndRefresh(): Promise<void> {
+async function runCleanupAndRefresh(): Promise<CleanupOutcome> {
   const stored = await chrome.storage.session.get(PENDING_KEY)
   const tabId = (stored[PENDING_KEY] as PendingCleanup | undefined)?.tabId
+  const outcome = await runCleanup()
 
-  await runCleanup()
   if (tabId !== undefined) {
     await renderTab(tabId)
   }
+
+  return outcome
 }
 
 // A new related host is read only from requests sent after it was allowed, so open pages of its site need a reload.

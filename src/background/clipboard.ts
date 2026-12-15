@@ -1,6 +1,7 @@
 import { Temporal } from 'temporal-polyfill'
 
 import {
+  CleanupOutcome,
   CLEARED_CLIPBOARD_VALUE,
   CLIPBOARD_PERMISSIONS,
   decideCleanup,
@@ -119,13 +120,13 @@ async function offscreenWrite(text: string): Promise<boolean> {
 
 /**
  * Alarm handler and the Clear copied token command. Reads the clipboard once and clears it only when it still holds
- * the tracked copy. With no tracked copy, nothing is read.
+ * the tracked copy. With no tracked copy, nothing is read. Reports what it did, so Settings can say so.
  */
-export async function runCleanup(): Promise<void> {
+export async function runCleanup(): Promise<CleanupOutcome> {
   const pending = await pendingCleanup()
 
   if (!pending) {
-    return
+    return 'none'
   }
 
   let clipboardFingerprint: string | null = null
@@ -147,9 +148,7 @@ export async function runCleanup(): Promise<void> {
   })
 
   try {
-    if (decision === 'clear') {
-      await offscreenWrite(CLEARED_CLIPBOARD_VALUE)
-    }
+    return decision === 'clear' && (await offscreenWrite(CLEARED_CLIPBOARD_VALUE)) ? 'cleared' : 'unchanged'
   } finally {
     // Every outcome ends the pending cleanup. Clipboard content that differs from the copy is not replaced.
     await cancelCleanup()

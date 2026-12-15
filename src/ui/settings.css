@@ -865,11 +865,27 @@
   font-family: inherit;
 }
 
-/* Manual Clear now under a command's description: the shared muted link with a 12px icon, 8px below the text. */
-.shortcut-action {
+/* Manual Clear now under a command's description: the shared muted link with a 12px icon, 8px below the text. Its
+   result shows on the same line for 3 seconds, so the row height never changes. */
+.shortcut-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin-top: 8px;
   font-size: 12px;
   line-height: 16px;
+}
+
+.shortcut-result {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+}
+
+.shortcut-result .copy-status-icon {
+  width: 12px;
+  height: 12px;
 }
 
 .shortcut-empty {
