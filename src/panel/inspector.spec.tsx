@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { ClaimsTable, TokenInspector } from './inspector'
@@ -41,7 +41,17 @@ beforeEach(() => {
   } as unknown as typeof chrome
 })
 
-const renderInspector = () => render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+// The countdown hook reads extension storage asynchronously. Flushing those reads inside act keeps every
+// state update in the test, so none lands outside act.
+const renderInspector = async () => {
+  render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+  await act(
+    () =>
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, 0)
+      })
+  )
+}
 
 describe('ClaimsTable', () => {
   it('hides unset registered claims behind a control that counts them', async () => {
@@ -99,23 +109,23 @@ describe('ClaimsTable', () => {
 })
 
 describe('TokenInspector', () => {
-  it('names the token like the popup and shows source and algorithm as secondary text', () => {
-    renderInspector()
+  it('names the token like the popup and shows source and algorithm as secondary text', async () => {
+    await renderInspector()
 
     expect(screen.getByRole('heading', { name: 'auth.token' })).toBeTruthy()
     expect(screen.getByText('01234567 · Local storage · HS256')).toBeTruthy()
     expect(screen.queryByText(/latest first/)).toBeNull()
   })
 
-  it('says the token decoded and that its signature was not verified', () => {
-    renderInspector()
+  it('says the token decoded and that its signature was not verified', async () => {
+    await renderInspector()
 
     expect(screen.getByText('Decoded successfully')).toBeTruthy()
     expect(screen.getByText('Signature not verified')).toBeTruthy()
   })
 
   it('keeps the raw token masked until the user reveals it', async () => {
-    renderInspector()
+    await renderInspector()
 
     await userEvent.click(screen.getByRole('tab', { name: 'Raw JWT' }))
 
@@ -128,7 +138,7 @@ describe('TokenInspector', () => {
   })
 
   it('moves between tabs with the arrow keys', async () => {
-    renderInspector()
+    await renderInspector()
 
     await userEvent.click(screen.getByRole('tab', { name: 'Decoded' }))
     await userEvent.keyboard('{ArrowRight}')
@@ -140,8 +150,8 @@ describe('TokenInspector', () => {
     expect(screen.getByRole('tab', { name: 'Decoded' }).getAttribute('aria-selected')).toBe('true')
   })
 
-  it('collapses the signature section by default', () => {
-    renderInspector()
+  it('collapses the signature section by default', async () => {
+    await renderInspector()
 
     expect(screen.getByRole('button', { name: /Signature/ }).getAttribute('aria-expanded')).toBe('false')
     expect(screen.getByRole('button', { name: /Payload/ }).getAttribute('aria-expanded')).toBe('true')
