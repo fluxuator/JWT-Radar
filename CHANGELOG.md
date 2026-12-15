@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/fluxuator/JWT-Radar/compare/1.7.0...1.8.0) (2026-12-15)
+
+### Features
+
+* tidy the Claims table, the tab focus ring and the raw JWT section in the DevTools panel ([#36](https://github.com/fluxuator/JWT-Radar/issues/36)) ([169d9c5](https://github.com/fluxuator/JWT-Radar/commit/169d9c5bb6ce841a8efc2409c84f822cc158b9f4))
+
 ## [1.7.0](https://github.com/fluxuator/JWT-Radar/compare/1.6.0...1.7.0) (2026-12-15)
 
 ### Features
