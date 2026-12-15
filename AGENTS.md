@@ -57,6 +57,11 @@ place for dimensions, colours, typography, spacing and state definitions.
 - Tokens live only in `chrome.storage.session`. Never write them to disk, logs or the network.
 - Tests use synthetic JWTs only. Never put real tokens or production credentials in tests or fixtures.
 - Specs sit next to the code (`*.spec.ts`, `*.spec.tsx` for React). Shared test helpers go in `src/testing/`.
+- Tests are a must-have. Every behaviour change ships with a test that fails without it, and a gap found later
+  (code that no spec reaches, such as wiring inside `src/background/index.ts`) is closed with a test before a release,
+  not noted and left. If code is hard to test, move the logic into a module that can be (see `restart.ts`) and keep
+  the entry file thin. Do not release or merge with a known untested behaviour. A check that only a person did by
+  hand is reported as manual, never as covered.
 
 ## Git and releases
 

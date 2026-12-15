@@ -1,6 +1,8 @@
 import { Mock } from 'vitest'
 
-import { RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
+import { markPopupGrant } from '../lib/popup-grant'
+
+import { continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
 
 const SETTINGS_URL = 'chrome-extension://ext-id/options/options.html'
 
@@ -8,12 +10,16 @@ let local: Record<string, unknown>
 let contexts: Partial<chrome.runtime.ExtensionContext>[]
 let reload: Mock
 let createTab: Mock
+let session: Record<string, unknown>
+let openPopup: Mock
 
 beforeEach(() => {
   local = {}
   contexts = []
   reload = vi.fn()
   createTab = vi.fn(() => Promise.resolve({}))
+  session = {}
+  openPopup = vi.fn(() => Promise.resolve())
   vi.stubGlobal('chrome', {
     runtime: {
       ContextType: { TAB: 'TAB' },
@@ -25,7 +31,13 @@ beforeEach(() => {
       get: vi.fn((tabId: number) => Promise.resolve({ id: tabId, index: 4 })),
       create: createTab,
     },
+    action: { openPopup },
     storage: {
+      session: {
+        get: vi.fn((key: string) => Promise.resolve(key in session ? { [key]: session[key] } : {})),
+        set: vi.fn((items: Record<string, unknown>) => Promise.resolve(void Object.assign(session, items))),
+        remove: vi.fn((key: string) => Promise.resolve(void delete session[key])),
+      },
       local: {
         get: vi.fn((key: string) => Promise.resolve(key in local ? { [key]: local[key] } : {})),
         set: vi.fn((items: Record<string, unknown>) => Promise.resolve(void Object.assign(local, items))),
@@ -49,10 +61,18 @@ describe(restartForRequestReader, () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
-  it('reloads without a Settings position when Settings is not open', async () => {
+  it('asks for the popup back when the popup asked for the grant and Settings is not open', async () => {
+    await markPopupGrant()
     await restartForRequestReader()
 
     expect(local[RESTART_KEY]).toEqual({ popup: true })
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('does not ask for the popup when the grant was made elsewhere, such as chrome://extensions', async () => {
+    await restartForRequestReader()
+
+    expect(local[RESTART_KEY]).toEqual({})
     expect(reload).toHaveBeenCalledOnce()
   })
 })
@@ -84,5 +104,54 @@ describe(resumeAfterRestart, () => {
   it('does nothing on a normal start', async () => {
     expect(await resumeAfterRestart()).toBeNull()
     expect(createTab).not.toHaveBeenCalled()
+  })
+})
+
+describe(continueAfterRestart, () => {
+  it('does nothing on a normal start', async () => {
+    const reconcile = vi.fn(() => Promise.resolve())
+
+    await continueAfterRestart(reconcile)
+
+    expect(reconcile).not.toHaveBeenCalled()
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('brings the extension in line first, and then opens the popup the restart closed', async () => {
+    const order: string[] = []
+
+    local[RESTART_KEY] = { popup: true }
+    openPopup.mockImplementation(() => Promise.resolve(void order.push('popup')))
+    await continueAfterRestart(() => Promise.resolve(void order.push('reconcile')))
+
+    expect(order).toEqual(['reconcile', 'popup'])
+  })
+
+  it('opens no popup after a restart that reopened Settings', async () => {
+    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
+    await continueAfterRestart(() => Promise.resolve())
+
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('opens no popup after a restart for a grant made elsewhere', async () => {
+    local[RESTART_KEY] = {}
+    await continueAfterRestart(() => Promise.resolve())
+
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('carries on when Chrome refuses to open the popup, for example before Chrome 127', async () => {
+    local[RESTART_KEY] = { popup: true }
+    openPopup.mockRejectedValueOnce(new Error('openPopup is not available'))
+
+    await expect(continueAfterRestart(() => Promise.resolve())).resolves.toBeUndefined()
+  })
+
+  it('does not open the popup when reconcile fails, and lets the caller record it', async () => {
+    local[RESTART_KEY] = { popup: true }
+
+    await expect(continueAfterRestart(() => Promise.reject(new Error('sync failed')))).rejects.toThrow('sync failed')
+    expect(openPopup).not.toHaveBeenCalled()
   })
 })

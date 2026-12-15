@@ -160,9 +160,11 @@ next step without opening the popup:
   removed, or the tab moves to another site.
 - It never covers the failure mark: the red `!` after a failed copy wins while it is shown.
 - The first site ever allowed makes the extension restart once (see `src/background/restart.ts`), and a restart
-  closes the popup. When the site was allowed from the popup, the restarted extension opens the popup again with
+  closes the popup. When the site was allowed from the popup (the popup marks its request, and the mark expires after
+  two minutes), the restarted extension opens the popup again with
   `chrome.action.openPopup`, so the user lands on the Waiting view and its "Reload page" button. Chrome before 127
-  refuses the call, and the badge stays as the hint. Allowing a site in Settings reopens Settings instead.
+  refuses the call, and the badge stays as the hint. A site allowed anywhere else, for example in `chrome://extensions`,
+  does not bring the popup back. Allowing a site in Settings reopens Settings instead.
 - The hint reloads nothing and sends no notification. It needs no extra permission.
 - The same message is written out where the user looks next: the popup's Waiting text ("One more step left: reload
   this page so JWT Radar can read its requests.") and a hint under the Add field in Settings ("After adding a

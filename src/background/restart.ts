@@ -13,13 +13,15 @@
  * the worker console sees the request, the workaround is no longer needed.
  */
 
+import { takePopupGrant } from '../lib/popup-grant'
+
 export const RESTART_KEY = 'requestReaderRestart'
 
 const SETTINGS_PATH = 'options/options.html'
 
 interface RestartNote {
   settings?: { windowId: number; index: number }
-  /** No Settings page was open, so the grant came from the popup, which the restart closed. Open it again. */
+  /** The grant came from the popup, which the restart closed. Open it again. */
   popup?: true
 }
 
@@ -41,7 +43,7 @@ export async function restartForRequestReader(): Promise<void> {
     const tab = await chrome.tabs.get(settings.tabId)
 
     note.settings = { windowId: settings.windowId, index: tab.index }
-  } else {
+  } else if (await takePopupGrant()) {
     note.popup = true
   }
   await chrome.storage.local.set({ [RESTART_KEY]: note })
@@ -66,4 +68,21 @@ export async function resumeAfterRestart(): Promise<RestartOutcome | null> {
   }
 
   return { openPopup: note.popup === true }
+}
+
+/**
+ * Runs at worker start. After a restart it brings the extension back in line (`reconcile`), and then opens the popup
+ * the restart closed. openPopup needs Chrome 127, and an older Chrome refuses: the reload mark on the icon is left to
+ * say the same. A failure here must not stop anything else, so it is swallowed.
+ */
+export async function continueAfterRestart(reconcile: () => Promise<void>): Promise<void> {
+  const outcome = await resumeAfterRestart()
+
+  if (outcome === null) {
+    return
+  }
+  await reconcile()
+  if (outcome.openPopup) {
+    await chrome.action.openPopup().catch(() => undefined)
+  }
 }

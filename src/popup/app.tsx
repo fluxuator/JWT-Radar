@@ -3,6 +3,7 @@ import { Temporal } from 'temporal-polyfill'
 
 import { COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
 import { originPattern } from '../lib/origin'
+import { markPopupGrant } from '../lib/popup-grant'
 import { getPrefs, setPrefs } from '../lib/prefs'
 import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
@@ -118,10 +119,13 @@ export function App({ version }: { version: string }) {
     if (origin === null) {
       return
     }
+
     // The permission request is the first call in the click handler, so Chrome treats it as user-initiated.
-    void chrome.permissions
-      .request({ origins: [originPattern(origin)] })
-      .then((granted) => (granted ? refresh() : undefined))
+    const request = chrome.permissions.request({ origins: [originPattern(origin)] })
+
+    // Chrome's prompt closes this popup, and the restart after the first site brings it back only for this request.
+    void markPopupGrant()
+    void request.then((granted) => (granted ? refresh() : undefined))
   }
 
   const copy = async (row: TokenRowModel): Promise<void> => {
