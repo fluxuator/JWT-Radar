@@ -67,6 +67,11 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'line', attrs: { x1: '9', y1: '9', x2: '15', y2: '15' } },
     { tag: 'line', attrs: { x1: '15', y1: '9', x2: '9', y2: '15' } },
   ],
+  // Circle with a slash: not allowed.
+  ban: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+    { tag: 'line', attrs: { x1: '5.6', y1: '5.6', x2: '18.4', y2: '18.4' } },
+  ],
   // Infinity: no expiry claim.
   infinity: [
     { tag: 'path', attrs: { d: 'M18.2 8.6a4 4 0 0 0-6.2 3.4 4 4 0 0 0 6.2 3.4 4 4 0 1 0 0-6.8z' } },
@@ -123,6 +128,22 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'path', attrs: { d: 'M20 4 10 14' } },
     { tag: 'path', attrs: { d: 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' } },
   ],
+  // A cross: close.
+  close: [
+    { tag: 'line', attrs: { x1: '6', y1: '6', x2: '18', y2: '18' } },
+    { tag: 'line', attrs: { x1: '18', y1: '6', x2: '6', y2: '18' } },
+  ],
+  // Lightbulb: a tip.
+  lightbulb: [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5a6 6 0 0 0-12 0c0 1 .2 2.3 1.5 3.5.8.8 1.3 1.5 1.5 2.5',
+      },
+    },
+    { tag: 'line', attrs: { x1: '9', y1: '18', x2: '15', y2: '18' } },
+    { tag: 'line', attrs: { x1: '10', y1: '22', x2: '14', y2: '22' } },
+  ],
   // Question mark in a circle: help.
   help: [
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
@@ -170,6 +191,13 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'path', attrs: { d: 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z' } },
     { tag: 'path', attrs: { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' } },
   ],
+  // Clipboard with a cross: clear the copied token. Paths from Lucide "clipboard-x" (ISC licence).
+  clipboardX: [
+    { tag: 'path', attrs: { d: 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z' } },
+    { tag: 'path', attrs: { d: 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2' } },
+    { tag: 'path', attrs: { d: 'm15 11-6 6' } },
+    { tag: 'path', attrs: { d: 'm9 11 6 6' } },
+  ],
   // Envelope: contact support by email. Path from Lucide "mail" (ISC licence).
   mail: [
     { tag: 'path', attrs: { d: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' } },
@@ -185,6 +213,7 @@ export type IconName =
   | 'clock'
   | 'triangle'
   | 'circleX'
+  | 'ban'
   | 'infinity'
   | 'alertCircle'
   | 'shieldCheck'
@@ -197,6 +226,8 @@ export type IconName =
   | 'code'
   | 'external'
   | 'help'
+  | 'lightbulb'
+  | 'close'
   | 'github'
   | 'globe'
   | 'activity'
@@ -207,6 +238,7 @@ export type IconName =
   | 'keyboard'
   | 'trash2'
   | 'clipboard'
+  | 'clipboardX'
   | 'mail'
   | 'chevronRight'
   | 'chevronDown'

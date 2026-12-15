@@ -2,15 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Temporal } from 'temporal-polyfill'
 
 import { COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
+import { takeClipboardTip } from '../lib/clipboard-hint'
 import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
 import { getPrefs, setPrefs } from '../lib/prefs'
+import { relatedHashFor } from '../lib/related-link'
+import { SECURITY_HASH } from '../lib/security-link'
+import { touchesTabState } from '../lib/tab-keys'
 import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'
 import { Header } from './header'
-import { DisabledView, PausedView, UnsupportedView, WaitingView } from './states'
+import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
 import { useCloseOnReload } from './use-close-on-reload'
 import { loadPopupView, PopupView, TokenRowModel } from './view'
@@ -32,6 +36,7 @@ export function App({ version }: { version: string }) {
   const [view, setView] = useState<PopupView | null>(null)
   const [flashes, setFlashes] = useState<Record<string, Flash>>({})
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [clipboardTip, setClipboardTip] = useState(false)
   const [now, setNow] = useState(() => Temporal.Now.instant().epochMilliseconds)
   const loadSeqRef = useRef(0)
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -54,10 +59,7 @@ export function App({ version }: { version: string }) {
   // stops saying "Waiting" as soon as a token arrives.
   useEffect(() => {
     const listener = (changes: Record<string, unknown>, area: string) => {
-      if (
-        area === 'session' &&
-        (PENDING_KEY in changes || Object.keys(changes).some((key) => key.startsWith('tokens:')))
-      ) {
+      if (area === 'session' && (PENDING_KEY in changes || touchesTabState(changes))) {
         void refresh()
       }
     }
@@ -128,6 +130,20 @@ export function App({ version }: { version: string }) {
     void request.then((granted) => (granted ? refresh() : undefined))
   }
 
+  /** Opens Settings on this site's Related hosts panel, in a new tab. */
+  const openRelatedHosts = (): void => {
+    if (origin === null) {
+      return
+    }
+
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${relatedHashFor(origin)}`) })
+  }
+
+  /** Opens Settings on the Auto-clear clipboard switch, in a new tab. */
+  const openSecurity = (): void => {
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${SECURITY_HASH}`) })
+  }
+
   const copy = async (row: TokenRowModel): Promise<void> => {
     const ok = await copyText(row.item.token)
 
@@ -139,6 +155,9 @@ export function App({ version }: { version: string }) {
     if (ok && view.tabId !== undefined) {
       // The background owns the cleanup timer, so it keeps running after the popup closes.
       void chrome.runtime.sendMessage({ type: 'copied-token', token: row.item.token, tabId: view.tabId })
+    }
+    if (ok && (await takeClipboardTip())) {
+      setClipboardTip(true)
     }
     await refresh()
     setTimeout(() => {
@@ -169,7 +188,11 @@ export function App({ version }: { version: string }) {
               void chrome.tabs.reload(view.tabId)
             }
           }}
+          onManageRelatedHosts={openRelatedHosts}
         />
+      )}
+      {view.mode === 'idle' && (
+        <IdleView cleared={view.cleared} onPause={() => void setPaused(true)} onManageRelatedHosts={openRelatedHosts} />
       )}
       {view.mode === 'tokens' && (
         <TokenList
@@ -183,6 +206,7 @@ export function App({ version }: { version: string }) {
           onPause={() => void setPaused(true)}
         />
       )}
+      {view.mode === 'tokens' && clipboardTip && <ClipboardTip onOpenSecurity={openSecurity} />}
       <Footer version={version} />
     </>
   )

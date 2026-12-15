@@ -150,7 +150,20 @@ The popup is set per tab with `chrome.action.setPopup`, so one click does the ri
 | Allowed, no token    | grey     | status page     | opens status page                                        |
 | Allowed, token found | coloured | empty           | copies latest token, badge shows a check for about 1.5 s |
 
-While an allowed site is waiting for its first token, the toolbar icon carries a reload hint, so the user sees the
+The grey icon is three thin, evenly spaced concentric rings on a transparent background, in one mid grey (#7d8390)
+for both icon sets, so it reads on a light and a dark toolbar. At 16px each ring is a 1px line on whole pixels. The
+files are drawn by `node scripts/inactive-icons.ts`. The coloured icons keep their dark square.
+
+The row above covers both "Allowed, no token" cases: the grey icon is the same file as the no-access icon.
+
+A page that was already open when its site was allowed is marked in session storage (`reload:<tabId>`, set when the
+extension injects its script into the open page, cleared when the tab starts loading, a token is found for it, or it closes). Adding a related host marks the open
+tabs of its website too, because requests to the new host are read only after a reload. Only a marked page
+is "waiting": a reload is the one thing that shows its earlier requests. An allowed page with no mark was read from
+its first request, so the toolbar icon is grey (the inactive file) with the tooltip "JWT Radar - Monitoring, no tokens
+yet", no `↻` badge, and the popup shows the Idle view below instead of Reload required.
+
+While a marked page is waiting for its first token, the toolbar icon carries a reload hint, so the user sees the
 next step without opening the popup:
 
 - Badge text `↻` in the normal graphite badge colour, and the tooltip reads "JWT Radar - Reload the page to find
@@ -173,6 +186,24 @@ next step without opening the popup:
 
 `chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
 popup the restart closed. Everywhere else the per-tab `setPopup` covers the need.
+
+## Settings: keyboard shortcuts
+
+- Keyboard shortcuts card (Settings): the two clear commands also have a "Clear now" button, which sends the same
+  action as the shortcut. Quick Copy and Open popup have no button, because they act on the active tab, which is the
+  Settings page itself.
+- After a press, the result shows on the same line as the button for 3 seconds, in a status region that screen
+  readers announce, so the row height never changes: "Detected tokens cleared" or "Clipboard cleared" (success
+  colour with a check), "Clipboard had changed. Left as is." when the clipboard no longer held the copied token,
+  "Nothing to clear" (muted), or "Could not clear. Try again." (error colour). The background accepts Clear copied
+  token only from the Settings page URL (Settings opens in a tab), never from a web page.
+- "Clear now" is a compact link-style button (`link secondary link-with-icon`): muted 12px text with underline, a
+  12px icon (trash for detected tokens, clipboard with a cross for the copied token), 8px below the description.
+  Hover takes the foreground colour, focus shows the shared focus ring. The shortcut or "Not assigned" stays
+  vertically centred on the right.
+- Each "Clear now" is enabled only when there is something to clear: a detected token in any tab, or a copied token
+  still tracked for cleanup. Otherwise it is disabled (dimmed to 0.45, no underline) with a tooltip saying why, and it
+  updates as soon as session storage changes.
 
 ## Adding a website (Settings)
 
@@ -203,33 +234,115 @@ CSS beyond the icon tone and its actions.
 Popup states (light and dark use the same layout):
 
 ```
-Waiting                       Paused                        Disabled                      Unsupported
-JWT Radar                     JWT Radar                     JWT Radar                     JWT Radar
-example.com  Monitoring       example.com  Paused           example.com  Monitoring disabled
-(activity icon)               (pause-circle icon)           (shield-off icon)             (globe icon)
-Waiting for JWT tokens        Monitoring paused             Monitoring disabled           No supported website
-One more step left: reload    Resume monitoring to detect   Allow access to Authorization Open an HTTP or HTTPS
-this page so JWT Radar can    new tokens on this website.   headers, page storage and     website to use JWT Radar.
-read its requests.                                          cookies to detect JWTs.
-[ Reload page ]               [ Resume monitoring ]         [ Enable for this site ]      (no actions)
-                                                            Manage allowed websites
+Waiting                            Paused                             Disabled                           Unsupported
+JWT Radar                          JWT Radar                          JWT Radar                          JWT Radar
+example.com  Reload                example.com  Paused                example.com  Not allowed           (no site status)
+(refresh icon in a                 (pause-circle icon)                (shield-plus icon in an            (globe icon in a
+amber badge, 44px)                 Monitoring paused                  amber badge, 44px)                 grey badge, 44px)
+Website allowed > (2) Reload page  Resume monitoring to detect        (1) Allow website > Reload page    Unsupported page
+Reload required                    new tokens on this website.        Enable JWT detection               Open an HTTP or HTTPS
+Reload this page to start          [ Resume monitoring ]              Allow JWT Radar to detect          website to use JWT Radar.
+monitoring requests.                                                  tokens on this website. All        (no actions)
+[ Reload page ]                                                       processing stays in your browser.
+----------------------------                                          [ Enable for this site ]
+No tokens after reloading?                                            Manage allowed websites
+Your application may send
+authenticated requests to another
+domain.
+(?) How to find related hosts
+(link) Manage related hosts
 ```
 
 Rules:
 
+- The website status bar states the current state in one short word and never explains it: "Not allowed" (amber, ban
+  icon), "Reload" (amber, refresh icon), "Monitoring" (cyan, activity icon) or "Paused" (amber, pause icon). The
+  detail is in the heading, description and action below. The hostname takes the remaining width and is cut with an
+  ellipsis when it is too long, with the full name in its tooltip. The status icon (14px) and its label never shrink or
+  wrap, so the bar keeps one height in every state.
+- Waiting is the "reload required" state. The header status is an amber "Reload" label with a refresh icon,
+  not the cyan "Monitoring". It is derived from the data (allowed, not paused, no token read yet, and the page was
+  open before it was allowed), the same condition as the Waiting view. An allowed page that was read from the start
+  and has no token shows the Idle view instead, with the cyan "Monitoring" status. Once a token is read, the status is "Monitoring" again.
+- Idle ("Waiting for JWT tokens", activity icon in a cyan 44px badge, "Tokens will appear here as soon as they are
+  detected.") has no progress line and no Reload. After the user clears the tokens of the tab (Settings or the clear
+  shortcut), until a new token arrives, the description says "Tokens were cleared. If the site sends them only when it
+  loads, reload the page." in the same place, still without a button. Its one action is "Pause monitoring", the same button as the token
+  list, so a site can be paused before any token is found. It keeps the related hosts hint (title "Missing tokens?")
+  with the same two links as Waiting. The popup is as tall as its content.
+- Every state with an icon uses the same 44px badge with a 22px icon and a 16% tint: cyan for monitoring, amber for
+  setup (Not allowed, Reload) and Paused, neutral grey for Unsupported page.
+- Waiting shows a two-step progress line above the badge, centred: "Website allowed" with a green check in a 20px
+  circle tinted 16% green, then a 1px line, then "2 Reload page" in amber in a 20px circle tinted 16% amber. The
+  labels are 12px, weight 500. Green is the completed step, amber the current one.
+- The two-step line is the initial website setup. It does not promise that tokens will be found.
+- The hint under the button sits below a 1px divider (12px above and below it), left-aligned, in 12px muted text: the
+  title ("No tokens after reloading?" in Waiting, "Missing tokens?" in Idle; weight 600, foreground colour), 6px below
+  it "Your application may send authenticated requests to another domain." at line height 1.5, and 12px below that the
+  links. This one shared component serves both states. Under it, stacked vertically with 8px between them and their icons in one column, two secondary text links (the Settings link
+  style, each with a 12px icon): "How to find related hosts" (circle-help icon, because it opens a popover on this
+  page and not another page) opens the how-to popover, and "Manage related hosts" (gear icon) opens Settings in a new
+  tab on this website's Related hosts panel, expanded. The links stay in the muted secondary colour, not the violet of
+  the mockup, because violet is the DevTools accent. There is no separator between the links.
+- The how-to popover is a sheet 12px from the sides of the popup with 12px padding. Its top is 53px
+  from the top of the popup, so the header with the logo stays visible. It grows downward by its content and may cover
+  the hint block under it (in the shorter Idle state, also the divider). It adds no height to the popup and has no
+  scrollbar. It has a heading "How to find related hosts" (13px, weight 600) with a
+  Close button (24px hit area, 14px cross) at its right. Then four steps in 12px / 16px text with 4px between them,
+  where the DevTools labels (Network, Fetch/XHR, Headers, Request Headers, Authorization: Bearer, General, Request URL)
+  are in weight 500: open DevTools and the Network tab; reload or repeat the action (the Fetch/XHR filter narrows the
+  list); select a request and look for Authorization: Bearer under Request Headers; copy the host from Request URL, add
+  it as a related host, then reload. A muted 11px note says that Fetch/XHR does not cover every authenticated request
+  and that JWT Radar cannot see requests to hosts that are not allowed, so the check is manual. At the bottom, a
+  full-width "Manage related hosts" button (gear icon, the standard secondary button, 28px high) opens the same Settings
+  panel. At the normal popup height the sheet has no scrollbar. It scrolls only when the popup is shorter than the
+  content. Focus moves to Close when it opens. Escape and Close dismiss it and return focus to the link that opened it;
+  a click outside also dismisses it. It is named by its heading for screen readers. It reuses `HelpPopover` (styles in
+  theme.css). No permission is requested from it.
+- Waiting's icon is a 22px refresh icon in a 44px amber circle (16% tint), 12px above the heading. The heading is
+  "Reload required" and the description "Reload this page to start monitoring requests.". The reload button keeps the
+  graphite primary style.
 - Waiting has no "Disable monitoring" action. Removing a site's permission stays in Settings.
-- Waiting offers only "Reload page". It uses the dark primary style of "Enable for this site", because it is the
-  next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
+- Waiting offers only "Reload page". It uses the dark primary style, because it is the next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
   Pause appears in the token list, and Settings still has the site switch.
   The Waiting popup closes by itself when its tab starts loading (also after a reload with the keyboard), so it never
   keeps asking for a reload that already happened. A token list does not close.
   Reload reloads only the tab the popup belongs to and runs only on click. Enabling a site does not reload it,
   because the page's Authorization header is read only for requests sent after the permission is granted. The
   reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.
-- Disabled keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
-- Unsupported shows no website status and no monitoring actions.
+- Disabled ("not allowed") keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
+  The header status is an amber "Not allowed" label with a ban icon. The same two-step line is shown with step 1 "Allow
+  website" current (amber, 1) and step 2 "Reload page" waiting (muted grey, 2). The icon is a shield-plus in the same
+  44px amber badge. The heading is "Enable JWT detection" and the description "Allow JWT Radar to detect tokens on this
+  website. All processing stays in your browser.". "Enable for this site" is the same dark navy primary button as
+  "Reload page", with "Manage allowed websites" below it. Amber stays on the status, the progress step, and the icon. After the grant the state becomes Waiting,
+  where step 1 is complete.
+- Unsupported ("Unsupported page") is the state for a tab JWT Radar cannot read, such as chrome:// or the new tab page.
+  It uses the same 44px circular badge and 22px icon as the setup states, in neutral grey (`--surface` background,
+  `--muted` globe icon, no amber), then the heading "Unsupported page" and the description "Open an HTTP or HTTPS
+  website to use JWT Radar.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
+  tall as its content, with the usual header and footer.
+- Clipboard tip (popup): after the first successful copy, while auto-clear is off, a compact hint appears under the
+  monitoring action. A 1px divider above it, then a neutral 14px lightbulb at the left (1px down, level with the first
+  line) and two left-aligned lines in 12px / 16px muted text: "Automatically clear copied tokens after a delay." and
+  the underlined link "Enable clipboard auto-clear" (foreground colour, 4px below). The link opens Settings in a new
+  tab on the Auto-clear clipboard switch (`#security`: the page scrolls to it, focuses it and drops the hash). It is a
+  link, not a button: no card, no tinted background. It is shown once (`clipboardHintSeen` in local storage records
+  that) and never while auto-clear is on. It does not switch auto-clear on.
+- DevTools panel empty states use the popup's headings, icons and badges: "Enable JWT detection" (amber shield),
+  "Monitoring paused", "Reload required" (amber refresh, only for a marked page) and "Waiting for JWT tokens" (cyan
+  activity). The panel has no actions; its descriptions point to the popup.
+- Related hosts (Settings, Allowed websites): the panel is nested under its website, 16px in, with a thin line at its
+  left and 12px of padding. It has no Close button (the chevron opens and closes it) and no divider between the
+  "Related hosts" heading and its content. The divider sits under the whole website entry, expanded content included.
+  The field and "+ Add host" share the main "+ Add" row styling (36px, primary button, 45% opacity when disabled). The
+  button is disabled for an empty or invalid host and for a host that is already listed or is the website itself
+  ("Already added." shows in the last two cases). Enter adds a valid host. Existing hosts sit in the same nested column.
+- Security card (Settings): a short paragraph at the top explains the clipboard timeout: after the delay JWT Radar
+  replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
+  default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.
 - Header: logo 32px, title 16px / 20px line-height, Settings icon 16px in a 32px hit area, with a hover background, 12px vertical padding.
-- EmptyState: icon 28px with 12px below it, heading 14px / 20px, description 13px / 18px with 4px above it, 16px
+- EmptyState: an optional `lead` slot above the icon (used for the setup progress). Icon 28px with 12px below it, heading 14px / 20px, description 13px / 20px with 6px above it, 16px
   padding above and none below, so the last action sits 12px above the footer divider like in every other state.
 
 Popup, allowed with tokens:
@@ -237,7 +350,7 @@ Popup, allowed with tokens:
 ```
 example.com   Monitoring
 Detected tokens 3
-[ token card: name, meta, expiry chip, one 32px action slot ]   (scrolls after 4 rows)
+[ token card: name, meta, expiry (icon + short text), one 32px action slot ]   (scrolls after 4 rows)
      v Copied to clipboard            (16px line, always reserved, centred)
 </> Inspect tokens in DevTools (violet, 12px / 500)
     Press ⌥⌘I and select the JWT Radar tab. (secondary, 11px; Ctrl+Shift+I on Windows and Linux)
@@ -247,7 +360,9 @@ Local processing only.                                      v0.x
 
 Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--space-lg` 16):
 
-- Token list to copy line 8px, copy line to DevTools hint 8px, hint to the Pause action 12px.
+- Token list to DevTools hint 36px: the 16px copy line is always reserved in that gap (8px under the list, 12px
+  between it and the hint), so a copy result never moves anything. The line is centred, green, 11px (the DevTools hint
+  title is 12px). Hint to the Pause action 12px.
 - Last action (or last text, when there is no action) to the footer divider 12px in every popup state.
 - Cards, site status and footer all end on the same right edge. The scrollbar sits in the popup padding.
 - Footer right side: installed version, then the GitHub icon (16px, muted, focus ring violet). It opens the public
@@ -259,8 +374,29 @@ Copy feedback:
 - "Copied to clipboard" is 12px, weight 500, success green with a check icon, centred. It shows for 2 seconds and only
   after a successful clipboard write. A failure shows "Could not copy the token. Try again." in the error colour.
 - The line is always rendered, so showing or hiding it never changes the popup height.
-- The action slot on a card is one 32px box. The copy icon, the success check, the failure mark and the cleanup
-  countdown ring all fit it, so the card never changes size. The ring keeps its colours and timing.
+- The action area on a card is fixed: 72px wide (`--copy-action-width`, the width of the countdown caption) and 32px
+  tall, centred in the card. It takes 4px of the card's right padding, so the controls sit close to the border and
+  the caption keeps 6px from it. The copy button, the success check, the failure mark and the countdown ring are all
+  32px and sit in the same spot, so the token text keeps its width and position in every state. The countdown
+  caption hangs 2px under the ring, outside the layout, inside the card padding, so the card height (76px for a
+  three-line card) never changes.
+- Clipboard countdown: the caption under the ring is the clipboard icon (12px) and "Auto-clear" on one line, 4px
+  apart, 11px, muted, centred under the ring. The ring and the caption have the tooltip "Time until the copied token
+  is cleared from the clipboard", which is also the ring's accessible name (the card's name keeps the seconds left).
+  The ring and the number inside share one semantic colour: `--color-success` (green) while more than 30 seconds are
+  left, `--color-expiring` (amber) for the final 30 seconds and `--color-error` (red) for the final 10, whatever
+  delay is configured. The colour eases between tones (600ms) and the arc follows the time left (1s linear); both
+  are instant under reduced motion. The track is the same colour at 18% opacity. The number is always shown. The
+  countdown is shown in the popup only: the toolbar icon never carries it.
+
+Expiry on a popup token card is metadata, not a control: an icon followed by a short text, with no border and no
+background, 11px, with the icon at the left edge of the card text. A valid token reads "Expires in" with one unit:
+"Expires in 4 days", "Expires in 2 h", "Expires in 33 min", "Expires in 42 s". Otherwise "Expired", and "No expiry" with
+the infinity icon. A token that is not yet valid reads "Not yet valid". The
+icons and colours are unchanged: neutral for valid, amber for expiring soon (under 5 minutes, the triangle icon), red
+for expired. The tooltip, also read by screen readers, has the full wording and the exact local time, for example
+"Expires in 2 h (2026-12-13 14:00)" or "Expired 15 min ago (2026-12-13 11:45)". The thresholds and the card size do not
+change. The DevTools panel keeps its pill chips with the long wording, because they sit in a row with other chips.
 
 Token card states are separate:
 

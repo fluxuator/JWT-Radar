@@ -13,6 +13,7 @@
  * the worker console sees the request, the workaround is no longer needed.
  */
 
+import { recordDiagnostic } from '../lib/diagnostic-errors'
 import { takePopupGrant } from '../lib/popup-grant'
 import { SITE_ADDED_HASH } from '../lib/site-added'
 
@@ -44,7 +45,9 @@ export async function restartForRequestReader(): Promise<void> {
     const tab = await chrome.tabs.get(settings.tabId)
 
     note.settings = { windowId: settings.windowId, index: tab.index }
-  } else if (await takePopupGrant()) {
+  }
+  // Settings can be open while the popup asks for the grant. Both come back: Settings where it was, the popup on top.
+  if (await takePopupGrant()) {
     note.popup = true
   }
   await chrome.storage.local.set({ [RESTART_KEY]: note })
@@ -62,10 +65,12 @@ export async function resumeAfterRestart(): Promise<RestartOutcome | null> {
   if (note.settings) {
     const url = chrome.runtime.getURL(SETTINGS_PATH) + SITE_ADDED_HASH
 
-    // The window is gone when Settings was its only tab: open Settings in a new tab instead.
-    await chrome.tabs
-      .create({ url, ...note.settings, active: true })
-      .catch(() => chrome.tabs.create({ url, active: true }))
+    // With the popup coming back, Settings opens in the background: an active Settings tab would be the page the popup
+    // shows, and Settings is not a page JWT Radar reads. The window is gone when Settings was its only tab: open
+    // Settings in a new tab instead.
+    const active = note.popup !== true
+
+    await chrome.tabs.create({ url, ...note.settings, active }).catch(() => chrome.tabs.create({ url, active }))
   }
 
   return { openPopup: note.popup === true }
@@ -84,6 +89,8 @@ export async function continueAfterRestart(reconcile: () => Promise<void>): Prom
   }
   await reconcile()
   if (outcome.openPopup) {
-    await chrome.action.openPopup().catch(() => undefined)
+    // Chrome may refuse this call, for example when no window has focus or there is no user gesture. Count it, so a
+    // support report shows that the popup did not open.
+    await chrome.action.openPopup().catch(() => recordDiagnostic('popup', 'OPEN_FAILED'))
   }
 }

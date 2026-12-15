@@ -1,10 +1,20 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { AddSite } from './websites-card'
+import { Prefs } from '../lib/prefs'
+
+import { AddSite, RelatedPanel, WebsitesCard } from './websites-card'
+
+vi.mock('../lib/prefs', () => ({
+  getPrefs: vi.fn(() => Promise.resolve({ relatedOrigins: {} })),
+  setPrefs: vi.fn(() => Promise.resolve()),
+}))
 
 const FIELD = 'Website or match pattern'
+const SITE = 'https://app.staging.example.test/*'
+const HOST_FIELD = `Related host for ${SITE}`
+const HOST = 'api.staging.example.test'
 
 const NOTICE = 'Website added. Reload its open tabs to start monitoring.'
 
@@ -117,5 +127,115 @@ describe(AddSite, () => {
     expect(screen.getByText('Supports Chrome match patterns.')).toBeTruthy()
     expect(screen.getByText('Only explicitly allowed websites are monitored.')).toBeTruthy()
     expect(screen.queryByText(/After adding a website/)).toBeNull()
+  })
+})
+
+describe(RelatedPanel, () => {
+  function setupPanel(related: string[] = []) {
+    render(<RelatedPanel site={SITE} related={related} reload={() => Promise.resolve()} />)
+
+    return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
+  }
+
+  it('clears the host field once Chrome grants it and the host is saved', async () => {
+    const field = setupPanel()
+
+    await userEvent.type(field, HOST)
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
+
+    await waitFor(() => expect(field.value).toBe(''))
+  })
+
+  it('keeps the typed host when Chrome does not grant it, so it can be fixed', async () => {
+    granted = false
+
+    const field = setupPanel()
+
+    await userEvent.type(field, HOST)
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
+
+    await waitFor(() => expect(chrome.permissions.request).toHaveBeenCalledTimes(1))
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
+
+    expect(field.value).toBe(HOST)
+  })
+})
+
+describe('RelatedPanel add button', () => {
+  function setupPanel(related: string[] = []) {
+    render(<RelatedPanel site={SITE} related={related} reload={() => Promise.resolve()} />)
+
+    return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
+  }
+
+  const addButton = () => screen.getByRole<HTMLButtonElement>('button', { name: '+ Add host' })
+
+  it('has no Close button: the chevron opens and closes the panel', () => {
+    setupPanel()
+
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
+  })
+
+  it('is disabled while the field is empty or holds something that is not a host', async () => {
+    const field = setupPanel()
+
+    expect(addButton().disabled).toBe(true)
+
+    await userEvent.type(field, '*.example.com')
+    expect(addButton().disabled).toBe(true)
+  })
+
+  it('is enabled for a valid new host', async () => {
+    const field = setupPanel()
+
+    await userEvent.type(field, HOST)
+    expect(addButton().disabled).toBe(false)
+  })
+
+  it('is disabled for a host that is already listed or is the website itself, and says why', async () => {
+    const field = setupPanel(['https://api.example.com'])
+
+    await userEvent.type(field, 'api.example.com')
+    expect(addButton().disabled).toBe(true)
+    expect(screen.getByText('Already added.')).toBeTruthy()
+
+    await userEvent.clear(field)
+    await userEvent.type(field, new URL(SITE.replaceAll('*', '')).host)
+    expect(addButton().disabled).toBe(true)
+  })
+})
+
+describe(WebsitesCard, () => {
+  it('opens the wildcard grant that covers the site named in the hash', () => {
+    const wildcard = 'https://*.staging.example.test/*'
+
+    window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
+
+    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+
+    render(<WebsitesCard prefs={prefs} grants={[wildcard]} reload={() => Promise.resolve()} />)
+
+    expect(screen.getByRole('textbox', { name: `Related host for ${wildcard}` })).toBeTruthy()
+  })
+
+  it('opens the related hosts panel of the site named in the hash, then removes the hash from the URL', () => {
+    window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
+
+    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+
+    render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
+
+    expect(screen.getByRole('textbox', { name: HOST_FIELD })).toBeTruthy()
+    expect(window.location.hash).toBe('')
+  })
+
+  it('keeps every related hosts panel closed without the hash', () => {
+    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+
+    render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
+
+    expect(screen.queryByRole('textbox', { name: HOST_FIELD })).toBeNull()
   })
 })

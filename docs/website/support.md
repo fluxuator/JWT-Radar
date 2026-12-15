@@ -35,7 +35,7 @@ the delay you choose, but only if it is still on the clipboard. Clipboard histor
 
 **Where are tokens stored?** In browser memory only (`chrome.storage.session`), never on disk and never sent anywhere.
 
-**How do I remove everything?** Settings, Security, "Clear tokens". Revoke a site in Settings or in Chrome to stop
+**How do I remove everything?** Settings, Keyboard shortcuts, "Clear now" under "Clear detected tokens". Revoke a site in Settings or in Chrome to stop
 monitoring it. Uninstalling removes all stored data.
 
 ## Diagnostics

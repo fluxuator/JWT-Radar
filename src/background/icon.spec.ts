@@ -1,0 +1,227 @@
+import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
+
+import { copyTextToTab } from './copy'
+import { clearTabRuntime, copyWithFeedback, isCopyActive, renderTab, resolveIconTheme, scanner } from './icon'
+import { scanFrameData } from './scan-frames'
+
+vi.mock('./copy', () => ({ copyTextToTab: vi.fn(() => Promise.resolve(false)) }))
+vi.mock('./scan-frames', () => ({ scanFrameData: vi.fn() }))
+
+// Synthetic JWTs, not real credentials. The second one expired in 2001.
+const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl'
+const EXPIRED = 'eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjEwMDAwMDAwMDB9.c2lnbmF0dXJl'
+const SITE = 'https://app.example.test'
+const TAB_ID = 9
+const NOW = Date.now()
+
+let fake: FakeChrome
+
+const lastCall = (spy: unknown) => vi.mocked(spy as (arg: unknown) => unknown).mock.lastCall?.[0]
+const iconPath = () => (lastCall(fake.spies.action.setIcon) as { path?: Record<number, string> }).path?.[16]
+const title = () => (lastCall(fake.spies.action.setTitle) as { title: string }).title
+const badge = () => (lastCall(fake.spies.action.setBadgeText) as { text: string }).text
+
+const withTokens = (...tokens: string[]) => {
+  fake.session[`tokens:${TAB_ID}`] = {
+    origin: SITE,
+    tokens: tokens.map((token) => ({ token, sources: ['header'], firstSeen: NOW, lastSeen: NOW })),
+  }
+}
+
+beforeEach(() => {
+  fake = fakeChrome({ grants: [`${SITE}/*`], tabs: [{ id: TAB_ID, url: `${SITE}/` } as chrome.tabs.Tab] })
+  vi.stubGlobal('chrome', fake.chrome)
+  clearTabRuntime(TAB_ID)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe(renderTab, () => {
+  it('shows the grey icon and asks for access on a site that is not allowed', async () => {
+    fake.grants.length = 0
+
+    await renderTab(TAB_ID)
+
+    expect(iconPath()).toBe('icons/light/inactive-16.png')
+    expect(title()).toBe('JWT Radar - Site access required')
+    expect(badge()).toBe('')
+  })
+
+  it('stays grey without a reload badge on a monitored page that has no token yet', async () => {
+    await renderTab(TAB_ID)
+
+    expect(iconPath()).toBe('icons/light/inactive-16.png')
+    expect(title()).toBe('JWT Radar - Monitoring, no tokens yet')
+    expect(badge()).toBe('')
+  })
+
+  it('shows the reload badge on a page marked for a reload', async () => {
+    fake.session[`reload:${TAB_ID}`] = true
+
+    await renderTab(TAB_ID)
+
+    expect(iconPath()).toBe('icons/light/waiting-16.png')
+    expect(badge()).toBe('↻')
+  })
+
+  it('shows the active icon and the token count', async () => {
+    withTokens(JWT, EXPIRED)
+
+    await renderTab(TAB_ID)
+
+    expect(iconPath()).toBe('icons/light/active-16.png')
+    expect(title()).toBe('JWT Radar - 2 tokens detected')
+    expect(badge()).toBe('2')
+  })
+
+  it('shows the expired icon when every token expired', async () => {
+    withTokens(EXPIRED)
+
+    await renderTab(TAB_ID)
+
+    expect(iconPath()).toBe('icons/light/expired-16.png')
+  })
+
+  it('hides tokens and says paused on a paused site', async () => {
+    withTokens(JWT)
+    fake.local.pausedOrigins = [`${SITE}/*`]
+
+    await renderTab(TAB_ID)
+
+    expect(iconPath()).toBe('icons/light/paused-16.png')
+    expect(title()).toBe('JWT Radar - Monitoring paused')
+    expect(badge()).toBe('')
+  })
+
+  it('uses the dark icon set when the OS is dark and the theme follows it', async () => {
+    fake.local.systemDark = true
+
+    await renderTab(TAB_ID)
+
+    expect(iconPath()).toBe('icons/dark/inactive-16.png')
+  })
+
+  it('does nothing for a tab that is gone', async () => {
+    await renderTab(404)
+
+    expect(fake.spies.action.setIcon).not.toHaveBeenCalled()
+  })
+})
+
+describe(copyWithFeedback, () => {
+  it('shows the failure mark when the copy fails, and reports the failure', async () => {
+    withTokens(JWT)
+    vi.mocked(copyTextToTab).mockResolvedValueOnce(false)
+
+    expect(await copyWithFeedback(TAB_ID, JWT)).toBe(false)
+    expect(isCopyActive(TAB_ID)).toBe(false)
+    expect(badge()).toBe('!')
+    expect(title()).toBe('JWT Radar - Copy failed')
+  })
+})
+
+describe('copy feedback timing', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+    // The copied icon is drawn on a canvas. A no-op 2d context is enough to reach setIcon.
+    const context = new Proxy(
+      {},
+      {
+        get: (_target, key) => (key === 'getImageData' ? () => ({}) : () => undefined),
+        set: () => true,
+      }
+    )
+
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext = () => context
+      }
+    )
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('shows the drawn copied icon after a copy, then goes back to the token state', async () => {
+    withTokens(JWT)
+    vi.mocked(copyTextToTab).mockResolvedValueOnce(true)
+
+    expect(await copyWithFeedback(TAB_ID, JWT)).toBe(true)
+    expect(isCopyActive(TAB_ID)).toBe(true)
+    expect(lastCall(fake.spies.action.setIcon)).toEqual({ tabId: TAB_ID, imageData: expect.any(Object) as object })
+
+    await vi.advanceTimersByTimeAsync(2000)
+
+    expect(isCopyActive(TAB_ID)).toBe(false)
+    expect(iconPath()).toBe('icons/light/active-16.png')
+  })
+
+  it('clears the failure mark after three seconds', async () => {
+    withTokens(JWT)
+    vi.mocked(copyTextToTab).mockResolvedValueOnce(false)
+    await copyWithFeedback(TAB_ID, JWT)
+
+    await vi.advanceTimersByTimeAsync(3000)
+
+    expect(badge()).not.toBe('!')
+    expect(title()).not.toBe('JWT Radar - Copy failed')
+  })
+
+  it('drops pending feedback when the tab navigates or closes', async () => {
+    withTokens(JWT)
+    vi.mocked(copyTextToTab).mockResolvedValueOnce(true)
+    await copyWithFeedback(TAB_ID, JWT)
+
+    clearTabRuntime(TAB_ID)
+
+    expect(isCopyActive(TAB_ID)).toBe(false)
+  })
+})
+
+describe('scanner', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+
+  afterEach(() => {
+    scanner.cancel(TAB_ID)
+    vi.useRealTimers()
+  })
+
+  it('draws the sweep frames on the toolbar icon of the tab', async () => {
+    vi.mocked(scanFrameData).mockReturnValue({} as ReturnType<typeof scanFrameData>)
+
+    scanner.start(TAB_ID)
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(fake.spies.action.setIcon).toHaveBeenCalledWith({ tabId: TAB_ID, imageData: {} })
+    expect(scanner.isRunning(TAB_ID)).toBe(true)
+  })
+
+  it('stops the sweep and redraws the static icon when a frame cannot be drawn', async () => {
+    vi.mocked(scanFrameData).mockImplementation(() => {
+      throw new Error('2d context unavailable')
+    })
+
+    scanner.start(TAB_ID)
+    await vi.advanceTimersByTimeAsync(0)
+
+    expect(scanner.isRunning(TAB_ID)).toBe(false)
+    expect(iconPath()).toBe('icons/light/inactive-16.png')
+  })
+})
+
+describe(resolveIconTheme, () => {
+  it('follows an explicit theme, then the mirrored OS flag, then the light set', async () => {
+    expect(await resolveIconTheme('dark')).toBe('dark')
+    expect(await resolveIconTheme('system')).toBe('light')
+
+    fake.local.systemDark = true
+    expect(await resolveIconTheme('system')).toBe('dark')
+  })
+})

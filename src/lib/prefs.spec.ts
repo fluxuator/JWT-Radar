@@ -5,13 +5,22 @@ describe('withDefaults', () => {
     expect(withDefaults({})).toEqual(DEFAULT_PREFS)
   })
 
-  it('keeps token count and Quick Copy feedback on, and animation off, by default', () => {
+  it('keeps token count, Quick Copy feedback and the radar animation on by default', () => {
     const prefs = withDefaults({})
 
     expect(prefs.quickCopyFeedback).toBe(true)
     expect(prefs.showTokenCount).toBe(true)
-    expect(prefs.animateOnDetection).toBe(false)
+    expect(prefs.animateOnDetection).toBe(true)
     expect(prefs.theme).toBe('system')
+  })
+
+  it('keeps an animation preference the user saved as off', () => {
+    expect(withDefaults({ animateOnDetection: false }).animateOnDetection).toBe(false)
+  })
+
+  it('starts with the auto-clear tip not yet shown', () => {
+    expect(withDefaults({}).clipboardHintSeen).toBe(false)
+    expect(withDefaults({ clipboardHintSeen: true }).clipboardHintSeen).toBe(true)
   })
 
   it('keeps values saved by an older version (migration from the first release)', () => {

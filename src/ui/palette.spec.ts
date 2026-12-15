@@ -73,6 +73,7 @@ const ROLES = [
   '--color-inspect',
   '--color-privacy',
   '--color-copy-success',
+  '--color-success',
   '--color-expiring',
   '--color-expired',
   '--color-error',
