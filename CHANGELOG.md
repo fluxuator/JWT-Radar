@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/fluxuator/JWT-Radar/compare/1.5.0...1.6.0) (2026-12-15)
+
+### Features
+
+* show Reload only for pages opened before the site was allowed ([#33](https://github.com/fluxuator/JWT-Radar/issues/33)) ([4698e08](https://github.com/fluxuator/JWT-Radar/commit/4698e08712fad27f9e3094570415d79985b11b32))
+
 ## [1.5.0](https://github.com/fluxuator/JWT-Radar/compare/1.4.0...1.5.0) (2026-12-15)
 
 ### Features
