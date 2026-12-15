@@ -908,6 +908,21 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   stroke-linecap: round;
 }
 
+/* Caption to the left of the ring while the clipboard countdown runs. It never wraps, so the card size stays fixed. */
+.countdown-with-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.countdown-caption {
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
 /* Not animated: the arc steps with the deadline, so reduced motion needs no change here. */
 .countdown-text {
   position: relative;
