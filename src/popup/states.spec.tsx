@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
+import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 
 describe('IdleView', () => {
   it('says the page is watched and offers no reload', () => {
@@ -152,5 +152,14 @@ describe('UnsupportedView', () => {
     expect(screen.getByText('Open an HTTP or HTTPS website to use JWT Radar.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Setup progress' })).toBeNull()
+  })
+})
+
+describe(ClipboardTip, () => {
+  it('points to the Auto-clear setting in Settings, as text only', () => {
+    render(<ClipboardTip />)
+
+    expect(screen.getByRole('status').textContent).toContain('Turn on Auto-clear clipboard in Settings, Security.')
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

@@ -161,7 +161,7 @@ function CopySlot({
     )
   }
   if (cleanup) {
-    return <CountdownRing remainingMs={cleanup.deadlineMs - nowMs} totalMs={totalMs} />
+    return <CountdownRing remainingMs={cleanup.deadlineMs - nowMs} totalMs={totalMs} caption="Clipboard clears in" />
   }
 
   return (

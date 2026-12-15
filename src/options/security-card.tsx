@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react'
 
 import { CLIPBOARD_PERMISSIONS, CLIPBOARD_TIMEOUT_OPTIONS_MS, ClipboardTimeoutMs } from '../lib/clipboard-cleanup'
-import { Message } from '../lib/messages'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { RETENTION_OPTIONS, RetentionMs } from '../lib/retention'
-import { announce } from '../ui/announce'
 import { Icon } from '../ui/icon'
 
 import { PrefItem, SelectField, Toggle } from './controls'
 
 export function SecurityCard({ prefs }: { prefs: Prefs }) {
   const [hint, setHint] = useState('')
-  const [status, setStatus] = useState('')
 
   // A permission revoked in Chrome turns the feature off here too, so the switch never claims a state it cannot keep.
   useEffect(() => {
@@ -47,21 +44,16 @@ export function SecurityCard({ prefs }: { prefs: Prefs }) {
     })
   }
 
-  const clearTokens = (): void => {
-    const message: Message = { type: 'clear-tokens' }
-
-    void chrome.runtime.sendMessage(message).then(() => {
-      setStatus('Cleared. Tokens that are still on a page are detected again.')
-      announce('Tokens cleared')
-    })
-  }
-
   return (
     <section className="card security-card">
       <div className="card-title">
         <Icon name="shieldCheck" className="card-icon" />
         <span>Security</span>
       </div>
+      <p className="pref-hint">
+        Clipboard timeout sets how long a copied token stays on the clipboard. When it passes, JWT Radar replaces the
+        token with a space, but only if the clipboard still holds the token it copied. Auto-clear turns this on.
+      </p>
       <PrefItem
         title="Auto-clear clipboard"
         hint="Automatically clear copied tokens from the clipboard. Only clears if the copied token is still there."
@@ -97,18 +89,6 @@ export function SecurityCard({ prefs }: { prefs: Prefs }) {
           />
         }
       />
-      <div className="pref-item pref-last">
-        <div>
-          <div className="pref-title">Session data</div>
-          <p className="pref-hint">Remove all detected tokens. A pending clipboard cleanup is kept.</p>
-        </div>
-        <button type="button" className="button" onClick={clearTokens}>
-          Clear tokens
-        </button>
-      </div>
-      <p className="pref-hint" aria-live="polite">
-        {status}
-      </p>
     </section>
   )
 }

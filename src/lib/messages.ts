@@ -7,6 +7,8 @@ export type Message =
   | { type: 'candidates'; source: 'local-storage' | 'session-storage' | 'cookie'; values: string[]; names?: string[] }
   | { type: 'list-tokens'; tabId: number }
   | { type: 'clear-tokens' }
+  /** Asked by the Settings page: the same action as the Clear copied token shortcut. */
+  | { type: 'clear-copied-token' }
   /** Asked by the content script before it reads page storage. Fails closed. */
   | { type: 'reader-status' }
   /** Asked by the Settings page for the support report. The answer holds counters only. */

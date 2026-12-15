@@ -182,6 +182,12 @@ next step without opening the popup:
 `chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
 popup the restart closed. Everywhere else the per-tab `setPopup` covers the need.
 
+## Settings: keyboard shortcuts
+
+- Keyboard shortcuts card (Settings): the two clear commands also have a "Clear now" button, which sends the same
+  action as the shortcut. Quick Copy and Open popup have no button, because they act on the active tab, which is the
+  Settings page itself. The action is announced to screen readers, not shown as a status line.
+
 ## Adding a website (Settings)
 
 A host permission covers a whole host, never one path. The Add field therefore removes a path where the user can see
@@ -292,6 +298,13 @@ Rules:
   `--muted` globe icon, no amber), then the heading "Unsupported page" and the description "Open an HTTP or HTTPS
   website to use JWT Radar.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
   tall as its content, with the usual header and footer.
+- Clipboard tip (popup): after the first successful copy, while auto-clear is off, one line of plain text appears
+  under the token list: "Tip: JWT Radar can clear copied tokens from the clipboard after a delay. Turn on Auto-clear
+  clipboard in Settings, Security." It is shown once; `clipboardHintSeen` in local storage records that. It has no
+  button and does not switch auto-clear on.
+- Security card (Settings): a short paragraph at the top explains the clipboard timeout: after the delay JWT Radar
+  replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
+  default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.
 - Header: logo 32px, title 16px / 20px line-height, Settings icon 16px in a 32px hit area, with a hover background, 12px vertical padding.
 - EmptyState: an optional `lead` slot above the icon (used for the setup progress). Icon 28px with 12px below it, heading 14px / 20px, description 13px / 18px with 4px above it, 16px
   padding above and none below, so the last action sits 12px above the footer divider like in every other state.
@@ -326,6 +339,9 @@ Copy feedback:
 - The line is always rendered, so showing or hiding it never changes the popup height.
 - The action slot on a card is one 32px box. The copy icon, the success check, the failure mark and the cleanup
   countdown ring all fit it, so the card never changes size. The ring keeps its colours and timing.
+  While the clipboard countdown runs, the caption "Clipboard clears in" (11px, muted, one line, no wrap) sits to the
+  left of the ring. It is placed beside the ring, not above it, because a caption above would add height to the card.
+  The name is shortened first when space runs out. This placement needs a visual check in both themes.
 
 Expiry on a popup token card is metadata, not a control: an icon followed by a short text, with no border and no
 background, 11px, with the icon at the left edge of the card text. The texts are one unit: "4 days", "2 h", "5 min",

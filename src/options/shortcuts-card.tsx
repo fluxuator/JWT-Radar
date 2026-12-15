@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 
+import { Message } from '../lib/messages'
 import { currentPlatform, formatShortcut } from '../lib/shortcut-format'
+import { announce } from '../ui/announce'
 import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
 
@@ -14,6 +16,18 @@ const SHORTCUT_COMMANDS = [
     hint: 'Clear the clipboard if the copied token is still present.',
   },
 ] as const
+
+/**
+ * The clear commands also run from the Settings page, through the same background action as the shortcut. Quick Copy and
+ * Open popup have no button: they act on the active tab, which is this Settings page.
+ */
+const CLEAR_ACTIONS: Partial<Record<string, { message: Message; done: string }>> = {
+  'clear-detected-tokens': { message: { type: 'clear-tokens' }, done: 'Tokens cleared' },
+  'clear-copied-token': {
+    message: { type: 'clear-copied-token' },
+    done: 'Copied token cleared if it was still on the clipboard',
+  },
+}
 
 /** macOS modifier symbols are drawn as icons: the font glyphs are small next to a letter. */
 const MODIFIER_ICONS: Partial<Record<string, IconName>> = {
@@ -62,6 +76,7 @@ export function ShortcutsCard() {
             title={command.title}
             hint={command.hint}
             shortcut={assigned.get(command.name) ?? ''}
+            action={CLEAR_ACTIONS[command.name]}
           />
         ))}
         {/* Chrome keeps a shortcut the user set on the old Quick Copy command, so the new one may start unassigned. */}
@@ -85,7 +100,17 @@ export function ShortcutsCard() {
 }
 
 /** One row: the command, its description, and the shortcut Chrome currently assigns (or "Not assigned"). */
-function ShortcutRow({ title, hint, shortcut }: { title: string; hint: string; shortcut: string }) {
+function ShortcutRow({
+  title,
+  hint,
+  shortcut,
+  action,
+}: {
+  title: string
+  hint: string
+  shortcut: string
+  action?: { message: Message; done: string }
+}) {
   const keys = formatShortcut(shortcut, currentPlatform())
 
   return (
@@ -93,6 +118,18 @@ function ShortcutRow({ title, hint, shortcut }: { title: string; hint: string; s
       <div>
         <div className="pref-title">{title}</div>
         <p className="pref-hint">{hint}</p>
+        {action && (
+          <button
+            type="button"
+            className="button"
+            aria-label={`${title} now`}
+            onClick={() => {
+              void chrome.runtime.sendMessage(action.message).then(() => announce(action.done))
+            }}
+          >
+            Clear now
+          </button>
+        )}
       </div>
       {keys ? (
         <span className="keycaps">

@@ -21,6 +21,8 @@ export interface Prefs {
   clipboardTimeoutMs: ClipboardTimeoutMs
   /** How long a token stays listed after it was last seen. `null` means until the browser session ends. */
   tokenRetentionMs: RetentionMs
+  /** Set once the popup has shown the auto-clear tip after a first copy. Stored only so the tip appears once. */
+  clipboardHintSeen: boolean
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -33,6 +35,7 @@ export const DEFAULT_PREFS: Prefs = {
   autoClearClipboard: false,
   clipboardTimeoutMs: CLIPBOARD_TIMEOUT_DEFAULT_MS,
   tokenRetentionMs: null,
+  clipboardHintSeen: false,
 }
 
 const isTheme = (value: unknown): value is Theme => value === 'system' || value === 'light' || value === 'dark'
@@ -74,6 +77,8 @@ export function withDefaults(stored: Record<string, unknown>): Prefs {
       ? stored.clipboardTimeoutMs
       : DEFAULT_PREFS.clipboardTimeoutMs,
     tokenRetentionMs: isRetention(stored.tokenRetentionMs) ? stored.tokenRetentionMs : DEFAULT_PREFS.tokenRetentionMs,
+    clipboardHintSeen:
+      typeof stored.clipboardHintSeen === 'boolean' ? stored.clipboardHintSeen : DEFAULT_PREFS.clipboardHintSeen,
   }
 }
 
