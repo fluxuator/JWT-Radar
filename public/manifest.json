@@ -30,6 +30,9 @@
     "open_in_tab": true
   },
   "optional_permissions": ["clipboardRead", "clipboardWrite"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
   "commands": {
     "_execute_action": {
       "description": "Open the JWT Radar popup"
