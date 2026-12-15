@@ -1,6 +1,6 @@
 # JWT Radar privacy policy
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 JWT Radar finds JSON Web Tokens (JWTs) that a website you allowed sends or stores in your browser, and lets you
 copy or inspect them. This policy describes what the extension does with that data. It was checked against the
