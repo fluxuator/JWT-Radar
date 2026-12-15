@@ -102,6 +102,11 @@ jobs:
             cp "$from" "$to"
           done
 
+          # The policy's date is the day PRIVACY.md last changed on main, so nobody has to edit it by hand. Only the
+          # website copy gets it: the line in this repository can lag behind.
+          policy_date="$(git -C source log -1 --format=%cs -- PRIVACY.md)"
+          node source/scripts/stamp-policy-date.ts "${destination}/privacy.md" "$policy_date"
+
       - name: Copy the changelog for the live store version
         run: |
           set -euo pipefail
