@@ -5,11 +5,12 @@ import { recordDiagnostic } from '../lib/diagnostic-errors'
 import { badgeTextFor, COPY_FEEDBACK_MS, deriveIconState, staticIconPaths, tooltipFor } from '../lib/icon-state'
 import { expiryState, parseJwt } from '../lib/jwt'
 import { isPausedFor } from '../lib/match-pattern'
-import { originOf, originPattern } from '../lib/origin'
+import { originOf } from '../lib/origin'
 import { getPrefs, Theme } from '../lib/prefs'
 import { withinRetention } from '../lib/retention'
 import { ScanScheduler } from '../lib/scan-scheduler'
 
+import { isAuthorized } from './access'
 import { copyTextToTab } from './copy'
 import { scanFrameData } from './scan-frames'
 import { getTab, needsReload } from './session'
@@ -104,10 +105,6 @@ function copiedIconData(): Promise<Record<(typeof COPIED_ICON_SIZES)[number], Im
   })
 
   return copiedIcon
-}
-
-export async function isAuthorized(origin: string): Promise<boolean> {
-  return chrome.permissions.contains({ origins: [originPattern(origin)] })
 }
 
 function isExpired(token: string, nowMs: number): boolean {

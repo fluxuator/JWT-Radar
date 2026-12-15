@@ -843,7 +843,8 @@ textarea {
   min-width: 0;
 }
 
-/* The host takes the space the status leaves. Only the name is cut with an ellipsis: the icon and the status never are. */
+/* The host takes the space the status leaves. Only the name is cut with an ellipsis: the icon and the status never
+   are. */
 .site-host {
   display: inline-flex;
   align-items: center;
@@ -1317,7 +1318,8 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 }
 
 /* The list, the copy result and the DevTools hint. The 16px result band is always reserved. The stack gap puts it 8px
-   under the list and its margin puts the hint 12px under it. The bottom padding plus the stack gap put the monitoring action 12px under the hint. */
+   under the list and its margin puts the hint 12px under it. The bottom padding plus the stack gap put the monitoring
+   action 12px under the hint. */
 .list-footnote {
   display: flex;
   flex-direction: column;

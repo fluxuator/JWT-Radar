@@ -1,0 +1,144 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+
+import { TabTokensResponse, TokenListItem } from '../lib/messages'
+import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
+
+import { PanelApp } from './panel-app'
+
+const base64Url = (value: unknown): string =>
+  btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
+
+// Synthetic JWTs, not real credentials.
+const jwt = (payload: Record<string, unknown>): string =>
+  [base64Url({ alg: 'HS256', typ: 'JWT' }), base64Url(payload), 'c2ln'].join('.')
+
+const ADMIN = jwt({ sub: 'admin-user', exp: 4102444800 })
+const GUEST = jwt({ sub: 'guest-user', exp: 4102444800 })
+const TAB_ID = 7
+
+const item = (token: string, name: string): TokenListItem =>
+  ({ token, sources: ['local-storage'], names: [name], firstSeen: 1, lastSeen: 2 }) as unknown as TokenListItem
+
+const allowed = (tokens: TokenListItem[] = []): TabTokensResponse => ({
+  authorized: true,
+  paused: false,
+  origin: 'https://app.example.test',
+  needsReload: false,
+  tokens,
+})
+
+let fake: FakeChrome
+let data: TabTokensResponse
+
+beforeEach(() => {
+  fake = fakeChrome()
+  data = allowed()
+  fake.spies.runtime.sendMessage.mockImplementation(() => Promise.resolve(data))
+  vi.stubGlobal('chrome', fake.chrome)
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn() }))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+const tokenList = () => within(screen.getByRole('list'))
+
+describe(PanelApp, () => {
+  it('asks the background for the tokens of the inspected tab', async () => {
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+
+    expect(await screen.findByText('Waiting for JWT tokens')).toBeTruthy()
+    expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({ type: 'list-tokens', tabId: TAB_ID })
+  })
+
+  it('lists the tokens and selects the first one', async () => {
+    data = allowed([item(ADMIN, 'admin.token'), item(GUEST, 'guest.token')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+
+    expect(await screen.findByText('Detected tokens (2)')).toBeTruthy()
+    expect((await tokenList().findByRole('button', { name: /^admin.token/ })).getAttribute('aria-current')).toBe('true')
+  })
+
+  it('selects another token from the list', async () => {
+    data = allowed([item(ADMIN, 'admin.token'), item(GUEST, 'guest.token')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+
+    await userEvent.click(await tokenList().findByText('guest.token'))
+
+    expect(
+      tokenList()
+        .getByRole('button', { name: /^guest.token/ })
+        .getAttribute('aria-current')
+    ).toBe('true')
+  })
+
+  it('filters the list by claim text', async () => {
+    data = allowed([item(ADMIN, 'admin.token'), item(GUEST, 'guest.token')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await tokenList().findByText('admin.token')
+
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Filter tokens' }), 'GUEST-user')
+
+    expect(tokenList().queryByText('admin.token')).toBeNull()
+    expect(tokenList().getByText('guest.token')).toBeTruthy()
+  })
+
+  it('picks up new tokens on the next poll', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await screen.findByText('Detected tokens (0)')
+
+    data = allowed([item(ADMIN, 'admin.token')])
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+
+    expect(await screen.findByText('Detected tokens (1)')).toBeTruthy()
+  })
+
+  it('reloads the list from the Refresh button', async () => {
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await screen.findByText('Detected tokens (0)')
+    data = allowed([item(ADMIN, 'admin.token')])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh tokens' }))
+
+    expect(await screen.findByText('Detected tokens (1)')).toBeTruthy()
+  })
+
+  it('shows the empty state of a site that is not allowed', async () => {
+    data = { ...allowed(), authorized: false }
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+
+    expect(await screen.findByText('Enable JWT detection')).toBeTruthy()
+  })
+
+  it('decodes a pasted token in the manual decoder without sending it anywhere', async () => {
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await screen.findByText('Detected tokens (0)')
+
+    const before = fake.spies.runtime.sendMessage.mock.calls.length
+
+    await userEvent.click(screen.getByText('Manual decoder'))
+    await userEvent.type(screen.getByPlaceholderText('Paste a JWT'), GUEST)
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+
+    expect(screen.getByText('Decoded successfully')).toBeTruthy()
+    expect(screen.getByText('Signature not verified')).toBeTruthy()
+    expect(fake.spies.runtime.sendMessage.mock.calls.length).toBe(before)
+  })
+
+  it('says why a pasted value is not a JWT', async () => {
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await screen.findByText('Detected tokens (0)')
+
+    await userEvent.click(screen.getByText('Manual decoder'))
+    await userEvent.type(screen.getByPlaceholderText('Paste a JWT'), 'not-a-token')
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+
+    expect(screen.getByText('Decoding failed')).toBeTruthy()
+  })
+})

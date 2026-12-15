@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { ParsedJwt, parseJwt } from '../lib/jwt'
 import { TabTokensResponse, TokenListItem } from '../lib/messages'
@@ -6,17 +6,15 @@ import { getPrefs } from '../lib/prefs'
 import { presentToken, TokenPresentation } from '../lib/token-presentation'
 import { describeExpiry } from '../lib/token-view'
 import { ExpiryChip, InfoChip } from '../ui/chip'
-import { EmptyState } from '../ui/empty-state'
 import { Footer } from '../ui/footer'
 import { Icon } from '../ui/icon'
 import { JsonTree } from '../ui/json-tree'
 import { applyTheme, followThemePreference, mirrorSystemTheme } from '../ui/theme'
 
 import { nowMs, TokenInspector } from './inspector'
+import { PanelEmpty } from './panel-empty'
 
 const POLL_INTERVAL_MS = 2000
-const tabId = chrome.devtools.inspectedWindow.tabId
-
 const EMPTY: TabTokensResponse = { authorized: false, paused: false, origin: null, needsReload: false, tokens: [] }
 
 function matches(item: TokenListItem, query: string): boolean {
@@ -30,7 +28,8 @@ function matches(item: TokenListItem, query: string): boolean {
   return haystack.toLowerCase().includes(query)
 }
 
-export function PanelApp({ version }: { version: string }) {
+/** The DevTools panel for one inspected tab. */
+export function PanelApp({ version, tabId }: { version: string; tabId: number }) {
   const [data, setData] = useState<TabTokensResponse>(EMPTY)
   const [selected, setSelected] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -38,7 +37,7 @@ export function PanelApp({ version }: { version: string }) {
   const snapshotRef = useRef('')
 
   // Polls the background. The list is replaced only when the answer changes, so the detail view keeps its state.
-  const load = async (): Promise<void> => {
+  const load = useCallback(async (): Promise<void> => {
     const next: TabTokensResponse = await chrome.runtime.sendMessage({ type: 'list-tokens', tabId })
     const serialized = JSON.stringify(next)
 
@@ -49,7 +48,7 @@ export function PanelApp({ version }: { version: string }) {
         next.tokens.some((item) => item.token === current) ? current : (next.tokens[0]?.token ?? null)
       )
     }
-  }
+  }, [tabId])
 
   useEffect(() => {
     mirrorSystemTheme()
@@ -60,8 +59,7 @@ export function PanelApp({ version }: { version: string }) {
     const timer = setInterval(() => void load(), POLL_INTERVAL_MS)
 
     return () => clearInterval(timer)
-    // load only reads refs and setters, so it does not need to be a dependency.
-  }, [])
+  }, [load])
 
   // Names come from the same code as the popup, so a token has one name on every surface.
   useEffect(() => {
@@ -166,38 +164,6 @@ function TokenListRow({
         </span>
       </button>
     </li>
-  )
-}
-
-/** Same wording as the popup, so the same situation reads the same on both surfaces. */
-function PanelEmpty({ data }: { data: TabTokensResponse }) {
-  if (!data.authorized) {
-    return (
-      <EmptyState
-        icon="shieldOff"
-        title="Monitoring disabled"
-        description="Allow this website in the JWT Radar popup to detect JWTs."
-      />
-    )
-  }
-  if (data.paused) {
-    return (
-      <EmptyState
-        icon="pauseCircle"
-        tone="paused"
-        title="Monitoring paused"
-        description="Resume monitoring in the JWT Radar popup to detect new tokens on this website."
-      />
-    )
-  }
-
-  return (
-    <EmptyState
-      icon="activity"
-      tone="active"
-      title="Waiting for JWT tokens"
-      description="Sign in or interact with this website to detect JWT tokens."
-    />
   )
 }
 

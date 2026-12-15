@@ -3,7 +3,10 @@ import { cleanupLabel, countdownColor, formatCountdown, remainingShare } from '.
 const RING_RADIUS = 16
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
-/** Ring with the remaining time inside, green to red as the time runs out. The arc is set from the time left, so it never drifts. */
+/**
+ * Ring with the remaining time inside, green to red as the time runs out. The arc is set from the time left, so it
+ * never drifts.
+ */
 export function CountdownRing({
   remainingMs,
   totalMs,
