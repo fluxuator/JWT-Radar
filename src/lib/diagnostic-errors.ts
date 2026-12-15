@@ -10,6 +10,7 @@ export const DIAGNOSTIC_COMPONENTS = [
   'request-reader',
   'page-reader',
   'clipboard',
+  'popup',
 ] as const
 
 export const DIAGNOSTIC_CODES = [
@@ -19,6 +20,7 @@ export const DIAGNOSTIC_CODES = [
   'CANDIDATE_HANDLING_FAILED',
   'CLIPBOARD_READ_FAILED',
   'RESTART_FAILED',
+  'OPEN_FAILED',
 ] as const
 
 export type DiagnosticComponent = (typeof DIAGNOSTIC_COMPONENTS)[number]
