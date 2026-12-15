@@ -98,8 +98,7 @@ body {
 .icon-button:focus-visible,
 .copy-icon-button:focus-visible,
 .section-toggle:focus-visible,
-.panel-token:focus-visible,
-.decoder summary:focus-visible {
+.panel-token:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
@@ -494,25 +493,63 @@ body {
   white-space: nowrap;
 }
 
-.decoder {
+/* Manual decoder: the last sidebar item uses the token row styles. The code icon sits beside its name. */
+.manual-nav {
   margin-top: auto;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
 }
 
-.decoder summary {
-  min-height: 32px;
-  display: flex;
+.manual-nav-title {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  list-style: none;
-  cursor: pointer;
-  font-size: 13px;
   font-weight: 600;
+  font-size: 13px;
 }
 
-.decoder .stack {
-  margin-top: 8px;
+/* Raw JWT field: the token is coloured underneath, the textarea on top is transparent, so editing stays native. */
+.raw-field {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.raw-field-highlight,
+.raw-field-input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.raw-field-highlight {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+  color: var(--fg);
+}
+
+.raw-field-input {
+  position: relative;
+  display: block;
+  min-height: 96px;
+  resize: vertical;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--fg);
+}
+
+.raw-actions {
+  display: flex;
+  gap: 8px;
 }
 
 /* Compare: a compact picker on the left, the claim differences on the right. Narrow panels stack them. */
@@ -678,8 +715,7 @@ summary::-webkit-details-marker {
   list-style: none;
 }
 
-.json-chevron,
-.decoder-chevron {
+.json-chevron {
   flex: none;
   width: 12px;
   height: 12px;
@@ -689,14 +725,7 @@ summary::-webkit-details-marker {
   transition: transform 120ms;
 }
 
-.decoder-chevron {
-  width: 14px;
-  height: 14px;
-  margin-right: 0;
-}
-
-details[open] > summary > .json-chevron,
-details[open] > summary > .decoder-chevron {
+details[open] > summary > .json-chevron {
   transform: rotate(90deg);
 }
 

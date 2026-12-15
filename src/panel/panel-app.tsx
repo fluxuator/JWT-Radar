@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { ParsedJwt, parseJwt } from '../lib/jwt'
+import { parseJwt } from '../lib/jwt'
 import { TabTokensResponse, TokenListItem } from '../lib/messages'
 import { getPrefs } from '../lib/prefs'
 import { presentToken, TokenPresentation } from '../lib/token-presentation'
 import { describeExpiry } from '../lib/token-view'
-import { ExpiryChip, InfoChip } from '../ui/chip'
+import { ExpiryChip } from '../ui/chip'
 import { Footer } from '../ui/footer'
 import { Icon } from '../ui/icon'
-import { JsonTree } from '../ui/json-tree'
 import { applyTheme, followThemePreference, mirrorSystemTheme } from '../ui/theme'
 
-import { nowMs, TokenInspector } from './inspector'
+import { ManualDecoder, nowMs, TokenInspector } from './inspector'
 import { PanelEmpty } from './panel-empty'
 
 const POLL_INTERVAL_MS = 2000
@@ -35,10 +34,21 @@ function matches(item: TokenListItem, query: string): boolean {
   return haystack.toLowerCase().includes(query)
 }
 
+/** The manual decoder's input and result. Kept in memory for this panel only, never stored or sent. */
+interface ManualState {
+  input: string
+  decoded: string | null
+  failed: boolean
+}
+
+const NO_MANUAL: ManualState = { input: '', decoded: null, failed: false }
+
 /** The DevTools panel for one inspected tab. */
 export function PanelApp({ version, tabId }: { version: string; tabId: number }) {
   const [data, setData] = useState<TabTokensResponse>(EMPTY)
   const [selected, setSelected] = useState<string | null>(null)
+  const [view, setView] = useState<'detected' | 'manual'>('detected')
+  const [manual, setManual] = useState<ManualState>(NO_MANUAL)
   const [query, setQuery] = useState('')
   const [names, setNames] = useState<Map<string, TokenPresentation>>(() => new Map())
   const snapshotRef = useRef('')
@@ -88,6 +98,21 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
   const item = data.tokens.find((candidate) => candidate.token === selected)
   const presentation = item ? names.get(item.token) : undefined
 
+  // Manual input is the only state that changes here: a new input drops the old result, Decode checks the input.
+  const manualDecoder: ManualDecoder = {
+    input: manual.input,
+    decoded: manual.decoded,
+    failed: manual.failed,
+    onInput: (value) => setManual({ input: value, decoded: null, failed: false }),
+    onDecode: () => {
+      const token = manual.input.trim()
+      const valid = parseJwt(token) !== null
+
+      setManual({ input: manual.input, decoded: valid ? token : null, failed: !valid })
+    },
+    onClear: () => setManual(NO_MANUAL),
+  }
+
   return (
     <div className="panel-shell">
       <div className="panel-layout">
@@ -123,17 +148,39 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
                   key={token.token}
                   item={token}
                   presentation={names.get(token.token) as TokenPresentation}
-                  selected={token.token === selected}
-                  onSelect={() => setSelected(token.token)}
+                  selected={view === 'detected' && token.token === selected}
+                  onSelect={() => {
+                    setView('detected')
+                    setSelected(token.token)
+                  }}
                 />
               ) : null
             )}
           </ul>
-          <Decoder />
+          <button
+            type="button"
+            className="panel-token manual-nav"
+            aria-current={view === 'manual' ? 'true' : undefined}
+            onClick={() => setView('manual')}
+          >
+            <span className="manual-nav-title">
+              <Icon name="code" className="button-icon" />
+              Manual decoder
+            </span>
+            <span className="panel-token-source">Paste a token</span>
+          </button>
         </aside>
         <main id="detail" className="detail">
-          {item && presentation ? (
-            <TokenInspector item={item} presentation={presentation} tokens={data.tokens} presentations={names} />
+          {view === 'manual' ? (
+            <TokenInspector mode="manual" manual={manualDecoder} />
+          ) : item && presentation ? (
+            <TokenInspector
+              mode="detected"
+              item={item}
+              presentation={presentation}
+              tokens={data.tokens}
+              presentations={names}
+            />
           ) : (
             <PanelEmpty data={data} />
           )}
@@ -171,66 +218,5 @@ function TokenListRow({
         </span>
       </button>
     </li>
-  )
-}
-
-/** Manual decoder: paste a token, press Decode. Nothing is sent anywhere. Collapsed by default. */
-function Decoder() {
-  const [input, setInput] = useState('')
-  const [result, setResult] = useState<{ token: string; parsed: ParsedJwt | null } | null>(null)
-
-  const decode = (): void => {
-    const token = input.trim()
-
-    setResult({ token, parsed: parseJwt(token) })
-  }
-
-  return (
-    <details className="decoder">
-      <summary>
-        <Icon name="chevronRight" className="decoder-chevron" />
-        <span>Manual decoder</span>
-      </summary>
-      <div className="stack">
-        <textarea
-          id="decoder-input"
-          spellCheck={false}
-          placeholder="Paste a JWT"
-          value={input}
-          onChange={(event) => setInput(event.currentTarget.value)}
-        />
-        <button id="decode" className="button" type="button" onClick={decode}>
-          Decode
-        </button>
-        <div id="decoder-out">{result && <DecoderOutput result={result} />}</div>
-      </div>
-    </details>
-  )
-}
-
-function DecoderOutput({ result }: { result: { token: string; parsed: ParsedJwt | null } }) {
-  if (result.parsed === null) {
-    return (
-      <div className="stack">
-        <div className="status-row">
-          <InfoChip text="Decoding failed" tone="error" />
-        </div>
-        <p className="muted">Not a JWT: expected three base64url segments and a header with alg.</p>
-      </div>
-    )
-  }
-
-  const expiry = describeExpiry(result.token, nowMs())
-
-  return (
-    <>
-      <div className="status-row">
-        <ExpiryChip view={expiry} />
-        <InfoChip text="Decoded successfully" tone="success" />
-        <InfoChip text="Signature not verified" tone="warning" />
-      </div>
-      <JsonTree value={result.parsed.header} label="header" />
-      <JsonTree value={result.parsed.payload} label="payload" />
-    </>
   )
 }

@@ -2,7 +2,9 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { ClaimsTable, TokenInspector } from './inspector'
+import { TokenListItem } from '../lib/messages'
+
+import { ClaimsTable, ManualDecoder, TokenInspector } from './inspector'
 
 const ZONE = 'Europe/Berlin'
 
@@ -20,7 +22,7 @@ const ITEM = {
   names: ['auth.token'],
   firstSeen: 1,
   lastSeen: 2,
-} as unknown as Parameters<typeof TokenInspector>[0]['item']
+} as unknown as TokenListItem
 
 const PRESENTATION = {
   fingerprint: '0123456789abcdef',
@@ -52,7 +54,7 @@ const expand = async (title: string) => {
 // The countdown hook reads extension storage asynchronously. Flushing those reads inside act keeps every
 // state update in the test, so none lands outside act.
 const renderInspector = async () => {
-  render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+  render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
   await act(
     () =>
       new Promise<void>((resolve) => {
@@ -162,14 +164,16 @@ describe('TokenInspector', () => {
   })
 
   it('collapses the Raw JWT section again when the selected token changes', async () => {
-    const { rerender } = render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    const { rerender } = render(
+      <TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />
+    )
 
     await userEvent.click(screen.getByRole('button', { name: 'Raw JWT' }))
     expect(screen.getByText(HEADER)).toBeTruthy()
 
     const other = { ...ITEM, token: [HEADER, base64Url({ sub: 'other-user' }), 'b3RoZXI'].join('.') }
 
-    rerender(<TokenInspector item={other} presentation={PRESENTATION} tokens={[other]} />)
+    rerender(<TokenInspector mode="detected" item={other} presentation={PRESENTATION} tokens={[other]} />)
 
     expect(screen.getByRole('button', { name: 'Raw JWT' }).getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByText(HEADER)).toBeNull()
@@ -215,7 +219,7 @@ describe(TokenInspector, () => {
     })
 
   it('shows the claims that differ to the right of a compact picker', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
     await expand('Token comparison')
     await act(flush)
 
@@ -234,7 +238,7 @@ describe(TokenInspector, () => {
   })
 
   it('says the claims are the same when only the signature differs', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, same]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM, same]} />)
     await expand('Token comparison')
     await act(flush)
 
@@ -253,7 +257,7 @@ describe(TokenInspector, () => {
     })
 
   it('shows the history as a table with one row for the token', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
     await expand('History')
     await act(flush)
 
@@ -264,7 +268,7 @@ describe(TokenInspector, () => {
   })
 
   it('lists only the other tokens as candidates, and counts the changes in the section header', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
     await expand('Token comparison')
     await act(flush)
 
@@ -285,7 +289,14 @@ describe(TokenInspector, () => {
       'c2ln',
     ].join('.')
 
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, { ...ITEM, token: scoped }]} />)
+    render(
+      <TokenInspector
+        mode="detected"
+        item={ITEM}
+        presentation={PRESENTATION}
+        tokens={[ITEM, { ...ITEM, token: scoped }]}
+      />
+    )
     await expand('Token comparison')
     await act(flush)
 
@@ -310,10 +321,104 @@ describe(TokenInspector, () => {
       ],
     ])
 
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} presentations={named} />)
+    render(
+      <TokenInspector
+        mode="detected"
+        item={ITEM}
+        presentation={PRESENTATION}
+        tokens={[ITEM, other]}
+        presentations={named}
+      />
+    )
     await expand('Token comparison')
     await act(flush)
 
     expect(screen.getByRole('button', { name: /Named token/ })).toBeTruthy()
+  })
+})
+
+const manualProps = (overrides: Partial<ManualDecoder> = {}): ManualDecoder => ({
+  input: '',
+  decoded: null,
+  failed: false,
+  onInput: () => undefined,
+  onDecode: () => undefined,
+  onClear: () => undefined,
+  ...overrides,
+})
+
+const isDisabled = (name: string): boolean => screen.getByRole('button', { name }).hasAttribute('disabled')
+
+describe('TokenInspector in manual mode', () => {
+  it('shows only the editable Raw JWT field until a token decodes', () => {
+    render(<TokenInspector mode="manual" manual={manualProps()} />)
+
+    expect(screen.getByRole('textbox', { name: 'Raw JWT' }).hasAttribute('readonly')).toBe(false)
+    expect(screen.queryByRole('tab')).toBeNull()
+    expect(screen.queryByText('Decoded successfully')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Header/ })).toBeNull()
+  })
+
+  it('disables Decode and Clear while the input is empty, and enables both once it has text', () => {
+    const { rerender } = render(<TokenInspector mode="manual" manual={manualProps()} />)
+
+    expect(isDisabled('Decode')).toBe(true)
+    expect(isDisabled('Clear')).toBe(true)
+
+    rerender(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN })} />)
+
+    expect(isDisabled('Decode')).toBe(false)
+    expect(isDisabled('Clear')).toBe(false)
+  })
+
+  it('shows the decoded token with the shared sections, and without History or Token comparison', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Decoded', 'Claims'])
+    expect(screen.getByText('Decoded successfully')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /History/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Token comparison/ })).toBeNull()
+  })
+
+  it('puts the Raw JWT section first and leaves it expanded', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    const toggles = screen.getAllByRole('button').filter((button) => button.hasAttribute('aria-expanded'))
+
+    expect(toggles[0].textContent).toContain('Raw JWT')
+    expect(toggles[0].getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('shows a failed decode inline', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: 'not-a-token', failed: true })} />)
+
+    expect(screen.getByText('Decoding failed')).toBeTruthy()
+    expect(screen.queryByRole('tab')).toBeNull()
+  })
+
+  it('calls the handlers for typing, Decode and Clear', async () => {
+    const onInput = vi.fn()
+    const onDecode = vi.fn()
+    const onClear = vi.fn()
+
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, onInput, onDecode, onClear })} />)
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), 'x')
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+
+    expect(onInput).toHaveBeenCalledWith(`${TOKEN}x`)
+    expect(onDecode).toHaveBeenCalledOnce()
+    expect(onClear).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the detected Raw JWT field read-only and without actions', async () => {
+    await renderInspector()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Raw JWT' }))
+
+    expect(screen.getByRole('textbox', { name: 'Raw JWT' }).getAttribute('readonly')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Decode' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
   })
 })

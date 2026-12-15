@@ -31,29 +31,64 @@ const TABS: readonly { id: Tab; label: string }[] = [
 
 const has = (payload: JsonObject, name: string): boolean => Object.prototype.hasOwnProperty.call(payload, name)
 
-export function TokenInspector({
-  item,
-  presentation,
-  tokens,
-  presentations,
-}: {
+/** The manual decoder's state. The panel keeps it in memory only: it survives switching views and is gone on close. */
+export interface ManualDecoder {
+  input: string
+  /** The decoded token, or null until the current input has been decoded successfully. */
+  decoded: string | null
+  /** True after a failed Decode of the current input. */
+  failed: boolean
+  onInput: (value: string) => void
+  onDecode: () => void
+  onClear: () => void
+}
+
+type DetectedProps = {
+  mode: 'detected'
   item: TokenListItem
   presentation: TokenPresentation
   tokens: TokenListItem[]
   /** Names and fingerprints of the tab's tokens, for the comparison picker. */
   presentations?: Map<string, TokenPresentation>
-}) {
+}
+
+export type InspectorProps = DetectedProps | { mode: 'manual'; manual: ManualDecoder }
+
+const MANUAL_PRESENTATION: TokenPresentation = {
+  fingerprint: '',
+  title: 'Manual token',
+  secondary: 'Pasted',
+  sources: 'Manual decoder',
+}
+
+/**
+ * One inspector for both modes. Detected tokens come from the tab; manual tokens come from the decoder. Sections that
+ * only make sense for a detected token (History, Token comparison) are rendered only in detected mode.
+ */
+export function TokenInspector(props: InspectorProps) {
   const [tab, setTab] = useState<Tab>('decoded')
   const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, claims: null })
-  const countdown = useCleanupCountdown(item.token)
-  const parsed = parseJwt(item.token)
+  const token = props.mode === 'detected' ? props.item.token : (props.manual.decoded ?? '')
+  const countdown = useCleanupCountdown(token)
+  const parsed = token === '' ? null : parseJwt(token)
+  const presentation = props.mode === 'detected' ? props.presentation : MANUAL_PRESENTATION
+  const zone = Temporal.Now.timeZoneId()
 
-  if (!parsed) {
-    return null
+  if (parsed === null) {
+    // Detected mode never gets here without a valid token. Manual mode shows the editor alone until a decode succeeds,
+    // so no empty decoded sections are rendered.
+    if (props.mode === 'detected') {
+      return null
+    }
+
+    return (
+      <div className="inspector-body">
+        <RawJwtSection mode="manual" manual={props.manual} />
+      </div>
+    )
   }
 
-  const zone = Temporal.Now.timeZoneId()
-  const expiry = describeExpiry(item.token, nowMs())
+  const expiry = describeExpiry(token, nowMs())
 
   // Arrow keys move between tabs and select them (WAI-ARIA tabs pattern). Tab leaves the tablist as usual.
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
@@ -71,6 +106,13 @@ export function TokenInspector({
     tabRef.current[next]?.focus()
   }
 
+  const raw =
+    props.mode === 'detected' ? (
+      <RawJwtSection mode="detected" token={token} />
+    ) : (
+      <RawJwtSection mode="manual" manual={props.manual} />
+    )
+
   return (
     <>
       <header className="inspector-header">
@@ -82,7 +124,7 @@ export function TokenInspector({
         </div>
         <div className="inspector-actions">
           {countdown && <CountdownRing remainingMs={countdown.remainingMs} totalMs={countdown.totalMs} />}
-          <CopyButton label="Copy JWT" text={item.token} tokenForCleanup={item.token} primary />
+          <CopyButton label="Copy JWT" text={token} tokenForCleanup={token} primary />
         </div>
       </header>
       <div className="status-row">
@@ -113,7 +155,7 @@ export function TokenInspector({
       </div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="inspector-body">
         {tab === 'decoded' && (
-          <DecodedView parsed={parsed} item={item} zone={zone} tokens={tokens} presentations={presentations} />
+          <DecodedView parsed={parsed} zone={zone} raw={raw} detected={props.mode === 'detected' ? props : null} />
         )}
         {tab === 'claims' && <ClaimsTable payload={parsed.payload} zone={zone} />}
       </div>
@@ -170,21 +212,20 @@ function InspectorSection({
 
 function DecodedView({
   parsed,
-  item,
   zone,
-  tokens,
-  presentations,
+  raw,
+  detected,
 }: {
   parsed: ParsedJwt
-  item: TokenListItem
   zone: string
-  tokens: TokenListItem[]
-  presentations?: Map<string, TokenPresentation>
+  raw: ReactNode
+  detected: DetectedProps | null
 }) {
   const alg = String(parsed.header.alg)
 
   return (
     <div className="stack-lg">
+      {raw}
       <InspectorSection
         title="Header"
         part="part-header"
@@ -214,35 +255,120 @@ function DecodedView({
       <InspectorSection title="Timestamps">
         <TimestampTable payload={parsed.payload} zone={zone} />
       </InspectorSection>
-      <InspectorSection title="History" defaultOpen={false}>
-        <table className="timestamp-table history-table">
-          <thead>
-            <tr>
-              <th scope="col">Source</th>
-              <th scope="col">First seen</th>
-              <th scope="col">Last seen</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{item.sources.map(sourceLabel).join(', ')}</td>
-              <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(item.firstSeen), zone)}</td>
-              <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(item.lastSeen), zone)}</td>
-            </tr>
-          </tbody>
-        </table>
+      {detected && (
+        <>
+          <InspectorSection title="History" defaultOpen={false}>
+            <table className="timestamp-table history-table">
+              <thead>
+                <tr>
+                  <th scope="col">Source</th>
+                  <th scope="col">First seen</th>
+                  <th scope="col">Last seen</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{detected.item.sources.map(sourceLabel).join(', ')}</td>
+                  <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(detected.item.firstSeen), zone)}</td>
+                  <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(detected.item.lastSeen), zone)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </InspectorSection>
+          <TokenComparison
+            parsed={parsed}
+            current={detected.item}
+            tokens={detected.tokens}
+            presentations={detected.presentations}
+          />
+        </>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The Raw JWT section, the same in both modes. A detected token shows a read-only field, collapsed by default and
+ * collapsed again for each token. The manual decoder shows an editable field, open, with Clear and Decode in the header.
+ */
+type RawJwtProps = { mode: 'detected'; token: string } | { mode: 'manual'; manual: ManualDecoder }
+
+function RawJwtSection(props: RawJwtProps) {
+  if (props.mode === 'detected') {
+    return (
+      <InspectorSection key={props.token} title="Raw JWT" defaultOpen={false} lazy>
+        <RawTokenField value={props.token} />
       </InspectorSection>
-      <TokenComparison parsed={parsed} current={item} tokens={tokens} presentations={presentations} />
-      <InspectorSection key={item.token} title="Raw JWT" defaultOpen={false} lazy>
-        <p className="raw-text">
-          {item.token.split('.').map((segment, position) => (
-            <Fragment key={segment}>
-              {position > 0 && '.'}
-              <span className={SEGMENT_CLASSES[position]}>{segment}</span>
-            </Fragment>
-          ))}
-        </p>
-      </InspectorSection>
+    )
+  }
+
+  const { manual } = props
+
+  return (
+    <InspectorSection title="Raw JWT" lazy copy={<ManualActions manual={manual} />}>
+      <RawTokenField value={manual.input} onChange={manual.onInput} />
+      {manual.failed && (
+        <div className="stack">
+          <div className="status-row">
+            <InfoChip text="Decoding failed" tone="error" />
+          </div>
+          <p className="muted">Not a JWT: expected three base64url segments and a header with alg.</p>
+        </div>
+      )}
+    </InspectorSection>
+  )
+}
+
+function ManualActions({ manual }: { manual: ManualDecoder }) {
+  return (
+    <div className="raw-actions">
+      <button
+        type="button"
+        className="button"
+        onClick={manual.onClear}
+        disabled={manual.input === '' && manual.decoded === null}
+      >
+        Clear
+      </button>
+      <button type="button" className="button primary" onClick={manual.onDecode} disabled={manual.input.trim() === ''}>
+        Decode
+      </button>
+    </div>
+  )
+}
+
+/**
+ * The token with its header, payload and signature colours, under a transparent textarea. The text the user edits,
+ * the caret, the selection and copying all belong to the textarea, so the colours never change the text.
+ */
+function RawTokenField({ value, onChange }: { value: string; onChange?: (value: string) => void }) {
+  const highlightRef = useRef<HTMLPreElement>(null)
+
+  return (
+    <div className="raw-field">
+      <pre ref={highlightRef} className="raw-field-highlight" aria-hidden="true">
+        {value.split('.').map((segment, position) => (
+          <Fragment key={segment}>
+            {position > 0 && '.'}
+            <span className={SEGMENT_CLASSES[position]}>{segment}</span>
+          </Fragment>
+        ))}
+      </pre>
+      <textarea
+        className="raw-field-input"
+        aria-label="Raw JWT"
+        placeholder={onChange ? 'Paste a JWT' : undefined}
+        spellCheck={false}
+        value={value}
+        readOnly={onChange === undefined}
+        onChange={(event) => onChange?.(event.currentTarget.value)}
+        onScroll={(event) => {
+          if (highlightRef.current) {
+            highlightRef.current.scrollTop = event.currentTarget.scrollTop
+            highlightRef.current.scrollLeft = event.currentTarget.scrollLeft
+          }
+        }}
+      />
     </div>
   )
 }

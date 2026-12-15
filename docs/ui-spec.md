@@ -417,16 +417,23 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
  > Token 1 · HS256                          | Decoded | Claims
    Local storage                            | v Header      2 properties            [copy]
    [Expires in 2 h]                         | v Payload     4 claims                [copy]
-[ Manual decoder ] (collapsed)              | > Signature   HS256 · Not verified    [copy]
+[ Manual decoder ] (last item)              | > Signature   HS256 · Not verified    [copy]
                                             | Timestamps / History
                                             | Local processing only.        v1.0.0
 ```
 
-- Two tabs: Decoded (default) and Claims. Decoded has Header, Payload, Signature, Timestamps, History, Token comparison
-  and, at the bottom, a Raw JWT section. By default Header, Payload and Timestamps are expanded; Signature, History,
-  Token comparison and Raw JWT are collapsed. Raw JWT renders the token only while it is expanded, shows it unmasked
-  with the Header, Payload and Signature colours, and collapses again whenever the selected token changes. The global
-  Copy JWT button stays in the header.
+- Two tabs: Decoded (default) and Claims. Decoded lists Raw JWT first, then Header, Payload, Signature, Timestamps,
+  History and Token comparison. Header, Payload and Timestamps are expanded by default; Signature, History, Token
+  comparison and Raw JWT are collapsed.
+- Raw JWT is one section in both modes. For a detected token it is read-only, pre-filled with the token, collapsed by
+  default and collapsed again whenever the selected token changes. The token is not in the DOM while it is collapsed.
+- Manual decoder is the last sidebar item, selected like a token row. It opens in the main area and uses the same
+  inspector. Its Raw JWT field is editable and starts expanded, with Clear (secondary) and Decode (primary) in the
+  section header on the right. Decode is disabled while the input is empty; Clear is disabled while there is nothing
+  to clear. A failed decode shows "Decoding failed" inline. Any input change drops the decoded result. Before a valid
+  token decodes, the workspace shows only the Raw JWT field.
+- Manual mode has no History and no Token comparison, and manual tokens never join the detected list or its counter.
+  The manual input and result survive switching to a detected token and back. They live in panel memory only.
 - Tabs: the violet underline marks the selected tab. Keyboard focus shows a 1px inset ring in the focus colour; the
   mouse does not draw one.
 - Claims: the Claim column is compact, Description is 340px on wide panels and wraps on narrow ones, and Value takes
