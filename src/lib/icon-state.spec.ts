@@ -1,8 +1,6 @@
 import {
   badgeFor,
   badgeTextFor,
-  cleanupIconShare,
-  cleanupStepTimes,
   deriveIconState,
   quickCopyAction,
   staticIconPaths,
@@ -65,20 +63,6 @@ describe('staticIconPaths', () => {
     expect(staticIconPaths('expired', 'light')[24]).toBe('icons/light/expired-24.png')
     expect(staticIconPaths('idle', 'dark')[16]).toBe('icons/dark/inactive-16.png')
     expect(staticIconPaths('copied', 'dark')[16]).toBe('icons/dark/copied-16.png')
-  })
-})
-
-describe('cleanup countdown ring', () => {
-  it('shares the remaining delay, and is null once the cleanup is over', () => {
-    expect(cleanupIconShare({ deadlineMs: 60_000 }, 60_000, 0)).toBe(1)
-    expect(cleanupIconShare({ deadlineMs: 60_000 }, 60_000, 30_000)).toBe(0.5)
-    expect(cleanupIconShare({ deadlineMs: 60_000 }, 60_000, 60_000)).toBeNull()
-    expect(cleanupIconShare(undefined, 60_000, 0)).toBeNull()
-  })
-
-  it('redraws at 75, 50 and 25 percent and at the colour boundaries, only where still ahead', () => {
-    expect(cleanupStepTimes(60_000, 60_000, 0)).toEqual([15_000, 30_000, 45_000, 50_000, 55_000])
-    expect(cleanupStepTimes(60_000, 60_000, 20_000)).toEqual([30_000, 45_000, 50_000, 55_000])
   })
 })
 

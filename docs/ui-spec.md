@@ -343,11 +343,16 @@ Copy feedback:
 - "Copied to clipboard" is 12px, weight 500, success green with a check icon, centred. It shows for 2 seconds and only
   after a successful clipboard write. A failure shows "Could not copy the token. Try again." in the error colour.
 - The line is always rendered, so showing or hiding it never changes the popup height.
-- The action slot on a card is one 32px box. The copy icon, the success check, the failure mark and the cleanup
-  countdown ring all fit it, so the card never changes size. The ring keeps its colours and timing.
-  While the clipboard countdown runs, the caption "Clipboard clears in" (11px, muted, one line, no wrap) sits to the
-  left of the ring. It is placed beside the ring, not above it, because a caption above would add height to the card.
-  The name is shortened first when space runs out. This placement needs a visual check in both themes.
+- The action slot on a card is one 32px box. The copy icon, the success check and the failure mark fit it. The cleanup
+  countdown ring (32px) with its caption below it is 48px tall, and it takes 4px of the card padding above and below,
+  so the card never changes size.
+- Clipboard countdown: the caption "Clipboard clears in" (11px, muted, one line, centred) sits under the ring. The ring
+  and the number inside share one colour that moves smoothly (1s linear transition, none under reduced motion) from
+  green at the start through yellow at half the delay and orange at a third to red for the last sixth. For 60 seconds
+  that is green at 60, yellow at 30, orange at 20 and red from 10. The stops scale with the configured delay. The
+  colours are the tokens `--countdown-green/yellow/orange/red`, set per theme (light: #15803d, #a16207, #c2410c,
+  #b91c1c, dark: #4ade80, #facc15, #fb923c, #f87171). The number is always shown, and there is no tooltip. The
+  countdown is shown in the popup only: the toolbar icon never carries it.
 
 Expiry on a popup token card is metadata, not a control: an icon followed by a short text, with no border and no
 background, 11px, with the icon at the left edge of the card text. The texts are one unit: "4 days", "2 h", "5 min",

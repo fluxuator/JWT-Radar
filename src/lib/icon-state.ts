@@ -108,32 +108,3 @@ export function quickCopyAction(input: { authorized: boolean; count: number }): 
 
   return input.count === 1 ? 'copy' : 'select'
 }
-
-/** Share of the clipboard cleanup still left, 0 to 1. Null when there is no timed cleanup or it is over. */
-export function cleanupIconShare(
-  pending: { deadlineMs: number } | undefined,
-  totalMs: number,
-  nowMs: number
-): number | null {
-  if (!pending || totalMs <= 0) {
-    return null
-  }
-
-  const remaining = pending.deadlineMs - nowMs
-
-  return remaining > 0 ? Math.min(1, remaining / totalMs) : null
-}
-
-/** Shares at which the toolbar ring is redrawn. Alarms, not timers: a timer would keep the worker awake. */
-export const COUNTDOWN_STEPS = [0.75, 0.5, 0.25] as const
-
-/** Seconds before the deadline where the countdown changes colour band (see countdownTone). */
-export const TONE_BOUNDARY_MS = [10_000, 5_000] as const
-
-/** Absolute times of the redraws that still lie ahead: the share steps and the colour boundaries. */
-export function cleanupStepTimes(deadlineMs: number, totalMs: number, nowMs: number): number[] {
-  const shareTimes = COUNTDOWN_STEPS.map((share) => deadlineMs - share * totalMs)
-  const toneTimes = TONE_BOUNDARY_MS.map((ms) => deadlineMs - ms)
-
-  return [...shareTimes, ...toneTimes].filter((time) => time > nowMs).sort((a, b) => a - b)
-}

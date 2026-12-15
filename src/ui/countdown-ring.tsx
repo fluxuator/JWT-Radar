@@ -1,9 +1,9 @@
-import { cleanupLabel, countdownTone, formatCountdown, remainingShare } from '../lib/clipboard-cleanup'
+import { cleanupLabel, countdownColor, formatCountdown, remainingShare } from '../lib/clipboard-cleanup'
 
 const RING_RADIUS = 16
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
-/** Violet ring with the remaining time inside. The arc is set from the time left, so it never drifts. */
+/** Ring with the remaining time inside, green to red as the time runs out. The arc is set from the time left, so it never drifts. */
 export function CountdownRing({
   remainingMs,
   totalMs,
@@ -11,16 +11,16 @@ export function CountdownRing({
 }: {
   remainingMs: number
   totalMs: number
-  /** Short text shown to the left of the ring. The ring stays the same size. */
+  /** Short text shown under the ring. The ring stays the same size. */
   caption?: string
 }) {
   const arcOffset = RING_LENGTH * (1 - remainingShare(remainingMs, totalMs))
   const ring = (
     <span
-      className={`countdown countdown-${countdownTone(remainingMs)}`}
+      className="countdown"
+      style={{ color: countdownColor(remainingMs, totalMs) }}
       role="img"
       aria-label={cleanupLabel(remainingMs)}
-      title="Clipboard cleanup countdown. It is not the token expiry."
     >
       <svg
         viewBox="0 0 40 40"
@@ -62,11 +62,11 @@ export function CountdownRing({
 
   return (
     <span className="countdown-with-caption">
+      {ring}
       {/* The card's accessible name already says what the ring counts down. */}
       <span className="countdown-caption" aria-hidden="true">
         {caption}
       </span>
-      {ring}
     </span>
   )
 }

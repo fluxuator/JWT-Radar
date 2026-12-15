@@ -31,6 +31,8 @@
   --green: #15803d;
   --amber: #b45309;
   --red: #b91c1c;
+  --yellow: #a16207;
+  --orange: #c2410c;
 
   /* Semantic roles. Change a role here, not in components. */
   --color-active: var(--cyan);
@@ -43,6 +45,12 @@
   --color-error: var(--red);
   --color-support: var(--pink);
   --color-normal: var(--muted);
+
+  /* Clipboard countdown progression, green to red. Yellow and orange exist only for this. */
+  --countdown-green: var(--green);
+  --countdown-yellow: var(--yellow);
+  --countdown-orange: var(--orange);
+  --countdown-red: var(--red);
 
   --part-header: #3f3f46;
   --part-payload: #52525b;
@@ -97,6 +105,8 @@
     --green: #4ade80;
     --amber: #fbbf24;
     --red: #f87171;
+    --yellow: #facc15;
+    --orange: #fb923c;
     --part-header: #e4e4e7;
     --part-payload: #a1a1aa;
     --part-signature: #71717a;
@@ -124,6 +134,8 @@
   --green: #4ade80;
   --amber: #fbbf24;
   --red: #f87171;
+  --yellow: #facc15;
+  --orange: #fb923c;
   --part-header: #e4e4e7;
   --part-payload: #a1a1aa;
   --part-signature: #71717a;
@@ -1058,9 +1070,9 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   height: 18px;
 }
 
-/* Clipboard cleanup countdown: a violet ring with the time left inside. Its arc is set from the deadline. */
+/* Clipboard cleanup countdown: a ring with the time left inside, green to red. Its colour is set inline from the time
+   left (countdownColor) and eases between the one-second updates. */
 .countdown {
-  --countdown-color: var(--color-inspect);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -1068,16 +1080,8 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   flex: none;
   width: 32px;
   height: 32px;
-  color: var(--countdown-color);
-}
-
-/* Colour bands from countdownTone(). The number is always shown, so colour is never the only signal. */
-.countdown-warning {
-  --countdown-color: var(--color-expiring);
-}
-
-.countdown-critical {
-  --countdown-color: var(--color-expired);
+  color: var(--countdown-green);
+  transition: color 1s linear;
 }
 
 .countdown svg {
@@ -1090,36 +1094,49 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 }
 
 .countdown .countdown-track {
-  stroke: var(--border);
+  stroke: currentColor;
+  opacity: 0.18;
 }
 
 .countdown .countdown-arc {
-  stroke: var(--countdown-color);
+  stroke: currentColor;
   stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
 }
 
-/* Caption to the left of the ring while the clipboard countdown runs. It never wraps, so the card size stays fixed. */
+/* Ring with its caption under it, centred. The caption is one line, so the card keeps its size. */
 .countdown-with-caption {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   flex: none;
+  /* 32 + 2 + 14 = 48px of content would make the card 8px taller than the 40px its text column gives it. The
+     negative margin lets the ring and caption use 4px of the card padding instead, so the card never changes size. */
+  margin: -4px 0;
 }
 
 .countdown-caption {
   font-size: 11px;
   line-height: 14px;
+  text-align: center;
   white-space: nowrap;
   color: var(--muted);
 }
 
-/* Not animated: the arc steps with the deadline, so reduced motion needs no change here. */
+/* The number is always shown, so colour is never the only signal. */
 .countdown-text {
   position: relative;
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--countdown-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown,
+  .countdown .countdown-arc {
+    transition: none;
+  }
 }
 
 /* Inset ring inside the card edge: the list container cannot clip it, and the card size does not change. */

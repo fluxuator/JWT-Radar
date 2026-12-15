@@ -91,18 +91,37 @@ export async function fingerprintOf(token: string): Promise<string> {
   return hex.slice(0, 16)
 }
 
-/** Colour band of the cleanup countdown. Read from whole seconds, the same way the label reads them. */
-export type CountdownTone = 'normal' | 'warning' | 'critical'
+/**
+ * Colour progression of the cleanup countdown, as shares of the configured delay left: green at the start, yellow
+ * at half, orange at a third, red from a sixth. For a 60 second delay that is 60, 30, 20 and 10 seconds. The stops
+ * scale with the delay, so any configured timeout reads the same way.
+ */
+const COUNTDOWN_STOPS = [
+  { share: 1, token: 'green' },
+  { share: 1 / 2, token: 'yellow' },
+  { share: 1 / 3, token: 'orange' },
+  { share: 1 / 6, token: 'red' },
+] as const
 
-/** More than 10 seconds: normal. 6 to 10: warning. 5 or less: critical. The number is always shown too. */
-export function countdownTone(remainingMs: number): CountdownTone {
-  const seconds = Math.ceil(Math.max(0, remainingMs) / 1000)
+/**
+ * A CSS colour between the two stops around the share left. The colours are theme tokens (`--countdown-green` and
+ * so on), so light and dark each get a palette with enough contrast. Below the last stop it stays red.
+ */
+export function countdownColor(remainingMs: number, totalMs: number): string {
+  const share = remainingShare(remainingMs, totalMs)
+  const last = COUNTDOWN_STOPS[COUNTDOWN_STOPS.length - 1]
 
-  if (seconds > 10) {
-    return 'normal'
+  if (share <= last.share) {
+    return `var(--countdown-${last.token})`
   }
 
-  return seconds > 5 ? 'warning' : 'critical'
+  const index = COUNTDOWN_STOPS.findIndex((_stop, position) => share >= COUNTDOWN_STOPS[position + 1].share)
+  const from = COUNTDOWN_STOPS[index]
+  const to = COUNTDOWN_STOPS[index + 1]
+  // 100 at the earlier stop, 0 at the later one.
+  const fromPercent = Math.round(((share - to.share) / (from.share - to.share)) * 100)
+
+  return `color-mix(in srgb, var(--countdown-${from.token}) ${fromPercent}%, var(--countdown-${to.token}))`
 }
 
 /** Share of the cleanup delay still left, 0 to 1. The ring and the arc both follow this. */

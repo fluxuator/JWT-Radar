@@ -1,6 +1,6 @@
 import {
   cleanupLabel,
-  countdownTone,
+  countdownColor,
   decideCleanup,
   fingerprintOf,
   formatCountdown,
@@ -68,16 +68,35 @@ describe('fingerprintOf', () => {
   })
 })
 
-describe('countdownTone', () => {
-  it.each([
-    [11_000, 'normal'],
-    [10_001, 'normal'],
-    [10_000, 'warning'],
-    [6_000, 'warning'],
-    [5_000, 'critical'],
-    [1, 'critical'],
-    [0, 'critical'],
-  ])('%i ms is %s', (remaining, tone) => {
-    expect(countdownTone(remaining)).toBe(tone)
+describe('countdownColor', () => {
+  const TOTAL = 60_000
+
+  it('is pure green at the start and reaches yellow, orange and red at 30, 20 and 10 seconds', () => {
+    expect(countdownColor(60_000, TOTAL)).toBe(
+      'color-mix(in srgb, var(--countdown-green) 100%, var(--countdown-yellow))'
+    )
+    expect(countdownColor(30_000, TOTAL)).toBe('color-mix(in srgb, var(--countdown-green) 0%, var(--countdown-yellow))')
+    expect(countdownColor(20_000, TOTAL)).toBe(
+      'color-mix(in srgb, var(--countdown-yellow) 0%, var(--countdown-orange))'
+    )
+    expect(countdownColor(10_000, TOTAL)).toBe('var(--countdown-red)')
+  })
+
+  it('blends between the stops instead of switching', () => {
+    // 45 s is halfway between green (60 s) and yellow (30 s).
+    expect(countdownColor(45_000, TOTAL)).toBe(
+      'color-mix(in srgb, var(--countdown-green) 50%, var(--countdown-yellow))'
+    )
+  })
+
+  it('stays red for the final seconds, also past zero', () => {
+    expect(countdownColor(5_000, TOTAL)).toBe('var(--countdown-red)')
+    expect(countdownColor(-1_000, TOTAL)).toBe('var(--countdown-red)')
+  })
+
+  it('scales the stops with another configured timeout', () => {
+    // 5 minutes: yellow at 150 s, orange at 100 s, red from 50 s.
+    expect(countdownColor(150_000, 300_000)).toBe(countdownColor(30_000, TOTAL))
+    expect(countdownColor(50_000, 300_000)).toBe('var(--countdown-red)')
   })
 })

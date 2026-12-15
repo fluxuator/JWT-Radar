@@ -12,7 +12,7 @@ import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { withinRetention } from '../lib/retention'
 import { addToken, isRecentDuplicate, sortForDisplay, TokenSource } from '../lib/token-store'
 
-import { CLEANUP_ALARM, disarmCleanup, isIconStepAlarm, runCleanup, scheduleCleanup } from './clipboard'
+import { CLEANUP_ALARM, disarmCleanup, runCleanup, scheduleCleanup } from './clipboard'
 import { clearTabRuntime, isAuthorized, isCopyActive, renderTab, scanner } from './icon'
 import { runQuickCopy } from './quick-copy'
 import { continueAfterRestart, restartForRequestReader } from './restart'
@@ -287,12 +287,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === CLEANUP_ALARM) {
     void runCleanupAndRefresh().catch(() => undefined)
   }
-  if (isIconStepAlarm(alarm.name)) {
-    void refreshCleanupIcon().catch(() => undefined)
-  }
 })
 
-/** Runs the cleanup, then redraws the tab it belonged to, so the ring goes away. */
+/** Runs the cleanup, then redraws the tab it belonged to, so the toolbar icon is current. */
 async function runCleanupAndRefresh(): Promise<void> {
   const stored = await chrome.storage.session.get(PENDING_KEY)
   const tabId = (stored[PENDING_KEY] as PendingCleanup | undefined)?.tabId
@@ -300,16 +297,6 @@ async function runCleanupAndRefresh(): Promise<void> {
   await runCleanup()
   if (tabId !== undefined) {
     await renderTab(tabId)
-  }
-}
-
-/** Redraws the ring for the tab that holds the pending copy. Runs on each step alarm. */
-async function refreshCleanupIcon(): Promise<void> {
-  const stored = await chrome.storage.session.get(PENDING_KEY)
-  const pending = stored[PENDING_KEY] as PendingCleanup | undefined
-
-  if (pending) {
-    await renderTab(pending.tabId)
   }
 }
 

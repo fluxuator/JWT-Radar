@@ -98,6 +98,8 @@ describe(scheduleCleanup, () => {
     expect(pending.tabId).toBe(TAB_ID)
     expect(pending.deadlineMs).toBeGreaterThan(NOW)
     expect(alarms.get(CLEANUP_ALARM)?.when).toBe(pending.deadlineMs)
+    // The countdown lives in the popup only: no alarm redraws the toolbar icon.
+    expect([...alarms.keys()]).toEqual([CLEANUP_ALARM])
   })
 
   it('tracks the copy without a deadline and no alarm when auto-clear is off', async () => {

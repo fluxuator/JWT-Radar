@@ -1,23 +1,8 @@
 import { Temporal } from 'temporal-polyfill'
 
 import { FALLBACK_ICON_THEME, IconTheme, iconThemeFor, SYSTEM_DARK_KEY } from '../lib/appearance'
-import {
-  CountdownTone,
-  countdownTone,
-  isTimed,
-  PENDING_KEY,
-  PendingCleanup,
-  TimedCleanup,
-} from '../lib/clipboard-cleanup'
 import { recordDiagnostic } from '../lib/diagnostic-errors'
-import {
-  badgeTextFor,
-  cleanupIconShare,
-  COPY_FEEDBACK_MS,
-  deriveIconState,
-  staticIconPaths,
-  tooltipFor,
-} from '../lib/icon-state'
+import { badgeTextFor, COPY_FEEDBACK_MS, deriveIconState, staticIconPaths, tooltipFor } from '../lib/icon-state'
 import { expiryState, parseJwt } from '../lib/jwt'
 import { isPausedFor } from '../lib/match-pattern'
 import { originOf, originPattern } from '../lib/origin'
@@ -121,83 +106,6 @@ function copiedIconData(): Promise<Record<(typeof COPIED_ICON_SIZES)[number], Im
   return copiedIcon
 }
 
-/** Ring colour per icon set: the violet used for countdowns in the popup, lighter on the dark set. */
-const RING_COLOR: Record<IconTheme, Record<CountdownTone, string>> = {
-  light: { normal: '#7c3aed', warning: '#b45309', critical: '#b91c1c' },
-  dark: { normal: '#a78bfa', warning: '#fbbf24', critical: '#f87171' },
-}
-const ICON_SIZES = [16, 24, 32] as const
-
-const baseIcons = new Map<string, Promise<ImageBitmap>>()
-
-/** The active icon of one size, read once from the package. Used as the base of the countdown ring. */
-function baseIcon(theme: IconTheme, size: (typeof ICON_SIZES)[number]): Promise<ImageBitmap> {
-  const key = `${theme}-${size}`
-  let bitmap = baseIcons.get(key)
-
-  if (!bitmap) {
-    bitmap = fetch(chrome.runtime.getURL(`icons/${theme}/active-${size}.png`))
-      .then((response) => {
-        // fetch resolves on 404 too. Without this check the error page would reach createImageBitmap.
-        if (!response.ok) {
-          throw new Error(`Icon ${theme}/${size}px failed with HTTP ${response.status}`)
-        }
-
-        return response.blob()
-      })
-      .then((blob) => createImageBitmap(blob))
-    baseIcons.set(key, bitmap)
-    // A failed read must not stay cached, or the ring would stay broken until the service worker restarts.
-    bitmap.catch(() => baseIcons.delete(key))
-  }
-
-  return bitmap
-}
-
-/**
- * The active icon with a ring around its edge. The arc covers `share` of the circle and shrinks as the clipboard
- * cleanup gets closer. The faint full circle behind it keeps the ring visible when the arc is short.
- */
-export async function countdownIconData(
-  share: number,
-  theme: IconTheme,
-  tone: CountdownTone
-): Promise<Record<16 | 24 | 32, ImageData>> {
-  const drawn = {} as Record<16 | 24 | 32, ImageData>
-  // The three base icons are independent files, so load them together before drawing.
-  const bases = await Promise.all(ICON_SIZES.map((size) => baseIcon(theme, size)))
-
-  for (const [index, size] of ICON_SIZES.entries()) {
-    const canvas = new OffscreenCanvas(size, size)
-    const context = canvas.getContext('2d')
-
-    if (!context) {
-      throw new Error('2d context unavailable')
-    }
-
-    // Thin ring. The logo is inset by the same width, so the ring sits outside the artwork instead of over it.
-    const lineWidth = Math.max(1, size * 0.08)
-    const radius = size / 2 - lineWidth / 2
-
-    context.drawImage(bases[index], lineWidth, lineWidth, size - 2 * lineWidth, size - 2 * lineWidth)
-
-    context.lineWidth = lineWidth
-    context.lineCap = 'round'
-    context.strokeStyle = RING_COLOR[theme][tone]
-    context.globalAlpha = 0.3
-    context.beginPath()
-    context.arc(size / 2, size / 2, radius, 0, Math.PI * 2)
-    context.stroke()
-    context.globalAlpha = 1
-    context.beginPath()
-    context.arc(size / 2, size / 2, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * share)
-    context.stroke()
-    drawn[size] = context.getImageData(0, 0, size, size)
-  }
-
-  return drawn
-}
-
 export async function isAuthorized(origin: string): Promise<boolean> {
   return chrome.permissions.contains({ origins: [originPattern(origin)] })
 }
@@ -206,18 +114,6 @@ function isExpired(token: string, nowMs: number): boolean {
   const parsed = parseJwt(token)
 
   return parsed !== null && expiryState(parsed.payload, nowMs) === 'expired'
-}
-
-/** The tracked clipboard copy, only when it belongs to this tab and has a timer. */
-async function pendingFor(tabId: number): Promise<TimedCleanup | undefined> {
-  const stored = await chrome.storage.session.get(PENDING_KEY)
-  const pending = stored[PENDING_KEY] as PendingCleanup | undefined
-
-  return pending?.tabId === tabId && isTimed(pending) ? pending : undefined
-}
-
-function countdownShare(pending: TimedCleanup | undefined, totalMs: number, nowMs: number): number | null {
-  return pending ? cleanupIconShare(pending, totalMs, nowMs) : null
 }
 
 /** Recomputes icon, tooltip, badge and popup for one tab from its current state. */
@@ -253,17 +149,11 @@ export async function renderTab(tabId: number): Promise<void> {
 
   iconTheme = await resolveIconTheme(prefs.theme)
 
-  const pending = await pendingFor(tabId)
-  const share = countdownShare(pending, prefs.clipboardTimeoutMs, nowMs)
-  const tone = pending ? countdownTone(pending.deadlineMs - nowMs) : 'normal'
-
   if (!scanner.isRunning(tabId)) {
-    // Copied is a colour state that has no PNG set: it is drawn. A pending cleanup on this tab shows the ring.
-    // Every other state uses the theme's files.
+    // Copied is a colour state that has no PNG set: it is drawn. Every other state uses the theme's files. The
+    // clipboard countdown is shown in the popup only, never on the toolbar icon.
     if (iconState === 'copied') {
       await chrome.action.setIcon({ tabId, imageData: await copiedIconData() })
-    } else if (share !== null) {
-      await chrome.action.setIcon({ tabId, imageData: await countdownIconData(share, iconTheme, tone) })
     } else {
       await chrome.action.setIcon({ tabId, path: staticIconPaths(iconState, iconTheme) })
     }

@@ -9,7 +9,6 @@ import {
   PendingCleanup,
 } from '../lib/clipboard-cleanup'
 import { recordDiagnostic } from '../lib/diagnostic-errors'
-import { cleanupStepTimes } from '../lib/icon-state'
 import { getPrefs } from '../lib/prefs'
 
 /**
@@ -22,31 +21,6 @@ import { getPrefs } from '../lib/prefs'
  */
 
 export const CLEANUP_ALARM = 'jwt-radar-clipboard-cleanup'
-
-/** One alarm per toolbar redraw step. Alarms wake the worker; a timer would keep it awake instead. */
-const ICON_STEP_PREFIX = 'jwt-radar-icon-step-'
-
-export const isIconStepAlarm = (name: string): boolean => name.startsWith(ICON_STEP_PREFIX)
-
-/** Enough names for every redraw, so a new schedule can clear the old one. */
-const ICON_STEP_SLOTS = 8
-
-async function clearIconSteps(): Promise<void> {
-  await Promise.all(
-    Array.from({ length: ICON_STEP_SLOTS }, (_, index) => chrome.alarms.clear(`${ICON_STEP_PREFIX}${index}`))
-  )
-}
-
-async function armIconSteps(deadlineMs: number, totalMs: number): Promise<void> {
-  await clearIconSteps()
-
-  const times = cleanupStepTimes(deadlineMs, totalMs, Temporal.Now.instant().epochMilliseconds)
-
-  // Each alarm has its own name, so they can be created together instead of one round trip at a time.
-  await Promise.all(
-    times.slice(0, ICON_STEP_SLOTS).map((when, index) => chrome.alarms.create(`${ICON_STEP_PREFIX}${index}`, { when }))
-  )
-}
 
 const OFFSCREEN_URL = 'offscreen/offscreen.html'
 
@@ -80,10 +54,8 @@ export async function scheduleCleanup(token: string, tabId: number): Promise<voi
   await chrome.storage.session.set({ [PENDING_KEY]: pending })
   if (deadlineMs === null) {
     await chrome.alarms.clear(CLEANUP_ALARM)
-    await clearIconSteps()
   } else {
     await chrome.alarms.create(CLEANUP_ALARM, { when: deadlineMs })
-    await armIconSteps(deadlineMs, prefs.clipboardTimeoutMs)
   }
 }
 
@@ -92,7 +64,6 @@ export async function disarmCleanup(): Promise<void> {
   const pending = await pendingCleanup()
 
   await chrome.alarms.clear(CLEANUP_ALARM)
-  await clearIconSteps()
   if (pending) {
     await chrome.storage.session.set({ [PENDING_KEY]: { ...pending, deadlineMs: null } })
   }
@@ -102,7 +73,6 @@ export async function disarmCleanup(): Promise<void> {
 async function cancelCleanup(): Promise<void> {
   await chrome.storage.session.remove(PENDING_KEY)
   await chrome.alarms.clear(CLEANUP_ALARM)
-  await clearIconSteps()
 }
 
 async function ensureOffscreen(): Promise<void> {
