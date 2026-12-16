@@ -324,10 +324,11 @@ function ManualActions({ manual }: { manual: ManualDecoder }) {
     <div className="raw-actions">
       <button
         type="button"
-        className="button"
+        className="button ghost"
         onClick={manual.onClear}
         disabled={manual.input === '' && manual.decoded === null}
       >
+        <Icon name="trash2" className="button-icon" />
         Clear
       </button>
       <button type="button" className="button primary" onClick={manual.onDecode} disabled={manual.input.trim() === ''}>

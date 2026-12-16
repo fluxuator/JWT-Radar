@@ -427,9 +427,11 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   comparison and Raw JWT are collapsed.
 - Raw JWT is one section in both modes. For a detected token it is read-only, pre-filled with the token, collapsed by
   default and collapsed again whenever the selected token changes. The token is not in the DOM while it is collapsed.
+- Sidebar items have a 16px icon in a left column (key for a detected token, code for Manual decoder), an 8px gap and
+  the text in the right column, aligned with the first line. Manual decoder has only its title.
 - Manual decoder is the last sidebar item, selected like a token row. It opens in the main area and uses the same
-  inspector. Its Raw JWT field is editable and starts expanded, with Clear (secondary) and Decode (primary) in the
-  section header on the right. Decode is disabled while the input is empty; Clear is disabled while there is nothing
+  inspector. Its Raw JWT field is editable and starts expanded, with Clear (ghost, trash icon) and Decode (primary)
+  at 28px in the section header on the right. The field has the shared textarea border; keyboard focus turns it violet. Decode is disabled while the input is empty; Clear is disabled while there is nothing
   to clear. A failed decode shows "Decoding failed" inline. Any input change drops the decoded result. Before a valid
   token decodes, the workspace shows only the Raw JWT field.
 - Manual mode has no History and no Token comparison, and manual tokens never join the detected list or its counter.

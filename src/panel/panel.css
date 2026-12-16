@@ -493,25 +493,17 @@ body {
   white-space: nowrap;
 }
 
-/* Manual decoder: the last sidebar item uses the token row styles. The code icon sits beside its name. */
+/* Manual decoder: the last sidebar item uses the token row styles, pushed to the bottom of the sidebar. */
 .manual-nav {
   margin-top: auto;
 }
 
-.manual-nav-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 13px;
-}
-
-/* Raw JWT field: the token is coloured underneath, the textarea on top is transparent, so editing stays native. */
+/* Raw JWT field: the shared textarea border (theme.css) sits on the textarea itself. The token is coloured underneath,
+   and the textarea on top is transparent, so editing, the caret and the selection stay native. */
 .raw-field {
   position: relative;
-  border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .raw-field-highlight,
@@ -519,8 +511,7 @@ body {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 8px 10px;
-  border: 0;
+  padding: 6px 8px;
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
   line-height: 18px;
@@ -530,26 +521,65 @@ body {
 
 .raw-field-highlight {
   position: absolute;
-  inset: 0;
+  inset: 1px;
   overflow: hidden;
   pointer-events: none;
-  background: transparent;
   color: var(--fg);
 }
 
 .raw-field-input {
   position: relative;
   display: block;
-  min-height: 96px;
+  height: 88px;
+  min-height: 88px;
   resize: vertical;
   background: transparent;
   color: transparent;
   caret-color: var(--fg);
 }
 
+/* Keyboard focus: the border turns violet, as the token rows do. No dark outline around the border. */
+.raw-field-input:focus-visible {
+  outline: none;
+  border-color: var(--violet);
+}
+
 .raw-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.raw-actions .button {
+  min-height: 28px;
+  padding: 0 10px;
+}
+
+/* The ghost variant is 180px wide for the Settings toggles; here it only needs its label and icon. */
+.raw-actions .button.ghost {
+  width: auto;
+}
+
+/* Sidebar items: a 16px icon in a left column, the text in the right column, aligned with the first line. */
+.sidebar .panel-token {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+}
+
+.sidebar .nav-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.nav-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 /* Compare: a compact picker on the left, the claim differences on the right. Narrow panels stack them. */

@@ -200,5 +200,6 @@ describe(PanelApp, () => {
 
     expect(row.getAttribute('aria-current')).toBeNull()
     expect(screen.getByRole('button', { name: /Manual decoder/ }).getAttribute('aria-current')).toBe('true')
+    expect(screen.queryByText('Paste a token')).toBeNull()
   })
 })

@@ -163,11 +163,10 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
             aria-current={view === 'manual' ? 'true' : undefined}
             onClick={() => setView('manual')}
           >
-            <span className="manual-nav-title">
-              <Icon name="code" className="button-icon" />
-              Manual decoder
+            <Icon name="code" className="nav-icon" />
+            <span className="nav-body">
+              <span className="panel-token-name">Manual decoder</span>
             </span>
-            <span className="panel-token-source">Paste a token</span>
           </button>
         </aside>
         <main id="detail" className="detail">
@@ -207,14 +206,17 @@ function TokenListRow({
   return (
     <li>
       <button type="button" className="panel-token" aria-current={selected ? 'true' : undefined} onClick={onSelect}>
-        <span className="panel-token-name" title={presentation.title}>
-          {presentation.title}
-        </span>
-        <span className="panel-token-source" title={presentation.secondary}>
-          {presentation.secondary}
-        </span>
-        <span className="status-row">
-          <ExpiryChip view={expiry} />
+        <Icon name="keyRound" className="nav-icon" />
+        <span className="nav-body">
+          <span className="panel-token-name" title={presentation.title}>
+            {presentation.title}
+          </span>
+          <span className="panel-token-source" title={presentation.secondary}>
+            {presentation.secondary}
+          </span>
+          <span className="status-row">
+            <ExpiryChip view={expiry} />
+          </span>
         </span>
       </button>
     </li>

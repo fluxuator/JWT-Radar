@@ -122,6 +122,11 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'polyline', attrs: { points: '16 7 21 12 16 17' } },
     { tag: 'line', attrs: { x1: '14', y1: '5', x2: '10', y2: '19' } },
   ],
+  // Key: detected token in the DevTools sidebar.
+  keyRound: [
+    { tag: 'path', attrs: { d: 'M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z' } },
+    { tag: 'circle', attrs: { cx: '16.5', cy: '7.5', r: '.5' } },
+  ],
   // Arrow out of a box: link opens in a new tab.
   external: [
     { tag: 'path', attrs: { d: 'M14 4h6v6' } },
@@ -224,6 +229,7 @@ export type IconName =
   | 'search'
   | 'check'
   | 'code'
+  | 'keyRound'
   | 'external'
   | 'help'
   | 'lightbulb'
