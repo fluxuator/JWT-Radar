@@ -35,6 +35,7 @@ describe(PreferencesCard, () => {
     ['Quick Copy feedback', 'quickCopyFeedback'],
     ['Radar animation', 'animateOnDetection'],
     ['Show token count', 'showTokenCount'],
+    ['Hide expired tokens', 'hideExpiredTokens'],
   ] as const)('stores %s when it is toggled', async (label, key) => {
     renderCard({ [key]: true })
 

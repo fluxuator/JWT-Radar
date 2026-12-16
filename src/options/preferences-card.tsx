@@ -44,6 +44,17 @@ export function PreferencesCard({ prefs }: { prefs: Prefs }) {
           />
         }
       />
+      <PrefItem
+        title="Hide expired tokens"
+        hint="Hide expired tokens in the popup while keeping them available in DevTools."
+        control={
+          <Toggle
+            label="Hide expired tokens"
+            checked={prefs.hideExpiredTokens}
+            onChange={(value) => void setPrefs({ hideExpiredTokens: value })}
+          />
+        }
+      />
       <div className="pref-item pref-stacked pref-last">
         <div className="pref-title">Appearance</div>
         <AppearanceControl current={prefs.theme} />

@@ -629,6 +629,8 @@ Keep help icons for explanations a user cannot get from the control itself. Self
 
 - Allowed sites: one row per origin from `chrome.permissions.getAll()`, with a Revoke button.
 - Clear all cached tokens.
+- Preferences include "Hide expired tokens" (on by default). It hides expired tokens in the popup only: DevTools
+  always lists them, and retention, detection and clipboard behaviour do not change.
 - Short text: what is read, why, and that nothing leaves the browser. Link to PRIVACY.md.
 - Bottom of the page, in this order: Support & diagnostics, Privacy assurance (the trust block), the Ko-fi row, then
   the footer.

@@ -12,6 +12,8 @@ export interface Prefs {
   animateOnDetection: boolean
   /** Show the number of distinct tokens as a badge when there is more than one. */
   showTokenCount: boolean
+  /** Hide expired tokens in the popup. DevTools always lists them. Visibility only: nothing is deleted. */
+  hideExpiredTokens: boolean
   theme: Theme
   /** Extra exact origins (APIs, auth hosts) per allowed site. Permissions are granted separately. */
   relatedOrigins: Record<string, string[]>
@@ -32,6 +34,7 @@ export const DEFAULT_PREFS: Prefs = {
   quickCopyFeedback: true,
   animateOnDetection: true,
   showTokenCount: true,
+  hideExpiredTokens: true,
   theme: 'system',
   relatedOrigins: {},
   relatedRanges: {},
@@ -97,6 +100,8 @@ export function withDefaults(stored: Record<string, unknown>): Prefs {
     animateOnDetection:
       typeof stored.animateOnDetection === 'boolean' ? stored.animateOnDetection : DEFAULT_PREFS.animateOnDetection,
     showTokenCount: typeof stored.showTokenCount === 'boolean' ? stored.showTokenCount : DEFAULT_PREFS.showTokenCount,
+    hideExpiredTokens:
+      typeof stored.hideExpiredTokens === 'boolean' ? stored.hideExpiredTokens : DEFAULT_PREFS.hideExpiredTokens,
     theme: isTheme(stored.theme) ? stored.theme : DEFAULT_PREFS.theme,
     relatedOrigins,
     relatedRanges,
