@@ -734,7 +734,7 @@ input:disabled {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--space-lg) 0 0;
+  padding: 24px 0 0;
   text-align: center;
 }
 
@@ -1482,14 +1482,11 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   gap: 6px;
 }
 
-/* Remove token: one shared button in the top-right corner of a token row, beside the card's copy control. */
-.token-item,
+/* Remove token: DevTools token rows are relative-positioned so the trash button can sit in the corner. */
 .panel-token-item {
   position: relative;
 }
 
-/* Only the name line runs under the button, so the metadata keeps its width and the card keeps its height. */
-.token-item .token-name,
 .panel-token-item .panel-token-name {
   padding-right: 24px;
 }
@@ -1542,14 +1539,28 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+}
+
+/* Keeps the 18px gap between the onboarding progress indicator and the first popup-state-stack. */
+.setup-progress ~ .popup-state-stack {
   margin-top: 6px;
+}
+
+/* Inside popup state stacks: description sits 8px below the action label (stack gap, no extra margin).
+   The element after it (extra link) gets 4px extra to reach 12px total. */
+.popup-state-stack .empty-description {
+  margin-top: 0;
+}
+
+.popup-state-stack .empty-description + * {
+  margin-top: 4px;
 }
 
 .popup-state-action {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
@@ -1607,11 +1618,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .popup-state-action:disabled {
   cursor: not-allowed;
 }
-.popup-state-circle-compact {
-  width: 36px;
-  height: 36px;
-}
-
 .popup-state-passive {
   background: var(--surface);
   color: var(--muted);
@@ -1629,22 +1635,22 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   height: 32px;
 }
 
-/* Passive informational state: same layout as the interactive actions but no interaction at all. */
+/* Passive informational state: same layout as the interactive actions but no interaction at all.
+   Circle to label: 16px. Label to description: 8px. No gap shorthand (each gap differs). */
 .popup-state-info {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
 }
 
 .popup-state-info-label {
   /* Inherits font-size, font-weight and line-height from .popup-state-label. */
-  margin: 0;
+  margin: 16px 0 0;
   text-align: center;
 }
 
 .popup-state-info-desc {
-  margin: 0;
+  margin: 8px 0 0;
   max-width: 260px;
   font-size: 13px;
   line-height: 20px;
@@ -1743,22 +1749,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .popup-state-action.has-overlay.is-engaged .popup-state-circle::after {
   opacity: 1;
-}
-
-.popup-state-action-compact {
-  flex-direction: row;
-  gap: 8px;
-}
-
-.popup-state-action-compact .popup-state-label {
-  justify-items: start;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.popup-state-action-compact .popup-state-icon {
-  width: 16px;
-  height: 16px;
 }
 
 /* ---- Token radar ---- */
@@ -2147,4 +2137,11 @@ body.popup > #app {
   min-height: 28px;
   margin-top: var(--space-sm);
   justify-content: center;
+}
+
+/* In the detected-token view the stack sits below the list footnote, not at the top of an empty state.
+   The 24px empty-state top padding does not apply here, so a smaller top gap keeps the action close to the list. */
+.popup-state-stack-tokens {
+  margin-top: 4px;
+  padding-bottom: var(--space-xs);
 }

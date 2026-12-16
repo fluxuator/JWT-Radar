@@ -126,43 +126,17 @@ describe(App, () => {
     expect(await screen.findByText('Reload required')).toBeTruthy()
   })
 
-  it('removes one token, asks the background for it and redraws the list without it', async () => {
-    const OTHER = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIn0.c2lnbmF0dXJlMg'
-
-    data = allowed({
-      tokens: [
-        { token: JWT, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 },
-        { token: OTHER, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 },
-      ],
-    })
-    fake.spies.runtime.sendMessage.mockImplementation((message) => {
-      if ((message as { type: string }).type === 'remove-token') {
-        data = allowed({ tokens: data.tokens.filter((record) => record.token !== JWT) })
-
-        return Promise.resolve({ ok: true })
-      }
-
-      return Promise.resolve(data)
-    })
-    renderApp()
-
-    await userEvent.click((await screen.findAllByRole('button', { name: 'Remove token' }))[0])
-
-    expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({ type: 'remove-token', tabId: TAB_ID, token: JWT })
-    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(1))
-  })
-
   it('hides expired tokens by default, keeps the ones without exp, and offers to show the expired', async () => {
     data = allowed({ tokens: [entry(FUTURE), entry(EXPIRED), entry(NO_EXP)] })
     renderApp()
 
-    expect(await screen.findAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    expect(await screen.findAllByRole('button', { name: /^Token / })).toHaveLength(2)
     await userEvent.click(screen.getByRole('button', { name: 'Show 1 expired token' }))
 
-    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /^Token / })).toHaveLength(3)
     await userEvent.click(screen.getByRole('button', { name: 'Hide expired tokens' }))
 
-    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /^Token / })).toHaveLength(2)
   })
 
   it('shows expired tokens normally, with no toggle, when the preference is off', async () => {
@@ -170,7 +144,7 @@ describe(App, () => {
     data = allowed({ tokens: [entry(FUTURE), entry(EXPIRED)] })
     renderApp()
 
-    expect(await screen.findAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    expect(await screen.findAllByRole('button', { name: /^Token / })).toHaveLength(2)
     expect(screen.queryByRole('button', { name: /expired token/ })).toBeNull()
   })
 
@@ -180,9 +154,9 @@ describe(App, () => {
     data = allowed({ tokens: [entry(FUTURE), entry(soon)] })
     renderApp()
 
-    expect(await screen.findAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    expect(await screen.findAllByRole('button', { name: /^Token / })).toHaveLength(2)
     expect(await screen.findByRole('button', { name: 'Show 1 expired token' }, { timeout: 4000 })).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /^Token / })).toHaveLength(1)
   })
 
   it('says there are no active tokens, not Waiting, when every token has expired', async () => {
@@ -194,7 +168,7 @@ describe(App, () => {
     expect(screen.queryByText('Waiting for JWT tokens')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Show 2 expired tokens' }))
 
-    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /^Token / })).toHaveLength(2)
   })
 
   it('copies a token, reports it to the background and shows the one-time clipboard tip', async () => {

@@ -90,17 +90,6 @@ export function App({ version }: { version: string }) {
       ? { count: expiredCount, expanded: showExpired, onToggle: () => setShowExpired((shown) => !shown) }
       : undefined
 
-  const tabId = view?.tabId
-  const removeRow = useCallback(
-    async (row: TokenRowModel) => {
-      if (tabId !== undefined) {
-        await chrome.runtime.sendMessage({ type: 'remove-token', tabId, token: row.item.token })
-      }
-      await refresh()
-    },
-    [tabId, refresh]
-  )
-
   // The background writes the pending cleanup and the tab's tokens. Reload when either changes, so an open popup
   // stops saying "Waiting" as soon as a token arrives.
   useEffect(() => {
@@ -251,7 +240,6 @@ export function App({ version }: { version: string }) {
           clipboardTimeoutMs={view.clipboardTimeoutMs}
           notice={notice}
           onCopy={(row) => void copy(row)}
-          onRemove={(row) => void removeRow(row)}
           expiredToggle={expiredToggle}
           onPause={() => void setPaused(true)}
         />

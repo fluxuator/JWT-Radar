@@ -5,7 +5,6 @@ import { PopupStateAction } from '../ui/buttons'
 import { ExpiryChip } from '../ui/chip'
 import { CountdownRing } from '../ui/countdown-ring'
 import { Icon } from '../ui/icon'
-import { RemoveTokenButton } from '../ui/remove-token-button'
 import { syncScrollEdges } from '../ui/scroll-edges'
 import { TokenRadar } from '../ui/token-radar'
 
@@ -22,7 +21,6 @@ export interface TokenListProps {
   clipboardTimeoutMs: number
   notice: CopyNotice | null
   onCopy: (row: TokenRowModel) => void
-  onRemove: (row: TokenRowModel) => void
   onPause: () => void
   /** Shown under the list when expired tokens are hidden or shown. Absent when the preference is off or none expired. */
   expiredToggle?: ExpiredToggle
@@ -42,7 +40,6 @@ export function TokenList({
   clipboardTimeoutMs,
   notice,
   onCopy,
-  onRemove,
   onPause,
   expiredToggle,
 }: TokenListProps) {
@@ -77,17 +74,15 @@ export function TokenList({
             const cleanupHere = pending?.fingerprint === row.fingerprint ? pending : undefined
 
             return (
-              <div key={row.fingerprint} className="token-item">
-                <TokenCard
-                  row={row}
-                  flash={flashes[row.fingerprint]}
-                  cleanup={cleanupHere}
-                  nowMs={nowMs}
-                  totalMs={clipboardTimeoutMs}
-                  onCopy={onCopy}
-                />
-                <RemoveTokenButton onRemove={() => onRemove(row)} />
-              </div>
+              <TokenCard
+                key={row.fingerprint}
+                row={row}
+                flash={flashes[row.fingerprint]}
+                cleanup={cleanupHere}
+                nowMs={nowMs}
+                totalMs={clipboardTimeoutMs}
+                onCopy={onCopy}
+              />
             )
           })}
           {rows.length === 0 && (
@@ -114,10 +109,8 @@ export function TokenList({
         <CopyStatus notice={notice} />
         <InspectHint />
       </div>
-      <div className="row center">
-        {/* The compact radar is the monitoring control: it shows the visible tokens and pauses on click. */}
+      <div className="popup-state-stack popup-state-stack-tokens">
         <PopupStateAction
-          size="compact"
           visual={<TokenRadar tokens={radarTokens(rows)} animated />}
           label="Pause monitoring"
           overlay="pause"
