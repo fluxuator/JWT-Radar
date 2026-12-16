@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { TokenListItem } from '../lib/messages'
@@ -420,5 +420,49 @@ describe('TokenInspector in manual mode', () => {
     expect(screen.getByRole('textbox', { name: 'Raw JWT' }).getAttribute('readonly')).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'Decode' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+  })
+})
+
+describe('TokenInspector edge cases', () => {
+  it('renders nothing for a detected item whose token does not decode', () => {
+    render(
+      <TokenInspector
+        mode="detected"
+        item={{ ...ITEM, token: 'not-a-token' }}
+        presentation={PRESENTATION}
+        tokens={[]}
+      />
+    )
+
+    expect(screen.queryByRole('heading')).toBeNull()
+    expect(screen.queryByRole('tab')).toBeNull()
+  })
+
+  it('ignores keys other than the arrow keys on the tabs', async () => {
+    await renderInspector()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Decoded' }))
+    await userEvent.keyboard('{ArrowDown}')
+
+    expect(screen.getByRole('tab', { name: 'Decoded' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('shows an empty signature as (empty)', async () => {
+    const unsigned = { ...ITEM, token: `${HEADER}.${base64Url(PAYLOAD)}.` }
+
+    render(<TokenInspector mode="detected" item={unsigned} presentation={PRESENTATION} tokens={[unsigned]} />)
+    await userEvent.click(screen.getByRole('button', { name: /^Signature/ }))
+
+    expect(screen.getByText('(empty)')).toBeTruthy()
+  })
+
+  it('keeps the manual input when the field is scrolled', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: null })} />)
+
+    const field = screen.getByRole('textbox', { name: 'Raw JWT' })
+
+    fireEvent.scroll(field, { target: { scrollTop: 12 } })
+
+    expect((field as HTMLTextAreaElement).value).toBe(TOKEN)
   })
 })
