@@ -26,6 +26,7 @@ import {
 import { sitePatternFromHash } from '../lib/related-link'
 import { SITE_ADDED_HASH } from '../lib/site-added'
 import { SuccessStatus } from '../ui/feedback-status'
+import { HelpIcon } from '../ui/help-icon'
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
 import { syncScrollEdges } from '../ui/scroll-edges'
@@ -361,19 +362,20 @@ export function RelatedPanel({
   )
 }
 
-/** The help popover that explains related hosts, next to the count. Shared with the other help triggers. */
+/** The help popover that explains related hosts, next to the count. Inline size: it sits after the label. */
 function RelatedHelp({ id }: { id: string }) {
   return (
     <HelpPopover
       id={id}
       dialogLabel="Related hosts"
+      heading="Related hosts"
       triggerClassName="help-trigger"
       triggerLabel="About related hosts"
-      triggerContent={<Icon name="help" className="help-icon" />}
+      triggerContent={<HelpIcon size="inline" />}
     >
       <p>
-        Related hosts are other servers this website sends requests to, such as APIs on another domain or port. Add them
-        explicitly to allow JWT Radar to detect tokens in those requests.
+        Allow additional servers that this website sends requests to, such as APIs on another domain or port. JWT Radar
+        only monitors explicitly allowed destinations.
       </p>
     </HelpPopover>
   )
@@ -384,16 +386,21 @@ const slug = (value: string): string => value.replace(/[^a-z0-9]+/gi, '-')
 const withoutKey = <T,>(map: Record<string, T>, key: string): Record<string, T> =>
   Object.fromEntries(Object.entries(map).filter(([name]) => name !== key))
 
-/** Question icon next to the heading. Opens a compact popover with the supported syntax. */
+/** Question icon next to the Allowed websites heading. Section size. Explains the patterns the field accepts. */
 function HelpControl() {
   return (
     <HelpPopover
       id="pattern-help"
-      dialogLabel="Website patterns"
+      dialogLabel="Allowed websites"
+      heading="Allowed websites"
       triggerClassName="help-trigger"
-      triggerLabel="About website patterns"
-      triggerContent={<Icon name="help" className="help-icon" />}
+      triggerLabel="About allowed websites"
+      triggerContent={<HelpIcon size="section" />}
     >
+      <p>
+        Add websites where JWT Radar is allowed to detect tokens. Supports Chrome match patterns, including wildcard
+        subdomains. Only explicitly allowed websites are monitored.
+      </p>
       <ul className="help-examples">
         <Example pattern="https://example.com/*" meaning="HTTPS only" />
         <Example pattern="*://example.com/*" meaning="HTTP and HTTPS" />
@@ -408,15 +415,33 @@ function HelpControl() {
         Paths are not part of a permission: it covers every path of the host. Ports are: localhost:3000 and
         localhost:8080 need separate grants, and a port needs http:// or https://.
       </p>
-      <p>
-        Port range shortcut: <code>localhost:8000-8005</code>. It is a JWT Radar convenience, not a Chrome match
-        pattern: Chrome has no port ranges, so each port gets its own grant. Both ends are included, up to{' '}
-        {MAX_PORT_RANGE} ports. Without a scheme, localhost is HTTP and other hosts are HTTPS.
-      </p>
       <p>Ordinary URLs are converted to a pattern, and the result is shown before access is requested.</p>
       <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
         Chrome match pattern reference
       </a>
+    </HelpPopover>
+  )
+}
+
+/** Explains the port range shortcut in the Add field hint. Inline size, placed after the example. */
+function PortRangeHelp() {
+  return (
+    <HelpPopover
+      id="port-range-help"
+      dialogLabel="Port range shortcut"
+      heading="Port range shortcut"
+      triggerClassName="help-trigger"
+      triggerLabel="About port range shortcut"
+      triggerContent={<HelpIcon size="inline" />}
+    >
+      <p>
+        Enter <code>localhost:8000-8005</code> to allow ports 8000 through 8005, inclusive. This is a JWT Radar
+        shortcut, not a native Chrome match pattern.
+      </p>
+      <p>
+        Chrome has no port ranges, so each port gets its own grant. A range can have up to {MAX_PORT_RANGE} ports.
+        Without a scheme, localhost is HTTP and other hosts are HTTPS.
+      </p>
     </HelpPopover>
   )
 }
@@ -624,12 +649,12 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
       </p>
       <p className="hint">Supports Chrome match patterns.</p>
       <p className="hint">Only explicitly allowed websites are monitored.</p>
-      <p className="hint range-hint">
-        <Icon name="help" className="range-hint-icon" />
+      <div className="hint range-hint">
         <span>
           Port range shortcut: <code>localhost:8000-8005</code>
         </span>
-      </p>
+        <PortRangeHelp />
+      </div>
     </div>
   )
 }

@@ -14,6 +14,8 @@
   --surface: #f4f4f5;
   --fg: #18181b;
   --muted: #62626c;
+  --help-icon: #52525b;
+  --help-icon-hover: #18181b;
   --border: #e4e4e7;
   --border-strong: #a1a1aa;
 
@@ -114,6 +116,8 @@
     --surface: #27272a;
     --fg: #fafafa;
     --muted: #b0b0ba;
+    --help-icon: #a1a1aa;
+    --help-icon-hover: #e4e4e7;
     --border: #3f3f46;
     --border-strong: #71717a;
     --graphite: #cbd5e1;
@@ -148,6 +152,8 @@
   --surface: #27272a;
   --fg: #fafafa;
   --muted: #b0b0ba;
+  --help-icon: #a1a1aa;
+  --help-icon-hover: #e4e4e7;
   --border: #3f3f46;
   --border-strong: #71717a;
   --graphite: #cbd5e1;
@@ -1524,20 +1530,34 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  flex: none;
+  /* Minimum 24px hit area for both icon sizes. The icon keeps its own size inside it. */
+  min-width: 24px;
+  min-height: 24px;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--muted);
+  border: 0;
+  border-radius: var(--radius-control-compact);
+  background: none;
+  color: var(--help-icon);
   cursor: pointer;
 }
 
 .help-trigger:hover,
 .help-trigger[aria-expanded='true'] {
-  color: var(--fg);
-  border-color: var(--border-strong);
+  color: var(--help-icon-hover);
+  background: var(--surface);
+}
+
+/* Section help (18px) and inline help (16px) share one trigger. */
+.help-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.help-icon-inline {
+  width: 16px;
+  height: 16px;
 }
 
 .help-popover {
@@ -1545,16 +1565,18 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   top: 28px;
   right: 0;
   z-index: 10;
-  width: 340px;
-  padding: 14px;
+  /* Matches SETTINGS_POPOVER_WIDTH in help-popover.tsx. */
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-popover);
   background: var(--panel);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   /* The trigger sits in the card heading, so the popover must reset the heading's bold weight. */
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--fg);
   text-align: left;
 }

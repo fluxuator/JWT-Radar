@@ -540,6 +540,34 @@ Justified exceptions, kept as literal shapes on purpose:
 Focus follows the radius: the global `:focus-visible` outline is drawn on the border box, so it keeps the control's
 corners. Form controls use the violet border instead (see "Form controls, focus and validation").
 
+### Help icons and contextual help
+
+One Help icon, `HelpIcon` (`src/ui/help-icon.tsx`), in two sizes. Section help is 18px and sits at the right of a
+section heading. Inline help is 16px and sits 6px to 8px after the label or count it explains. Both use the same
+circle-help glyph at a 1.75px stroke. The colour is `--help-icon` (hover `--help-icon-hover`), never the text colour,
+cyan or violet, and no opacity. The icon is drawn inside `HelpPopover`'s trigger, which is a 24px minimum hit area with
+no border or permanent background. Hover adds a `--surface` background, and focus uses the shared focus ring.
+
+`HelpPopover` (`src/ui/help-popover.tsx`) is the one contextual popover:
+
+- 320px wide, 10px radius (`--radius-popover`), 12px padding, 13px body text at a 1.5 line height. The heading is
+  13px semibold and has a Close button.
+- Opens on click, not on hover. Escape and a click outside close it, and focus moves to Close when it has a heading.
+- In Settings it is fixed to the viewport. Its right edge stays on the trigger's right edge, it is kept 8px inside
+  both viewport edges, and it opens above the trigger when there is no room below.
+- The popup uses a sheet that fills the popup width. A popup text link ("How to find related hosts") keeps its link
+  look and its small help glyph, because it is a text link, not an icon button.
+
+Settings help, with its headings and placement:
+
+| Where                                                  | Heading             | Size    |
+| ------------------------------------------------------ | ------------------- | ------- |
+| Allowed websites card, next to the title               | Allowed websites    | Section |
+| Related hosts count row, after the count               | Related hosts       | Inline  |
+| Port range hint under the Add field, after the example | Port range shortcut | Inline  |
+
+Keep help icons for explanations a user cannot get from the control itself. Self-explanatory controls get none.
+
 ### Form controls, focus and validation
 
 - One input family: `input` (text, search, no type) and `textarea` share one border (1px `--border`), 8px corners (`--radius-control`), `--bg`

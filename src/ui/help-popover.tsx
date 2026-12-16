@@ -1,10 +1,13 @@
-import { ReactNode, useEffect, useRef, useState } from 'react'
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { Icon } from './icon'
 
 /** Width of the Settings popover in theme.css. Used to place it so its right edge lines up with the trigger. */
-const SETTINGS_POPOVER_WIDTH = 340
+const SETTINGS_POPOVER_WIDTH = 320
+/** Gap between the trigger and the popover, and the minimum distance to the viewport edge. */
+const GAP = 6
+const EDGE = 8
 
 export interface HelpPopoverProps {
   /** Id of the popover. The trigger points to it with aria-controls. */
@@ -105,10 +108,33 @@ export function HelpPopover({
     const rect = triggerRef.current?.getBoundingClientRect()
 
     if (!sheet && rect) {
-      setAnchor({ top: rect.bottom + 6, left: Math.max(8, rect.right - SETTINGS_POPOVER_WIDTH) })
+      // Right edge on the trigger's right edge, kept inside the viewport on both sides.
+      const left = Math.min(
+        Math.max(EDGE, rect.right - SETTINGS_POPOVER_WIDTH),
+        window.innerWidth - SETTINGS_POPOVER_WIDTH - EDGE
+      )
+
+      setAnchor({ top: rect.bottom + GAP, left })
     }
     setOpen(true)
   }
+
+  // Once the popover is measurable, open it above the trigger when it would run past the bottom of the viewport.
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current?.getBoundingClientRect()
+    const height = popoverRef.current?.offsetHeight ?? 0
+
+    if (!open || sheet || !trigger || height === 0) {
+      return
+    }
+
+    const below = trigger.bottom + GAP
+    const above = trigger.top - GAP - height
+    const flip = below + height > window.innerHeight - EDGE && above >= EDGE
+    const top = flip ? above : below
+
+    setAnchor((current) => (current?.top === top ? current : { top, left: current?.left ?? EDGE }))
+  }, [open, sheet])
 
   const popover = (
     <div
