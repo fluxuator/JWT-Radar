@@ -85,7 +85,7 @@ body {
   height: 32px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-control-compact);
   background: var(--surface);
   color: var(--fg);
   cursor: pointer;
@@ -120,7 +120,7 @@ body {
   box-sizing: border-box;
   padding: 8px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-token);
   background: transparent;
   color: var(--fg);
   font: inherit;
@@ -266,7 +266,7 @@ body {
 
 .inspector-section {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-section);
   overflow: hidden;
 }
 
@@ -344,7 +344,7 @@ body {
   height: 28px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-control-compact);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -504,7 +504,7 @@ body {
    and the textarea on top is transparent, so editing, the caret and the selection stay native. */
 .raw-field {
   position: relative;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--bg);
 }
 
@@ -747,7 +747,7 @@ body {
   height: 32px;
   padding: 0 28px 0 8px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   color: var(--fg);
   font: inherit;

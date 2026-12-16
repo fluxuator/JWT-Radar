@@ -27,6 +27,8 @@ place for dimensions, colours, typography, spacing and state definitions.
 - Reuse shared components and design tokens. Do not duplicate a component for another screen.
 - Form fields, focus rings, validation messages and disabled states follow the "Form controls, focus and validation"
   section of `docs/ui-spec.md`. Fix them in the shared component or token, never with a page-level override.
+- Corner radii come from the `--radius-*` tokens in `src/ui/theme.css`, documented under "Corner radius" in
+  `docs/ui-spec.md`. A component never writes a px radius.
 - Keep previously approved design and interaction decisions. Do not reintroduce removed elements.
 - Check every affected screen and state for regressions, in light and dark themes.
 - Do not make isolated visual fixes that create inconsistencies elsewhere.

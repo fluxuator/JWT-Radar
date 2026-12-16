@@ -17,6 +17,20 @@
   --border: #e4e4e7;
   --border-strong: #a1a1aa;
 
+  /* Corner radius scale. Components use these names, never a raw px value. docs/ui-spec.md, "Corner radius". */
+  --radius-control: 8px; /* buttons, inputs, selects, textareas, standard icon buttons */
+  --radius-control-compact: 6px; /* DevTools buttons and icon buttons, disclosure, keycaps, popover close */
+  --radius-section: 8px; /* collapsible inspector sections, status panels, diagnostics preview */
+  --radius-token: 10px; /* token cards */
+  --radius-card: 12px; /* Settings cards */
+  --radius-popover: 10px; /* help popovers and dropdown menus */
+  --radius-menu-item: 6px; /* dropdown menu items */
+  --radius-segment: 8px; /* segmented control container */
+  --radius-segment-item: 6px; /* segmented control item */
+  --radius-checkbox: 4px; /* checkboxes */
+  --radius-inline: 4px; /* inline code, footer and help links, small tags */
+  --radius-pill: 999px; /* count and status badges, toggle tracks, chips */
+
   /* Graphite: primary controls and neutral branding */
   --graphite: #1e293b;
   --primary: var(--graphite);
@@ -217,7 +231,7 @@ html:has(body.popup) {
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   /* Popup and DevTools controls: 32px high, 13px text, 6px corners. Settings has its own 36px scale. */
   display: inline-flex;
   align-items: center;
@@ -295,7 +309,7 @@ html:has(body.popup) {
   gap: 4px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--radius-control-compact);
 }
 
 .button.compact .button-icon {
@@ -337,7 +351,7 @@ html:has(body.popup) {
   width: 100%;
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-token);
   background: var(--surface);
   color: var(--fg);
   font: inherit;
@@ -357,7 +371,7 @@ html:has(body.popup) {
   gap: 4px;
   height: var(--badge-height);
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--badge-font-size);
   font-weight: 500;
   line-height: 1;
@@ -489,7 +503,7 @@ input:not([type]) {
   color: var(--fg);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   padding: 0 8px;
   width: 100%;
   height: 32px;
@@ -936,7 +950,7 @@ input:disabled {
   justify-content: space-between;
   gap: 8px;
   padding: 12px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-section);
   background: var(--surface);
   min-width: 0;
 }
@@ -1012,7 +1026,7 @@ input:disabled {
 .section-title .count {
   padding: 0 7px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--muted);
   font-size: 12px;
@@ -1188,7 +1202,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--panel);
   border: 1px solid var(--border);
 }
@@ -1441,7 +1455,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   display: inline-flex;
   align-items: center;
   color: var(--muted);
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   border: 0;
   background: none;
   text-decoration: none;
@@ -1534,7 +1548,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   width: 340px;
   padding: 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-popover);
   background: var(--panel);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   /* The trigger sits in the card heading, so the popover must reset the heading's bold weight. */
@@ -1565,7 +1579,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .help-examples code {
   font-family: ui-monospace, Menlo, monospace;
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--fg);
@@ -1625,7 +1639,7 @@ body.popup > #app {
   margin-right: -4px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-control-compact);
   background: none;
   color: var(--muted);
   cursor: pointer;

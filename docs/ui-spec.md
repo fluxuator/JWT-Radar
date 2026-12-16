@@ -507,9 +507,42 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
   computed dimensions, and report what was not verified. Passing unit tests alone does not prove visual
   consistency.
 
+### Corner radius
+
+Every corner radius comes from a `--radius-*` token in `src/ui/theme.css`. A component names the token, it does not
+write a px value. Shared buttons and fields are the same in Popup, Settings and DevTools; only the compact DevTools
+buttons use the smaller radius.
+
+| Token                      | Value | Used by                                                                                                                                |
+| -------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `--radius-control`         | 8px   | Standard buttons, icon buttons (Settings, Popup), text inputs, search, selects, textarea and Raw JWT editor, copy slot in a token card |
+| `--radius-control-compact` | 6px   | DevTools buttons and icon buttons, `.button.compact`, the disclosure chevron, keycaps, the help close button                           |
+| `--radius-section`         | 8px   | Collapsible inspector sections, the site status panel, the diagnostics preview                                                         |
+| `--radius-token`           | 10px  | Token cards in Popup and DevTools                                                                                                      |
+| `--radius-card`            | 12px  | Settings cards                                                                                                                         |
+| `--radius-popover`         | 10px  | Help popovers (and dropdown menus, when one exists)                                                                                    |
+| `--radius-menu-item`       | 6px   | Reserved for dropdown menu items. No component uses it yet                                                                             |
+| `--radius-segment`         | 8px   | Segmented control container                                                                                                            |
+| `--radius-segment-item`    | 6px   | Segmented control item                                                                                                                 |
+| `--radius-checkbox`        | 4px   | Reserved for checkboxes. The app has none today: toggles use `--radius-pill`                                                           |
+| `--radius-inline`          | 4px   | Inline code, footer and help links, small tags                                                                                         |
+| `--radius-pill`            | 999px | Count and status badges, toggle tracks, chips                                                                                          |
+
+Justified exceptions, kept as literal shapes on purpose:
+
+- Status dots, the toggle knob and the help "?" trigger are circles (`50%`). They are shapes, not buttons of a
+  square family.
+- The scrollbar thumb keeps 3px, because it is not a control.
+- The in-page copy toast (`src/background/copy.ts`) is injected into the page with inline styles, so it cannot read
+  the stylesheet. It keeps 10px, the value of `--radius-popover`, and must be changed by hand if that token moves.
+- The footer link underline keeps its 2px.
+
+Focus follows the radius: the global `:focus-visible` outline is drawn on the border box, so it keeps the control's
+corners. Form controls use the violet border instead (see "Form controls, focus and validation").
+
 ### Form controls, focus and validation
 
-- One input family: `input` (text, search, no type) and `textarea` share one border (1px `--border`), 6px corners, `--bg`
+- One input family: `input` (text, search, no type) and `textarea` share one border (1px `--border`), 8px corners (`--radius-control`), `--bg`
   background, `--fg` text, 13px text (12px in monospace editors) and the same hover border (`--border-strong`). Regular
   inputs keep 32px height, the Raw JWT editor keeps its 88px height. Sizes differ, the look does not.
 - Focus: one ring colour, `--focus-ring` (violet), 2px outline with a 2px offset from the global `:focus-visible` rule.
@@ -528,7 +561,7 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
 ### Toolbar actions, feedback and countdown
 
 - Compact toolbar button: `.button.compact`, 28px high, 10px side padding, 12px medium text, 4px between icon and
-  label, 14px icon, 6px corners, one 1px border. Clear, Decode and Copy JWT use it in both inspector modes. It is the
+  label, 14px icon, 8px corners (`--radius-control`), one 1px border. Clear, Decode and Copy JWT use it in both inspector modes. It is the
   only compact size. Standalone buttons keep their own size.
 - Variants only change the look: Decode is primary, Clear is ghost, Copy JWT is primary in detected mode (no Decode
   there) and secondary in Manual decoder.

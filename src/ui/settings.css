@@ -59,7 +59,7 @@
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   padding: 20px;
   box-shadow: var(--shadow);
   min-width: 0;
@@ -176,7 +176,7 @@
   margin-top: 4px;
   padding: 2px 6px 2px 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-control-compact);
   background: none;
   color: var(--muted);
   font: inherit;
@@ -231,7 +231,7 @@
   height: 28px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--muted);
   cursor: pointer;
@@ -366,7 +366,7 @@
 .switch-track {
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   background: var(--border-strong);
   pointer-events: none;
   transition: background 0.15s;
@@ -454,7 +454,7 @@
   padding: 0 32px 0 14px;
   font: inherit;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--panel);
   color: var(--fg);
   cursor: pointer;
@@ -495,7 +495,6 @@
   padding: 0 14px;
   font: inherit;
   border: 1px solid var(--border);
-  border-radius: 6px;
   background: var(--panel);
   color: var(--fg);
   cursor: pointer;
@@ -614,7 +613,7 @@
   overflow: auto;
   resize: vertical;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-section);
   background: var(--bg);
   color: var(--fg);
   font-family: ui-monospace, Menlo, monospace;
@@ -776,7 +775,7 @@
   align-self: flex-start;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-segment);
   background: var(--surface);
 }
 
@@ -784,7 +783,7 @@
   position: relative;
   display: inline-flex;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-segment-item);
   color: var(--muted);
   cursor: pointer;
 }
@@ -868,7 +867,7 @@
   padding: 0 5px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-control-compact);
   background: var(--surface);
   color: var(--fg);
   font: 500 13px/1 inherit;
