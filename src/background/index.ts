@@ -17,7 +17,7 @@ import { handleCandidates, handleRequest, readerStatus } from './recorder'
 import { continueAfterRestart, restartForRequestReader } from './restart'
 import { clearCopiedFromSettings } from './settings-clear'
 import { handleTabRemoved, handleTabUpdated } from './tab-lifecycle'
-import { clearEverything, listTokens, renderAll } from './tab-tokens'
+import { clearEverything, listTokens, removeToken, renderAll } from './tab-tokens'
 
 /**
  * The service worker entry. It only wires Chrome events to the modules next to it, so each behaviour can be tested
@@ -50,6 +50,11 @@ chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) =>
   }
   if (message.type === 'list-tokens') {
     void listTokens(message.tabId).then(sendResponse)
+
+    return true
+  }
+  if (message.type === 'remove-token') {
+    void removeToken(message.tabId, message.token).then(() => sendResponse({ ok: true }))
 
     return true
   }

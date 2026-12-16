@@ -117,6 +117,32 @@ describe(App, () => {
     expect(await screen.findByText('Reload required')).toBeTruthy()
   })
 
+  it('removes one token, asks the background for it and redraws the list without it', async () => {
+    const OTHER = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIn0.c2lnbmF0dXJlMg'
+
+    data = allowed({
+      tokens: [
+        { token: JWT, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 },
+        { token: OTHER, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 },
+      ],
+    })
+    fake.spies.runtime.sendMessage.mockImplementation((message) => {
+      if ((message as { type: string }).type === 'remove-token') {
+        data = allowed({ tokens: data.tokens.filter((record) => record.token !== JWT) })
+
+        return Promise.resolve({ ok: true })
+      }
+
+      return Promise.resolve(data)
+    })
+    renderApp()
+
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Remove token' }))[0])
+
+    expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({ type: 'remove-token', tabId: TAB_ID, token: JWT })
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(1))
+  })
+
   it('copies a token, reports it to the background and shows the one-time clipboard tip', async () => {
     const writeText = vi.fn(() => Promise.resolve())
 

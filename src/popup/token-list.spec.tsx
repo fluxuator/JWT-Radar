@@ -23,7 +23,19 @@ describe('TokenList', () => {
     notice: null,
     onCopy: vi.fn(),
     onPause: vi.fn(),
+    onRemove: vi.fn(),
   }
+
+  it('removes a token from its own button, and that click does not copy it', async () => {
+    const onCopy = vi.fn()
+    const onRemove = vi.fn()
+
+    render(<TokenList {...props} onCopy={onCopy} onRemove={onRemove} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Remove token' }))
+
+    expect(onRemove).toHaveBeenCalledWith(row)
+    expect(onCopy).not.toHaveBeenCalled()
+  })
 
   it('copies a token on a mouse click and leaves no keyboard focus behind', async () => {
     const onCopy = vi.fn()

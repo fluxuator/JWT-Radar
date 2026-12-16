@@ -196,7 +196,21 @@ describe(PanelApp, () => {
     await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
 
     expect(screen.getByText('Detected tokens (1)')).toBeTruthy()
-    expect(tokenList().getAllByRole('button')).toHaveLength(1)
+    expect(tokenList().getAllByRole('button', { name: /^admin.token/ })).toHaveLength(1)
+  })
+
+  it('removes a detected token through the background, from its own button', async () => {
+    data = allowed([item(ADMIN, 'admin.token')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await tokenList().findByRole('button', { name: /^admin.token/ })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove token' }))
+
+    expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({
+      type: 'remove-token',
+      tabId: TAB_ID,
+      token: ADMIN,
+    })
   })
 
   it('selects either the manual decoder or a detected token, never both', async () => {

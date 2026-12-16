@@ -55,6 +55,18 @@ export function App({ version }: { version: string }) {
     void refresh()
   }, [refresh])
 
+  /** Removes one token from this tab's list. The background writes the change, and the popup reloads on that write. */
+  const tabId = view?.tabId
+  const removeRow = useCallback(
+    async (row: TokenRowModel) => {
+      if (tabId !== undefined) {
+        await chrome.runtime.sendMessage({ type: 'remove-token', tabId, token: row.item.token })
+      }
+      await refresh()
+    },
+    [tabId, refresh]
+  )
+
   // The background writes the pending cleanup and the tab's tokens. Reload when either changes, so an open popup
   // stops saying "Waiting" as soon as a token arrives.
   useEffect(() => {
@@ -203,6 +215,7 @@ export function App({ version }: { version: string }) {
           clipboardTimeoutMs={view.clipboardTimeoutMs}
           notice={notice}
           onCopy={(row) => void copy(row)}
+          onRemove={(row) => void removeRow(row)}
           onPause={() => void setPaused(true)}
         />
       )}

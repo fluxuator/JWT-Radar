@@ -1,7 +1,7 @@
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
 
 import { clearTabRuntime, renderTab } from './icon'
-import { clearEverything, listTokens, renderAll } from './tab-tokens'
+import { clearEverything, listTokens, removeToken, renderAll } from './tab-tokens'
 
 vi.mock('./icon', () => ({ renderTab: vi.fn(() => Promise.resolve()), clearTabRuntime: vi.fn() }))
 
@@ -100,5 +100,37 @@ describe(renderAll, () => {
     await renderAll()
 
     expect(vi.mocked(renderTab).mock.calls).toEqual([[TAB_ID]])
+  })
+})
+
+describe(removeToken, () => {
+  it('removes that token from the tab and keeps the others', async () => {
+    const OTHER = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIn0.c2lnbmF0dXJlMg'
+
+    fake.session[`tokens:${TAB_ID}`] = {
+      origin: SITE,
+      tokens: [
+        { token: JWT, sources: ['header'], firstSeen: NOW, lastSeen: NOW },
+        { token: OTHER, sources: ['header'], firstSeen: NOW, lastSeen: NOW },
+      ],
+    }
+
+    await removeToken(TAB_ID, JWT)
+
+    expect((await listTokens(TAB_ID)).tokens.map((record) => record.token)).toEqual([OTHER])
+    expect(renderTab).toHaveBeenCalledWith(TAB_ID)
+  })
+
+  it('keeps the site allowed and monitored after its last token is removed', async () => {
+    await removeToken(TAB_ID, JWT)
+
+    expect(await listTokens(TAB_ID)).toMatchObject({ authorized: true, paused: false, origin: SITE, tokens: [] })
+  })
+
+  it('does nothing for a token the tab does not hold, but still redraws the tab', async () => {
+    await removeToken(TAB_ID, 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzIn0.c2lnbmF0dXJlMw')
+
+    expect((await listTokens(TAB_ID)).tokens).toHaveLength(1)
+    expect(renderTab).toHaveBeenCalledWith(TAB_ID)
   })
 })

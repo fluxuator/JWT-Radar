@@ -5,6 +5,7 @@ import { ActionButton } from '../ui/buttons'
 import { ExpiryChip } from '../ui/chip'
 import { CountdownRing } from '../ui/countdown-ring'
 import { Icon } from '../ui/icon'
+import { RemoveTokenButton } from '../ui/remove-token-button'
 import { syncScrollEdges } from '../ui/scroll-edges'
 
 import { cardLabel, Flash } from './cards'
@@ -19,6 +20,7 @@ export interface TokenListProps {
   clipboardTimeoutMs: number
   notice: CopyNotice | null
   onCopy: (row: TokenRowModel) => void
+  onRemove: (row: TokenRowModel) => void
   onPause: () => void
 }
 
@@ -30,6 +32,7 @@ export function TokenList({
   clipboardTimeoutMs,
   notice,
   onCopy,
+  onRemove,
   onPause,
 }: TokenListProps) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -63,15 +66,17 @@ export function TokenList({
             const cleanupHere = pending?.fingerprint === row.fingerprint ? pending : undefined
 
             return (
-              <TokenCard
-                key={row.fingerprint}
-                row={row}
-                flash={flashes[row.fingerprint]}
-                cleanup={cleanupHere}
-                nowMs={nowMs}
-                totalMs={clipboardTimeoutMs}
-                onCopy={onCopy}
-              />
+              <div key={row.fingerprint} className="token-item">
+                <TokenCard
+                  row={row}
+                  flash={flashes[row.fingerprint]}
+                  cleanup={cleanupHere}
+                  nowMs={nowMs}
+                  totalMs={clipboardTimeoutMs}
+                  onCopy={onCopy}
+                />
+                <RemoveTokenButton onRemove={() => onRemove(row)} />
+              </div>
             )
           })}
         </div>

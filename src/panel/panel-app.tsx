@@ -8,6 +8,7 @@ import { describeExpiry } from '../lib/token-view'
 import { ExpiryChip } from '../ui/chip'
 import { Footer } from '../ui/footer'
 import { Icon } from '../ui/icon'
+import { RemoveTokenButton } from '../ui/remove-token-button'
 import { applyTheme, followThemePreference, mirrorSystemTheme } from '../ui/theme'
 
 import { ManualDecoder, nowMs, TokenInspector } from './inspector'
@@ -68,6 +69,15 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
       )
     }
   }, [tabId])
+
+  // Removing the selected token makes load() pick the next one, or none when the list is empty.
+  const removeToken = useCallback(
+    async (token: string): Promise<void> => {
+      await chrome.runtime.sendMessage({ type: 'remove-token', tabId, token })
+      await load()
+    },
+    [tabId, load]
+  )
 
   useEffect(() => {
     mirrorSystemTheme()
@@ -162,6 +172,7 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
                   presentation={names.get(token.token) as TokenPresentation}
                   selected={view === 'detected' && token.token === selected}
                   onSelect={() => showDetected(token.token)}
+                  onRemove={() => void removeToken(token.token)}
                 />
               ) : null
             )}
@@ -204,16 +215,18 @@ function TokenListRow({
   presentation,
   selected,
   onSelect,
+  onRemove,
 }: {
   item: TokenListItem
   presentation: TokenPresentation
   selected: boolean
   onSelect: () => void
+  onRemove: () => void
 }) {
   const expiry = describeExpiry(item.token, nowMs())
 
   return (
-    <li>
+    <li className="panel-token-item">
       <button type="button" className="panel-token" aria-current={selected ? 'true' : undefined} onClick={onSelect}>
         <Icon name="keyRound" className="nav-icon" />
         <span className="nav-body">
@@ -228,6 +241,7 @@ function TokenListRow({
           </span>
         </span>
       </button>
+      <RemoveTokenButton onRemove={onRemove} />
     </li>
   )
 }

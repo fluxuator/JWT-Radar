@@ -568,6 +568,19 @@ Settings help, with its headings and placement:
 
 Keep help icons for explanations a user cannot get from the control itself. Self-explanatory controls get none.
 
+### Remove token
+
+Each detected token in the popup and in the DevTools sidebar has a Remove token button (`RemoveTokenButton`,
+`src/ui/remove-token-button.tsx`). It sits in the top-right corner of its row, beside the card, never inside the copy
+control: the card stays the one copy control, and the copy area keeps its size and its countdown.
+
+- Accessible name and tooltip: "Remove token". Neutral colour by default, the destructive colour
+  (`--color-error`) on hover, a subtle `--surface` background, the shared radius and focus ring.
+- No confirmation. Removal deletes only that tab's detection record. The site stays allowed and monitored, the
+  token is not blacklisted, and it can be detected again later. A pending clipboard cleanup is not cancelled.
+- The text column leaves 32px on the right, so long names and status chips do not run under the button.
+- In DevTools, removing the selected token selects the next one, or shows the empty state when none is left.
+
 ### Form controls, focus and validation
 
 - One input family: `input` (text, search, no type) and `textarea` share one border (1px `--border`), 8px corners (`--radius-control`), `--bg`
