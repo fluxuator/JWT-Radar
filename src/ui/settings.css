@@ -274,8 +274,22 @@
   margin: 0;
 }
 
-/* The two helper lines under the field sit close together. */
+/* The helper lines under the field sit close together. */
 .add-block .hint + .hint {
+  margin-top: 2px;
+}
+
+/* Port range hint: a 12px help icon before the text, so the line reads as a note to look at. */
+.range-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.range-hint-icon {
+  flex: none;
+  width: 12px;
+  height: 12px;
   margin-top: 2px;
 }
 

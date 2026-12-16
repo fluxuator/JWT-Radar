@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 
 import { Prefs } from '../lib/prefs'
 
-import { AddSite, RelatedPanel, WebsitesCard } from './websites-card'
+import { AddSite, evaluatePattern, freshPatterns, RelatedPanel, WebsitesCard } from './websites-card'
 
 vi.mock('../lib/prefs', () => ({
   getPrefs: vi.fn(() => Promise.resolve({ relatedOrigins: {} })),
@@ -121,11 +121,12 @@ describe(AddSite, () => {
     expect(window.location.hash).toBe('')
   })
 
-  it('keeps only the two helper lines under the field', () => {
+  it('keeps the helper lines under the field, with the port range note last', () => {
     setup()
 
     expect(screen.getByText('Supports Chrome match patterns.')).toBeTruthy()
     expect(screen.getByText('Only explicitly allowed websites are monitored.')).toBeTruthy()
+    expect(screen.getByText(/Port range:/)).toBeTruthy()
     expect(screen.queryByText(/After adding a website/)).toBeNull()
   })
 })
@@ -237,5 +238,67 @@ describe(WebsitesCard, () => {
     render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
 
     expect(screen.queryByRole('textbox', { name: HOST_FIELD })).toBeNull()
+  })
+})
+
+describe('port ranges in the Add field', () => {
+  it('asks for every port of a range in one list', () => {
+    expect(freshPatterns('localhost:[8002:8004]', [])).toEqual([
+      'http://localhost:8002/*',
+      'http://localhost:8003/*',
+      'http://localhost:8004/*',
+    ])
+  })
+
+  it('leaves out ports that are already allowed and says so in the preview', () => {
+    const result = evaluatePattern('localhost:8000-8002', ['http://localhost:8001/*'])
+
+    expect(result.valid).toBe(true)
+    expect(result.preview).toContain('Will request: http://localhost:8000/*, http://localhost:8002/*')
+    expect(result.preview).toContain('1 already allowed')
+  })
+
+  it('is not valid when every port is already allowed', () => {
+    const result = evaluatePattern('localhost:8000-8001', ['http://localhost:8000/*', 'http://localhost:8001/*'])
+
+    expect(result).toMatchObject({ valid: false, message: 'Every port in this range is already allowed.' })
+  })
+
+  it('keeps the single-site message for one allowed site', () => {
+    expect(evaluatePattern('https://example.com', ['https://example.com/*']).message).toBe(
+      'https://example.com/* is already allowed.'
+    )
+  })
+
+  it('names the range error from the parser', () => {
+    expect(evaluatePattern('localhost:8000-8100', []).message).toContain('at most 50 ports')
+  })
+})
+
+describe('related host input errors', () => {
+  it('shows why a wildcard port is refused, and keeps Add host disabled', async () => {
+    const user = userEvent.setup()
+
+    render(<RelatedPanel site={SITE} related={[]} reload={() => Promise.resolve()} />)
+
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
+
+    await user.type(input, 'localhost:800*')
+
+    expect(screen.getByText(/Wildcards are not supported here/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: '+ Add host' }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('shows no error for a valid range', async () => {
+    const user = userEvent.setup()
+
+    render(<RelatedPanel site={SITE} related={[]} reload={() => Promise.resolve()} />)
+
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
+
+    await user.click(input)
+    await user.paste('localhost:[8002:8005]')
+
+    expect(screen.queryByText(/Wildcards|not a valid host|at most/)).toBeNull()
   })
 })

@@ -6,10 +6,10 @@ import {
   isPausedFor,
   isSamePattern,
   isWithinPattern,
-  parseSitePattern,
+  parseSitePatterns,
   withoutPath,
 } from '../lib/match-pattern'
-import { normalizeRelatedHost, originPattern } from '../lib/origin'
+import { MAX_PORT_RANGE, newRelatedOrigins, originPattern, relatedInputError } from '../lib/origin'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { sitePatternFromHash } from '../lib/related-link'
 import { SITE_ADDED_HASH } from '../lib/site-added'
@@ -188,22 +188,24 @@ export function RelatedPanel({
   reload: () => Promise<void>
 }) {
   const [value, setValue] = useState('')
-  const origin = normalizeRelatedHost(value)
   // The site itself and the hosts already listed cannot be added again.
-  const duplicate = origin !== null && (related.includes(origin) || originPattern(origin) === site)
-  const canAdd = origin !== null && !duplicate
+  const fresh = newRelatedOrigins(value, site, related)
+  const error = relatedInputError(value)
+  const duplicate = error === null && value.trim() !== '' && fresh.length === 0
+  const canAdd = fresh.length > 0
 
   const add = (): void => {
-    if (origin === null || duplicate) {
+    if (!canAdd) {
       return
     }
-    // Exact origin only: no wildcards, no subdomains. The permission is requested from this click.
-    void chrome.permissions.request({ origins: [originPattern(origin)] }).then(async (ok) => {
+    // Exact origins only: no wildcards, no subdomains. One request covers a whole port range, so Chrome shows one
+    // prompt listing every host. The permission is requested from this click.
+    void chrome.permissions.request({ origins: fresh.map(originPattern) }).then(async (ok) => {
       if (ok) {
         const current = await getPrefs()
         const list = current.relatedOrigins[site] ?? []
 
-        await setPrefs({ relatedOrigins: { ...current.relatedOrigins, [site]: [...new Set([...list, origin])] } })
+        await setPrefs({ relatedOrigins: { ...current.relatedOrigins, [site]: [...new Set([...list, ...fresh])] } })
         // Cleared only once the host is saved. A refused request keeps the typed text so it can be fixed.
         setValue('')
       }
@@ -212,6 +214,10 @@ export function RelatedPanel({
 
   return (
     <div className="related-panel">
+      <p className="hint">
+        Related hosts are other servers this site calls, such as an API on another host or port. JWT Radar reads their
+        requests only after they are allowed here.
+      </p>
       {related.length > 0 && (
         <ul>
           {related.map((host) => (
@@ -250,6 +256,10 @@ export function RelatedPanel({
           + Add host
         </button>
       </div>
+      {/* Same place and style as the Add field's error: a refused entry says why, instead of doing nothing. */}
+      <p className="field-error" role="alert">
+        {error ?? ''}
+      </p>
       {duplicate && <p className="muted-text scope">Already added.</p>}
     </div>
   )
@@ -279,6 +289,11 @@ function HelpControl() {
         Paths are not part of a permission: it covers every path of the host. Ports are: localhost:3000 and
         localhost:8080 need separate grants, and a port needs http:// or https://.
       </p>
+      <p>
+        A port range adds every port in one request: <code>localhost:8000-8010</code> or{' '}
+        <code>localhost:[8002:8005]</code>, both ends included, up to {MAX_PORT_RANGE} ports. Without a scheme,
+        localhost is HTTP and other hosts are HTTPS.
+      </p>
       <p>Ordinary URLs are converted to a pattern, and the result is shown before access is requested.</p>
       <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
         Chrome match pattern reference
@@ -296,30 +311,53 @@ function Example({ pattern, meaning }: { pattern: string; meaning: string }) {
   )
 }
 
-/** Pure validation of the add form. Returns the message, whether the pattern can be requested, and the preview. */
+/**
+ * The patterns the Add field would request: every port of a range, minus the ones already allowed or covered by a
+ * grant. Empty when the input is invalid or everything is already allowed.
+ */
+export function freshPatterns(value: string, grants: string[]): string[] {
+  const result = parseSitePatterns(value)
+
+  if (!result.ok) {
+    return []
+  }
+
+  return result.patterns.filter(
+    (pattern) => !isSamePattern(pattern, grants) && coveringGrant(pattern, grants) === undefined
+  )
+}
+
+/** Pure validation of the add form. Returns the message, whether the patterns can be requested, and the preview. */
 export function evaluatePattern(value: string, grants: string[]): { message: string; valid: boolean; preview: string } {
   if (value.trim() === '') {
     return { message: '', valid: false, preview: '' }
   }
 
-  const result = parseSitePattern(value)
+  const result = parseSitePatterns(value)
 
   if (!result.ok) {
     return { message: result.error, valid: false, preview: '' }
   }
-  if (isSamePattern(result.pattern, grants)) {
-    return { message: `${result.pattern} is already allowed.`, valid: false, preview: '' }
+
+  const fresh = freshPatterns(value, grants)
+
+  if (fresh.length === 0) {
+    const [first] = result.patterns
+    const message =
+      result.patterns.length === 1
+        ? isSamePattern(first, grants)
+          ? `${first} is already allowed.`
+          : `Already allowed through ${coveringGrant(first, grants)}.`
+        : 'Every port in this range is already allowed.'
+
+    return { message, valid: false, preview: '' }
   }
 
-  const cover = coveringGrant(result.pattern, grants)
-
-  if (cover) {
-    return { message: `Already allowed through ${cover}.`, valid: false, preview: '' }
-  }
-
-  const inside = includedGrants(result.pattern, grants)
+  const skipped = result.patterns.length - fresh.length
+  const inside = fresh.flatMap((pattern) => includedGrants(pattern, grants))
   const preview = [
-    `Will request: ${result.pattern}`,
+    `Will request: ${fresh.join(', ')}`,
+    ...(skipped > 0 ? [`${skipped} already allowed, not requested again.`] : []),
     ...result.notes,
     ...(inside.length > 0 ? [`Already includes: ${inside.join(', ')}`] : []),
   ].join(' ')
@@ -359,9 +397,9 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
   }
 
   const submit = async (): Promise<void> => {
-    const result = parseSitePattern(value)
+    const patterns = freshPatterns(value, grants)
 
-    if (!result.ok || busy) {
+    if (patterns.length === 0 || busy) {
       return
     }
     setBusy(true)
@@ -373,7 +411,7 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
 
     try {
       // Called synchronously from the click or Enter key, so Chrome treats it as user-initiated.
-      granted = await chrome.permissions.request({ origins: [result.pattern] })
+      granted = await chrome.permissions.request({ origins: patterns })
     } catch (error) {
       failure = `Chrome did not accept the request: ${error instanceof Error ? error.message : 'unknown error'}.`
     }
@@ -447,6 +485,12 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
       </p>
       <p className="hint">Supports Chrome match patterns.</p>
       <p className="hint">Only explicitly allowed websites are monitored.</p>
+      <p className="hint range-hint">
+        <Icon name="help" className="range-hint-icon" />
+        <span>
+          Port range: <code>localhost:[8002:8005]</code>
+        </span>
+      </p>
     </div>
   )
 }
