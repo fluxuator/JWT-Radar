@@ -78,6 +78,9 @@
   --part-payload: #52525b;
   --part-signature: #71717a;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --elevation-action: 0 2px 6px rgba(0, 0, 0, 0.16);
+  --elevation-action-hover: 0 4px 10px rgba(0, 0, 0, 0.2);
+  --elevation-action-pressed: 0 1px 2px rgba(0, 0, 0, 0.12);
 
   font-family:
     system-ui,
@@ -134,6 +137,9 @@
     --part-payload: #a1a1aa;
     --part-signature: #71717a;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --elevation-action: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --elevation-action-hover: 0 4px 10px rgba(0, 0, 0, 0.4);
+    --elevation-action-pressed: 0 1px 2px rgba(0, 0, 0, 0.2);
     --badge-neutral-bg: #2c2e33;
     --badge-neutral-fg: #c4c4cc;
     --badge-success-bg: #20372b;
@@ -178,6 +184,9 @@
   --part-payload: #a1a1aa;
   --part-signature: #71717a;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --elevation-action: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --elevation-action-hover: 0 4px 10px rgba(0, 0, 0, 0.4);
+  --elevation-action-pressed: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 * {
@@ -1465,7 +1474,8 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   padding: 12px 0;
 }
 
-/* Onboarding: one circular action with its label under it, shared by both steps. Focus is the global outline. */
+/* Onboarding: one circular action with its label under it, shared by both steps. Only this action has the lifted
+   shadows. Focus is the global outline, so it does not depend on the shadow. */
 .onboarding-stack {
   display: flex;
   flex-direction: column;
@@ -1497,19 +1507,24 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--primary-fg);
+  box-shadow: var(--elevation-action);
+  transition: box-shadow 140ms ease;
 }
 
 .onboarding-action:hover .onboarding-circle {
   background: var(--primary-hover);
+  box-shadow: var(--elevation-action-hover);
 }
 
 .onboarding-action:active .onboarding-circle {
   background: var(--primary-hover);
+  box-shadow: var(--elevation-action-pressed);
 }
 
 .onboarding-action:disabled .onboarding-circle {
   background: var(--surface);
   color: var(--muted);
+  box-shadow: none;
 }
 
 .onboarding-action:disabled {
@@ -1688,6 +1703,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   border: 1px solid var(--border);
   border-radius: var(--radius-popover);
   background: var(--panel);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   /* The trigger sits in the card heading, so the popover must reset the heading's bold weight. */
   font-size: 13px;
   font-weight: 400;

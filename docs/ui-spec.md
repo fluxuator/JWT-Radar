@@ -579,6 +579,9 @@ The two onboarding states of the popup, "Enable for this site" (step 1, Website 
 - The description follows the label 8px below it. Links (Manage allowed websites) and the related-host hint follow the
   description. Each step keeps its own natural height; the circle is at the same position in both steps.
 - Hover uses `--primary-hover`. Focus is the global outline, drawn around the whole action.
+- Elevation: a subtle lift on the circle only, not on other buttons or cards. Light: 0 2px 6px at 16% black by
+  default, 0 4px 10px at 20% on hover, 0 1px 2px at 12% when pressed. Dark: 30%, 40% and 20%. The values are the
+  `--elevation-action*` tokens in `src/ui/theme.css`, and the shadow changes over 140ms. No scaling and no glow.
 
 ### Remove token
 
