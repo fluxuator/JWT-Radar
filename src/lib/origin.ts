@@ -1,3 +1,5 @@
+import { parsePortRange, rangePorts } from './port-range'
+
 /** Origin of an http(s) URL such as "https://example.com:8443", or null for any other URL. */
 export function originOf(url: string | undefined | null): string | null {
   if (!url) {
@@ -62,64 +64,31 @@ export function normalizeRelatedHost(input: string): string | null {
   return originOf(withScheme)
 }
 
-/** Most ports one range may name. A bigger range is refused, so one request never asks for a long list of ports. */
-export const MAX_PORT_RANGE = 50
-
-const PORT_RANGE = /^(.+):\[?(\d{1,5})[-:](\d{1,5})\]?$/
-
 /**
- * Splits a port range such as "localhost:8000-8010" or "localhost:[8002:8005]" into its base and every port, both
- * ends included. Returns null when the input is not a range. A range that is reversed, outside 1..65535 or longer
- * than MAX_PORT_RANGE gives an empty port list, so the caller can refuse it.
- */
-export function splitPortRange(input: string): { base: string; ports: number[] } | null {
-  const range = PORT_RANGE.exec(input.trim())
-
-  if (!range) {
-    return null
-  }
-
-  const [, base, startText, endText] = range
-  const start = Number(startText)
-  const end = Number(endText)
-
-  if (start < 1 || end > 65535 || start > end || end - start + 1 > MAX_PORT_RANGE) {
-    return { base, ports: [] }
-  }
-
-  return { base, ports: Array.from({ length: end - start + 1 }, (_, index) => start + index) }
-}
-
-/**
- * Origins a Related hosts entry stands for. A single host gives one origin. A port range (see splitPortRange) gives
- * one origin per port, in a single request. Returns [] for input that is invalid, wildcard or too large.
+ * Origins a Related hosts entry stands for. A single host gives one origin. A port range (see port-range.ts) gives
+ * one origin per port. Returns [] for input that is invalid, wildcard or too large.
  */
 export function relatedOriginsFor(input: string): string[] {
-  const range = splitPortRange(input)
+  const parsed = parsePortRange(input)
 
-  if (range === null) {
+  if (parsed.kind === 'none') {
     const origin = normalizeRelatedHost(input)
 
     return origin === null ? [] : [origin]
   }
-
-  const host = normalizeRelatedHost(range.base)
-
-  if (host === null || range.ports.length === 0) {
+  if (parsed.kind === 'error') {
     return []
   }
 
-  const origins = new Set<string>()
+  const host = normalizeRelatedHost(parsed.range.host)
 
-  for (const port of range.ports) {
-    const origin = originOf(`${host}:${port}`)
-
-    if (origin !== null) {
-      origins.add(origin)
-    }
+  if (host === null) {
+    return []
   }
 
-  return [...origins]
+  return rangePorts(parsed.range)
+    .map((port) => originOf(`${host}:${port}`))
+    .filter((origin): origin is string => origin !== null)
 }
 
 /**
@@ -133,22 +102,19 @@ export function relatedInputError(input: string): string | null {
     return null
   }
   if (trimmed.includes('*')) {
-    return 'Wildcards are not supported here. Write one host, or a port range such as localhost:[8000:8010].'
+    return 'Wildcards are not supported here. Write one host, or a port range such as localhost:8000-8005.'
   }
 
-  const range = splitPortRange(trimmed)
+  const parsed = parsePortRange(trimmed)
 
-  if (range === null) {
-    return normalizeRelatedHost(trimmed) === null ? `"${trimmed}" is not a valid host.` : null
+  if (parsed.kind === 'error') {
+    return parsed.message
   }
-  if (normalizeRelatedHost(range.base) === null) {
-    return `"${range.base}" is not a valid host.`
-  }
-  if (range.ports.length === 0) {
-    return `A port range can have at most ${MAX_PORT_RANGE} ports, and its start must not be after its end.`
+  if (parsed.kind === 'range') {
+    return normalizeRelatedHost(parsed.range.host) === null ? 'Enter a valid hostname or URL.' : null
   }
 
-  return null
+  return normalizeRelatedHost(trimmed) === null ? 'Enter a valid hostname or URL.' : null
 }
 
 /** The origins from `input` that are not yet listed for `site`, and not the site itself. */

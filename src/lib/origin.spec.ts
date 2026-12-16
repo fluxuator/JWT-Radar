@@ -1,5 +1,4 @@
 import {
-  MAX_PORT_RANGE,
   newRelatedOrigins,
   normalizeRelatedHost,
   originOf,
@@ -8,6 +7,7 @@ import {
   relatedInputError,
   relatedOriginsFor,
 } from './origin'
+import { MAX_PORT_RANGE } from './port-range'
 
 describe('originOf', () => {
   it('returns the origin of an http(s) URL', () => {
@@ -79,20 +79,8 @@ describe('relatedOriginsFor', () => {
     ])
   })
 
-  it('accepts a colon between the ends and brackets around the range', () => {
-    expect(relatedOriginsFor('localhost:[8002:8005]')).toEqual([
-      'http://localhost:8002',
-      'http://localhost:8003',
-      'http://localhost:8004',
-      'http://localhost:8005',
-    ])
-  })
-
-  it('keeps an explicit scheme for every port in the range', () => {
-    expect(relatedOriginsFor('https://api.example.com:9000-9001')).toEqual([
-      'https://api.example.com:9000',
-      'https://api.example.com:9001',
-    ])
+  it('refuses a scheme inside a range, because the shortcut is host:start-end only', () => {
+    expect(relatedOriginsFor('https://api.example.com:9000-9001')).toEqual([])
   })
 
   it('refuses a range larger than the limit', () => {
@@ -121,7 +109,7 @@ describe('newRelatedOrigins', () => {
 
   it('returns nothing when everything is already added', () => {
     expect(
-      newRelatedOrigins('localhost:[8000:8001]', 'https://site.test/*', [
+      newRelatedOrigins('localhost:8000-8001', 'https://site.test/*', [
         'http://localhost:8000',
         'http://localhost:8001',
       ])
@@ -133,7 +121,7 @@ describe('relatedInputError', () => {
   it('is empty for an empty field and for a valid host or range', () => {
     expect(relatedInputError('')).toBeNull()
     expect(relatedInputError('localhost:8000')).toBeNull()
-    expect(relatedInputError('localhost:[8002:8005]')).toBeNull()
+    expect(relatedInputError('localhost:8002-8005')).toBeNull()
   })
 
   it('explains a wildcard instead of ignoring it', () => {
@@ -142,12 +130,12 @@ describe('relatedInputError', () => {
   })
 
   it('explains an invalid host', () => {
-    expect(relatedInputError('exa mple.com')).toContain('is not a valid host')
-    expect(relatedInputError('bad host:8000-8001')).toContain('"bad host" is not a valid host')
+    expect(relatedInputError('exa mple.com')).toBe('Enter a valid hostname or URL.')
+    expect(relatedInputError('bad host:8000-8001')).toBe('Enter a valid hostname or URL.')
   })
 
   it('explains a range that is reversed or too large', () => {
-    expect(relatedInputError('localhost:8005-8002')).toContain('at most 50 ports')
+    expect(relatedInputError('localhost:8005-8002')).toBe('The start port must not exceed the end port.')
     expect(relatedInputError('localhost:8000-8100')).toContain('at most 50 ports')
   })
 })

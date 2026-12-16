@@ -4,6 +4,8 @@ import { SYSTEM_DARK_KEY } from '../lib/appearance'
 import { CleanupOutcome, PENDING_KEY, PendingCleanup } from '../lib/clipboard-cleanup'
 import { diagnosticSnapshot, recordDiagnostic } from '../lib/diagnostic-errors'
 import { DiagnosticsResponse, Message } from '../lib/messages'
+import { getPrefs } from '../lib/prefs'
+import { effectiveRelatedBySite, RelatedRangeMap } from '../lib/related'
 import { sitesWithNewRelatedHosts } from '../lib/related-changes'
 
 import { grantedPatterns } from './access'
@@ -117,18 +119,28 @@ async function runCleanupAndRefresh(): Promise<CleanupOutcome> {
 // A new related host is read only from requests sent after it was allowed, so open pages of its site need a reload.
 // Settings saves the host after Chrome granted it, so this runs once the host is both granted and listed.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !('relatedOrigins' in changes)) {
+  if (area !== 'local' || !('relatedOrigins' in changes || 'relatedRanges' in changes)) {
     return
   }
 
-  const sites = sitesWithNewRelatedHosts(
-    changes.relatedOrigins.oldValue as Record<string, string[]> | undefined,
-    changes.relatedOrigins.newValue as Record<string, string[]> | undefined
-  )
+  // Compares effective origins per site, so a new port inside a range marks the tabs just like a new single host.
+  void (async () => {
+    const current = await getPrefs()
+    const before = effectiveRelatedBySite(
+      'relatedOrigins' in changes
+        ? ((changes.relatedOrigins.oldValue as Record<string, string[]> | undefined) ?? {})
+        : current.relatedOrigins,
+      'relatedRanges' in changes
+        ? ((changes.relatedRanges.oldValue as RelatedRangeMap | undefined) ?? {})
+        : current.relatedRanges
+    )
+    const after = effectiveRelatedBySite(current.relatedOrigins, current.relatedRanges)
+    const sites = sitesWithNewRelatedHosts(before, after)
 
-  if (sites.length > 0) {
-    void markOpenTabs(sites).catch(() => undefined)
-  }
+    if (sites.length > 0) {
+      await markOpenTabs(sites)
+    }
+  })().catch(() => undefined)
 })
 
 // Turning auto-clear off stops tracking at once. Clear tokens does not touch this, so a pending cleanup survives it.

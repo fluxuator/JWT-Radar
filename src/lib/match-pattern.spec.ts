@@ -321,7 +321,7 @@ describe('parseSitePatterns', () => {
   })
 
   it('expands a port range into one pattern per port, HTTP for localhost', () => {
-    const result = parseSitePatterns('localhost:[8002:8004]')
+    const result = parseSitePatterns('localhost:8002-8004')
 
     expect(result.ok && result.patterns).toEqual([
       'http://localhost:8002/*',
@@ -330,10 +330,11 @@ describe('parseSitePatterns', () => {
     ])
   })
 
-  it('keeps an explicit scheme for every port', () => {
-    const result = parseSitePatterns('https://dev.example.com:9000-9001')
-
-    expect(result.ok && result.patterns).toEqual(['https://dev.example.com:9000/*', 'https://dev.example.com:9001/*'])
+  it('refuses a scheme inside a range, because the shortcut is host:start-end only', () => {
+    expect(parseSitePatterns('https://dev.example.com:9000-9001')).toMatchObject({
+      ok: false,
+      error: 'Invalid port range. Use localhost:8000-8005.',
+    })
   })
 
   it('reports a note once even though every port repeats it', () => {

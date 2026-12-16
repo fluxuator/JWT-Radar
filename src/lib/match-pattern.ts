@@ -12,7 +12,8 @@
  * Ports are part of it: a grant for one port does not cover another port.
  */
 
-import { defaultSchemeFor, MAX_PORT_RANGE, splitPortRange } from './origin'
+import { defaultSchemeFor } from './origin'
+import { parsePortRange, rangePorts } from './port-range'
 
 type PatternScheme = 'http' | 'https' | '*'
 
@@ -194,26 +195,26 @@ export function parseSitePattern(input: string): PatternResult {
 }
 
 /**
- * Parses the Add field: one pattern, or a port range such as "localhost:[8002:8005]" that gives one pattern per port.
+ * Parses the Add field: one pattern, or a port range such as "localhost:8002-8005" that gives one pattern per port.
  * Each port goes through parseSitePattern, so every rule of a single pattern applies to every port.
  */
 export function parseSitePatterns(input: string): { ok: true; patterns: string[]; notes: string[] } | RejectedPattern {
-  const range = splitPortRange(input)
+  const parsed = parsePortRange(input)
 
-  if (range === null) {
+  if (parsed.kind === 'error') {
+    return reject(parsed.message)
+  }
+  if (parsed.kind === 'none') {
     const single = parseSitePattern(input)
 
     return single.ok ? { ok: true, patterns: [single.pattern], notes: single.notes } : single
-  }
-  if (range.ports.length === 0) {
-    return reject(`A port range can have at most ${MAX_PORT_RANGE} ports, and its start must not be after its end.`)
   }
 
   const patterns: string[] = []
   const notes = new Set<string>()
 
-  for (const port of range.ports) {
-    const result = parseSitePattern(`${range.base}:${port}`)
+  for (const port of rangePorts(parsed.range)) {
+    const result = parseSitePattern(`${parsed.range.host}:${port}`)
 
     if (!result.ok) {
       return result

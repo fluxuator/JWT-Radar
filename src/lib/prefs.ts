@@ -1,4 +1,5 @@
 import { CLIPBOARD_TIMEOUT_DEFAULT_MS, CLIPBOARD_TIMEOUT_OPTIONS_MS, ClipboardTimeoutMs } from './clipboard-cleanup'
+import { RelatedRange, RelatedRangeMap } from './related'
 import { RETENTION_OPTIONS, RetentionMs } from './retention'
 
 export type Theme = 'system' | 'light' | 'dark'
@@ -14,6 +15,8 @@ export interface Prefs {
   theme: Theme
   /** Extra exact origins (APIs, auth hosts) per allowed site. Permissions are granted separately. */
   relatedOrigins: Record<string, string[]>
+  /** Port ranges per site, one logical entry each. Chrome still grants every port separately. */
+  relatedRanges: RelatedRangeMap
   /** Match patterns or origins where monitoring is paused. Covers every target inside the entry. The permission stays granted. */
   pausedOrigins: string[]
   /** Replace the copied token on the clipboard after a delay. Takes effect only with the clipboardRead permission. */
@@ -31,6 +34,7 @@ export const DEFAULT_PREFS: Prefs = {
   showTokenCount: true,
   theme: 'system',
   relatedOrigins: {},
+  relatedRanges: {},
   pausedOrigins: [],
   autoClearClipboard: false,
   clipboardTimeoutMs: CLIPBOARD_TIMEOUT_DEFAULT_MS,
@@ -45,6 +49,20 @@ const isRetention = (value: unknown): value is RetentionMs =>
   value === null || (typeof value === 'number' && RETENTION_OPTIONS.some((option) => option.ms === value))
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string')
+
+const isPort = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65535
+
+/** A stored range is kept only when it is well formed. Anything else is dropped, never guessed at. */
+const isRelatedRange = (value: unknown): value is RelatedRange => {
+  if (value === null || typeof value !== 'object') {
+    return false
+  }
+
+  const range = value as Partial<RelatedRange>
+
+  return typeof range.origin === 'string' && isPort(range.start) && isPort(range.end) && range.start <= range.end
+}
 
 /**
  * Builds preferences from whatever is stored. Missing or malformed values fall back to the defaults,
@@ -62,6 +80,17 @@ export function withDefaults(stored: Record<string, unknown>): Prefs {
     }
   }
 
+  const ranges = stored.relatedRanges
+  const relatedRanges: RelatedRangeMap = {}
+
+  if (ranges !== null && typeof ranges === 'object' && !Array.isArray(ranges)) {
+    for (const [site, entries] of Object.entries(ranges)) {
+      if (Array.isArray(entries)) {
+        relatedRanges[site] = entries.filter(isRelatedRange)
+      }
+    }
+  }
+
   return {
     quickCopyFeedback:
       typeof stored.quickCopyFeedback === 'boolean' ? stored.quickCopyFeedback : DEFAULT_PREFS.quickCopyFeedback,
@@ -70,6 +99,7 @@ export function withDefaults(stored: Record<string, unknown>): Prefs {
     showTokenCount: typeof stored.showTokenCount === 'boolean' ? stored.showTokenCount : DEFAULT_PREFS.showTokenCount,
     theme: isTheme(stored.theme) ? stored.theme : DEFAULT_PREFS.theme,
     relatedOrigins,
+    relatedRanges,
     pausedOrigins: isStringArray(stored.pausedOrigins) ? stored.pausedOrigins : [],
     autoClearClipboard:
       typeof stored.autoClearClipboard === 'boolean' ? stored.autoClearClipboard : DEFAULT_PREFS.autoClearClipboard,
