@@ -2,7 +2,7 @@ import { scriptIdFor } from '../lib/permission-sync'
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
 
 import { clearTabRuntime, renderTab } from './icon'
-import { markOpenTabs, pruneRelated, reconcile } from './reconcile'
+import { markOpenTabs, pruneRanges, pruneRelated, reconcile } from './reconcile'
 
 vi.mock('./icon', () => ({ renderTab: vi.fn(() => Promise.resolve()), clearTabRuntime: vi.fn() }))
 
@@ -102,5 +102,23 @@ describe(markOpenTabs, () => {
 
     expect(fake.session).toEqual({ [`reload:${OPEN_TAB}`]: true })
     expect(vi.mocked(renderTab).mock.calls).toEqual([[OPEN_TAB]])
+  })
+})
+
+describe(pruneRanges, () => {
+  const range = { origin: 'http://localhost', start: 8000, end: 8001 }
+
+  it('keeps a range while at least one of its ports is still granted', () => {
+    const grants = [SITE, 'http://localhost:8000/*']
+
+    expect(pruneRanges({ [SITE]: [range] }, grants)).toEqual({ [SITE]: [range] })
+  })
+
+  it('drops a range whose site is no longer granted', () => {
+    expect(pruneRanges({ [SITE]: [range] }, ['http://localhost:8000/*'])).toEqual({})
+  })
+
+  it('drops a range whose ports are all gone from Chrome', () => {
+    expect(pruneRanges({ [SITE]: [range] }, [SITE])).toEqual({})
   })
 })

@@ -12,6 +12,9 @@
  * Ports are part of it: a grant for one port does not cover another port.
  */
 
+import { defaultSchemeFor } from './origin'
+import { parsePortRange, rangePorts } from './port-range'
+
 type PatternScheme = 'http' | 'https' | '*'
 
 export interface SitePattern {
@@ -172,8 +175,12 @@ export function parseSitePattern(input: string): PatternResult {
   }
 
   if (scheme === undefined) {
-    scheme = 'https'
-    notes.push('No scheme given, so HTTPS only. Write *:// to include HTTP.')
+    scheme = defaultSchemeFor(hostname.hostname)
+    notes.push(
+      scheme === 'http'
+        ? 'No scheme given, so HTTP for localhost. Write https:// for HTTPS.'
+        : 'No scheme given, so HTTPS only. Write *:// to include HTTP.'
+    )
   }
 
   // The default port is implied, so it is dropped. Both forms match the same origin in the browser.
@@ -185,6 +192,40 @@ export function parseSitePattern(input: string): PatternResult {
   const site: SitePattern = { scheme, host: hostname.hostname, wildcard, ...(port === undefined ? {} : { port }) }
 
   return { ok: true, pattern: formatPattern(site), site, notes }
+}
+
+/**
+ * Parses the Add field: one pattern, or a port range such as "localhost:8002-8005" that gives one pattern per port.
+ * Each port goes through parseSitePattern, so every rule of a single pattern applies to every port.
+ */
+export function parseSitePatterns(input: string): { ok: true; patterns: string[]; notes: string[] } | RejectedPattern {
+  const parsed = parsePortRange(input)
+
+  if (parsed.kind === 'error') {
+    return reject(parsed.message)
+  }
+  if (parsed.kind === 'none') {
+    const single = parseSitePattern(input)
+
+    return single.ok ? { ok: true, patterns: [single.pattern], notes: single.notes } : single
+  }
+
+  const patterns: string[] = []
+  const notes = new Set<string>()
+
+  for (const port of rangePorts(parsed.range)) {
+    const result = parseSitePattern(`${parsed.range.host}:${port}`)
+
+    if (!result.ok) {
+      return result
+    }
+    if (!patterns.includes(result.pattern)) {
+      patterns.push(result.pattern)
+    }
+    result.notes.forEach((note) => notes.add(note))
+  }
+
+  return { ok: true, patterns, notes: [...notes] }
 }
 
 /** True when every origin matched by `sub` is also matched by `grant`. Ports must be the same. */

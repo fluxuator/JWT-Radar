@@ -21,5 +21,14 @@
     "jsxImportSource": "react",
     "types": ["chrome", "node", "vitest/globals"]
   },
-  "include": ["src", "types", "vite.config.ts", "vitest.config.ts", ".prettierrc.ts", "commitlint.config.ts", "scripts"]
+  "include": [
+    "src",
+    "types",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "vitest.visual.config.ts",
+    ".prettierrc.ts",
+    "commitlint.config.ts",
+    "scripts"
+  ]
 }

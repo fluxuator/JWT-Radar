@@ -60,3 +60,6 @@ release/
 
 # Local build counter for pnpm build:dev
 .dev-build-number
+
+# Vitest browser mode artifacts (failure screenshots)
+.vitest/

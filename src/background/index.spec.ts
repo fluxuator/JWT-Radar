@@ -175,7 +175,22 @@ describe('service worker wiring', () => {
       relatedOrigins: { 'https://app.example.test/*': ['https://api.example.test'] },
     })
 
-    expect(mocks.markOpenTabs).toHaveBeenCalledWith(['https://app.example.test/*'])
+    await vi.waitFor(() => expect(mocks.markOpenTabs).toHaveBeenCalledWith(['https://app.example.test/*']))
+  })
+
+  it('ignores a failed read of the preferences after a related host change', async () => {
+    await start()
+
+    const get = vi.spyOn(fake.chrome.storage.local, 'get')
+
+    get.mockRejectedValueOnce(new Error('storage unavailable'))
+
+    await fake.chrome.storage.local.set({
+      relatedOrigins: { 'https://app.example.test/*': ['https://api.example.test'] },
+    })
+    await vi.waitFor(() => expect(get).toHaveBeenCalled())
+
+    expect(mocks.markOpenTabs).not.toHaveBeenCalled()
   })
 
   it('does not mark tabs when a related host is only removed', async () => {

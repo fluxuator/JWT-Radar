@@ -1,6 +1,10 @@
 import { ReactNode, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { Icon } from './icon'
+
+/** Width of the Settings popover in theme.css. Used to place it so its right edge lines up with the trigger. */
+const SETTINGS_POPOVER_WIDTH = 340
 
 export interface HelpPopoverProps {
   /** Id of the popover. The trigger points to it with aria-controls. */
@@ -38,7 +42,10 @@ export function HelpPopover({
 }: HelpPopoverProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  /** Where a Settings popover sits on the page. It is fixed to the viewport, so no scroll box can clip it. */
+  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const titleId = `${id}-title`
 
@@ -66,17 +73,25 @@ export function HelpPopover({
       }
     }
     const onPointer = (event: MouseEvent): void => {
-      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
+      const target = event.target instanceof Node ? event.target : null
+
+      if (target && !containerRef.current?.contains(target) && !popoverRef.current?.contains(target)) {
         setOpen(false)
       }
     }
+    // A fixed popover does not follow the page, so moving the page closes it instead of leaving it misplaced.
+    const onMove = (): void => setOpen(false)
 
     document.addEventListener('keydown', onKey)
     document.addEventListener('click', onPointer)
+    window.addEventListener('resize', onMove)
+    window.addEventListener('scroll', onMove, true)
 
     return () => {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('click', onPointer)
+      window.removeEventListener('resize', onMove)
+      window.removeEventListener('scroll', onMove, true)
     }
   }, [open, heading])
 
@@ -85,6 +100,42 @@ export function HelpPopover({
       closeRef.current?.focus()
     }
   }, [open, heading])
+
+  const openPopover = (): void => {
+    const rect = triggerRef.current?.getBoundingClientRect()
+
+    if (!sheet && rect) {
+      setAnchor({ top: rect.bottom + 6, left: Math.max(8, rect.right - SETTINGS_POPOVER_WIDTH) })
+    }
+    setOpen(true)
+  }
+
+  const popover = (
+    <div
+      ref={popoverRef}
+      className={sheet ? 'help-popover help-popover-sheet' : 'help-popover'}
+      style={
+        sheet || anchor === null ? undefined : { position: 'fixed', top: anchor.top, left: anchor.left, right: 'auto' }
+      }
+      id={id}
+      role="dialog"
+      aria-label={heading === undefined ? dialogLabel : undefined}
+      aria-labelledby={heading === undefined ? undefined : titleId}
+      hidden={!open}
+    >
+      {heading !== undefined && (
+        <div className="help-head">
+          <p className="help-title" id={titleId}>
+            {heading}
+          </p>
+          <button ref={closeRef} type="button" className="help-close" aria-label="Close" onClick={dismiss}>
+            <Icon name="close" className="help-close-icon" />
+          </button>
+        </div>
+      )}
+      {children}
+    </div>
+  )
 
   return (
     <div className="help" ref={containerRef}>
@@ -95,30 +146,12 @@ export function HelpPopover({
         aria-label={triggerLabel}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => (open ? dismiss() : setOpen(true))}
+        onClick={() => (open ? dismiss() : openPopover())}
       >
         {triggerContent}
       </button>
-      <div
-        className={sheet ? 'help-popover help-popover-sheet' : 'help-popover'}
-        id={id}
-        role="dialog"
-        aria-label={heading === undefined ? dialogLabel : undefined}
-        aria-labelledby={heading === undefined ? undefined : titleId}
-        hidden={!open}
-      >
-        {heading !== undefined && (
-          <div className="help-head">
-            <p className="help-title" id={titleId}>
-              {heading}
-            </p>
-            <button ref={closeRef} type="button" className="help-close" aria-label="Close" onClick={dismiss}>
-              <Icon name="close" className="help-close-icon" />
-            </button>
-          </div>
-        )}
-        {children}
-      </div>
+      {/* The Settings popover is rendered in the body: an overflow box (a scrolling list) would clip it. */}
+      {sheet ? popover : createPortal(popover, document.body)}
     </div>
   )
 }

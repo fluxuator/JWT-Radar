@@ -5,6 +5,7 @@ import {
   isSamePattern,
   isWithinPattern,
   parseSitePattern,
+  parseSitePatterns,
   within,
   withoutPath,
 } from './match-pattern'
@@ -90,6 +91,26 @@ describe('parseSitePattern: normalization of ordinary input', () => {
 
   it('lowercases scheme and host', () => {
     expect(pattern('HTTPS://Example.COM/*')).toBe('https://example.com/*')
+  })
+
+  it('defaults localhost without a scheme to HTTP, with a port', () => {
+    const result = parseSitePattern('localhost:8002')
+
+    expect(result.ok && result.pattern).toBe('http://localhost:8002/*')
+    expect(result.ok && result.notes.join(' ')).toContain('so HTTP for localhost')
+  })
+
+  it('defaults localhost without a scheme or port to HTTP', () => {
+    expect(pattern('localhost')).toBe('http://localhost/*')
+  })
+
+  it('keeps HTTPS as the default for other hosts, even with a local-looking name', () => {
+    expect(pattern('example.com:8443')).toBe('https://example.com:8443/*')
+    expect(pattern('localhost.example.com')).toBe('https://localhost.example.com/*')
+  })
+
+  it('keeps an explicit scheme for localhost', () => {
+    expect(pattern('https://localhost:8443')).toBe('https://localhost:8443/*')
   })
 
   it('treats a leading *. without a scheme as a wildcard over HTTPS', () => {
@@ -290,4 +311,50 @@ describe(withoutPath, () => {
       expect(withoutPath(input)).toBeNull()
     }
   )
+})
+
+describe('parseSitePatterns', () => {
+  it('gives one pattern for a single website', () => {
+    const result = parseSitePatterns('https://example.com')
+
+    expect(result.ok && result.patterns).toEqual(['https://example.com/*'])
+  })
+
+  it('rejects a range whose host cannot become a pattern', () => {
+    expect(parseSitePatterns('*:8000-8001')).toMatchObject({ ok: false })
+  })
+
+  it('expands a port range into one pattern per port, HTTP for localhost', () => {
+    const result = parseSitePatterns('localhost:8002-8004')
+
+    expect(result.ok && result.patterns).toEqual([
+      'http://localhost:8002/*',
+      'http://localhost:8003/*',
+      'http://localhost:8004/*',
+    ])
+  })
+
+  it('refuses a scheme inside a range, because the shortcut is host:start-end only', () => {
+    expect(parseSitePatterns('https://dev.example.com:9000-9001')).toMatchObject({
+      ok: false,
+      error: 'Invalid port range. Use localhost:8000-8005.',
+    })
+  })
+
+  it('reports a note once even though every port repeats it', () => {
+    const result = parseSitePatterns('localhost:8000-8003')
+
+    expect(result.ok && result.notes.filter((note) => note.startsWith('No scheme given'))).toHaveLength(1)
+  })
+
+  it('refuses a reversed or oversized range with a message', () => {
+    expect(parseSitePatterns('localhost:8005-8002')).toMatchObject({ ok: false })
+    expect(parseSitePatterns('localhost:8000-8100')).toMatchObject({ ok: false })
+  })
+
+  it('refuses a range whose base has a scheme Chrome cannot use with ports', () => {
+    const result = parseSitePatterns('*://localhost:8000-8001')
+
+    expect(result.ok).toBe(false)
+  })
 })

@@ -1,3 +1,5 @@
+import { parsePortRange, rangePorts } from './port-range'
+
 /** Origin of an http(s) URL such as "https://example.com:8443", or null for any other URL. */
 export function originOf(url: string | undefined | null): string | null {
   if (!url) {
@@ -37,6 +39,14 @@ export function patternToOrigin(pattern: string): string | null {
 }
 
 /**
+ * Scheme used when the user writes no scheme. Local development servers run over plain HTTP, so localhost gets
+ * http; every other host gets https. `host` is a bare hostname, without port or path.
+ */
+export function defaultSchemeFor(host: string): 'http' | 'https' {
+  return host.toLowerCase() === 'localhost' ? 'http' : 'https'
+}
+
+/**
  * Turns user input such as "api.example.com" or "https://auth.example.com/login" into an exact origin.
  * Wildcards are rejected: a related host is one exact origin, never a whole domain.
  */
@@ -47,7 +57,67 @@ export function normalizeRelatedHost(input: string): string | null {
     return null
   }
 
-  const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  const withScheme = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `${defaultSchemeFor(trimmed.split(/[/:?#]/)[0])}://${trimmed}`
 
   return originOf(withScheme)
+}
+
+/**
+ * Origins a Related hosts entry stands for. A single host gives one origin. A port range (see port-range.ts) gives
+ * one origin per port. Returns [] for input that is invalid, wildcard or too large.
+ */
+export function relatedOriginsFor(input: string): string[] {
+  const parsed = parsePortRange(input)
+
+  if (parsed.kind === 'none') {
+    const origin = normalizeRelatedHost(input)
+
+    return origin === null ? [] : [origin]
+  }
+  if (parsed.kind === 'error') {
+    return []
+  }
+
+  const host = normalizeRelatedHost(parsed.range.host)
+
+  if (host === null) {
+    return []
+  }
+
+  return rangePorts(parsed.range)
+    .map((port) => originOf(`${host}:${port}`))
+    .filter((origin): origin is string => origin !== null)
+}
+
+/**
+ * Why a Related hosts entry cannot be added, or null when it can (or when the field is empty). Shown under the field,
+ * so a refused entry never looks like a button that does nothing.
+ */
+export function relatedInputError(input: string): string | null {
+  const trimmed = input.trim()
+
+  if (trimmed === '') {
+    return null
+  }
+  if (trimmed.includes('*')) {
+    return 'Wildcards are not supported here. Write one host, or a port range such as localhost:8000-8005.'
+  }
+
+  const parsed = parsePortRange(trimmed)
+
+  if (parsed.kind === 'error') {
+    return parsed.message
+  }
+  if (parsed.kind === 'range') {
+    return normalizeRelatedHost(parsed.range.host) === null ? 'Enter a valid hostname or URL.' : null
+  }
+
+  return normalizeRelatedHost(trimmed) === null ? 'Enter a valid hostname or URL.' : null
+}
+
+/** The origins from `input` that are not yet listed for `site`, and not the site itself. */
+export function newRelatedOrigins(input: string, site: string, related: string[]): string[] {
+  return relatedOriginsFor(input).filter((origin) => !related.includes(origin) && originPattern(origin) !== site)
 }

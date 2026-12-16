@@ -2,6 +2,7 @@ import { isWithinPattern } from '../lib/match-pattern'
 import { originOf, originPattern } from '../lib/origin'
 import { diffContentScripts, scriptIdFor } from '../lib/permission-sync'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
+import { rangeOrigins, RelatedRangeMap } from '../lib/related'
 
 import { clearAllowedCache, grantedPatterns, isAllowedOrigin } from './access'
 import { clearTabRuntime, renderTab } from './icon'
@@ -41,6 +42,7 @@ export async function reconcile(changedPatterns: string[] = []): Promise<void> {
 
   await setPrefs({
     relatedOrigins: pruneRelated(prefs, grants),
+    relatedRanges: pruneRanges(prefs.relatedRanges, grants),
     // A pause survives as long as some grant still covers it.
     pausedOrigins: prefs.pausedOrigins.filter((entry) => grants.some((grant) => isWithinPattern(entry, grant))),
   })
@@ -82,6 +84,28 @@ export function pruneRelated(prefs: Pick<Prefs, 'relatedOrigins'>, grants: strin
     }
 
     const kept = related.filter((origin) => grants.includes(originPattern(origin)))
+
+    if (kept.length > 0) {
+      pruned[site] = kept
+    }
+  }
+
+  return pruned
+}
+
+/**
+ * Drops port ranges whose site is no longer granted, or whose ports are all gone from Chrome. A range that still has
+ * some granted port is kept as the user wrote it: its ports are what they were asked for.
+ */
+export function pruneRanges(ranges: RelatedRangeMap, grants: string[]): RelatedRangeMap {
+  const pruned: RelatedRangeMap = {}
+
+  for (const [site, entries] of Object.entries(ranges)) {
+    if (!grants.includes(site)) {
+      continue
+    }
+
+    const kept = entries.filter((range) => rangeOrigins(range).some((origin) => grants.includes(originPattern(origin))))
 
     if (kept.length > 0) {
       pruned[site] = kept

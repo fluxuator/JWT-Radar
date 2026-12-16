@@ -59,4 +59,23 @@ describe('withDefaults', () => {
     expect(withDefaults({ theme: 'light' }).theme).toBe('light')
     expect(withDefaults({ theme: 'dark' }).theme).toBe('dark')
   })
+
+  it('keeps well-formed port ranges and drops malformed ones', () => {
+    const prefs = withDefaults({
+      relatedRanges: {
+        'https://a.test': [
+          { origin: 'http://localhost', start: 8000, end: 8005 },
+          { origin: 'http://localhost', start: 9000, end: 8000 },
+          { origin: 'http://localhost', start: 0, end: 10 },
+          'not a range',
+        ],
+      },
+    })
+
+    expect(prefs.relatedRanges).toEqual({ 'https://a.test': [{ origin: 'http://localhost', start: 8000, end: 8005 }] })
+  })
+
+  it('defaults to no port ranges', () => {
+    expect(withDefaults({}).relatedRanges).toEqual({})
+  })
 })

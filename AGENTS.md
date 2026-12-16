@@ -9,7 +9,10 @@ them, and decodes them in a DevTools panel.
 ## Commands
 
 - `pnpm build`: build the extension into `dist/`
+- `pnpm build:dev`: one development build into `dist/`, numbered `<version>.<n>` (for loading in Chrome during development)
+- `pnpm dev`: development build that rebuilds `dist/` on every save (watch mode)
 - `pnpm test`: Vitest, specs live next to the code as `*.spec.ts` or `*.spec.tsx`
+- `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
 - `pnpm lint` / `pnpm lint:fix`: ESLint with `eslint-config-fluxuator`
 - `pnpm check-types`: TypeScript check
 - `pnpm format:check`: Prettier check (CI runs it, so run it before pushing)
