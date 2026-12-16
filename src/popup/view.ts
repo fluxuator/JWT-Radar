@@ -7,6 +7,7 @@ import { getPrefs } from '../lib/prefs'
 import { presentToken } from '../lib/token-presentation'
 import { describeExpiry, ExpiryView } from '../lib/token-view'
 import { applyTheme } from '../ui/theme'
+import { RadarToken } from '../ui/token-radar'
 
 import { expiresAtMs } from './expired'
 
@@ -77,7 +78,10 @@ export async function loadPopupView(): Promise<PopupView> {
     return { ...base, mode: 'permission', rows: [], pending: undefined }
   }
   if (data.paused) {
-    return { ...base, mode: 'paused', rows: [], pending: undefined }
+    // Paused keeps the detected tokens on the radar, so their rows are read too. No list is shown in this state.
+    const rows = await Promise.all(data.tokens.map((item) => tokenRow(item, nowMs)))
+
+    return { ...base, mode: 'paused', rows, pending: undefined }
   }
   if (data.tokens.length === 0) {
     return { ...base, mode: data.needsReload ? 'waiting' : 'idle', rows: [], pending: undefined }
@@ -106,6 +110,11 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
     nowMs,
     hideExpiredTokens: false,
   }
+}
+
+/** The radar's view of the rows: one entry per token, with the stable fingerprint and the last detection time. */
+export function radarTokens(rows: TokenRowModel[]): RadarToken[] {
+  return rows.map((row) => ({ id: row.fingerprint, lastSeen: row.item.lastSeen }))
 }
 
 /** Status shown in the popup header. Exported so the rule can be tested without Chrome. */

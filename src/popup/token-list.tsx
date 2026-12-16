@@ -1,17 +1,18 @@
 import { useLayoutEffect, useRef } from 'react'
 
 import { TimedCleanup } from '../lib/clipboard-cleanup'
-import { ActionButton } from '../ui/buttons'
+import { PopupStateAction } from '../ui/buttons'
 import { ExpiryChip } from '../ui/chip'
 import { CountdownRing } from '../ui/countdown-ring'
 import { Icon } from '../ui/icon'
 import { RemoveTokenButton } from '../ui/remove-token-button'
 import { syncScrollEdges } from '../ui/scroll-edges'
+import { TokenRadar } from '../ui/token-radar'
 
 import { cardLabel, Flash } from './cards'
 import { expiredToggleLabel } from './expired'
 import { CopyNotice, CopyStatus, InspectHint } from './footnotes'
-import { TokenRowModel } from './view'
+import { radarTokens, TokenRowModel } from './view'
 
 export interface TokenListProps {
   rows: TokenRowModel[]
@@ -114,7 +115,14 @@ export function TokenList({
         <InspectHint />
       </div>
       <div className="row center">
-        <ActionButton tone="pause" icon="pause" label="Pause monitoring" onClick={onPause} />
+        {/* The compact radar is the monitoring control: it shows the visible tokens and pauses on click. */}
+        <PopupStateAction
+          size="compact"
+          visual={<TokenRadar tokens={radarTokens(rows)} animated />}
+          label="Pause monitoring"
+          overlay="pause"
+          onClick={onPause}
+        />
       </div>
     </div>
   )

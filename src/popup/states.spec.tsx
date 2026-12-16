@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG with no role or name */
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -15,7 +16,7 @@ describe('IdleView', () => {
     expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
     expect(screen.queryByText('Reload required')).toBeNull()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pause monitoring' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Waiting for JWT tokens: Pause monitoring' }))
     expect(onPause).toHaveBeenCalledTimes(1)
   })
 
@@ -138,14 +139,29 @@ describe('WaitingView', () => {
 })
 
 describe('PausedView', () => {
+  it('keeps one radar marker per detected token while paused', () => {
+    const { container } = render(
+      <PausedView
+        tokens={[
+          { id: '1a2b3c4d5e6f7081', lastSeen: 1 },
+          { id: '2b3c4d5e6f708192', lastSeen: 1 },
+        ]}
+        onResume={vi.fn()}
+      />
+    )
+
+    expect(container.querySelectorAll('.token-radar-marker')).toHaveLength(2)
+    expect(container.querySelector('.token-radar')?.getAttribute('data-animated')).toBe('false')
+  })
+
   it('shows the paused copy and a Resume action', async () => {
     const onResume = vi.fn()
 
-    render(<PausedView onResume={onResume} />)
+    render(<PausedView tokens={[]} onResume={onResume} />)
 
     expect(screen.getByText('Monitoring paused')).toBeTruthy()
     expect(screen.getByText('Resume monitoring to detect new tokens on this website.')).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Resume monitoring' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Monitoring paused: Resume monitoring' }))
 
     expect(onResume).toHaveBeenCalledTimes(1)
   })
@@ -167,7 +183,9 @@ describe('DisabledView', () => {
   it('puts the manage link under the description, in the same action layout as the reload step', () => {
     render(<DisabledView onEnable={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: 'Enable for this site' }).className).toBe('onboarding-action')
+    expect(screen.getByRole('button', { name: 'Enable for this site' }).className).toBe(
+      'popup-state-action popup-state-action-standard'
+    )
     expect(
       screen
         .getByText('Allow JWT Radar to detect tokens on this website. All processing stays in your browser.')

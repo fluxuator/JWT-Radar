@@ -91,7 +91,7 @@ describe(App, () => {
   it('pauses the site from the waiting view, before any token is found', async () => {
     renderApp()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Pause monitoring' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Waiting for JWT tokens: Pause monitoring' }))
 
     await waitFor(() => expect(fake.local.pausedOrigins).toEqual([SITE]))
   })
@@ -101,7 +101,7 @@ describe(App, () => {
     data = allowed({ paused: true })
     renderApp()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Resume monitoring' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Monitoring paused: Resume monitoring' }))
 
     await waitFor(() => expect(fake.local.pausedOrigins).toEqual([]))
   })

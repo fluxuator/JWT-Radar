@@ -1,11 +1,11 @@
 import { ReactNode } from 'react'
 
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
-import { ActionButton, ManageWebsitesLink, OnboardingAction } from '../ui/buttons'
-import { EmptyState } from '../ui/empty-state'
+import { ManageWebsitesLink, PopupStateAction, StateCircle } from '../ui/buttons'
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
+import { RadarToken, TokenRadar } from '../ui/token-radar'
 
 /**
  * The popup states that have no token list. Each one is built from EmptyState and the shared buttons, so the spacing
@@ -36,8 +36,8 @@ function OnboardingStep({
   return (
     <div className="empty-state" data-testid="empty-state">
       <SetupProgress step={step} />
-      <div className="onboarding-stack">
-        <OnboardingAction icon={icon} label={label} onClick={onAction} />
+      <div className="popup-state-stack">
+        <PopupStateAction visual={<Icon name={icon} className="popup-state-icon" />} label={label} onClick={onAction} />
         <p className="empty-description">{description}</p>
         {extra}
       </div>
@@ -100,8 +100,8 @@ function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => 
 }
 
 /**
- * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload, so
- * the one action is Pause monitoring, the same button the token list has.
+ * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload. The
+ * radar is the action: it sweeps while monitoring runs, and clicking it pauses monitoring.
  */
 export function IdleView({
   cleared = false,
@@ -113,18 +113,25 @@ export function IdleView({
   onManageRelatedHosts: () => void
 }) {
   return (
-    <EmptyState
-      icon="activity"
-      tone="active"
-      title="Waiting for JWT tokens"
-      description={
-        cleared
-          ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
-          : 'Tokens will appear here as soon as they are detected.'
-      }
-      actions={<ActionButton tone="pause" icon="pause" label="Pause monitoring" onClick={onPause} />}
-      hint={<RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />}
-    />
+    <div className="empty-state" data-testid="empty-state">
+      <div className="popup-state-stack">
+        <PopupStateAction
+          visual={<TokenRadar tokens={[]} animated />}
+          label="Waiting for JWT tokens"
+          actionLabel="Pause monitoring"
+          overlay="pause"
+          onClick={onPause}
+        />
+        <p className="empty-description">
+          {cleared
+            ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
+            : 'Tokens will appear here as soon as they are detected.'}
+        </p>
+      </div>
+      <div className="empty-hint">
+        <RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />
+      </div>
+    </div>
   )
 }
 
@@ -182,15 +189,23 @@ function SetupProgress({ step }: { step: 'allow' | 'reload' }) {
   )
 }
 
-export function PausedView({ onResume }: { onResume: () => void }) {
+/**
+ * Monitoring is paused. The radar stands still and keeps the markers of the tokens already detected. Clicking it resumes.
+ */
+export function PausedView({ tokens, onResume }: { tokens: RadarToken[]; onResume: () => void }) {
   return (
-    <EmptyState
-      icon="pauseCircle"
-      tone="paused"
-      title="Monitoring paused"
-      description="Resume monitoring to detect new tokens on this website."
-      actions={<ActionButton tone="resume" icon="play" label="Resume monitoring" onClick={onResume} />}
-    />
+    <div className="empty-state" data-testid="empty-state">
+      <div className="popup-state-stack">
+        <PopupStateAction
+          visual={<TokenRadar tokens={tokens} animated={false} />}
+          label="Monitoring paused"
+          actionLabel="Resume monitoring"
+          overlay="play"
+          onClick={onResume}
+        />
+        <p className="empty-description">Resume monitoring to detect new tokens on this website.</p>
+      </div>
+    </div>
   )
 }
 
@@ -211,12 +226,15 @@ export function DisabledView({ onEnable }: { onEnable: () => void }) {
 /** Information, not an error: the tab is not a page JWT Radar can read (for example chrome:// or the new tab page). */
 export function UnsupportedView() {
   return (
-    <EmptyState
-      icon="globe"
-      tone="inactive"
-      title="Unsupported page"
-      description="Open an HTTP or HTTPS website to use JWT Radar."
-    />
+    <div className="empty-state" data-testid="empty-state">
+      <div className="popup-state-stack">
+        <StateCircle passive>
+          <Icon name="globe" className="popup-state-icon" />
+        </StateCircle>
+        <p className="empty-title">Unsupported page</p>
+        <p className="empty-description">Open an HTTP or HTTPS website to use JWT Radar.</p>
+      </div>
+    </div>
   )
 }
 

@@ -18,7 +18,7 @@ import { Header } from './header'
 import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
 import { useCloseOnReload } from './use-close-on-reload'
-import { loadPopupView, PopupView, TokenRowModel } from './view'
+import { loadPopupView, PopupView, radarTokens, TokenRowModel } from './view'
 
 const COUNTDOWN_TICK_MS = 1000
 // How long the "Copied to clipboard" line stays. The card checkmark keeps its own COPY_SUCCESS_MS.
@@ -226,7 +226,9 @@ export function App({ version }: { version: string }) {
       />
       {view.mode === 'unsupported' && <UnsupportedView />}
       {view.mode === 'permission' && <DisabledView onEnable={enable} />}
-      {view.mode === 'paused' && <PausedView onResume={() => void setPaused(false)} />}
+      {view.mode === 'paused' && (
+        <PausedView tokens={radarTokens(visibleRows)} onResume={() => void setPaused(false)} />
+      )}
       {view.mode === 'waiting' && (
         <WaitingView
           onReload={() => {

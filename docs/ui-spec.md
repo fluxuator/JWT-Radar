@@ -238,8 +238,8 @@ it:
 ## Popup and DevTools UI
 
 Every popup state is built from the same shared parts: `PopupHeader` (logo, title, Settings), `WebsiteStatus`
-(hostname and status label), `EmptyState` (icon, heading, description, optional actions), `PauseButton` and
-`PopupFooter`. A new popup state must use these parts. It must not add its own spacing, type sizes or state-specific
+(hostname and status label), `EmptyState` (icon, heading, description, optional actions), `PopupStateAction` (the circular action, see
+"Popup state action") and `PopupFooter`. A new popup state must use these parts. It must not add its own spacing, type sizes or state-specific
 CSS beyond the icon tone and its actions.
 
 Popup states (light and dark use the same layout):
@@ -568,20 +568,64 @@ Settings help, with its headings and placement:
 
 Keep help icons for explanations a user cannot get from the control itself. Self-explanatory controls get none.
 
-### Onboarding action
+### Popup state action
 
-The two onboarding states of the popup, "Enable for this site" (step 1, Website allowed or not) and "Reload page"
-(step 2), share one layout and one action, `OnboardingAction` in `src/ui/buttons.tsx`:
+Every popup state with an action uses one circular control, `PopupStateAction` in `src/ui/buttons.tsx`. Its visual is
+passed in: an icon, or the radar (`TokenRadar`). The popup states that use it:
 
-- The two-step progress stays at the top, unchanged.
-- A 52px circle (`--primary`, graphite) with a 24px icon, and the label under it at 12px. The circle and the label are
-  one button, so a click on either runs the action and one Tab stop covers both.
-- The description follows the label 8px below it. Links (Manage allowed websites) and the related-host hint follow the
-  description. Each step keeps its own natural height; the circle is at the same position in both steps.
-- Hover uses `--primary-hover`. Focus is the global outline, drawn around the whole action.
-- Elevation: a subtle lift on the circle only, not on other buttons or cards. Light: 0 2px 6px at 16% black by
-  default, 0 4px 10px at 20% on hover, 0 1px 2px at 12% when pressed. Dark: 30%, 40% and 20%. The values are the
-  `--elevation-action*` tokens in `src/ui/theme.css`, and the shadow changes over 140ms. No scaling and no glow.
+| State                 | Visual                     | Label                  | Action                  |
+| --------------------- | -------------------------- | ---------------------- | ----------------------- |
+| Website not allowed   | Shield plus                | Enable for this site   | Request permission      |
+| Reload required       | Reload                     | Reload page            | Reload the current page |
+| Monitoring, no tokens | Animated radar             | Waiting for JWT tokens | Pause monitoring        |
+| Monitoring paused     | Static radar, with markers | Monitoring paused      | Resume monitoring       |
+| Unsupported page      | Globe, passive             | Unsupported page       | None                    |
+
+- Interactive circles are 52px (standard) or 36px (compact, the token list control). A 24px icon sits in the standard
+  circle. The circle is fully rounded and uses the graphite `--primary` colour (the radar brings its own navy).
+- The circle and the label are one button, so one Tab stop covers both. The label is centred under the circle at 13px
+  and 600 weight, 12px below the circle. The label area keeps the size of the longer text, so hovering does not move
+  anything.
+- Hover or keyboard focus shows the action: the label swaps to the action text (for example "Pause monitoring"),
+  and a pause or play glyph fades in over the radar. The glyph is solid white, 30% of the circle's diameter, centred,
+  with no background of its own. A black veil at 18% opacity dims the radar under it. Both fade over 150ms. The
+  radar rings, beam and markers stay visible. The accessible name is "label: action", so the visible text is part of
+  it (WCAG 2.5.3). Focus shows the global outline.
+- Elevation: subtle, on interactive circles only. Light: 0 2px 6px at 16% black by default, 0 4px 10px at 20% on hover,
+  0 1px 2px at 12% when pressed. Dark: 30%, 40% and 20%. These are the `--elevation-action*` tokens in
+  `src/ui/theme.css`. Shadows change over 150ms. No scaling, bouncing or glow.
+- A passive circle (Unsupported page) uses the same size and surface, but has no elevation, no hover and no action.
+- The two onboarding steps keep their progress indicator (numbered circles, the connecting line, the check mark) and
+  the same circle position. Each state keeps its natural height.
+
+### Token radar
+
+`TokenRadar` in `src/ui/token-radar.tsx` is the JWT Radar brand visual. It is presentation only: it reads the token
+list it is given and never detects anything.
+
+- Square `viewBox` 0 0 112 112, so it scales to the 52px and 36px circles. Navy circle `#141C28`, three rings and
+  crosshair lines in `#64748B`, a cyan beam `#22D3EE` with a translucent trailing sector. Markers use the brand palette
+  `#22D3EE`, `#F472B6` and `#A78BFA`. Colour is a decorative identifier, never a validity signal.
+- Only the beam and its sector rotate: a clockwise CSS rotation of 3s per turn, no JavaScript timers, no canvas.
+  Rings and markers stay still.
+- One marker per token, in the popup and in the paused state. Markers are placed from a hash of the token's
+  fingerprint (a SHA-256 prefix), never from the token itself, and the token is never written into the markup.
+- Position rule: a token starts at its hashed angle and radius (band 17 to 38 units from the centre). If a marker is
+  already there, the next candidate is tried. A token keeps its place when other tokens come or go, unless an earlier
+  token sits on its spot.
+- At most 12 markers. With more tokens, 11 markers and a "+N" chip at the centre. The exact count stays in the
+  "Detected tokens" counter.
+- Live behaviour: a new token fades in (260ms). A repeated detection rings its marker once (700ms, keyed by the last
+  seen time). A removed or expired token loses its marker. Paused monitoring stops the beam and mutes it to half
+  opacity, and the markers stay.
+- Expired tokens: the radar draws only the tokens the list shows. When "Hide expired tokens" is on, hidden tokens get
+  no marker, so the radar and the visible count agree.
+- Reduced motion: the global rule removes the sweep and the marker animations. The radar is then static but still
+  shows the markers.
+- Hover and focus: the radar background darkens (`--radar-bg-engaged`) and the overlay icon appears. The radar tokens
+  are `--radar-bg`, `--radar-chip` and `--radar-chip-text`, the same in both themes.
+- Tooltips: the visible label and the action text are the tooltip, so the control has no native `title`.
+- Known limit: the "+N" chip text is about 3px tall in the 36px compact control. The exact count is in the list header.
 
 ### Remove token
 

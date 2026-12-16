@@ -81,6 +81,12 @@
   --elevation-action: 0 2px 6px rgba(0, 0, 0, 0.16);
   --elevation-action-hover: 0 4px 10px rgba(0, 0, 0, 0.2);
   --elevation-action-pressed: 0 1px 2px rgba(0, 0, 0, 0.12);
+  /* Radar: brand navy, the same in both themes. The chip uses the neutral greys. */
+  --radar-bg: #141c28;
+  --radar-bg-engaged: #0b1019;
+  --radar-chip: #1e293b;
+  --radar-chip-stroke: #64748b;
+  --radar-chip-text: #e2e8f0;
 
   font-family:
     system-ui,
@@ -303,14 +309,6 @@ html:has(body.popup) {
 .button.ghost:hover {
   border-color: transparent;
   background: var(--surface);
-}
-
-.button.ghost.monitor-pause {
-  color: var(--color-expiring);
-}
-
-.button.ghost.monitor-resume {
-  color: var(--color-active);
 }
 
 /* Compact toolbar button, the one DevTools size: Clear, Decode and Copy JWT share it. Only the variant changes the
@@ -1474,9 +1472,9 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   padding: 12px 0;
 }
 
-/* Onboarding: one circular action with its label under it, shared by both steps. Only this action has the lifted
-   shadows. Focus is the global outline, so it does not depend on the shadow. */
-.onboarding-stack {
+/* Popup states: one circular visual with its label under it. Interactive circles share the 52px size, the elevation and
+   the hover and pressed states. Passive circles (Unsupported) have no elevation and no hover. */
+.popup-state-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1484,7 +1482,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   margin-top: 6px;
 }
 
-.onboarding-action {
+.popup-state-action {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -1498,53 +1496,239 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   cursor: pointer;
 }
 
-.onboarding-circle {
+.popup-state-circle {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 52px;
   height: 52px;
   border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--primary-fg);
-  box-shadow: var(--elevation-action);
-  transition: box-shadow 140ms ease;
+  overflow: hidden;
 }
 
-.onboarding-action:hover .onboarding-circle {
-  background: var(--primary-hover);
+.popup-state-action .popup-state-circle {
+  box-shadow: var(--elevation-action);
+  transition: box-shadow 150ms ease;
+}
+
+.popup-state-action:hover .popup-state-circle,
+.popup-state-action.is-engaged .popup-state-circle {
   box-shadow: var(--elevation-action-hover);
 }
 
-.onboarding-action:active .onboarding-circle {
-  background: var(--primary-hover);
+.popup-state-action:active .popup-state-circle {
   box-shadow: var(--elevation-action-pressed);
 }
 
-.onboarding-action:disabled .onboarding-circle {
+.popup-state-action:hover:not(:disabled) .popup-state-circle,
+.popup-state-action:active .popup-state-circle {
+  background: var(--primary-hover);
+}
+
+.popup-state-action:disabled .popup-state-circle {
   background: var(--surface);
   color: var(--muted);
   box-shadow: none;
 }
 
-.onboarding-action:disabled {
+.popup-state-action:disabled {
   cursor: not-allowed;
 }
 
-.onboarding-icon {
+.popup-state-circle-compact {
+  width: 36px;
+  height: 36px;
+}
+
+.popup-state-passive {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.popup-state-icon {
   width: 24px;
   height: 24px;
 }
 
-/* The stack's 8px gap is the whole space above the description; its own 6px top margin is removed here only. */
-.onboarding-stack .empty-description {
-  margin: 0;
-}
-
-.onboarding-label {
+.popup-state-label {
+  display: grid;
+  justify-items: center;
   font-size: 13px;
   font-weight: 600;
   line-height: 18px;
+}
+
+/* Both label texts share one grid cell, so the area is the size of the longer one and nothing moves on hover. */
+.popup-state-label > span {
+  grid-area: 1 / 1;
+}
+
+.popup-state-label-action {
+  visibility: hidden;
+}
+
+.popup-state-action.is-engaged .popup-state-label-text {
+  visibility: hidden;
+}
+
+.popup-state-action.is-engaged .popup-state-label-action {
+  visibility: visible;
+}
+
+/* Pause or Play, drawn over the radar while the control is hovered or focused. */
+/* The glyph is 30% of the circle, solid white, with no background of its own. It fades in over 150ms. */
+.popup-state-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  width: 30%;
+  height: 30%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  color: #ffffff;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.popup-state-overlay-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.popup-state-action.is-engaged .popup-state-overlay {
+  opacity: 1;
+}
+
+/* A subtle black veil over the radar while the action is hovered or focused. Only radar actions have it. */
+.popup-state-action.has-overlay .popup-state-circle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.popup-state-action.has-overlay.is-engaged .popup-state-circle::after {
+  opacity: 1;
+}
+
+.popup-state-action-compact {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.popup-state-action-compact .popup-state-label {
+  justify-items: start;
+  font-size: 13px;
+}
+
+.popup-state-action-compact .popup-state-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---- Token radar ---- */
+
+.token-radar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.token-radar-bg {
+  fill: var(--radar-bg);
+  transition: fill 150ms ease;
+}
+
+.popup-state-action.is-engaged .token-radar-bg {
+  fill: var(--radar-bg-engaged);
+}
+
+.token-radar-beam {
+  transform-box: view-box;
+  transform-origin: 56px 56px;
+}
+
+.token-radar[data-animated='true'] .token-radar-beam {
+  animation: radar-sweep 3s linear infinite;
+}
+
+/* Paused: the beam stands still and is muted. Markers stay where they are. */
+.token-radar[data-animated='false'] .token-radar-beam {
+  opacity: 0.5;
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.token-radar-marker circle {
+  stroke: var(--radar-bg);
+  stroke-width: 1.5;
+}
+
+.token-radar-enter {
+  animation: radar-marker-in 260ms ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes radar-marker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A repeated detection rings the existing marker once. The ring is keyed by lastSeen, so each detection replays it. */
+.token-radar-ring {
+  fill: none;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-ring 700ms ease-out both;
+}
+
+@keyframes radar-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.token-radar-overflow circle {
+  fill: var(--radar-chip);
+  stroke: var(--radar-chip-stroke);
+  stroke-width: 1;
+}
+
+.token-radar-overflow text {
+  fill: var(--radar-chip-text);
+  font-size: 9px;
+  font-weight: 600;
+  font-family: inherit;
 }
 
 /* ---- Popup: not-allowed state ---- */
