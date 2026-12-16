@@ -49,10 +49,6 @@ const pendingFor = async (token: string, origin: 'detected' | 'manual', copyId: 
   copyId,
 })
 
-afterEach(() => {
-  vi.useRealTimers()
-})
-
 describe(useClipboardFeedback, () => {
   it('shows a detected token its own countdown, and never another token it has not copied', async () => {
     storeRecords({ pending: await pendingFor(COPIED, 'detected', COPY_ID) })
@@ -97,17 +93,16 @@ describe(useClipboardFeedback, () => {
   })
 
   it('shows Clipboard cleared for the owning copy, then stops after the confirmation time', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
     storeRecords({
       result: { fingerprint: await fingerprintOf(COPIED), origin: 'manual', copyId: COPY_ID, clearedAt: Date.now() },
     })
 
     render(<Probe token={COPIED} owner={{ mode: 'manual', copyId: COPY_ID }} />)
-    await act(() => vi.advanceTimersByTimeAsync(0))
+    await flush()
     expect(screen.getByText('idle cleared')).toBeTruthy()
 
-    await act(() => vi.advanceTimersByTimeAsync(2100))
-    expect(screen.getByText('idle quiet')).toBeTruthy()
+    // Real timers: the hide happens on the real clock, so the test does not depend on how fake clocks treat Temporal.
+    expect(await screen.findByText('idle quiet', {}, { timeout: 3500 })).toBeTruthy()
   })
 
   it('does not show a cleared confirmation of an obsolete copy to a newer copy', async () => {
