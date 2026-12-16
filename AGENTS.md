@@ -8,8 +8,8 @@ them, and decodes them in a DevTools panel.
 
 ## Commands
 
-- `pnpm build`: build the extension into `dist/`
-- `pnpm build:dev`: one development build into `dist/`, numbered `<version>.<n>` (for loading in Chrome during development)
+- `pnpm build`: release-style build into `dist/`. Do not use it to test in Chrome
+- `pnpm build:dev`: one development build into `dist/`, numbered `<version>.<n>`. Use this for every build meant for loading or checking in Chrome. Confirm the `.<n>` suffix in `dist/manifest.json`
 - `pnpm dev`: development build that rebuilds `dist/` on every save (watch mode)
 - `pnpm test`: Vitest, specs live next to the code as `*.spec.ts` or `*.spec.tsx`
 - `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
