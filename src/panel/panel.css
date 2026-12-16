@@ -89,10 +89,20 @@ body {
   background: var(--surface);
   color: var(--fg);
   cursor: pointer;
+  transition:
+    background-color var(--duration-standard) var(--ease-interact),
+    border-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
 }
 
-.icon-button:hover {
+/* Bordered icon buttons: a surface tint on hover, a stronger one when pressed. No movement. */
+.icon-button:not(:disabled):hover {
   border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.icon-button:not(:disabled):active {
+  background: var(--surface-pressed);
 }
 
 .sidebar-heading {
@@ -350,9 +360,13 @@ body {
   cursor: pointer;
 }
 
-.copy-icon-button:hover {
+.copy-icon-button:not(:disabled):hover {
   color: var(--fg);
-  background: var(--surface);
+  background: var(--ghost-hover);
+}
+
+.copy-icon-button:not(:disabled):active {
+  background: var(--ghost-pressed);
 }
 
 .copy-icon-button.copied {
@@ -798,7 +812,7 @@ summary::-webkit-details-marker {
   margin-right: 8px;
   vertical-align: -1px;
   color: var(--muted);
-  transition: transform 120ms;
+  transition: transform var(--duration-standard) var(--ease-interact);
 }
 
 details[open] > summary > .json-chevron {

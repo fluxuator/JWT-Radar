@@ -507,6 +507,47 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
   computed dimensions, and report what was not verified. Passing unit tests alone does not prove visual
   consistency.
 
+### Interaction
+
+One interaction language for the whole design system. Expressive motion is reserved for the four prominent circular
+Popup actions (Enable for this site, Reload page, Pause monitoring, Resume monitoring). Everything else stays calm.
+
+Tokens in `src/ui/theme.css`, defined once and used everywhere:
+
+| Token                          | Value                                      | Used for                                |
+| ------------------------------ | ------------------------------------------ | --------------------------------------- |
+| `--duration-standard`          | 150ms                                      | Colour, border and selection changes    |
+| `--duration-action`            | 180ms                                      | The circular Popup actions only         |
+| `--ease-interact`              | ease-out                                   | Every interaction transition            |
+| `--action-lift`                | -2px                                       | Circular action, hover                  |
+| `--action-scale-hover`         | 1.07                                       | Circular action, hover                  |
+| `--action-scale-pressed`       | 0.97                                       | Circular action, pressed                |
+| `--elevation-action*`          | rest, hover and pressed shadows, per theme | Circular action only                    |
+| `--surface-hover` / `-pressed` | a tint of `--surface` towards `--fg`       | Secondary and outline buttons           |
+| `--ghost-hover` / `-pressed`   | a 7% / 14% tint of `--fg`                  | Ghost buttons and circular icon buttons |
+| `--primary-hover` / `-pressed` | a deeper graphite; pressed mixes 16% black | Primary buttons                         |
+
+The hierarchy:
+
+- Prominent circular actions: on hover the circle moves up 2px and grows to 1.07, and its shadow deepens to
+  `--elevation-action-hover`. Pressed: back to 0.97 scale with `--elevation-action-pressed`. Only the circle moves,
+  never the hit area, the label or the description, so there is no flicker and no layout shift. The colour does not
+  change. Keyboard focus draws the shared violet ring on the circle and does not lift it.
+- Ordinary buttons (pill): colour only. Secondary and outline get a surface tint and a stronger border. Ghost gets a
+  neutral tint. Primary deepens its fill. Pressed is a stronger step of the same change. No scale, no translation, no
+  elevation.
+- Icon buttons (Settings, Help, Copy, Edit, Delete, Refresh, Remove, Close): transparent until hovered, then a circular
+  tint, stronger when pressed. Destructive hover keeps its semantic colour. No elevation, no movement.
+- Inputs, selects, segmented controls, switches, navigation and dropdown options: subtle colour, border and selection
+  transitions at 150ms. No scale, no vertical movement.
+- Passive status indicators, decorative icons and non-interactive badges have no hover at all.
+- Disabled controls have no hover or pressed change, and no transition.
+
+Reduced motion: the circular action loses its lift and its scale, and keeps the shadow change as its feedback. The
+global rule removes the other transitions, so colour feedback is immediate. Nothing else moves.
+
+Focus: the shared violet focus ring (`:focus-visible`) is unchanged. A circular control gets a ring round the circle.
+
 ### Corner radius
 
 The pill-based design system. Every corner radius comes from a `--radius-*` token in `src/ui/theme.css`; a component

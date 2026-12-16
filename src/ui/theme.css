@@ -19,6 +19,19 @@
   --border: #e4e4e7;
   --border-strong: #a1a1aa;
 
+  /* Interaction tokens. docs/ui-spec.md, "Interaction". Every interactive control uses these names. */
+  --duration-standard: 150ms; /* colour, border and selection changes */
+  --duration-action: 180ms; /* the prominent circular Popup actions only */
+  --ease-interact: ease-out;
+  --action-lift: -2px; /* circular action on hover */
+  --action-scale-hover: 1.07;
+  --action-scale-pressed: 0.97;
+  --surface-hover: color-mix(in srgb, var(--surface) 92%, var(--fg)); /* secondary and outline buttons */
+  --surface-pressed: color-mix(in srgb, var(--surface) 84%, var(--fg));
+  --ghost-hover: color-mix(in srgb, var(--fg) 7%, transparent); /* ghost buttons and circular icon buttons */
+  --ghost-pressed: color-mix(in srgb, var(--fg) 14%, transparent);
+  --primary-pressed: color-mix(in srgb, var(--primary) 84%, #000000);
+
   /* Corner radius scale. The one source of truth: components use these names, never a raw px value.
      Single-line controls are pills (9999px); icon-only buttons are circles (50%). docs/ui-spec.md, "Corner radius". */
   --radius-control: 9999px; /* buttons, single-line inputs, search fields, selects */
@@ -80,8 +93,8 @@
   --part-signature: #71717a;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   --elevation-action: 0 2px 6px rgba(0, 0, 0, 0.16);
-  --elevation-action-hover: 0 4px 10px rgba(0, 0, 0, 0.2);
-  --elevation-action-pressed: 0 1px 2px rgba(0, 0, 0, 0.12);
+  --elevation-action-hover: 0 7px 16px rgba(0, 0, 0, 0.22), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --elevation-action-pressed: 0 1px 3px rgba(0, 0, 0, 0.15);
   /* Radar: brand navy, the same in both themes. The chip uses the neutral greys. */
   --radar-bg: #141c28;
   --radar-bg-engaged: #0b1019;
@@ -145,8 +158,8 @@
     --part-signature: #71717a;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     --elevation-action: 0 2px 6px rgba(0, 0, 0, 0.3);
-    --elevation-action-hover: 0 4px 10px rgba(0, 0, 0, 0.4);
-    --elevation-action-pressed: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --elevation-action-hover: 0 7px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.16);
+    --elevation-action-pressed: 0 1px 3px rgba(0, 0, 0, 0.2);
     --badge-neutral-bg: #2c2e33;
     --badge-neutral-fg: #c4c4cc;
     --badge-success-bg: #20372b;
@@ -192,8 +205,8 @@
   --part-signature: #71717a;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   --elevation-action: 0 2px 6px rgba(0, 0, 0, 0.3);
-  --elevation-action-hover: 0 4px 10px rgba(0, 0, 0, 0.4);
-  --elevation-action-pressed: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --elevation-action-hover: 0 7px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.16);
+  --elevation-action-pressed: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 * {
@@ -265,8 +278,22 @@ html:has(body.popup) {
   cursor: pointer;
 }
 
-.button:hover {
+/* Ordinary buttons keep still. Hover and press change colour only: secondary and outline get a surface tint and a
+   stronger border, ghost gets a neutral tint, primary deepens its fill. Disabled buttons do not react at all. */
+.button:not(:disabled) {
+  transition:
+    background-color var(--duration-standard) var(--ease-interact),
+    border-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
+}
+
+.button:not(:disabled):hover {
   border-color: var(--border-strong);
+  background-color: var(--surface-hover);
+}
+
+.button:not(:disabled):active {
+  background-color: var(--surface-pressed);
 }
 
 .button.primary {
@@ -274,6 +301,16 @@ html:has(body.popup) {
   border-color: var(--primary);
   color: var(--primary-fg);
   font-weight: 600;
+}
+
+.button.primary:not(:disabled):hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.button.primary:not(:disabled):active {
+  background: var(--primary-pressed);
+  border-color: var(--primary-pressed);
 }
 
 .button.icon {
@@ -308,9 +345,14 @@ html:has(body.popup) {
   background: transparent;
 }
 
-.button.ghost:hover {
+.button.ghost:not(:disabled):hover {
   border-color: transparent;
-  background: var(--surface);
+  background: var(--ghost-hover);
+}
+
+.button.ghost:not(:disabled):active {
+  border-color: transparent;
+  background: var(--ghost-pressed);
 }
 
 /* Compact toolbar button, the one DevTools size: Clear, Decode and Copy JWT share it. Only the variant changes the
@@ -950,9 +992,13 @@ input:disabled {
 }
 
 /* Same specificity as the base rule above, otherwise its transparent background wins and hover shows nothing. */
-.button.icon.settings-button:hover {
-  background: var(--surface);
+.button.icon.settings-button:not(:disabled):hover {
+  background: var(--ghost-hover);
   border-color: transparent;
+}
+
+.button.icon.settings-button:not(:disabled):active {
+  background: var(--ghost-pressed);
 }
 
 .settings-button .button-icon {
@@ -1470,6 +1516,10 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   background: var(--surface);
 }
 
+.token-remove:active {
+  background: var(--surface-pressed);
+}
+
 .token-remove-icon {
   width: 16px;
   height: 16px;
@@ -1525,22 +1575,25 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .popup-state-action .popup-state-circle {
   box-shadow: var(--elevation-action);
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
   transition:
-    transform 150ms ease-out,
-    box-shadow 150ms ease-out;
+    transform var(--duration-action) var(--ease-interact),
+    box-shadow var(--duration-action) var(--ease-interact);
 }
 
-/* Hover and keyboard focus lift the circle 2px and deepen the shadow. The colour, opacity and label stay put. */
-.popup-state-action:hover .popup-state-circle,
-.popup-state-action.is-engaged .popup-state-circle {
-  transform: translateY(-2px);
+/* Hover lifts and grows the visual surface only. Keyboard focus shows the shadow but does not move the circle. */
+.popup-state-action:hover .popup-state-circle {
+  transform: translateY(var(--action-lift)) scale(var(--action-scale-hover));
   box-shadow: var(--elevation-action-hover);
 }
 
-/* Pressed: back to the resting position with the smallest shadow. */
+.popup-state-action.is-engaged .popup-state-circle {
+  box-shadow: var(--elevation-action-hover);
+}
+
+/* Pressed: the circle sinks to 0.97 scale and the smallest shadow. */
 .popup-state-action:active .popup-state-circle {
-  transform: translateY(0);
+  transform: translateY(0) scale(var(--action-scale-pressed));
   box-shadow: var(--elevation-action-pressed);
 }
 
@@ -1555,93 +1608,11 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   cursor: not-allowed;
 }
 
-.popup-state-circle-compact {
-  width: 36px;
-  height: 36px;
-}
-
-.popup-state-passive {
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.popup-state-icon {
-  width: 24px;
-  height: 24px;
-}
-
-/* Shield plus and Reload draw 18px inside a 24px box. A 32px box draws them at 24px, on the 52px circle. */
-.popup-state-action .popup-state-icon {
-  width: 32px;
-  height: 32px;
-}
-
-.popup-state-label {
-  display: grid;
-  justify-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
-}
-
-/* Both label texts share one grid cell, so the area is the size of the longer one and nothing moves on hover. */
-.popup-state-label > span {
-  grid-area: 1 / 1;
-}
-
-.popup-state-label-action {
-  visibility: hidden;
-}
-
-.popup-state-action.is-engaged .popup-state-label-text {
-  visibility: hidden;
-}
-
-.popup-state-action.is-engaged .popup-state-label-action {
-  visibility: visible;
-}
-
-/* Pause or Play, drawn over the radar while the control is hovered or focused. */
-/* The overlay covers the circle; the glyph inside is 16px high on the 52px circle (30.8%), so it scales with the circle.
-   Its width is its own viewBox ratio at that height: pause 11:16, play 13.5:16. */
-.popup-state-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  color: #ffffff;
-  pointer-events: none;
-  transition: opacity 150ms ease;
-}
-
-.popup-state-overlay-icon {
-  display: block;
-  height: 30.8%;
-  overflow: visible;
-}
-
-.popup-state-overlay-pause {
-  width: 21.15%;
-}
-
-.popup-state-overlay-play {
-  width: 25.96%;
-}
-
-.popup-state-action.is-engaged .popup-state-overlay {
-  opacity: 1;
-}
-
-/* A subtle black veil over the radar while the action is hovered or focused. Only radar actions have it. */
-/* Reduced motion: the circle does not move. Hover and press still change the shadow, so the feedback stays. */
+/* Reduced motion: no lift and no scaling. Hover and press still change the shadow, so the feedback stays. */
 @media (prefers-reduced-motion: reduce) {
   .popup-state-action:hover .popup-state-circle,
-  .popup-state-action.is-engaged .popup-state-circle,
   .popup-state-action:active .popup-state-circle {
-    transform: none;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -1907,7 +1878,11 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .help-trigger:hover,
 .help-trigger[aria-expanded='true'] {
   color: var(--help-icon-hover);
-  background: var(--surface);
+  background: var(--ghost-hover);
+}
+
+.help-trigger:active {
+  background: var(--ghost-pressed);
 }
 
 /* Section help (18px) and inline help (16px) share one trigger. */
@@ -2030,8 +2005,12 @@ body.popup > #app {
 }
 
 .help-close:hover {
-  background: var(--surface);
+  background: var(--ghost-hover);
   color: var(--fg);
+}
+
+.help-close:active {
+  background: var(--ghost-pressed);
 }
 
 .help-close-icon {
