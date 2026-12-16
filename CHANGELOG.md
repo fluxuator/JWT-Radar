@@ -1,3 +1,9 @@
+## [1.9.0](https://github.com/fluxuator/JWT-Radar/compare/1.8.0...1.9.0) (2026-12-16)
+
+### Features
+
+* manual decoder in the DevTools inspector, with shared controls and clipboard fixes ([#37](https://github.com/fluxuator/JWT-Radar/issues/37)) ([c9273c9](https://github.com/fluxuator/JWT-Radar/commit/c9273c9999fad9776a245fa349cc14255c4802e4))
+
 ## [1.8.0](https://github.com/fluxuator/JWT-Radar/compare/1.7.0...1.8.0) (2026-12-15)
 
 ### Features
