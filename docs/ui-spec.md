@@ -217,13 +217,14 @@ it:
   keystroke. An address without a path, or with only `/` or `/*`, is left as typed.
 - Under the field there are three helper lines, in the muted text style and close together: "Supports Chrome match
   patterns.", "Only explicitly allowed websites are monitored." and the port range note. The port range note has a
-  12px help icon before its text (the same icon as the help trigger) and only the example `localhost:[8002:8005]`.
+  12px help icon before its text (the same icon as the help trigger) and only the example `localhost:8000-8005`.
   The scheme default (localhost is HTTP, other hosts HTTPS) is shown in the preview and in the help popover, not
   under the field.
 - The Related hosts panel opens with one muted hint line that says what a related host is: another server the site
   calls (an API on another host or port), and that its requests are read only after it is allowed there.
-- A port range (`localhost:8000-8010` or `localhost:[8002:8005]`, both ends included, at most 50 ports) becomes one
-  pattern per port and is requested in one permission request, so Chrome shows one prompt for all of them. Ports that
+- A port range (`localhost:8000-8005`, host:start-end only, both ends included, at most 50 ports) is JWT Radar's
+  shortcut, not a Chrome match pattern. It becomes one pattern per port and is requested in one permission request,
+  so Chrome shows one prompt for all of them. Ports that
   are already allowed are left out of the request and named in the preview.
 - After a website is added, a confirmation with a check mark in the success colour appears under the field: "Website
   added. Reload its open tabs to start monitoring." It is the same status component as "Report copied", it reserves

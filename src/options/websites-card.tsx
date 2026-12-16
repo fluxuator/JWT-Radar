@@ -6,11 +6,23 @@ import {
   isPausedFor,
   isSamePattern,
   isWithinPattern,
+  parseSitePattern,
   parseSitePatterns,
   withoutPath,
 } from '../lib/match-pattern'
-import { MAX_PORT_RANGE, newRelatedOrigins, originPattern, relatedInputError } from '../lib/origin'
+import { newRelatedOrigins, originPattern, relatedInputError } from '../lib/origin'
+import { MAX_PORT_RANGE, parsePortRange } from '../lib/port-range'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
+import {
+  allRelatedOrigins,
+  rangeEntry,
+  rangeOrigins,
+  RelatedOriginMap,
+  RelatedRange,
+  RelatedRangeMap,
+  releasableOrigins,
+  siteRelatedOrigins,
+} from '../lib/related'
 import { sitePatternFromHash } from '../lib/related-link'
 import { SITE_ADDED_HASH } from '../lib/site-added'
 import { SuccessStatus } from '../ui/feedback-status'
@@ -30,7 +42,7 @@ interface WebsitesCardProps {
 
 export function WebsitesCard({ prefs, grants, reload }: WebsitesCardProps) {
   // Related hosts are granted too, so they are listed under their site, not as separate sites.
-  const related = new Set(Object.values(prefs.relatedOrigins).flat().map(originPattern))
+  const related = new Set([...allRelatedOrigins(prefs.relatedOrigins, prefs.relatedRanges)].map(originPattern))
   const sites = grants.filter((grant) => !related.has(grant))
   // The popup can open one site's Related hosts panel (see lib/related-link.ts). Read once, then removed from the URL.
   const [openSite] = useState(() => sitePatternFromHash(window.location.hash))
@@ -124,7 +136,7 @@ function SiteItem({
 }) {
   const [open, setOpen] = useState(openRelated)
   const paused = isPausedFor(prefs.pausedOrigins, site)
-  const related = prefs.relatedOrigins[site] ?? []
+  const related = siteRelatedOrigins(site, prefs.relatedOrigins, prefs.relatedRanges)
 
   const setMonitoring = async (on: boolean): Promise<void> => {
     // Resuming removes pauses inside this grant. A pause from a broader grant still applies.
@@ -140,7 +152,23 @@ function SiteItem({
     const note = others.length > 0 ? ` Access stays through ${others[0]}.` : ''
 
     if (window.confirm(`Remove ${site} and its related hosts?${note}`)) {
-      void chrome.permissions.remove({ origins: [site, ...related.map(originPattern)] }).then(reload)
+      void (async () => {
+        const current = await getPrefs()
+        const before = { origins: current.relatedOrigins, ranges: current.relatedRanges }
+        const after = {
+          origins: withoutKey(current.relatedOrigins, site),
+          ranges: withoutKey(current.relatedRanges, site),
+        }
+        const released = releasableOrigins(
+          related,
+          before,
+          after,
+          grants.filter((grant) => grant !== site)
+        )
+
+        await chrome.permissions.remove({ origins: [site, ...released.map(originPattern)] })
+        await reload()
+      })()
     }
   }
 
@@ -153,10 +181,13 @@ function SiteItem({
             <span className={paused ? 'state-dot paused' : 'state-dot on'} />
             <span>{paused ? 'Paused' : 'Monitoring'}</span>
           </div>
-          <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <Icon name={open ? 'chevronDown' : 'chevronRight'} className="disclosure-icon" />
-            <span>Related hosts ({related.length})</span>
-          </button>
+          <div className="related-heading">
+            <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
+              <Icon name={open ? 'chevronDown' : 'chevronRight'} className="disclosure-icon" />
+              <span>Related hosts ({related.length})</span>
+            </button>
+            <RelatedHelp id={`related-help-${slug(site)}`} />
+          </div>
         </div>
         <Toggle label={`Monitor ${site}`} checked={!paused} onChange={(on) => void setMonitoring(on)} />
         <button
@@ -169,7 +200,7 @@ function SiteItem({
           <Icon name="trash2" className="remove-icon" />
         </button>
       </div>
-      {open && <RelatedPanel site={site} related={related} reload={reload} />}
+      {open && <RelatedPanel site={site} prefs={prefs} grants={grants} reload={reload} />}
     </div>
   )
 }
@@ -180,15 +211,20 @@ function SiteItem({
  */
 export function RelatedPanel({
   site,
-  related,
+  prefs,
+  grants,
   reload,
 }: {
   site: string
-  related: string[]
+  prefs: Prefs
+  grants: string[]
   reload: () => Promise<void>
 }) {
   const [value, setValue] = useState('')
-  // The site itself and the hosts already listed cannot be added again.
+  const related = siteRelatedOrigins(site, prefs.relatedOrigins, prefs.relatedRanges)
+  const singles = prefs.relatedOrigins[site] ?? []
+  const ranges = prefs.relatedRanges[site] ?? []
+  // The site itself and the origins already reachable through this site cannot be added again.
   const fresh = newRelatedOrigins(value, site, related)
   const error = relatedInputError(value)
   const duplicate = error === null && value.trim() !== '' && fresh.length === 0
@@ -198,18 +234,54 @@ export function RelatedPanel({
     if (!canAdd) {
       return
     }
-    // Exact origins only: no wildcards, no subdomains. One request covers a whole port range, so Chrome shows one
-    // prompt listing every host. The permission is requested from this click.
+    // One request for the whole range: Chrome shows one prompt for every new origin. Exact origins only.
     void chrome.permissions.request({ origins: fresh.map(originPattern) }).then(async (ok) => {
-      if (ok) {
-        const current = await getPrefs()
+      if (!ok) {
+        return
+      }
+
+      const current = await getPrefs()
+      const entry = rangeEntry(value)
+
+      if (entry) {
+        const list = current.relatedRanges[site] ?? []
+
+        await setPrefs({ relatedRanges: { ...current.relatedRanges, [site]: [...list, entry] } })
+      } else {
         const list = current.relatedOrigins[site] ?? []
 
         await setPrefs({ relatedOrigins: { ...current.relatedOrigins, [site]: [...new Set([...list, ...fresh])] } })
-        // Cleared only once the host is saved. A refused request keeps the typed text so it can be fixed.
-        setValue('')
       }
+      // Cleared only once the entry is saved. A refused request keeps the typed text so it can be fixed.
+      setValue('')
     })
+  }
+
+  /** Saves the edited lists first, then releases only the Chrome grants that no other entry still needs. */
+  const release = async (
+    removed: string[],
+    edit: (maps: { origins: RelatedOriginMap; ranges: RelatedRangeMap }) => {
+      origins: RelatedOriginMap
+      ranges: RelatedRangeMap
+    }
+  ): Promise<void> => {
+    const current = await getPrefs()
+    const before = { origins: current.relatedOrigins, ranges: current.relatedRanges }
+    const after = edit(before)
+
+    await setPrefs({ relatedOrigins: after.origins, relatedRanges: after.ranges })
+
+    const released = releasableOrigins(
+      removed,
+      before,
+      after,
+      grants.filter((grant) => grant !== site)
+    )
+
+    if (released.length > 0) {
+      await chrome.permissions.remove({ origins: released.map(originPattern) })
+    }
+    await reload()
   }
 
   return (
@@ -218,17 +290,41 @@ export function RelatedPanel({
         Related hosts are other servers this site calls, such as an API on another host or port. JWT Radar reads their
         requests only after they are allowed here.
       </p>
-      {related.length > 0 && (
+      {singles.length + ranges.length > 0 && (
         <ul>
-          {related.map((host) => (
+          {singles.map((host) => (
             <li key={host}>
               <span>{host}</span>
               <button
                 type="button"
                 className="button"
-                onClick={() => {
-                  void chrome.permissions.remove({ origins: [originPattern(host)] }).then(reload)
-                }}
+                onClick={() =>
+                  void release([host], (maps) => ({
+                    origins: { ...maps.origins, [site]: (maps.origins[site] ?? []).filter((item) => item !== host) },
+                    ranges: maps.ranges,
+                  }))
+                }
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+          {ranges.map((range) => (
+            <li key={rangeKey(range)}>
+              <span>{`${range.origin}:${range.start}-${range.end}`}</span>
+              <span className="muted-text">{`${range.end - range.start + 1} ports`}</span>
+              <button
+                type="button"
+                className="button"
+                onClick={() =>
+                  void release(rangeOrigins(range), (maps) => ({
+                    origins: maps.origins,
+                    ranges: {
+                      ...maps.ranges,
+                      [site]: (maps.ranges[site] ?? []).filter((item) => rangeKey(item) !== rangeKey(range)),
+                    },
+                  }))
+                }
               >
                 Remove
               </button>
@@ -260,10 +356,33 @@ export function RelatedPanel({
       <p className="field-error" role="alert">
         {error ?? ''}
       </p>
-      {duplicate && <p className="muted-text scope">Already added.</p>}
+      {duplicate && <p className="muted-text scope">This host is already allowed.</p>}
     </div>
   )
 }
+
+/** The help popover that explains related hosts, next to the count. Shared with the other help triggers. */
+function RelatedHelp({ id }: { id: string }) {
+  return (
+    <HelpPopover
+      id={id}
+      dialogLabel="Related hosts"
+      triggerClassName="help-trigger"
+      triggerLabel="About related hosts"
+      triggerContent={<Icon name="help" className="help-icon" />}
+    >
+      <p>
+        Related hosts are other servers this website sends requests to, such as APIs on another domain or port. Add them
+        explicitly to allow JWT Radar to detect tokens in those requests.
+      </p>
+    </HelpPopover>
+  )
+}
+
+const rangeKey = (range: RelatedRange): string => `${range.origin}:${range.start}-${range.end}`
+const slug = (value: string): string => value.replace(/[^a-z0-9]+/gi, '-')
+const withoutKey = <T,>(map: Record<string, T>, key: string): Record<string, T> =>
+  Object.fromEntries(Object.entries(map).filter(([name]) => name !== key))
 
 /** Question icon next to the heading. Opens a compact popover with the supported syntax. */
 function HelpControl() {
@@ -290,9 +409,9 @@ function HelpControl() {
         localhost:8080 need separate grants, and a port needs http:// or https://.
       </p>
       <p>
-        A port range adds every port in one request: <code>localhost:8000-8010</code> or{' '}
-        <code>localhost:[8002:8005]</code>, both ends included, up to {MAX_PORT_RANGE} ports. Without a scheme,
-        localhost is HTTP and other hosts are HTTPS.
+        Port range shortcut: <code>localhost:8000-8005</code>. It is a JWT Radar convenience, not a Chrome match
+        pattern: Chrome has no port ranges, so each port gets its own grant. Both ends are included, up to{' '}
+        {MAX_PORT_RANGE} ports. Without a scheme, localhost is HTTP and other hosts are HTTPS.
       </p>
       <p>Ordinary URLs are converted to a pattern, and the result is shown before access is requested.</p>
       <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">
@@ -327,6 +446,26 @@ export function freshPatterns(value: string, grants: string[]): string[] {
   )
 }
 
+/**
+ * One line for the preview. A port range is described by its host and ends, not by a list of every port: a range of
+ * fifty ports would otherwise fill the card. Single sites keep the full pattern.
+ */
+function requestSummary(value: string, fresh: string[]): string {
+  const parsed = parsePortRange(value)
+
+  if (parsed.kind === 'range' && fresh.length > 1) {
+    const first = parseSitePattern(`${parsed.range.host}:${parsed.range.start}`)
+
+    if (first.ok) {
+      const { scheme, host, wildcard } = first.site
+
+      return `Will request ${scheme}://${wildcard ? '*.' : ''}${host} ports ${parsed.range.start} to ${parsed.range.end} (${fresh.length} ports).`
+    }
+  }
+
+  return `Will request: ${fresh.join(', ')}`
+}
+
 /** Pure validation of the add form. Returns the message, whether the patterns can be requested, and the preview. */
 export function evaluatePattern(value: string, grants: string[]): { message: string; valid: boolean; preview: string } {
   if (value.trim() === '') {
@@ -356,7 +495,7 @@ export function evaluatePattern(value: string, grants: string[]): { message: str
   const skipped = result.patterns.length - fresh.length
   const inside = fresh.flatMap((pattern) => includedGrants(pattern, grants))
   const preview = [
-    `Will request: ${fresh.join(', ')}`,
+    requestSummary(value, fresh),
     ...(skipped > 0 ? [`${skipped} already allowed, not requested again.`] : []),
     ...result.notes,
     ...(inside.length > 0 ? [`Already includes: ${inside.join(', ')}`] : []),
@@ -488,7 +627,7 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
       <p className="hint range-hint">
         <Icon name="help" className="range-hint-icon" />
         <span>
-          Port range: <code>localhost:[8002:8005]</code>
+          Port range shortcut: <code>localhost:8000-8005</code>
         </span>
       </p>
     </div>

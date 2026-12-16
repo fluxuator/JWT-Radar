@@ -104,9 +104,11 @@
 }
 
 .scroll-list {
-  max-height: 332px; /* four rows of 83px, no sliver of a fifth */
-  margin-right: -6px;
-  padding-right: 6px;
+  /* Room for focus outlines (2px ring plus 2px offset). Both overflow axes clip them, so the list pads 6px inside
+     every edge and pulls the same 6px outside with a negative margin: the layout does not move. */
+  max-height: 344px; /* four rows of 83px (332px) plus the 6px clearance above and below */
+  margin: -6px;
+  padding: 6px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -184,6 +186,20 @@
 
 .disclosure:hover {
   color: var(--fg);
+}
+
+/* The disclosure and its help trigger share one row. The gap keeps the two focus outlines apart. */
+.related-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.related-heading .disclosure {
+  margin-top: 0;
+  align-self: auto;
 }
 
 .disclosure-icon {

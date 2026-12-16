@@ -26,6 +26,11 @@ beforeEach(() => {
   vi.stubGlobal('chrome', { permissions: { request: vi.fn(() => Promise.resolve(granted)) } })
 })
 
+/** Prefs for one site's related hosts. The fields not under test are left empty. */
+function panelPrefs(related: string[] = []): Prefs {
+  return { relatedOrigins: { [SITE]: related }, relatedRanges: {} } as unknown as Prefs
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -126,14 +131,14 @@ describe(AddSite, () => {
 
     expect(screen.getByText('Supports Chrome match patterns.')).toBeTruthy()
     expect(screen.getByText('Only explicitly allowed websites are monitored.')).toBeTruthy()
-    expect(screen.getByText(/Port range:/)).toBeTruthy()
+    expect(screen.getByText(/Port range shortcut:/)).toBeTruthy()
     expect(screen.queryByText(/After adding a website/)).toBeNull()
   })
 })
 
 describe(RelatedPanel, () => {
   function setupPanel(related: string[] = []) {
-    render(<RelatedPanel site={SITE} related={related} reload={() => Promise.resolve()} />)
+    render(<RelatedPanel site={SITE} prefs={panelPrefs(related)} grants={[SITE]} reload={() => Promise.resolve()} />)
 
     return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
   }
@@ -166,7 +171,7 @@ describe(RelatedPanel, () => {
 
 describe('RelatedPanel add button', () => {
   function setupPanel(related: string[] = []) {
-    render(<RelatedPanel site={SITE} related={related} reload={() => Promise.resolve()} />)
+    render(<RelatedPanel site={SITE} prefs={panelPrefs(related)} grants={[SITE]} reload={() => Promise.resolve()} />)
 
     return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
   }
@@ -200,7 +205,7 @@ describe('RelatedPanel add button', () => {
 
     await userEvent.type(field, 'api.example.com')
     expect(addButton().disabled).toBe(true)
-    expect(screen.getByText('Already added.')).toBeTruthy()
+    expect(screen.getByText('This host is already allowed.')).toBeTruthy()
 
     await userEvent.clear(field)
     await userEvent.type(field, new URL(SITE.replaceAll('*', '')).host)
@@ -214,7 +219,7 @@ describe(WebsitesCard, () => {
 
     window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
 
-    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
 
     render(<WebsitesCard prefs={prefs} grants={[wildcard]} reload={() => Promise.resolve()} />)
 
@@ -224,7 +229,7 @@ describe(WebsitesCard, () => {
   it('opens the related hosts panel of the site named in the hash, then removes the hash from the URL', () => {
     window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
 
-    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
 
     render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
 
@@ -233,7 +238,7 @@ describe(WebsitesCard, () => {
   })
 
   it('keeps every related hosts panel closed without the hash', () => {
-    const prefs = { relatedOrigins: {}, pausedOrigins: [] } as unknown as Prefs
+    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
 
     render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
 
@@ -243,7 +248,7 @@ describe(WebsitesCard, () => {
 
 describe('port ranges in the Add field', () => {
   it('asks for every port of a range in one list', () => {
-    expect(freshPatterns('localhost:[8002:8004]', [])).toEqual([
+    expect(freshPatterns('localhost:8002-8004', [])).toEqual([
       'http://localhost:8002/*',
       'http://localhost:8003/*',
       'http://localhost:8004/*',
@@ -254,7 +259,7 @@ describe('port ranges in the Add field', () => {
     const result = evaluatePattern('localhost:8000-8002', ['http://localhost:8001/*'])
 
     expect(result.valid).toBe(true)
-    expect(result.preview).toContain('Will request: http://localhost:8000/*, http://localhost:8002/*')
+    expect(result.preview).toContain('Will request http://localhost ports 8000 to 8002 (2 ports).')
     expect(result.preview).toContain('1 already allowed')
   })
 
@@ -279,7 +284,7 @@ describe('related host input errors', () => {
   it('shows why a wildcard port is refused, and keeps Add host disabled', async () => {
     const user = userEvent.setup()
 
-    render(<RelatedPanel site={SITE} related={[]} reload={() => Promise.resolve()} />)
+    render(<RelatedPanel site={SITE} prefs={panelPrefs([])} grants={[SITE]} reload={() => Promise.resolve()} />)
 
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
 
@@ -292,12 +297,12 @@ describe('related host input errors', () => {
   it('shows no error for a valid range', async () => {
     const user = userEvent.setup()
 
-    render(<RelatedPanel site={SITE} related={[]} reload={() => Promise.resolve()} />)
+    render(<RelatedPanel site={SITE} prefs={panelPrefs([])} grants={[SITE]} reload={() => Promise.resolve()} />)
 
     const input = screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
 
     await user.click(input)
-    await user.paste('localhost:[8002:8005]')
+    await user.paste('localhost:8002-8005')
 
     expect(screen.queryByText(/Wildcards|not a valid host|at most/)).toBeNull()
   })
