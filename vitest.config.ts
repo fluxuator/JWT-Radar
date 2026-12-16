@@ -11,7 +11,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.spec.{ts,tsx}', 'src/testing/**'],
+      // src/visual runs in the browser through test:visual, so its geometry rules are not unit-test coverage.
+      exclude: ['src/**/*.spec.{ts,tsx}', 'src/testing/**', 'src/visual/**'],
       // Floors at the measured coverage on 2026-12-15. Raise them when coverage grows, never lower them.
       thresholds: {
         statements: 93,
