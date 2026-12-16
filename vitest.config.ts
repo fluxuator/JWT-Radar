@@ -1,10 +1,12 @@
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
     include: ['src/**/*.spec.{ts,tsx}', 'scripts/**/*.spec.ts'],
+    // Visual specs run in a real browser through vitest.visual.config.ts.
+    exclude: [...configDefaults.exclude, 'src/visual/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
