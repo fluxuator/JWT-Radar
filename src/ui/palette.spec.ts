@@ -98,8 +98,13 @@ describe.each(Object.entries(THEMES))('%s theme contrast', (_name, selector) => 
     expect(contrast(t['primary-fg'], t.primary)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each(['neutral', 'success', 'warning', 'error'])('status badge %s text reads on its own tint (4.5:1)', (tone) => {
+    expect(contrast(t[`badge-${tone}-fg`], t[`badge-${tone}-bg`])).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('focus ring and the support icon meet 3:1 against the panel', () => {
-    expect(contrast(t.focus, t.panel)).toBeGreaterThanOrEqual(3)
+    expect(contrast(t['focus-ring'], t.panel)).toBeGreaterThanOrEqual(3)
+    expect(contrast(t['focus-ring'], t.bg)).toBeGreaterThanOrEqual(3)
     expect(contrast(t.pink, t.panel)).toBeGreaterThanOrEqual(3)
   })
 })

@@ -62,6 +62,10 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'line', attrs: { x1: '12', y1: '17', x2: '12.01', y2: '17' } },
   ],
   // Circle with a cross: expired.
+  circleCheck: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+    { tag: 'polyline', attrs: { points: '8.5 12.5 11 15 16 9.5' } },
+  ],
   circleX: [
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
     { tag: 'line', attrs: { x1: '9', y1: '9', x2: '15', y2: '15' } },
@@ -217,6 +221,7 @@ export type IconName =
   | 'gear'
   | 'clock'
   | 'triangle'
+  | 'circleCheck'
   | 'circleX'
   | 'ban'
   | 'infinity'

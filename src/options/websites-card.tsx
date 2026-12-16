@@ -13,10 +13,10 @@ import { normalizeRelatedHost, originPattern } from '../lib/origin'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { sitePatternFromHash } from '../lib/related-link'
 import { SITE_ADDED_HASH } from '../lib/site-added'
+import { SuccessStatus } from '../ui/feedback-status'
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
 import { syncScrollEdges } from '../ui/scroll-edges'
-import { SuccessStatus } from '../ui/success-status'
 
 import { Toggle } from './controls'
 

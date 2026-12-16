@@ -9,12 +9,13 @@ import { TokenPresentation } from '../lib/token-presentation'
 import { describeExpiry, sourceLabel } from '../lib/token-view'
 import { ExpiryChip, InfoChip } from '../ui/chip'
 import { CountdownRing } from '../ui/countdown-ring'
+import { FieldError } from '../ui/field-error'
 import { Icon } from '../ui/icon'
 import { JsonLeafValue, JsonTree } from '../ui/json-tree'
 
 import { describeClaim, STANDARD_CLAIMS } from './claims'
 import { CopyButton } from './copy-button'
-import { useCleanupCountdown } from './use-cleanup-countdown'
+import { useClipboardFeedback } from './use-clipboard-feedback'
 
 const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
 const TIME_CLAIMS = ['iat', 'nbf', 'exp'] as const
@@ -31,6 +32,22 @@ const TABS: readonly { id: Tab; label: string }[] = [
 
 const has = (payload: JsonObject, name: string): boolean => Object.prototype.hasOwnProperty.call(payload, name)
 
+const BASE64URL = /^[A-Za-z0-9_-]+$/
+
+/**
+ * True when the text has the shape of a JWT: three dot-separated base64url segments, with a header and a payload.
+ * Only then is it coloured. Anything else is shown in the neutral text colour, so arbitrary text never looks like a token.
+ * This checks the shape only: it does not decode, verify or repair the token.
+ */
+export function hasJwtShape(text: string): boolean {
+  const parts = text.trim().split('.')
+
+  return (
+    parts.length === 3 &&
+    parts.every((part, index) => (index === 2 ? part === '' || BASE64URL.test(part) : BASE64URL.test(part)))
+  )
+}
+
 /** The manual decoder's state. The panel keeps it in memory only: it survives switching views and is gone on close. */
 export interface ManualDecoder {
   input: string
@@ -38,6 +55,10 @@ export interface ManualDecoder {
   decoded: string | null
   /** True after a failed Decode of the current input. */
   failed: boolean
+  /** Identity of this workflow's Copy JWT, or null. Only that copy's countdown and confirmation are shown. */
+  copyId: string | null
+  /** Called with the identity of a successful Copy JWT made here. */
+  onCopied: (copyId: string) => void
   onInput: (value: string) => void
   onDecode: () => void
   onClear: () => void
@@ -56,8 +77,8 @@ export type InspectorProps = DetectedProps | { mode: 'manual'; manual: ManualDec
 
 const MANUAL_PRESENTATION: TokenPresentation = {
   fingerprint: '',
-  title: 'Manual token',
-  secondary: 'Pasted',
+  title: 'Manual decoder',
+  secondary: 'Paste a JWT to decode and inspect its contents.',
   sources: 'Manual decoder',
 }
 
@@ -69,26 +90,23 @@ export function TokenInspector(props: InspectorProps) {
   const [tab, setTab] = useState<Tab>('decoded')
   const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, claims: null })
   const token = props.mode === 'detected' ? props.item.token : (props.manual.decoded ?? '')
-  const countdown = useCleanupCountdown(token)
+  const { countdown, cleared } = useClipboardFeedback(
+    token,
+    props.mode === 'detected' ? { mode: 'detected' } : { mode: 'manual', copyId: props.manual.copyId }
+  )
   const parsed = token === '' ? null : parseJwt(token)
   const presentation = props.mode === 'detected' ? props.presentation : MANUAL_PRESENTATION
   const zone = Temporal.Now.timeZoneId()
 
-  if (parsed === null) {
-    // Detected mode never gets here without a valid token. Manual mode shows the editor alone until a decode succeeds,
-    // so no empty decoded sections are rendered.
-    if (props.mode === 'detected') {
-      return null
-    }
-
-    return (
-      <div className="inspector-body">
-        <RawJwtSection mode="manual" manual={props.manual} />
-      </div>
-    )
+  if (props.mode === 'detected' && parsed === null) {
+    return null
   }
 
-  const expiry = describeExpiry(token, nowMs())
+  // Claims needs a decoded token. Manual mode keeps it disabled until one decodes, and falls back to Decoded.
+  const claimsEnabled = parsed !== null
+  const activeTab: Tab = claimsEnabled ? tab : 'decoded'
+  const alg = parsed ? String(parsed.header.alg) : ''
+  const expiry = parsed ? describeExpiry(token, nowMs()) : undefined
 
   // Arrow keys move between tabs and select them (WAI-ARIA tabs pattern). Tab leaves the tablist as usual.
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
@@ -99,18 +117,59 @@ export function TokenInspector(props: InspectorProps) {
     }
     event.preventDefault()
 
-    const at = TABS.findIndex((candidate) => candidate.id === tab)
+    const at = TABS.findIndex((candidate) => candidate.id === activeTab)
     const next = TABS[(at + step + TABS.length) % TABS.length].id
 
+    if (next === 'claims' && !claimsEnabled) {
+      return
+    }
     setTab(next)
     tabRef.current[next]?.focus()
   }
 
+  // The clipboard group, right-aligned: the countdown of this view's copy, or the cleared confirmation that replaces
+  // it, then Copy JWT. Copy JWT is the primary action only in detected mode, where Decode is absent.
+  const clipboard =
+    countdown || cleared || parsed ? (
+      <div className="raw-group raw-group-clipboard" role="group" aria-label="Clipboard actions">
+        {countdown && (
+          <>
+            <span className="clipboard-caption">
+              <Icon name="clipboard" className="clipboard-caption-icon" />
+              Auto-clear
+            </span>
+            <CountdownRing
+              remainingMs={countdown.remainingMs}
+              totalMs={countdown.totalMs}
+              size="compact"
+              description="Time left before the copied JWT is cleared from the clipboard"
+            />
+          </>
+        )}
+        {cleared && (
+          <span className="clipboard-cleared" role="status">
+            <Icon name="circleCheck" className="clipboard-cleared-icon" />
+            Clipboard cleared
+          </span>
+        )}
+        {parsed && (
+          <CopyButton
+            label="Copy JWT"
+            text={token}
+            tokenForCleanup={token}
+            primary={props.mode === 'detected'}
+            origin={props.mode === 'detected' ? 'detected' : 'manual'}
+            onCopied={props.mode === 'manual' ? props.manual.onCopied : undefined}
+          />
+        )}
+      </div>
+    ) : null
+
   const raw =
     props.mode === 'detected' ? (
-      <RawJwtSection mode="detected" token={token} />
+      <RawJwtSection mode="detected" token={token} trailing={clipboard} />
     ) : (
-      <RawJwtSection mode="manual" manual={props.manual} />
+      <RawJwtSection mode="manual" manual={props.manual} trailing={clipboard} />
     )
 
   return (
@@ -120,44 +179,52 @@ export function TokenInspector(props: InspectorProps) {
           <h2 className="inspector-title" title={presentation.title}>
             {presentation.title}
           </h2>
-          <p className="inspector-meta">{`${presentation.secondary} · ${String(parsed.header.alg)}`}</p>
+          <p className="inspector-meta">
+            {props.mode === 'detected' ? `${presentation.secondary} · ${alg}` : presentation.secondary}
+          </p>
         </div>
-        <div className="inspector-actions">
-          {countdown && <CountdownRing remainingMs={countdown.remainingMs} totalMs={countdown.totalMs} />}
-          <CopyButton label="Copy JWT" text={token} tokenForCleanup={token} primary />
-        </div>
+        {/* Status badges sit on the right. They wrap below the title when the panel is narrow. Nothing is reserved
+            when there is no status, so the header stays one row. */}
+        {expiry && (
+          <div className="inspector-badges">
+            <ExpiryChip view={expiry} />
+            <InfoChip text="Decoded successfully" tone="success" />
+            <InfoChip text="Signature not verified" tone="warning" />
+          </div>
+        )}
       </header>
-      <div className="status-row">
-        <ExpiryChip view={expiry} />
-        <InfoChip text="Decoded successfully" tone="success" />
-        <InfoChip text="Signature not verified" tone="warning" />
-      </div>
       <div role="tablist" aria-label="Token views" className="inspector-tabs">
-        {TABS.map((candidate) => (
-          <button
-            key={candidate.id}
-            ref={(element) => {
-              tabRef.current[candidate.id] = element
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${candidate.id}`}
-            aria-selected={tab === candidate.id}
-            aria-controls={`panel-${candidate.id}`}
-            tabIndex={tab === candidate.id ? 0 : -1}
-            className="inspector-tab"
-            onClick={() => setTab(candidate.id)}
-            onKeyDown={onTabKeyDown}
-          >
-            {candidate.label}
-          </button>
-        ))}
+        {TABS.map((candidate) => {
+          const disabled = candidate.id === 'claims' && !claimsEnabled
+
+          return (
+            <button
+              key={candidate.id}
+              ref={(element) => {
+                tabRef.current[candidate.id] = element
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${candidate.id}`}
+              aria-selected={activeTab === candidate.id}
+              aria-controls={`panel-${candidate.id}`}
+              aria-disabled={disabled || undefined}
+              disabled={disabled}
+              tabIndex={activeTab === candidate.id ? 0 : -1}
+              className="inspector-tab"
+              onClick={() => setTab(candidate.id)}
+              onKeyDown={onTabKeyDown}
+            >
+              {candidate.label}
+            </button>
+          )
+        })}
       </div>
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="inspector-body">
-        {tab === 'decoded' && (
+      <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="inspector-body">
+        {activeTab === 'decoded' && (
           <DecodedView parsed={parsed} zone={zone} raw={raw} detected={props.mode === 'detected' ? props : null} />
         )}
-        {tab === 'claims' && <ClaimsTable payload={parsed.payload} zone={zone} />}
+        {activeTab === 'claims' && parsed && <ClaimsTable payload={parsed.payload} zone={zone} />}
       </div>
     </>
   )
@@ -216,16 +283,32 @@ function DecodedView({
   raw,
   detected,
 }: {
-  parsed: ParsedJwt
+  parsed: ParsedJwt | null
   zone: string
   raw: ReactNode
+  detected: DetectedProps | null
+}) {
+  return (
+    <div className="stack-lg">
+      {raw}
+      {parsed && <DecodedSections parsed={parsed} zone={zone} detected={detected} />}
+    </div>
+  )
+}
+
+function DecodedSections({
+  parsed,
+  zone,
+  detected,
+}: {
+  parsed: ParsedJwt
+  zone: string
   detected: DetectedProps | null
 }) {
   const alg = String(parsed.header.alg)
 
   return (
-    <div className="stack-lg">
-      {raw}
+    <>
       <InspectorSection
         title="Header"
         part="part-header"
@@ -283,7 +366,7 @@ function DecodedView({
           />
         </>
       )}
-    </div>
+    </>
   )
 }
 
@@ -291,12 +374,22 @@ function DecodedView({
  * The Raw JWT section, the same in both modes. A detected token shows a read-only field, collapsed by default and
  * collapsed again for each token. The manual decoder shows an editable field, open, with Clear and Decode in the header.
  */
-type RawJwtProps = { mode: 'detected'; token: string } | { mode: 'manual'; manual: ManualDecoder }
+type RawJwtProps = ({ mode: 'detected'; token: string } | { mode: 'manual'; manual: ManualDecoder }) & {
+  trailing: ReactNode
+}
 
 function RawJwtSection(props: RawJwtProps) {
+  const errorId = useId()
+
   if (props.mode === 'detected') {
     return (
-      <InspectorSection key={props.token} title="Raw JWT" defaultOpen={false} lazy>
+      <InspectorSection
+        key={props.token}
+        title="Raw JWT"
+        defaultOpen={false}
+        lazy
+        copy={<div className="raw-actions">{props.trailing}</div>}
+      >
         <RawTokenField value={props.token} />
       </InspectorSection>
     )
@@ -305,33 +398,46 @@ function RawJwtSection(props: RawJwtProps) {
   const { manual } = props
 
   return (
-    <InspectorSection title="Raw JWT" lazy copy={<ManualActions manual={manual} />}>
-      <RawTokenField value={manual.input} onChange={manual.onInput} />
-      {manual.failed && (
-        <div className="stack">
-          <div className="status-row">
-            <InfoChip text="Decoding failed" tone="error" />
-          </div>
-          <p className="muted">Not a JWT: expected three base64url segments and a header with alg.</p>
+    <InspectorSection
+      title="Raw JWT"
+      lazy
+      copy={
+        <div className="raw-actions">
+          <ManualActions manual={manual} />
+          {props.trailing}
         </div>
-      )}
+      }
+    >
+      <RawTokenField
+        value={manual.input}
+        onChange={manual.onInput}
+        invalid={manual.failed}
+        errorId={manual.failed ? errorId : undefined}
+      />
+      {manual.failed && <FieldError id={errorId}>Invalid JWT. Check the token format and try again.</FieldError>}
     </InspectorSection>
   )
 }
 
+/** Editing actions of the Manual decoder: Clear (ghost) and Decode (primary). Shared compact size. */
 function ManualActions({ manual }: { manual: ManualDecoder }) {
   return (
-    <div className="raw-actions">
+    <div className="raw-group" role="group" aria-label="Editing actions">
       <button
         type="button"
-        className="button ghost"
+        className="button compact ghost"
         onClick={manual.onClear}
         disabled={manual.input === '' && manual.decoded === null}
       >
         <Icon name="trash2" className="button-icon" />
         Clear
       </button>
-      <button type="button" className="button primary" onClick={manual.onDecode} disabled={manual.input.trim() === ''}>
+      <button
+        type="button"
+        className="button compact primary"
+        onClick={manual.onDecode}
+        disabled={manual.input.trim() === ''}
+      >
         Decode
       </button>
     </div>
@@ -342,22 +448,36 @@ function ManualActions({ manual }: { manual: ManualDecoder }) {
  * The token with its header, payload and signature colours, under a transparent textarea. The text the user edits,
  * the caret, the selection and copying all belong to the textarea, so the colours never change the text.
  */
-function RawTokenField({ value, onChange }: { value: string; onChange?: (value: string) => void }) {
+function RawTokenField({
+  value,
+  onChange,
+  invalid = false,
+  errorId,
+}: {
+  value: string
+  onChange?: (value: string) => void
+  invalid?: boolean
+  errorId?: string
+}) {
   const highlightRef = useRef<HTMLPreElement>(null)
+  const colored = hasJwtShape(value)
 
   return (
-    <div className="raw-field">
+    <div className={colored ? 'raw-field raw-field-colored' : 'raw-field'}>
       <pre ref={highlightRef} className="raw-field-highlight" aria-hidden="true">
-        {value.split('.').map((segment, position) => (
-          <Fragment key={segment}>
-            {position > 0 && '.'}
-            <span className={SEGMENT_CLASSES[position]}>{segment}</span>
-          </Fragment>
-        ))}
+        {colored &&
+          value.split('.').map((segment, position) => (
+            <Fragment key={segment}>
+              {position > 0 && '.'}
+              <span className={SEGMENT_CLASSES[position]}>{segment}</span>
+            </Fragment>
+          ))}
       </pre>
       <textarea
         className="raw-field-input"
         aria-label="Raw JWT"
+        aria-invalid={invalid || undefined}
+        aria-describedby={errorId}
         placeholder={onChange ? 'Paste a JWT' : undefined}
         spellCheck={false}
         value={value}

@@ -39,9 +39,11 @@ interface ManualState {
   input: string
   decoded: string | null
   failed: boolean
+  /** Identity of the Copy JWT made in this workflow, or null. Input changes, Clear and leaving the view drop it. */
+  copyId: string | null
 }
 
-const NO_MANUAL: ManualState = { input: '', decoded: null, failed: false }
+const NO_MANUAL: ManualState = { input: '', decoded: null, failed: false, copyId: null }
 
 /** The DevTools panel for one inspected tab. */
 export function PanelApp({ version, tabId }: { version: string; tabId: number }) {
@@ -103,14 +105,24 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
     input: manual.input,
     decoded: manual.decoded,
     failed: manual.failed,
-    onInput: (value) => setManual({ input: value, decoded: null, failed: false }),
+    copyId: manual.copyId,
+    onInput: (value) => setManual({ input: value, decoded: null, failed: false, copyId: null }),
     onDecode: () => {
       const token = manual.input.trim()
       const valid = parseJwt(token) !== null
 
-      setManual({ input: manual.input, decoded: valid ? token : null, failed: !valid })
+      // Decoding does not touch the copy identity: only an explicit copy or a new input changes it.
+      setManual({ ...manual, decoded: valid ? token : null, failed: !valid })
     },
     onClear: () => setManual(NO_MANUAL),
+    onCopied: (copyId) => setManual((current) => ({ ...current, copyId })),
+  }
+
+  // Leaving Manual decoder ends its feedback: coming back shows no countdown or confirmation from the last visit.
+  const showDetected = (token: string): void => {
+    setView('detected')
+    setSelected(token)
+    setManual((current) => (current.copyId === null ? current : { ...current, copyId: null }))
   }
 
   return (
@@ -149,10 +161,7 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
                   item={token}
                   presentation={names.get(token.token) as TokenPresentation}
                   selected={view === 'detected' && token.token === selected}
-                  onSelect={() => {
-                    setView('detected')
-                    setSelected(token.token)
-                  }}
+                  onSelect={() => showDetected(token.token)}
                 />
               ) : null
             )}
@@ -181,7 +190,7 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
               presentations={names}
             />
           ) : (
-            <PanelEmpty data={data} />
+            <PanelEmpty data={data} onReload={() => void chrome.tabs.reload(tabId)} />
           )}
         </main>
       </div>

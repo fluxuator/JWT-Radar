@@ -1,3 +1,5 @@
+import { ReactNode } from 'react'
+
 import { ExpiryStatus, ExpiryView } from '../lib/token-view'
 
 import { Icon } from './icon'
@@ -9,12 +11,37 @@ export const EXPIRY_ICON: Record<ExpiryStatus, IconName> = {
   expired: 'circleX',
   pending: 'clock',
   none: 'infinity',
-  invalid: 'alertCircle',
+  invalid: 'circleX',
+}
+
+export type BadgeTone = 'neutral' | 'success' | 'warning' | 'error'
+
+const EXPIRY_TONE: Record<ExpiryStatus, BadgeTone> = {
+  normal: 'neutral',
+  pending: 'neutral',
+  none: 'neutral',
+  expiring: 'warning',
+  expired: 'error',
+  invalid: 'error',
 }
 
 /**
- * Expiry status as an icon plus text. The icon and the words carry the meaning, and the colour comes from the
- * `status-<status>` class, so the chip still reads correctly without colour.
+ * The one status badge: a soft tinted pill with an icon and text. The colours come from the `--badge-*` tokens in
+ * theme.css, so every badge in the app has the same look. It is informational, not a control: no border, no shadow,
+ * no hover or pointer cursor.
+ */
+export function StatusBadge({ tone, icon, children }: { tone: BadgeTone; icon: IconName; children: ReactNode }) {
+  return (
+    <span className={`chip tone-${tone}`}>
+      <Icon name={icon} className="chip-icon" />
+      <span>{children}</span>
+    </span>
+  )
+}
+
+/**
+ * Expiry status. A badge in the DevTools panel. In plain mode it is metadata for a popup token card: an icon and
+ * short text, no pill. The icon and the words carry the meaning, and the colour only reinforces it.
  */
 export function ExpiryChip({ view, plain = false }: { view: ExpiryView; plain?: boolean }) {
   if (plain) {
@@ -30,38 +57,27 @@ export function ExpiryChip({ view, plain = false }: { view: ExpiryView; plain?: 
   }
 
   return (
-    <span className={`chip status-${view.status}`}>
-      <Icon name={EXPIRY_ICON[view.status]} className="chip-icon" />
-      <span>{view.text}</span>
-    </span>
+    <StatusBadge tone={EXPIRY_TONE[view.status]} icon={EXPIRY_ICON[view.status]}>
+      {view.text}
+    </StatusBadge>
   )
 }
 
-export type InfoTone = 'neutral' | 'success' | 'warning' | 'error'
-
-const INFO_ICON: Record<InfoTone, IconName> = {
+const INFO_ICON: Record<BadgeTone, IconName> = {
   neutral: 'help',
   success: 'check',
   warning: 'shieldAlert',
-  error: 'alertCircle',
-}
-
-const INFO_CLASS: Record<InfoTone, string> = {
-  neutral: 'status-info',
-  success: 'status-success',
-  warning: 'status-warning',
-  error: 'status-error',
+  error: 'circleX',
 }
 
 /**
- * Information chip with a tone. Each tone has its own icon, so the meaning never depends on colour. Success is only
+ * Information badge with a tone. Each tone has its own icon, so the meaning never depends on colour. Success is only
  * about decoding: it never says the signature was checked.
  */
-export function InfoChip({ text, tone = 'neutral' }: { text: string; tone?: InfoTone }) {
+export function InfoChip({ text, tone = 'neutral' }: { text: string; tone?: BadgeTone }) {
   return (
-    <span className={`chip ${INFO_CLASS[tone]}`}>
-      <Icon name={INFO_ICON[tone]} className="chip-icon" />
-      <span>{text}</span>
-    </span>
+    <StatusBadge tone={tone} icon={INFO_ICON[tone]}>
+      {text}
+    </StatusBadge>
   )
 }

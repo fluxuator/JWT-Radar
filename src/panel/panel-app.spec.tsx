@@ -140,7 +140,18 @@ describe(PanelApp, () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), 'not-a-token')
     await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
 
-    expect(screen.getByText('Decoding failed')).toBeTruthy()
+    expect(screen.getByText('Invalid JWT. Check the token format and try again.')).toBeTruthy()
+  })
+
+  it('trims surrounding whitespace and line breaks before decoding', async () => {
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await screen.findByText('Detected tokens (0)')
+
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), `\t  ${GUEST}\n`)
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+
+    expect(screen.getByText('Decoded successfully')).toBeTruthy()
   })
 
   it('drops the decoded result when the input changes, and Clear empties both', async () => {

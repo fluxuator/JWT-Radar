@@ -1,4 +1,5 @@
 import { currentPlatform, Platform } from '../lib/shortcut-format'
+import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
 import { Icon } from '../ui/icon'
 
 /** Chrome's own shortcut for opening DevTools, so the hint tells the reader how to reach the JWT Radar tab. */
@@ -34,17 +35,8 @@ export interface CopyNotice {
 export function CopyStatus({ notice }: { notice: CopyNotice | null }) {
   return (
     <div className="copy-status" role="status" aria-live="polite">
-      {notice?.ok === true && (
-        <span key={notice.id} className="copy-status-ok">
-          <Icon name="check" className="copy-status-icon" />
-          <span>Copied to clipboard</span>
-        </span>
-      )}
-      {notice?.ok === false && (
-        <span key={notice.id} className="copy-status-error">
-          Could not copy the token. Try again.
-        </span>
-      )}
+      {notice?.ok === true && <SuccessStatus key={notice.id}>Copied to clipboard</SuccessStatus>}
+      {notice?.ok === false && <ErrorStatus key={notice.id}>Could not copy the token. Try again.</ErrorStatus>}
     </div>
   )
 }

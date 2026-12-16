@@ -1,4 +1,4 @@
-import { CleanupOutcome } from './clipboard-cleanup'
+import { CleanupOutcome, CopyOrigin } from './clipboard-cleanup'
 import { DiagnosticError } from './diagnostic-errors'
 import { TokenSource } from './token-store'
 
@@ -15,7 +15,7 @@ export type Message =
   /** Asked by the Settings page for the support report. The answer holds counters only. */
   | { type: 'diagnostics' }
   /** Sent by a popup or DevTools panel after its copy succeeded, so the background can schedule clipboard cleanup. */
-  | { type: 'copied-token'; token: string; tabId: number }
+  | { type: 'copied-token'; token: string; tabId: number; origin?: CopyOrigin; copyId?: string }
 
 /** Answer to clear-copied-token. `ok` is false when the request did not come from the Settings page. */
 export interface ClearCopiedResponse {

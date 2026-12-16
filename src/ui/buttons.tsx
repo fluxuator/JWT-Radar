@@ -7,6 +7,7 @@ const TONE_CLASSES = {
   resume: 'ghost monitor-resume',
   reload: 'primary centered',
   enable: 'primary centered',
+  secondary: 'secondary',
 } as const
 
 export type ActionTone = keyof typeof TONE_CLASSES

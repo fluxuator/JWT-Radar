@@ -22,7 +22,6 @@
   --primary: var(--graphite);
   --primary-fg: #ffffff;
   --primary-hover: #334155;
-  --focus: #1e293b;
 
   /* Accent palette, light theme */
   --cyan: #0e7490;
@@ -43,6 +42,21 @@
   --color-error: var(--red);
   --color-support: var(--pink);
   --color-normal: var(--muted);
+  --focus-ring: var(--violet);
+
+  /* Status badges: size, and a soft tint with its text colour per tone. Text must read on its own tint (palette.spec). */
+  --badge-height: 22px;
+  --badge-font-size: 11px;
+  /* DevTools compact control: toolbar buttons and the countdown beside them. Both share this height. */
+  --control-compact: 28px;
+  --badge-neutral-bg: #f1f3f5;
+  --badge-neutral-fg: #52525b;
+  --badge-success-bg: #e7f4eb;
+  --badge-success-fg: #237343;
+  --badge-warning-bg: #fbf0df;
+  --badge-warning-fg: #9a570d;
+  --badge-error-bg: #fbe8e8;
+  --badge-error-fg: #b42323;
 
   --part-header: #3f3f46;
   --part-payload: #52525b;
@@ -92,7 +106,6 @@
     --primary: var(--graphite);
     --primary-fg: #1e293b;
     --primary-hover: #e2e8f0;
-    --focus: #cbd5e1;
     --cyan: #22d3ee;
     --violet: #a78bfa;
     --pink: #f472b6;
@@ -103,6 +116,14 @@
     --part-payload: #a1a1aa;
     --part-signature: #71717a;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --badge-neutral-bg: #2c2e33;
+    --badge-neutral-fg: #c4c4cc;
+    --badge-success-bg: #20372b;
+    --badge-success-fg: #8bd5a6;
+    --badge-warning-bg: #3b3022;
+    --badge-warning-fg: #e5bc7b;
+    --badge-error-bg: #3d2528;
+    --badge-error-fg: #f0a0a0;
   }
 }
 
@@ -119,13 +140,20 @@
   --primary: var(--graphite);
   --primary-fg: #1e293b;
   --primary-hover: #e2e8f0;
-  --focus: #cbd5e1;
   --cyan: #22d3ee;
   --violet: #a78bfa;
   --pink: #f472b6;
   --green: #4ade80;
   --amber: #fbbf24;
   --red: #f87171;
+  --badge-neutral-bg: #2c2e33;
+  --badge-neutral-fg: #c4c4cc;
+  --badge-success-bg: #20372b;
+  --badge-success-fg: #8bd5a6;
+  --badge-warning-bg: #3b3022;
+  --badge-warning-fg: #e5bc7b;
+  --badge-error-bg: #3d2528;
+  --badge-error-fg: #f0a0a0;
   --part-header: #e4e4e7;
   --part-payload: #a1a1aa;
   --part-signature: #71717a;
@@ -217,6 +245,18 @@ html:has(body.popup) {
   padding: 0;
 }
 
+.button:disabled,
+.button.primary:disabled {
+  color: var(--muted);
+  background: var(--surface);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+.button:disabled:hover {
+  border-color: var(--border);
+}
+
 /* Monitoring action: ghost button with no persistent background or border. Both states share one size. */
 .button.ghost {
   display: inline-flex;
@@ -242,6 +282,41 @@ html:has(body.popup) {
 
 .button.ghost.monitor-resume {
   color: var(--color-active);
+}
+
+/* Compact toolbar button, the one DevTools size: Clear, Decode and Copy JWT share it. Only the variant changes the
+   look (ghost, primary, secondary). Icon and label spacing, weight, corners and border are the same in every variant. */
+.button.compact {
+  box-sizing: border-box;
+  width: auto;
+  height: var(--control-compact);
+  min-height: var(--control-compact);
+  padding: 0 10px;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+}
+
+.button.compact .button-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* A label that changes (Copy JWT, Copied, Copy failed) is laid out in one cell sized by the longest label, so the
+   button never grows or shrinks. Only the visible label takes part in the accessible name. */
+.stable-label {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.stable-label > * {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.stable-label-size {
+  visibility: hidden;
 }
 
 .link {
@@ -274,16 +349,36 @@ html:has(body.popup) {
   border-color: var(--border-strong);
 }
 
-/* Status chips: icon plus text. Colour reinforces the status, it never carries it alone. */
+/* Status badges: a soft tint with its text colour, no border and no shadow. They are informational, so no hover effect
+   and no pointer cursor. Colour reinforces the icon and the words, it never carries the status alone. */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 7px 1px 5px;
+  height: var(--badge-height);
+  padding: 0 8px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  font-size: 11px;
-  color: var(--color-normal);
+  font-size: var(--badge-font-size);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-fg);
+}
+
+.chip.tone-success {
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
+}
+
+.chip.tone-warning {
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-fg);
+}
+
+.chip.tone-error {
+  background: var(--badge-error-bg);
+  color: var(--badge-error-fg);
 }
 
 /* Expiry as plain metadata: icon and short text, no border or background. The 2px vertical padding keeps the height the
@@ -302,45 +397,14 @@ html:has(body.popup) {
   flex: none;
 }
 
-.chip.status-normal,
-.chip.status-pending,
-.chip.status-none,
-.chip.status-info,
 .expiry.status-normal,
 .expiry.status-pending,
 .expiry.status-none {
   color: var(--muted);
 }
 
-.chip.status-success {
-  color: var(--color-success);
-  border-color: var(--color-success);
-}
-
-.chip.status-warning,
-.chip.status-expiring {
-  color: var(--color-expiring);
-  border-color: var(--color-expiring);
-}
-
 .expiry.status-expiring {
   color: var(--color-expiring);
-}
-
-.chip.status-error {
-  color: var(--color-error);
-  border-color: var(--color-error);
-}
-
-.chip.status-expired,
-.chip.status-invalid {
-  color: var(--color-expired);
-  border-color: var(--color-expired);
-}
-
-.chip.status-invalid {
-  color: var(--color-error);
-  border-color: var(--color-error);
 }
 
 .expiry.status-expired {
@@ -440,6 +504,54 @@ textarea {
   font-family: ui-monospace, Menlo, monospace;
 }
 
+/* Form control states, shared by every input and textarea. Hover and focus change the border only, so nothing moves.
+   Focus uses the violet ring colour and no outline, so there is one indicator, not a border plus a ring. */
+textarea:hover:not(:disabled),
+input[type='text']:hover:not(:disabled),
+input[type='search']:hover:not(:disabled),
+input:not([type]):hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+textarea:focus-visible,
+input[type='text']:focus-visible,
+input[type='search']:focus-visible,
+input:not([type]):focus-visible {
+  outline: none;
+  border-color: var(--focus-ring);
+}
+
+textarea[aria-invalid='true'],
+input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+textarea:disabled,
+input:disabled {
+  color: var(--muted);
+  background: var(--surface);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+
+/* Validation message under a field: a plain line with an icon, no fill and no border. Not a status badge. */
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-error);
+}
+
+.field-error-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 1px;
+}
+
 /* ---- brand and logo (popup, settings, DevTools) ---- */
 .brand {
   display: flex;
@@ -484,9 +596,10 @@ textarea {
   color: var(--color-error);
 }
 
-/* Keyboard focus is always visible, on every control and token row. */
+/* Keyboard focus: one violet ring for every control, set by the --focus-ring token. Mouse clicks draw no ring.
+   Components do not override it; the form controls below show focus with their border instead. */
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -812,11 +925,6 @@ textarea {
   border-color: transparent;
 }
 
-.settings-button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .settings-button .button-icon {
   width: 16px;
   height: 16px;
@@ -1130,8 +1238,8 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .countdown svg {
   position: absolute;
   inset: 0;
-  width: 32px;
-  height: 32px;
+  width: 100%;
+  height: 100%;
   fill: none;
   stroke-width: 3;
 }
@@ -1174,11 +1282,34 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 }
 
 /* The number is always shown, so colour is never the only signal. */
+/* Centred on the digits, not on the line box: the text box is trimmed to the cap height and the baseline, so the
+   glyphs sit in the middle of the ring. line-height 1 is the fallback where text-box is not supported. */
 .countdown-text {
   position: relative;
   font-size: 10px;
   font-weight: 600;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Values from 1:00 up are longer: a smaller font keeps them inside the ring, without truncation or a bigger circle. */
+.countdown-text-long {
+  font-size: 8px;
+}
+
+.countdown.countdown-compact {
+  width: var(--control-compact);
+  height: var(--control-compact);
+}
+
+.countdown.countdown-compact .countdown-text {
+  font-size: 9px;
+}
+
+.countdown.countdown-compact .countdown-text-long {
+  font-size: 7px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1187,13 +1318,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
     transition: none;
   }
 }
-
-/* Inset ring inside the card edge: the list container cannot clip it, and the card size does not change. */
-.token-row:focus-visible {
-  outline: 2px solid var(--violet);
-  outline-offset: -2px;
-}
-
 .footer {
   display: flex;
   align-items: center;
@@ -1325,11 +1449,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .github-link:hover {
   color: var(--fg);
-}
-
-.github-link:focus-visible {
-  outline: 2px solid var(--violet);
-  outline-offset: 2px;
 }
 
 /* Status line under the token list. It always takes the same 16px, so a result appearing or disappearing never moves

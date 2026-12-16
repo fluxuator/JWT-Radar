@@ -186,11 +186,6 @@
   color: var(--fg);
 }
 
-.disclosure:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .disclosure-icon {
   width: 14px;
   height: 14px;
@@ -210,11 +205,6 @@
 .remove-icon {
   width: 16px;
   height: 16px;
-}
-
-.icon-button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .icon-button {
@@ -384,7 +374,7 @@
 }
 
 .switch input:focus-visible + .switch-track {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -604,11 +594,6 @@
   overflow-wrap: anywhere;
 }
 
-.diagnostics-preview:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 /* Action row under the report: the result on the left, the buttons on the right. It wraps on narrow screens. The
    result is always in the row and is as tall as the buttons, so a message appearing moves nothing. */
 .support-preview-actions {
@@ -687,11 +672,6 @@
 
 .footer-links a:hover {
   text-decoration-thickness: 2px;
-}
-
-.footer-links a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .external-mark {
@@ -793,7 +773,7 @@
 }
 
 .segment:has(input:focus-visible) {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 

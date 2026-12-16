@@ -15,6 +15,7 @@ export function CountdownRing({
   totalMs,
   caption,
   description,
+  size = 'default',
 }: {
   remainingMs: number
   totalMs: number
@@ -22,11 +23,15 @@ export function CountdownRing({
   caption?: { icon: IconName; text: string }
   /** What the ring counts down: its tooltip and accessible name. Without it the name is the time left. */
   description?: string
+  /** `compact` is the 28px toolbar size, the height of the compact buttons beside it. */
+  size?: 'default' | 'compact'
 }) {
   const arcOffset = RING_LENGTH * (1 - remainingShare(remainingMs, totalMs))
   const ring = (
     <span
-      className={`countdown countdown-${countdownTone(remainingMs)}`}
+      className={['countdown', `countdown-${countdownTone(remainingMs)}`, size === 'compact' && 'countdown-compact']
+        .filter(Boolean)
+        .join(' ')}
       role="img"
       aria-label={description ?? cleanupLabel(remainingMs)}
       title={description}
@@ -61,7 +66,11 @@ export function CountdownRing({
           transform="rotate(-90 20 20)"
         />
       </svg>
-      <span className="countdown-text">{formatCountdown(remainingMs)}</span>
+      <span
+        className={formatCountdown(remainingMs).length > 3 ? 'countdown-text countdown-text-long' : 'countdown-text'}
+      >
+        {formatCountdown(remainingMs)}
+      </span>
     </span>
   )
 
