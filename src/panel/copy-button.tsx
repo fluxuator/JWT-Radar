@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { CopyOrigin } from '../lib/clipboard-cleanup'
 import { Message } from '../lib/messages'
 import { announce } from '../ui/announce'
 import { copyText } from '../ui/copy-text'
@@ -7,12 +8,20 @@ import { Icon } from '../ui/icon'
 
 const COPY_FEEDBACK_MS = 1500
 
-type CopyState = 'idle' | 'copied' | 'failed'
+/** Every label the text button can show. All of them take space, so the button keeps one width in every state. */
+const STATE_LABELS = ['Copied', 'Copy failed'] as const
+
+interface CopyResult {
+  /** The exact text that was copied. A result belongs to that text only. */
+  text: string
+  ok: boolean
+}
 
 /**
- * Copies text and shows the result for a moment: the copy icon, then a green check after a successful write or an
- * alert mark after a failure. Only the raw token copy passes tokenForCleanup, so its success can schedule clipboard
- * cleanup in the background. The text variant keeps one width in every state, so the result never moves anything.
+ * Copies text and shows the result for a moment: the copy icon, then a check after a successful write or an alert mark
+ * after a failure. Feedback belongs to the copied text: once the text changes, no confirmation is shown for the new
+ * text, even inside the feedback window. Only the raw token copy passes tokenForCleanup, so its success can schedule
+ * clipboard cleanup in the background. The text variant keeps one width in every state, sized by its longest label.
  * The icon variant keeps its label as its accessible name.
  */
 export function CopyButton({
@@ -21,34 +30,47 @@ export function CopyButton({
   tokenForCleanup,
   iconOnly = false,
   primary = false,
+  origin = 'detected',
+  onCopied,
 }: {
   label: string
   text: string
   tokenForCleanup?: string
   iconOnly?: boolean
   primary?: boolean
+  /** Which view made the copy. The clipboard feedback of that view is the only feedback it shows. */
+  origin?: CopyOrigin
+  /** Called with the identity of a successful token copy, so the view can show that copy's feedback. */
+  onCopied?: (copyId: string) => void
 }) {
-  const [state, setState] = useState<CopyState>('idle')
+  const [result, setResult] = useState<CopyResult | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
+  const current = result?.text === text ? result : null
+  const state = current === null ? 'idle' : current.ok ? 'copied' : 'failed'
+
   const copy = async (): Promise<void> => {
     const ok = await copyText(text)
 
-    setState(ok ? 'copied' : 'failed')
+    setResult({ text, ok })
     announce(ok ? 'Copied to clipboard' : 'Copy failed')
     if (ok && tokenForCleanup) {
+      const copyId = crypto.randomUUID()
       const message: Message = {
         type: 'copied-token',
         token: tokenForCleanup,
         tabId: chrome.devtools.inspectedWindow.tabId,
+        origin,
+        copyId,
       }
 
       void chrome.runtime.sendMessage(message)
+      onCopied?.(copyId)
     }
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setState('idle'), COPY_FEEDBACK_MS)
+    timerRef.current = setTimeout(() => setResult(null), COPY_FEEDBACK_MS)
   }
 
   const shown = state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : label
@@ -66,14 +88,22 @@ export function CopyButton({
     )
   }
 
-  const className = ['button', 'copy-button', primary && 'primary', state === 'failed' && 'danger']
+  const className = ['button', 'compact', 'copy-button', primary && 'primary', state === 'failed' && 'danger']
     .filter(Boolean)
     .join(' ')
 
   return (
     <button type="button" className={className} onClick={() => void copy()}>
       <Icon name={icon} className="button-icon" />
-      <span>{shown}</span>
+      {/* Every label is laid out in one cell; only the current one is visible. Hidden sizes never reach the name. */}
+      <span className="stable-label">
+        {[label, ...STATE_LABELS].map((sized) => (
+          <span key={sized} className="stable-label-size" aria-hidden="true">
+            {sized}
+          </span>
+        ))}
+        <span className="stable-label-text">{shown}</span>
+      </span>
     </button>
   )
 }

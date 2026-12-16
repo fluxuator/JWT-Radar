@@ -1,4 +1,10 @@
-import { CLEARED_CLIPBOARD_VALUE, fingerprintOf, PENDING_KEY } from '../lib/clipboard-cleanup'
+import {
+  CLEANUP_RESULT_KEY,
+  CleanupResult,
+  CLEARED_CLIPBOARD_VALUE,
+  fingerprintOf,
+  PENDING_KEY,
+} from '../lib/clipboard-cleanup'
 import { recordDiagnostic } from '../lib/diagnostic-errors'
 
 import { CLEANUP_ALARM, disarmCleanup, runCleanup, scheduleCleanup } from './clipboard'
@@ -134,6 +140,28 @@ describe(runCleanup, () => {
     expect(clipboardText).toBe(CLEARED_CLIPBOARD_VALUE)
     expect(session[PENDING_KEY]).toBeUndefined()
     expect(offscreenOpen).toBe(false)
+  })
+
+  it('records the cleared copy by fingerprint and copy identity, never by token', async () => {
+    await scheduleCleanup(TOKEN, TAB_ID, { origin: 'manual', copyId: 'copy-7' })
+    clipboardText = TOKEN
+
+    await runCleanup()
+
+    const result = session[CLEANUP_RESULT_KEY] as CleanupResult
+
+    expect(result).toMatchObject({ fingerprint: await fingerprintOf(TOKEN), origin: 'manual', copyId: 'copy-7' })
+    expect(typeof result.clearedAt).toBe('number')
+    expect(JSON.stringify(session[CLEANUP_RESULT_KEY])).not.toContain(TOKEN)
+  })
+
+  it('records no cleared result when the clipboard was left alone', async () => {
+    await scheduleCleanup(TOKEN, TAB_ID)
+    clipboardText = 'something else'
+
+    await runCleanup()
+
+    expect(session[CLEANUP_RESULT_KEY]).toBeUndefined()
   })
 
   it('leaves clipboard content that is not the copied token', async () => {

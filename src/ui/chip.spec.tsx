@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 
 import { ExpiryView } from '../lib/token-view'
 
-import { ExpiryChip } from './chip'
+import { ExpiryChip, InfoChip } from './chip'
 
 const VALID: ExpiryView = {
   status: 'normal',
@@ -17,7 +17,18 @@ describe(ExpiryChip, () => {
     const { container } = render(<ExpiryChip view={VALID} />)
 
     expect(screen.getByText('Expires in 4 days')).toBeTruthy()
-    expect(container.innerHTML).toContain('class="chip status-normal"')
+    expect(container.innerHTML).toContain('class="chip tone-neutral"')
+  })
+
+  it.each([
+    ['normal', 'neutral'],
+    ['expiring', 'warning'],
+    ['expired', 'error'],
+    ['invalid', 'error'],
+  ] as const)('shows a %s token as a %s badge', (status, tone) => {
+    const { container } = render(<ExpiryChip view={{ ...VALID, status }} />)
+
+    expect(container.innerHTML).toContain(`class="chip tone-${tone}"`)
   })
 
   describe('plain', () => {
@@ -51,5 +62,14 @@ describe(ExpiryChip, () => {
 
       expect(screen.getByTitle(`${short} detail`).className).toContain(`status-${status}`)
     })
+  })
+})
+
+describe(InfoChip, () => {
+  it.each(['neutral', 'success', 'warning', 'error'] as const)('renders the %s tone as a badge', (tone) => {
+    const { container } = render(<InfoChip text="Status" tone={tone} />)
+
+    expect(container.innerHTML).toContain(`class="chip tone-${tone}"`)
+    expect(screen.getByText('Status')).toBeTruthy()
   })
 })

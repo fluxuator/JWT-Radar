@@ -21,8 +21,33 @@ export const CLIPBOARD_TIMEOUT_DEFAULT_MS: ClipboardTimeoutMs = 60_000
 /** What the clipboard holds is replaced with a single space. An empty write is not possible from an offscreen document. */
 export const CLEARED_CLIPBOARD_VALUE = ' '
 
+/** Where a copy was made. Detected-token copies and Manual decoder copies have separate feedback. */
+export type CopyOrigin = 'detected' | 'manual'
+
+/**
+ * chrome.storage.session key of the last cleanup that actually cleared the clipboard. It holds the fingerprint and the
+ * copy identity, never the token, and it is written only after the clipboard write succeeded.
+ */
+export const CLEANUP_RESULT_KEY = 'clipboard:cleanup-result'
+
+export interface CleanupResult {
+  fingerprint: string
+  origin: CopyOrigin
+  /** Identity of the copy this result belongs to. Missing for copies made before identities existed. */
+  copyId?: string
+  /** Epoch milliseconds when the clipboard was cleared. */
+  clearedAt: number
+}
+
+/** How long the "Clipboard cleared" confirmation stays visible. */
+export const CLEARED_CONFIRM_MS = 2000
+
 /** One pending cleanup. Only one exists at a time: a newer copy replaces it. */
 export interface PendingCleanup {
+  /** Where the copy was made. Missing means a detected-token copy. */
+  origin?: CopyOrigin
+  /** Identity of this copy, so feedback can match this copy and no other. */
+  copyId?: string
   /** First 16 hex characters of SHA-256 of the copied token. Used for matching and as a stable short name. */
   fingerprint: string
   /**

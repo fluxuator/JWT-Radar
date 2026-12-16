@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { ClearAvailability, clearAvailability, touchesClearAvailability } from '../lib/clear-availability'
 import { ClearCopiedResponse, Message } from '../lib/messages'
 import { currentPlatform, formatShortcut } from '../lib/shortcut-format'
+import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
 import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
-import { SuccessStatus } from '../ui/success-status'
 
 const SHORTCUT_COMMANDS = [
   { name: 'quick-copy', title: 'Quick Copy', hint: 'Copy the detected token, or open the popup to choose.' },
@@ -262,12 +262,7 @@ function ClearResultText({ result }: { result: ClearResult }) {
     return <SuccessStatus>{result.text}</SuccessStatus>
   }
   if (result.tone === 'error') {
-    return (
-      <span className="copy-status-error">
-        <Icon name="alertCircle" className="copy-status-icon" />
-        <span>{result.text}</span>
-      </span>
-    )
+    return <ErrorStatus>{result.text}</ErrorStatus>
   }
 
   return <span className="muted">{result.text}</span>

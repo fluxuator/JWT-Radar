@@ -1,8 +1,17 @@
 // @vitest-environment jsdom
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { ClaimsTable, TokenInspector } from './inspector'
+import { TokenListItem } from '../lib/messages'
+
+import { ClaimsTable, hasJwtShape, ManualDecoder, TokenInspector } from './inspector'
+import { useClipboardFeedback } from './use-clipboard-feedback'
+
+vi.mock('../ui/copy-text', () => ({ copyText: vi.fn(() => Promise.resolve(true)) }))
+
+const IDLE = { countdown: null, cleared: false }
+
+vi.mock('./use-clipboard-feedback', () => ({ useClipboardFeedback: vi.fn(() => IDLE) }))
 
 const ZONE = 'Europe/Berlin'
 
@@ -20,7 +29,7 @@ const ITEM = {
   names: ['auth.token'],
   firstSeen: 1,
   lastSeen: 2,
-} as unknown as Parameters<typeof TokenInspector>[0]['item']
+} as unknown as TokenListItem
 
 const PRESENTATION = {
   fingerprint: '0123456789abcdef',
@@ -37,6 +46,8 @@ beforeEach(() => {
       local: { get: () => Promise.resolve({}) },
       onChanged: { addListener: () => undefined, removeListener: () => undefined },
     },
+    runtime: { sendMessage: () => Promise.resolve() },
+    devtools: { inspectedWindow: { tabId: 1 } },
   } as unknown as typeof chrome
 })
 
@@ -52,7 +63,7 @@ const expand = async (title: string) => {
 // The countdown hook reads extension storage asynchronously. Flushing those reads inside act keeps every
 // state update in the test, so none lands outside act.
 const renderInspector = async () => {
-  render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+  render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
   await act(
     () =>
       new Promise<void>((resolve) => {
@@ -162,14 +173,16 @@ describe('TokenInspector', () => {
   })
 
   it('collapses the Raw JWT section again when the selected token changes', async () => {
-    const { rerender } = render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    const { rerender } = render(
+      <TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />
+    )
 
     await userEvent.click(screen.getByRole('button', { name: 'Raw JWT' }))
     expect(screen.getByText(HEADER)).toBeTruthy()
 
     const other = { ...ITEM, token: [HEADER, base64Url({ sub: 'other-user' }), 'b3RoZXI'].join('.') }
 
-    rerender(<TokenInspector item={other} presentation={PRESENTATION} tokens={[other]} />)
+    rerender(<TokenInspector mode="detected" item={other} presentation={PRESENTATION} tokens={[other]} />)
 
     expect(screen.getByRole('button', { name: 'Raw JWT' }).getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByText(HEADER)).toBeNull()
@@ -215,7 +228,7 @@ describe(TokenInspector, () => {
     })
 
   it('shows the claims that differ to the right of a compact picker', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
     await expand('Token comparison')
     await act(flush)
 
@@ -234,7 +247,7 @@ describe(TokenInspector, () => {
   })
 
   it('says the claims are the same when only the signature differs', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, same]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM, same]} />)
     await expand('Token comparison')
     await act(flush)
 
@@ -253,7 +266,7 @@ describe(TokenInspector, () => {
     })
 
   it('shows the history as a table with one row for the token', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
     await expand('History')
     await act(flush)
 
@@ -264,7 +277,7 @@ describe(TokenInspector, () => {
   })
 
   it('lists only the other tokens as candidates, and counts the changes in the section header', async () => {
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} />)
     await expand('Token comparison')
     await act(flush)
 
@@ -285,7 +298,14 @@ describe(TokenInspector, () => {
       'c2ln',
     ].join('.')
 
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, { ...ITEM, token: scoped }]} />)
+    render(
+      <TokenInspector
+        mode="detected"
+        item={ITEM}
+        presentation={PRESENTATION}
+        tokens={[ITEM, { ...ITEM, token: scoped }]}
+      />
+    )
     await expand('Token comparison')
     await act(flush)
 
@@ -310,10 +330,333 @@ describe(TokenInspector, () => {
       ],
     ])
 
-    render(<TokenInspector item={ITEM} presentation={PRESENTATION} tokens={[ITEM, other]} presentations={named} />)
+    render(
+      <TokenInspector
+        mode="detected"
+        item={ITEM}
+        presentation={PRESENTATION}
+        tokens={[ITEM, other]}
+        presentations={named}
+      />
+    )
     await expand('Token comparison')
     await act(flush)
 
     expect(screen.getByRole('button', { name: /Named token/ })).toBeTruthy()
+  })
+})
+
+const manualProps = (overrides: Partial<ManualDecoder> = {}): ManualDecoder => ({
+  input: '',
+  decoded: null,
+  failed: false,
+  onInput: () => undefined,
+  onDecode: () => undefined,
+  onClear: () => undefined,
+  copyId: null,
+  onCopied: () => undefined,
+  ...overrides,
+})
+
+const isDisabled = (name: string): boolean => screen.getByRole('button', { name }).hasAttribute('disabled')
+
+describe('TokenInspector in manual mode', () => {
+  it('shows the manual header and the editable Raw JWT field, with Claims disabled until a decode', () => {
+    render(<TokenInspector mode="manual" manual={manualProps()} />)
+
+    expect(screen.getByRole('heading', { name: 'Manual decoder' })).toBeTruthy()
+    expect(screen.getByText('Paste a JWT to decode and inspect its contents.')).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Raw JWT' }).hasAttribute('readonly')).toBe(false)
+    expect(screen.getByRole('tab', { name: 'Claims' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.queryByText('Decoded successfully')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Copy JWT' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Header/ })).toBeNull()
+  })
+
+  it('disables Decode for whitespace-only input and keeps Clear enabled', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: ' \t\n ' })} />)
+
+    expect(isDisabled('Decode')).toBe(true)
+    expect(isDisabled('Clear')).toBe(false)
+  })
+
+  it('renders decoded claim values as text, never as markup', () => {
+    const hostile = [HEADER, base64Url({ sub: '<img src=x onerror=alert(1)>' }), 'c2ln'].join('.')
+
+    render(<TokenInspector mode="manual" manual={manualProps({ input: hostile, decoded: hostile })} />)
+
+    expect(screen.getAllByText(/onerror=alert/).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('img')).toBeNull()
+  })
+
+  it('puts Copy JWT in the Raw JWT toolbar, and copying leaves the collapsed section collapsed', async () => {
+    await renderInspector()
+
+    expect(screen.getAllByRole('button', { name: 'Copy JWT' })).toHaveLength(1)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+
+    expect(screen.getByRole('button', { name: 'Raw JWT' }).getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('disables Decode and Clear while the input is empty, and enables both once it has text', () => {
+    const { rerender } = render(<TokenInspector mode="manual" manual={manualProps()} />)
+
+    expect(isDisabled('Decode')).toBe(true)
+    expect(isDisabled('Clear')).toBe(true)
+
+    rerender(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN })} />)
+
+    expect(isDisabled('Decode')).toBe(false)
+    expect(isDisabled('Clear')).toBe(false)
+  })
+
+  it('shows the decoded token with the shared sections, and without History or Token comparison', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Decoded', 'Claims'])
+    expect(screen.getByText('Decoded successfully')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /History/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Token comparison/ })).toBeNull()
+  })
+
+  it('puts the Raw JWT section first and leaves it expanded', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    const toggles = screen.getAllByRole('button').filter((button) => button.hasAttribute('aria-expanded'))
+
+    expect(toggles[0].textContent).toContain('Raw JWT')
+    expect(toggles[0].getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('shows a failed decode inline, and keeps the tabs in place', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: 'not-a-token', failed: true })} />)
+
+    expect(screen.getByText('Invalid JWT. Check the token format and try again.')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Claims' }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('marks the Raw JWT field invalid and links it to the message after a failed decode', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: 'not-a-token', failed: true })} />)
+
+    const field = screen.getByRole('textbox', { name: 'Raw JWT' })
+    const message = screen.getByRole('alert')
+
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    expect(message.id).not.toBe('')
+    expect(field.getAttribute('aria-describedby')).toBe(message.id)
+  })
+
+  it('leaves the field valid, with no message, before any failed decode', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: 'not-a-token' })} />)
+
+    expect(screen.getByRole('textbox', { name: 'Raw JWT' }).hasAttribute('aria-invalid')).toBe(false)
+    expect(screen.queryByText('Invalid JWT. Check the token format and try again.')).toBeNull()
+  })
+
+  it('colours a token with the JWT shape, and leaves other text in the neutral colour', () => {
+    const { container, rerender } = render(<TokenInspector mode="manual" manual={manualProps({ input: 'a.b.c' })} />)
+
+    expect(container.innerHTML).toContain('raw-field-colored')
+
+    rerender(<TokenInspector mode="manual" manual={manualProps({ input: '<img src=x onerror=alert(1)>' })} />)
+
+    expect(container.innerHTML).not.toContain('raw-field-colored')
+    expect(container.innerHTML).not.toContain('raw-part-')
+  })
+
+  it('calls the handlers for typing, Decode and Clear', async () => {
+    const onInput = vi.fn()
+    const onDecode = vi.fn()
+    const onClear = vi.fn()
+
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, onInput, onDecode, onClear })} />)
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), 'x')
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+
+    expect(onInput).toHaveBeenCalledWith(`${TOKEN}x`)
+    expect(onDecode).toHaveBeenCalledOnce()
+    expect(onClear).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the detected Raw JWT field read-only and without actions', async () => {
+    await renderInspector()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Raw JWT' }))
+
+    expect(screen.getByRole('textbox', { name: 'Raw JWT' }).getAttribute('readonly')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Decode' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+  })
+})
+
+describe('TokenInspector edge cases', () => {
+  it('renders nothing for a detected item whose token does not decode', () => {
+    render(
+      <TokenInspector
+        mode="detected"
+        item={{ ...ITEM, token: 'not-a-token' }}
+        presentation={PRESENTATION}
+        tokens={[]}
+      />
+    )
+
+    expect(screen.queryByRole('heading')).toBeNull()
+    expect(screen.queryByRole('tab')).toBeNull()
+  })
+
+  it('ignores keys other than the arrow keys on the tabs', async () => {
+    await renderInspector()
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Decoded' }))
+    await userEvent.keyboard('{ArrowDown}')
+
+    expect(screen.getByRole('tab', { name: 'Decoded' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('shows an empty signature as (empty)', async () => {
+    const unsigned = { ...ITEM, token: `${HEADER}.${base64Url(PAYLOAD)}.` }
+
+    render(<TokenInspector mode="detected" item={unsigned} presentation={PRESENTATION} tokens={[unsigned]} />)
+    await userEvent.click(screen.getByRole('button', { name: /^Signature/ }))
+
+    expect(screen.getByText('(empty)')).toBeTruthy()
+  })
+
+  it('keeps the manual input when the field is scrolled', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: null })} />)
+
+    const field = screen.getByRole('textbox', { name: 'Raw JWT' })
+
+    fireEvent.scroll(field, { target: { scrollTop: 12 } })
+
+    expect((field as HTMLTextAreaElement).value).toBe(TOKEN)
+  })
+})
+
+describe('TokenInspector toolbar and tabs', () => {
+  it('does not let the arrow keys select Claims while it is disabled', async () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: 'x' })} />)
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Decoded' }))
+    await userEvent.keyboard('{ArrowRight}')
+
+    expect(screen.getByRole('tab', { name: 'Decoded' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('shows the clipboard countdown in the Raw JWT toolbar, captioned as auto-clear', async () => {
+    vi.mocked(useClipboardFeedback).mockReturnValue({
+      countdown: { remainingMs: 24_000, totalMs: 60_000 },
+      cleared: false,
+    })
+
+    try {
+      await renderInspector()
+
+      expect(screen.getByText('Auto-clear')).toBeTruthy()
+      expect(screen.getByText('24s')).toBeTruthy()
+      expect(
+        screen.getByRole('img', { name: 'Time left before the copied JWT is cleared from the clipboard' })
+      ).toBeTruthy()
+    } finally {
+      vi.mocked(useClipboardFeedback).mockReturnValue(IDLE)
+    }
+  })
+})
+
+describe(hasJwtShape, () => {
+  it('accepts three base64url segments, with an empty signature', () => {
+    expect(hasJwtShape('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.')).toBe(true)
+    expect(hasJwtShape('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln')).toBe(true)
+  })
+
+  it('ignores surrounding whitespace, which is trimmed before decoding', () => {
+    expect(hasJwtShape('  a.b.c\n')).toBe(true)
+  })
+
+  it.each(['', '   ', 'plain text', 'a.b', 'a.b.c.d', 'a..c', '.b.c', 'a.b.c d', '<b>a</b>.b.c', 'a.b.c='])(
+    'rejects %j, so it is shown as plain text',
+    (text) => {
+      expect(hasJwtShape(text)).toBe(false)
+    }
+  )
+})
+
+describe('clipboard feedback stays with its token', () => {
+  it('does not show Copied in Manual decoder after copying the detected token', async () => {
+    const { rerender } = render(
+      <TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />
+    )
+
+    await expand('Raw JWT')
+    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
+
+    rerender(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Copy JWT' })).toBeTruthy()
+  })
+})
+
+describe('clipboard feedback in Manual decoder', () => {
+  it('does not show Copied for a different token pasted right after a copy', async () => {
+    const OTHER = [HEADER, base64Url({ sub: 'someone-else' }), 'c2ln'].join('.')
+    const { rerender } = render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
+
+    rerender(<TokenInspector mode="manual" manual={manualProps({ input: OTHER, decoded: OTHER })} />)
+
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull()
+  })
+})
+
+describe('Raw JWT toolbar', () => {
+  it('makes Copy JWT primary in detected mode, where there is no Decode', async () => {
+    await renderInspector()
+
+    expect(screen.getByRole('button', { name: 'Copy JWT' }).className).toContain('primary')
+  })
+
+  it('keeps Decode primary and Copy JWT secondary in Manual decoder, all in the compact size', () => {
+    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    expect(screen.getByRole('button', { name: 'Decode' }).className).toContain('primary')
+    expect(screen.getByRole('button', { name: 'Copy JWT' }).className).not.toContain('primary')
+    for (const name of ['Clear', 'Decode', 'Copy JWT']) {
+      expect(screen.getByRole('button', { name }).className).toContain('compact')
+    }
+  })
+
+  it('has a clipboard group only when there is something to show in it, so the divider needs two', () => {
+    const { rerender } = render(<TokenInspector mode="manual" manual={manualProps({ input: 'x' })} />)
+
+    expect(screen.getByRole('group', { name: 'Editing actions' })).toBeTruthy()
+    expect(screen.queryByRole('group', { name: 'Clipboard actions' })).toBeNull()
+
+    rerender(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
+
+    expect(screen.getByRole('group', { name: 'Editing actions' })).toBeTruthy()
+    expect(screen.getByRole('group', { name: 'Clipboard actions' })).toBeTruthy()
+  })
+})
+
+describe('Clipboard cleared confirmation in the toolbar', () => {
+  it('replaces the countdown group with the confirmation, and keeps Copy JWT in place', async () => {
+    vi.mocked(useClipboardFeedback).mockReturnValue({ countdown: null, cleared: true })
+
+    try {
+      await renderInspector()
+
+      expect(screen.getByText('Clipboard cleared')).toBeTruthy()
+      expect(screen.queryByText('Auto-clear')).toBeNull()
+      expect(screen.getByRole('button', { name: 'Copy JWT' })).toBeTruthy()
+    } finally {
+      vi.mocked(useClipboardFeedback).mockReturnValue(IDLE)
+    }
   })
 })

@@ -4,8 +4,8 @@ import { buildDiagnostics } from '../lib/diagnostics'
 import { contactHref, LINKS } from '../lib/links'
 import { announce } from '../ui/announce'
 import { copyText } from '../ui/copy-text'
+import { SuccessStatus } from '../ui/feedback-status'
 import { Icon } from '../ui/icon'
-import { SuccessStatus } from '../ui/success-status'
 
 import { collectDiagnostics } from './collect-diagnostics'
 

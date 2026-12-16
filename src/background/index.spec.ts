@@ -146,7 +146,7 @@ describe('service worker wiring', () => {
     only(fake.spies.runtime.onMessage)({ type: 'copied-token', token: 'a.b.c', tabId: 6 }, {}, vi.fn())
     await settle()
 
-    expect(mocks.scheduleCleanup).toHaveBeenCalledWith('a.b.c', 6)
+    expect(mocks.scheduleCleanup).toHaveBeenCalledWith('a.b.c', 6, { origin: undefined, copyId: undefined })
     expect(mocks.renderTab).toHaveBeenCalledWith(6)
   })
 

@@ -396,7 +396,15 @@ the infinity icon. A token that is not yet valid reads "Not yet valid". The
 icons and colours are unchanged: neutral for valid, amber for expiring soon (under 5 minutes, the triangle icon), red
 for expired. The tooltip, also read by screen readers, has the full wording and the exact local time, for example
 "Expires in 2 h (2026-12-13 14:00)" or "Expired 15 min ago (2026-12-13 11:45)". The thresholds and the card size do not
-change. The DevTools panel keeps its pill chips with the long wording, because they sit in a row with other chips.
+change. In the DevTools panel the same status is a status badge with the long wording (see "Status badges" below).
+
+Status badges (`StatusBadge` in `src/ui/chip.tsx`) are the one badge style for informational status. A soft tint with
+its text colour, no border, no shadow, 22px high, 8px side padding, 11px medium text, a 12px icon 4px before the text,
+and 6px between badges. Badges have no hover effect and no pointer cursor. Tones and their colours come from the
+`--badge-*` tokens in `theme.css`, never from a component: neutral (clock, help, infinity), success (check), warning
+(triangle for expiring, shield-alert for an unverified signature) and error (circle-x for expired or a failed decode).
+A success badge only says the token decoded. It never says the signature was checked. Counters, buttons, navigation
+labels and plain metadata (the popup token card expiry) are not badges.
 
 Token card states are separate:
 
@@ -412,21 +420,38 @@ keyboard focus.
 DevTools panel (`src/panel`, two-pane inspector):
 
 ```
-[ Filter tokens ............ ] [refresh]    | Token 1 of 2 (latest first)     [Copy JWT]
+[ Filter tokens ............ ] [refresh]    | Token 1 of 2 (latest first)
 Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signature not verified]
  > Token 1 · HS256                          | Decoded | Claims
    Local storage                            | v Header      2 properties            [copy]
    [Expires in 2 h]                         | v Payload     4 claims                [copy]
-[ Manual decoder ] (collapsed)              | > Signature   HS256 · Not verified    [copy]
+[ Manual decoder ] (last item)              | > Signature   HS256 · Not verified    [copy]
                                             | Timestamps / History
                                             | Local processing only.        v1.0.0
 ```
 
-- Two tabs: Decoded (default) and Claims. Decoded has Header, Payload, Signature, Timestamps, History, Token comparison
-  and, at the bottom, a Raw JWT section. By default Header, Payload and Timestamps are expanded; Signature, History,
-  Token comparison and Raw JWT are collapsed. Raw JWT renders the token only while it is expanded, shows it unmasked
-  with the Header, Payload and Signature colours, and collapses again whenever the selected token changes. The global
-  Copy JWT button stays in the header.
+- Two tabs: Decoded (default) and Claims. Decoded lists Raw JWT first, then Header, Payload, Signature, Timestamps,
+  History and Token comparison. Header, Payload and Timestamps are expanded by default; Signature, History, Token
+  comparison and Raw JWT are collapsed.
+- Raw JWT is one section in both modes. For a detected token it is read-only, pre-filled with the token, collapsed by
+  default and collapsed again whenever the selected token changes. The token is not in the DOM while it is collapsed.
+- Sidebar items have a 16px icon in a left column (key for a detected token, code for Manual decoder), an 8px gap and
+  the text in the right column, aligned with the first line. Manual decoder has only its title.
+- Manual decoder is the last sidebar item, selected like a token row. It opens in the main area and uses the same
+  inspector. The header reads "Manual decoder" with "Paste a JWT to decode and inspect its contents." and shows no
+  token data until a decode succeeds. The tabs stay in place in both modes; Claims is disabled until a decode succeeds.
+- Raw JWT is the first section of Decoded in both modes. Its header toolbar holds, from left to right: Clear (ghost,
+  trash icon) and Decode (primary) in manual mode; the clipboard countdown and Copy JWT (primary) when a token exists.
+  Buttons are 28px high. Copying works with the section collapsed and does not toggle it. Copy JWT is not in the
+  inspector header.
+- The Raw JWT field has the shared textarea border; keyboard focus turns the border violet. The input is trimmed before
+  it is checked, and whitespace-only input counts as empty. Decode is disabled while the input is empty; Clear is
+  disabled while there is nothing to clear. A failed decode shows "Invalid JWT. Check the token format and try again."
+  inline. Any input change drops the decoded result. Before a valid token decodes, the Decoded tab shows only the Raw
+  JWT field.
+- Sidebar items show a violet inset ring on keyboard focus, and no ring after a mouse click.
+- Manual mode has no History and no Token comparison, and manual tokens never join the detected list or its counter.
+  The manual input and result survive switching to a detected token and back. They live in panel memory only.
 - Tabs: the violet underline marks the selected tab. Keyboard focus shows a 1px inset ring in the focus colour; the
   mouse does not draw one.
 - Claims: the Claim column is compact, Description is 340px on wide panels and wraps on narrow ones, and Value takes
@@ -470,6 +495,63 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
 - Verification: render all affected states in light and dark, compare with the current popup and Settings, check
   computed dimensions, and report what was not verified. Passing unit tests alone does not prove visual
   consistency.
+
+### Form controls, focus and validation
+
+- One input family: `input` (text, search, no type) and `textarea` share one border (1px `--border`), 6px corners, `--bg`
+  background, `--fg` text, 13px text (12px in monospace editors) and the same hover border (`--border-strong`). Regular
+  inputs keep 32px height, the Raw JWT editor keeps its 88px height. Sizes differ, the look does not.
+- Focus: one ring colour, `--focus-ring` (violet), 2px outline with a 2px offset from the global `:focus-visible` rule.
+  Form controls show focus with the violet border and no outline, so there is one indicator. Components do not
+  override focus, so a new control gets the same ring for free. The ring is 3:1 against the panel and the page.
+- Invalid: `aria-invalid="true"` turns the border `--color-error`. The message is `FieldError` (`src/ui/field-error.tsx`):
+  a 14px alert icon and error text, 6px under the field, no fill, no border, no pill. The field points at it with
+  `aria-describedby`. A status badge is never used for form validation.
+- Disabled: muted text on `--surface`, a `--border` border, and a not-allowed cursor, for inputs and buttons alike.
+- Raw JWT colours only text with the JWT shape (three base64url segments). Any other text stays in the neutral text
+  colour, so arbitrary input is never coloured as a token. Shape only: nothing is decoded or repaired for colouring.
+- Validation clears when the input changes, and a decoded result from an old input is dropped at the same time.
+- DevTools waiting state (monitoring on, no tokens, website allowed): the popup's Reload page action, a secondary
+  button, reloads only the inspected page through `chrome.tabs.reload`. No other permission is needed.
+
+### Toolbar actions, feedback and countdown
+
+- Compact toolbar button: `.button.compact`, 28px high, 10px side padding, 12px medium text, 4px between icon and
+  label, 14px icon, 6px corners, one 1px border. Clear, Decode and Copy JWT use it in both inspector modes. It is the
+  only compact size. Standalone buttons keep their own size.
+- Variants only change the look: Decode is primary, Clear is ghost, Copy JWT is primary in detected mode (no Decode
+  there) and secondary in Manual decoder.
+- The Raw JWT header is two groups: editing (Clear, Decode) and clipboard (Auto-clear, countdown, Copy JWT). A 1px
+  divider sits between them, and only when both groups are present.
+- A label that changes (Copy JWT, Copied, Copy failed) keeps one width: every label is laid out in one cell, sized by
+  the longest, and only the current one is visible. The button never moves its neighbours.
+- Feedback belongs to its token. "Copied" and "Copy failed" show only for the text that was copied, and disappear when
+  the text changes. Pasting, decoding and switching never show a confirmation.
+- Countdown: a 28px ring in the toolbar (32px in the popup card), with a clipboard icon and "Auto-clear" in muted text
+  beside it. Its tooltip says the time left is the time before the copied JWT is cleared from the clipboard. Times are
+  shown as 59s, 1:00, 9:59, 10:00. Values of a minute or more are set smaller so they stay inside the ring. The number
+  is never truncated and the toolbar height does not change while it counts down.
+- Focus clearance: the section header has 6px above and below the buttons. The 2px focus ring with its 2px offset
+  fits inside that space, so nothing is clipped.
+
+### Clipboard operation and workflow feedback
+
+- The clipboard cleanup is one global operation in the background: one pending record (fingerprint, deadline, origin,
+  copy identity), one timer. Switching views, pasting, decoding, editing or clearing Manual decoder never starts,
+  restarts or cancels it. Hiding a countdown is a presentation decision only.
+- A copy is identified by its copy identity, created by the Copy JWT action. Feedback is shown only to the view that
+  owns that copy: detected tokens own copies made from the detected list, Manual decoder owns only its own explicit
+  Copy JWT in the current workflow. Matching a token's fingerprint alone is never enough.
+- Manual decoder drops its identity when its input changes, on Clear, and when the view is left. Coming back shows no
+  countdown or confirmation from the last visit.
+- Toolbar states, right-aligned: active countdown ("Auto-clear", ring, Copy JWT); then, once the clipboard was actually
+  cleared (the write succeeded), "Clipboard cleared" with a 14px check-circle in the success colour for 2 seconds in
+  place of the countdown group; then the default, Copy JWT alone. Reaching zero is not enough: the confirmation waits for
+  the cleared result. Skipped or failed cleanups show nothing.
+- The cleared result holds the fingerprint and the copy identity, never the token. It is written only after the write
+  succeeded.
+- Copy JWT stays on the right edge in every state, so its position never changes. The countdown text is centred on its
+  glyphs (cap height and baseline), not on the line box.
 
 ## Options page
 

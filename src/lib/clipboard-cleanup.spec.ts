@@ -42,6 +42,13 @@ describe('formatCountdown', () => {
     expect(formatCountdown(300_000)).toBe('5:00')
   })
 
+  it('shows the boundary values the same way everywhere: 59s, 1:00, 9:59, 10:00', () => {
+    expect(formatCountdown(59_000)).toBe('59s')
+    expect(formatCountdown(60_000)).toBe('1:00')
+    expect(formatCountdown(599_000)).toBe('9:59')
+    expect(formatCountdown(600_000)).toBe('10:00')
+  })
+
   it('never goes negative', () => {
     expect(formatCountdown(-5_000)).toBe('0s')
   })

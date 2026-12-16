@@ -1,9 +1,12 @@
 import { Temporal } from 'temporal-polyfill'
 
 import {
+  CLEANUP_RESULT_KEY,
   CleanupOutcome,
+  CleanupResult,
   CLEARED_CLIPBOARD_VALUE,
   CLIPBOARD_PERMISSIONS,
+  CopyOrigin,
   decideCleanup,
   fingerprintOf,
   PENDING_KEY,
@@ -42,7 +45,11 @@ async function pendingCleanup(): Promise<PendingCleanup | undefined> {
  * tracked, because nothing could be checked later. With them the copy is tracked for the Clear copied token command,
  * and the timer runs only when auto-clear is on.
  */
-export async function scheduleCleanup(token: string, tabId: number): Promise<void> {
+export async function scheduleCleanup(
+  token: string,
+  tabId: number,
+  copy: { origin?: CopyOrigin; copyId?: string } = {}
+): Promise<void> {
   const prefs = await getPrefs()
 
   if (!(await clipboardReadGranted())) {
@@ -50,7 +57,13 @@ export async function scheduleCleanup(token: string, tabId: number): Promise<voi
   }
 
   const deadlineMs = prefs.autoClearClipboard ? now() + prefs.clipboardTimeoutMs : null
-  const pending: PendingCleanup = { fingerprint: await fingerprintOf(token), deadlineMs, tabId }
+  const pending: PendingCleanup = {
+    fingerprint: await fingerprintOf(token),
+    deadlineMs,
+    tabId,
+    origin: copy.origin ?? 'detected',
+    copyId: copy.copyId ?? crypto.randomUUID(),
+  }
 
   await chrome.storage.session.set({ [PENDING_KEY]: pending })
   if (deadlineMs === null) {
@@ -147,8 +160,24 @@ export async function runCleanup(): Promise<CleanupOutcome> {
     permissionGranted: await clipboardReadGranted(),
   })
 
+  let outcome: CleanupOutcome = 'unchanged'
+
   try {
-    return decision === 'clear' && (await offscreenWrite(CLEARED_CLIPBOARD_VALUE)) ? 'cleared' : 'unchanged'
+    if (decision === 'clear' && (await offscreenWrite(CLEARED_CLIPBOARD_VALUE))) {
+      outcome = 'cleared'
+
+      // Only a write that succeeded is reported. The result holds no token, only its fingerprint and copy identity.
+      const result: CleanupResult = {
+        fingerprint: pending.fingerprint,
+        origin: pending.origin ?? 'detected',
+        copyId: pending.copyId,
+        clearedAt: now(),
+      }
+
+      await chrome.storage.session.set({ [CLEANUP_RESULT_KEY]: result })
+    }
+
+    return outcome
   } finally {
     // Every outcome ends the pending cleanup. Clipboard content that differs from the copy is not replaced.
     await cancelCleanup()

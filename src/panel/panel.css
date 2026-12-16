@@ -95,15 +95,6 @@ body {
   border-color: var(--border-strong);
 }
 
-.icon-button:focus-visible,
-.copy-icon-button:focus-visible,
-.section-toggle:focus-visible,
-.panel-token:focus-visible,
-.decoder summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .sidebar-heading {
   margin: 0;
   font-size: 13px;
@@ -183,7 +174,7 @@ body {
 }
 
 .inspector-heading {
-  flex: 1;
+  flex: 1 1 200px;
   min-width: 0;
 }
 
@@ -196,9 +187,21 @@ body {
 
 .inspector-header {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
+}
+
+/* Badges on one row when there is room. Only the badge group wraps, so no label is cut and nothing scrolls. */
+.inspector-badges {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
 }
 
 .inspector-title {
@@ -255,12 +258,6 @@ body {
   color: var(--fg);
 }
 
-/* Keyboard only (:focus-visible): a thin ring inside the tab, like .token-row, so the purple underline stays. */
-.inspector-tab:focus-visible {
-  outline: 1px solid var(--focus);
-  outline-offset: -2px;
-}
-
 .inspector-tab[aria-selected='true'] {
   color: var(--violet);
   border-bottom-color: var(--violet);
@@ -278,6 +275,10 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  /* 6px above and below the toolbar buttons: the 2px focus ring with its 2px offset needs 4px, and the section clips
+     anything outside its box. */
+  padding-top: 6px;
+  padding-bottom: 6px;
   padding-right: 8px;
   background: var(--surface);
 }
@@ -494,25 +495,142 @@ body {
   white-space: nowrap;
 }
 
-.decoder {
+/* Manual decoder: the last sidebar item uses the token row styles, pushed to the bottom of the sidebar. */
+.manual-nav {
   margin-top: auto;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
 }
 
-.decoder summary {
-  min-height: 32px;
+/* Raw JWT field: the shared textarea border (theme.css) sits on the textarea itself. The token is coloured underneath,
+   and the textarea on top is transparent, so editing, the caret and the selection stay native. */
+.raw-field {
+  position: relative;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.raw-field-highlight,
+.raw-field-input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.raw-field-highlight {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--fg);
+}
+
+.raw-field-input {
+  position: relative;
+  display: block;
+  height: 88px;
+  min-height: 88px;
+  resize: vertical;
+  background: transparent;
+  color: var(--fg);
+}
+
+/* Only text with a JWT shape is coloured underneath, so the text here turns transparent. Other input stays visible. */
+.raw-field-colored .raw-field-input {
+  color: transparent;
+  caret-color: var(--fg);
+}
+
+.raw-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  list-style: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
 }
 
-.decoder .stack {
-  margin-top: 8px;
+/* A group of toolbar actions. Two groups side by side get a divider; a single group gets none. */
+.raw-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.raw-group + .raw-group {
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+/* The clipboard group sits at the right edge, so Copy JWT keeps its place when the left side changes width. */
+.raw-group-clipboard {
+  margin-left: auto;
+}
+
+/* Plain inline feedback in the success colour: no badge, fill or border. Fades in only. */
+.clipboard-cleared {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-copy-success);
+  white-space: nowrap;
+  animation: clipboard-cleared-in 150ms ease-out;
+}
+
+.clipboard-cleared-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@keyframes clipboard-cleared-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.clipboard-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.clipboard-caption-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* Sidebar items: a 16px icon in a left column, the text in the right column, aligned with the first line. */
+.sidebar .panel-token {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+}
+
+.sidebar .nav-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.nav-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 /* Compare: a compact picker on the left, the claim differences on the right. Narrow panels stack them. */
@@ -641,11 +759,6 @@ body {
   border-color: var(--border-strong);
 }
 
-.compare-select:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .compare-chevron {
   position: absolute;
   top: 50%;
@@ -678,8 +791,7 @@ summary::-webkit-details-marker {
   list-style: none;
 }
 
-.json-chevron,
-.decoder-chevron {
+.json-chevron {
   flex: none;
   width: 12px;
   height: 12px;
@@ -689,14 +801,7 @@ summary::-webkit-details-marker {
   transition: transform 120ms;
 }
 
-.decoder-chevron {
-  width: 14px;
-  height: 14px;
-  margin-right: 0;
-}
-
-details[open] > summary > .json-chevron,
-details[open] > summary > .decoder-chevron {
+details[open] > summary > .json-chevron {
   transform: rotate(90deg);
 }
 
@@ -745,12 +850,6 @@ details[open] > summary > .decoder-chevron {
 
 .unset-toggle:hover {
   color: var(--fg);
-}
-
-.unset-toggle:focus-visible,
-.copy-button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .claims-unset[hidden],

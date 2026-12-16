@@ -123,8 +123,8 @@ describe(PanelApp, () => {
 
     const before = fake.spies.runtime.sendMessage.mock.calls.length
 
-    await userEvent.click(screen.getByText('Manual decoder'))
-    await userEvent.type(screen.getByPlaceholderText('Paste a JWT'), GUEST)
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), GUEST)
     await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
 
     expect(screen.getByText('Decoded successfully')).toBeTruthy()
@@ -136,10 +136,81 @@ describe(PanelApp, () => {
     render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
     await screen.findByText('Detected tokens (0)')
 
-    await userEvent.click(screen.getByText('Manual decoder'))
-    await userEvent.type(screen.getByPlaceholderText('Paste a JWT'), 'not-a-token')
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), 'not-a-token')
     await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
 
-    expect(screen.getByText('Decoding failed')).toBeTruthy()
+    expect(screen.getByText('Invalid JWT. Check the token format and try again.')).toBeTruthy()
+  })
+
+  it('trims surrounding whitespace and line breaks before decoding', async () => {
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await screen.findByText('Detected tokens (0)')
+
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), `\t  ${GUEST}\n`)
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+
+    expect(screen.getByText('Decoded successfully')).toBeTruthy()
+  })
+
+  it('drops the decoded result when the input changes, and Clear empties both', async () => {
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await screen.findByText('Detected tokens (0)')
+
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), GUEST)
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+    expect(screen.getByText('Decoded successfully')).toBeTruthy()
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), 'x')
+    expect(screen.queryByText('Decoded successfully')).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Raw JWT' }).value).toBe('')
+    expect(screen.queryByText('Decoded successfully')).toBeNull()
+  })
+
+  it('keeps the manual input when switching to a detected token and back', async () => {
+    data = allowed([item(ADMIN, 'admin.token')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await tokenList().findByRole('button', { name: /^admin.token/ })
+
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), GUEST)
+
+    await userEvent.click(tokenList().getByRole('button', { name: /^admin.token/ }))
+    expect(screen.queryByRole('textbox', { name: 'Raw JWT' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Raw JWT' }).value).toBe(GUEST)
+  })
+
+  it('keeps manual tokens out of the detected list and its counter', async () => {
+    data = allowed([item(ADMIN, 'admin.token')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await tokenList().findByRole('button', { name: /^admin.token/ })
+
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), GUEST)
+    await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
+
+    expect(screen.getByText('Detected tokens (1)')).toBeTruthy()
+    expect(tokenList().getAllByRole('button')).toHaveLength(1)
+  })
+
+  it('selects either the manual decoder or a detected token, never both', async () => {
+    data = allowed([item(ADMIN, 'admin.token')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+
+    const row = await tokenList().findByRole('button', { name: /^admin.token/ })
+
+    expect(row.getAttribute('aria-current')).toBe('true')
+
+    await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+
+    expect(row.getAttribute('aria-current')).toBeNull()
+    expect(screen.getByRole('button', { name: /Manual decoder/ }).getAttribute('aria-current')).toBe('true')
+    expect(screen.queryByText('Paste a token')).toBeNull()
   })
 })

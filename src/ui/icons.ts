@@ -62,6 +62,10 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'line', attrs: { x1: '12', y1: '17', x2: '12.01', y2: '17' } },
   ],
   // Circle with a cross: expired.
+  circleCheck: [
+    { tag: 'circle', attrs: { cx: '12', cy: '12', r: '10' } },
+    { tag: 'polyline', attrs: { points: '8.5 12.5 11 15 16 9.5' } },
+  ],
   circleX: [
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
     { tag: 'line', attrs: { x1: '9', y1: '9', x2: '15', y2: '15' } },
@@ -121,6 +125,11 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'polyline', attrs: { points: '8 7 3 12 8 17' } },
     { tag: 'polyline', attrs: { points: '16 7 21 12 16 17' } },
     { tag: 'line', attrs: { x1: '14', y1: '5', x2: '10', y2: '19' } },
+  ],
+  // Key: detected token in the DevTools sidebar.
+  keyRound: [
+    { tag: 'path', attrs: { d: 'M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z' } },
+    { tag: 'circle', attrs: { cx: '16.5', cy: '7.5', r: '.5' } },
   ],
   // Arrow out of a box: link opens in a new tab.
   external: [
@@ -212,6 +221,7 @@ export type IconName =
   | 'gear'
   | 'clock'
   | 'triangle'
+  | 'circleCheck'
   | 'circleX'
   | 'ban'
   | 'infinity'
@@ -224,6 +234,7 @@ export type IconName =
   | 'search'
   | 'check'
   | 'code'
+  | 'keyRound'
   | 'external'
   | 'help'
   | 'lightbulb'

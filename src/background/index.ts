@@ -74,7 +74,7 @@ chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) =>
     return false
   }
   // Last message type left in the union, so no check is needed.
-  void scheduleCleanup(message.token, message.tabId)
+  void scheduleCleanup(message.token, message.tabId, { origin: message.origin, copyId: message.copyId })
     .then(() => renderTab(message.tabId))
     .catch(() => undefined)
 
