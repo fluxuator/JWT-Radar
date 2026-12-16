@@ -88,10 +88,6 @@ async function tabOriginFor(details: chrome.webRequest.OnBeforeSendHeadersDetail
  * application-level filter on top: the request host, the tab's page and the frame that sent it must all be allowed.
  */
 export async function handleRequest(details: chrome.webRequest.OnBeforeSendHeadersDetails): Promise<void> {
-  if (details.tabId < 0) {
-    return
-  }
-
   const token = bearerJwt(details.requestHeaders)
 
   if (token === null) {
@@ -100,20 +96,42 @@ export async function handleRequest(details: chrome.webRequest.OnBeforeSendHeade
 
   const requestOrigin = originOf(details.url)
   const initiatorOrigin = originOf(details.initiator)
-  const tabOrigin = await tabOriginFor(details)
 
-  if (!requestOrigin || !tabOrigin) {
+  if (!requestOrigin || !(await isAllowedOrigin(requestOrigin))) {
     return
   }
-  if (
-    !(await isAllowedOrigin(requestOrigin)) ||
-    !(await isAllowedOrigin(tabOrigin)) ||
-    (initiatorOrigin !== null && !(await isAllowedOrigin(initiatorOrigin)))
-  ) {
+  if (initiatorOrigin !== null && !(await isAllowedOrigin(initiatorOrigin))) {
+    return
+  }
+
+  if (details.tabId < 0) {
+    // A service worker (a mock worker, for example) sends the request, so Chrome reports no tab for it. The request
+    // still belongs to the page that started it: its open tabs on the initiator's origin get the token.
+    await recordForOpenTabs(initiatorOrigin, token)
+
+    return
+  }
+
+  const tabOrigin = await tabOriginFor(details)
+
+  if (!tabOrigin || !(await isAllowedOrigin(tabOrigin))) {
     return
   }
   // Tokens belong to the tab's top-level page. Recording under an iframe's origin would replace the tab's list.
   await recordToken(details.tabId, tabOrigin, token, 'header')
+}
+
+/** Records a token under every open tab of an allowed origin. Nothing happens without an origin to match. */
+async function recordForOpenTabs(origin: string | null, token: string): Promise<void> {
+  if (origin === null) {
+    return
+  }
+
+  for (const tab of await chrome.tabs.query({ url: `${origin}/*` })) {
+    if (tab.id !== undefined) {
+      await recordToken(tab.id, origin, token, 'header')
+    }
+  }
 }
 
 /** Values the content script found in page storage. Each one is validated again here before it is kept. */

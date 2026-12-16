@@ -135,8 +135,19 @@ describe(handleRequest, () => {
     expect(stored()).toBeUndefined()
   })
 
-  it('drops a request that belongs to no tab, or to a tab that is gone', async () => {
+  it('records a request with no tab (sent by a service worker) under the tabs of its initiator', async () => {
     await handleRequest(request({ tabId: -1 }))
+
+    expect(stored()?.origin).toBe(SITE)
+  })
+
+  it('drops a tab-less request that has no initiator to match a page', async () => {
+    await handleRequest(request({ tabId: -1, initiator: undefined }))
+
+    expect(fake.session).toEqual({})
+  })
+
+  it('drops a request for a tab that is gone', async () => {
     await handleRequest(request({ tabId: 99 }))
 
     expect(fake.session).toEqual({})
