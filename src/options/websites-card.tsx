@@ -352,7 +352,7 @@ export function RelatedPanel({
           }}
         />
         <button type="button" className="button primary" disabled={!canAdd} onClick={add}>
-          + Add host
+          + Add related host
         </button>
       </div>
       {/* Same place and style as the Add field's error: a refused entry says why, instead of doing nothing. */}
@@ -632,7 +632,7 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
           disabled={!checked.valid || busy}
           onClick={() => void submit()}
         >
-          + Add
+          + Add host
         </button>
       </div>
       {/* Errors show only after the user has typed. */}

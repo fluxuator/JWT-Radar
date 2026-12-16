@@ -91,7 +91,7 @@ describe(AddSite, () => {
     expect(screen.queryByText(NOTICE)).toBeNull()
 
     await userEvent.type(field, 'example.com')
-    await userEvent.click(screen.getByRole('button', { name: '+ Add' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
 
     expect(await screen.findByText(NOTICE)).toBeTruthy()
   })
@@ -102,7 +102,7 @@ describe(AddSite, () => {
     const field = setup()
 
     await userEvent.type(field, 'example.com')
-    await userEvent.click(screen.getByRole('button', { name: '+ Add' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
 
     expect(await screen.findByText('Chrome did not grant access. Nothing was added.')).toBeTruthy()
     expect(screen.queryByText(NOTICE)).toBeNull()
@@ -112,7 +112,7 @@ describe(AddSite, () => {
     const field = setup()
 
     await userEvent.type(field, 'example.com')
-    await userEvent.click(screen.getByRole('button', { name: '+ Add' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
     await screen.findByText(NOTICE)
     await userEvent.type(field, 'a')
 
@@ -148,7 +148,7 @@ describe(RelatedPanel, () => {
     const field = setupPanel()
 
     await userEvent.type(field, HOST)
-    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add related host' }))
 
     await waitFor(() => expect(field.value).toBe(''))
   })
@@ -159,7 +159,7 @@ describe(RelatedPanel, () => {
     const field = setupPanel()
 
     await userEvent.type(field, HOST)
-    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add related host' }))
 
     await waitFor(() => expect(chrome.permissions.request).toHaveBeenCalledTimes(1))
     await new Promise<void>((resolve) => {
@@ -177,7 +177,7 @@ describe('RelatedPanel add button', () => {
     return screen.getByRole<HTMLInputElement>('textbox', { name: HOST_FIELD })
   }
 
-  const addButton = () => screen.getByRole<HTMLButtonElement>('button', { name: '+ Add host' })
+  const addButton = () => screen.getByRole<HTMLButtonElement>('button', { name: '+ Add related host' })
 
   it('has no Close button: the chevron opens and closes the panel', () => {
     setupPanel()
@@ -282,7 +282,7 @@ describe('port ranges in the Add field', () => {
 })
 
 describe('related host input errors', () => {
-  it('shows why a wildcard port is refused, and keeps Add host disabled', async () => {
+  it('shows why a wildcard port is refused, and keeps Add related host disabled', async () => {
     const user = userEvent.setup()
 
     render(<RelatedPanel site={SITE} prefs={panelPrefs([])} grants={[SITE]} reload={() => Promise.resolve()} />)
@@ -292,7 +292,7 @@ describe('related host input errors', () => {
     await user.type(input, 'localhost:800*')
 
     expect(screen.getByText(/Wildcards are not supported here/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: '+ Add host' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: '+ Add related host' }).hasAttribute('disabled')).toBe(true)
   })
 
   it('shows no error for a valid range', async () => {
@@ -330,7 +330,7 @@ describe('related hosts saved from the panel', () => {
     renderPanel({ relatedOrigins: { [SITE]: [] }, relatedRanges: {} } as unknown as Prefs)
 
     await userEvent.type(screen.getByRole('textbox', { name: HOST_FIELD }), 'localhost:8002-8005')
-    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
+    await userEvent.click(screen.getByRole('button', { name: '+ Add related host' }))
 
     await waitFor(() =>
       expect(setPrefs).toHaveBeenCalledWith({

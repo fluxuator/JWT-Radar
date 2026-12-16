@@ -1607,6 +1607,109 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .popup-state-action:disabled {
   cursor: not-allowed;
 }
+.popup-state-circle-compact {
+  width: 36px;
+  height: 36px;
+}
+
+.popup-state-passive {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.popup-state-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Shield plus, Reload and Globe draw 18px inside a 24px box. A 32px box draws them at 24px on the 52px circle. */
+.popup-state-action .popup-state-icon,
+.popup-state-info .popup-state-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* Passive informational state: same layout as the interactive actions but no interaction at all. */
+.popup-state-info {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.popup-state-info-label {
+  /* Inherits font-size, font-weight and line-height from .popup-state-label. */
+  margin: 0;
+  text-align: center;
+}
+
+.popup-state-info-desc {
+  margin: 0;
+  max-width: 260px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.popup-state-label {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Both label texts share one grid cell, so the area is the size of the longer one and nothing moves on hover. */
+.popup-state-label > span {
+  grid-area: 1 / 1;
+}
+
+.popup-state-label-action {
+  visibility: hidden;
+}
+
+/* Only the large radar states (IdleView, PausedView) add swap-label: they swap the status label for the action label
+   on hover. Enable, Reload and the compact radar keep their label visible in every interaction state. */
+.popup-state-action.swap-label.is-engaged .popup-state-label-text {
+  visibility: hidden;
+}
+
+.popup-state-action.swap-label.is-engaged .popup-state-label-action {
+  visibility: visible;
+}
+
+/* Pause or Play drawn over the radar while hovered or focused. The glyph is 16px high on the 52px circle (30.8%). */
+.popup-state-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  color: #ffffff;
+  pointer-events: none;
+  transition: opacity var(--duration-standard) ease;
+}
+
+.popup-state-overlay-icon {
+  display: block;
+  height: 30.8%;
+  overflow: visible;
+}
+
+.popup-state-overlay-pause {
+  width: 21.15%;
+}
+
+.popup-state-overlay-play {
+  width: 25.96%;
+}
+
+.popup-state-action.is-engaged .popup-state-overlay {
+  opacity: 1;
+}
 
 /* Reduced motion: no lift and no scaling. Hover and press still change the shadow, so the feedback stays. */
 @media (prefers-reduced-motion: reduce) {
@@ -1650,6 +1753,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .popup-state-action-compact .popup-state-label {
   justify-items: start;
   font-size: 13px;
+  font-weight: 500;
 }
 
 .popup-state-action-compact .popup-state-icon {

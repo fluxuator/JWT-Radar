@@ -88,25 +88,54 @@ const OVERLAY_GLYPHS: Record<OverlayGlyph, { viewBox: string; node: ReactNode }>
 export function PopupStateAction({
   visual,
   label,
+  description,
   actionLabel,
   overlay,
+  swapLabel = false,
   size = 'standard',
+  passive = false,
   onClick,
 }: {
   visual: ReactNode
   label: string
+  /** Optional second line. Only used by passive informational states (Unsupported page). */
+  description?: string
   actionLabel?: string
   overlay?: OverlayGlyph
+  /**
+   * When true, hovering or focusing the button swaps the status label for the action label.
+   * Only the two large radar states (Waiting, Paused) opt in. Enable, Reload and the compact
+   * radar keep their label visible at all times.
+   */
+  swapLabel?: boolean
   size?: 'standard' | 'compact'
-  onClick: () => void
+  /**
+   * Passive informational states (Unsupported page). Renders a div instead of a button: same
+   * visual layout but no interaction, no elevation, no hover, no cursor change.
+   */
+  passive?: boolean
+  onClick?: () => void
 }) {
   const [engaged, setEngaged] = useState(false)
   const name = actionLabel === undefined ? label : `${label}: ${actionLabel}`
+  const swaps = swapLabel && actionLabel !== undefined
+
+  if (passive) {
+    return (
+      <div className={`popup-state-info popup-state-action-${size}`}>
+        <StateCircle size={size} passive>
+          {visual}
+        </StateCircle>
+        <p className="popup-state-label popup-state-info-label">{label}</p>
+        {description !== undefined && <p className="popup-state-info-desc">{description}</p>}
+      </div>
+    )
+  }
 
   return (
     <button
       type="button"
-      className={`popup-state-action popup-state-action-${size}${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}`}
+      className={`popup-state-action popup-state-action-${size}${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}${swaps ? ' swap-label' : ''}`}
       aria-label={name}
       onClick={onClick}
       onPointerEnter={() => setEngaged(true)}

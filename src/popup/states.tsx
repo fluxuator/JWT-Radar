@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
-import { ManageWebsitesLink, PopupStateAction, StateCircle } from '../ui/buttons'
+import { ManageWebsitesLink, PopupStateAction } from '../ui/buttons'
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
@@ -120,6 +120,7 @@ export function IdleView({
           label="Waiting for JWT tokens"
           actionLabel="Pause monitoring"
           overlay="pause"
+          swapLabel
           onClick={onPause}
         />
         <p className="empty-description">
@@ -201,6 +202,7 @@ export function PausedView({ tokens, onResume }: { tokens: RadarToken[]; onResum
           label="Monitoring paused"
           actionLabel="Resume monitoring"
           overlay="play"
+          swapLabel
           onClick={onResume}
         />
         <p className="empty-description">Resume monitoring to detect new tokens on this website.</p>
@@ -228,11 +230,12 @@ export function UnsupportedView() {
   return (
     <div className="empty-state" data-testid="empty-state">
       <div className="popup-state-stack">
-        <StateCircle passive>
-          <Icon name="globe" className="popup-state-icon" />
-        </StateCircle>
-        <p className="empty-title">Unsupported page</p>
-        <p className="empty-description">Open an HTTP or HTTPS website to use JWT Radar.</p>
+        <PopupStateAction
+          visual={<Icon name="globe" className="popup-state-icon" />}
+          label="Unsupported page"
+          description="Open an HTTP or HTTPS website to use JWT Radar."
+          passive
+        />
       </div>
     </div>
   )
