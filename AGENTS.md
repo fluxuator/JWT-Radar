@@ -28,7 +28,9 @@ place for dimensions, colours, typography, spacing and state definitions.
 - Form fields, focus rings, validation messages and disabled states follow the "Form controls, focus and validation"
   section of `docs/ui-spec.md`. Fix them in the shared component or token, never with a page-level override.
 - Corner radii come from the `--radius-*` tokens in `src/ui/theme.css`, documented under "Corner radius" in
-  `docs/ui-spec.md`. A component never writes a px radius.
+  `docs/ui-spec.md`. A component never writes a px radius. The system is pill-based: single-line controls use
+  `--radius-control` (a pill), icon-only buttons use `--radius-icon` (a circle), and multiline or content containers
+  use a soft rectangle (12px or 16px). New components follow this; do not add a rectangular control radius.
 - Keep previously approved design and interaction decisions. Do not reintroduce removed elements.
 - Check every affected screen and state for regressions, in light and dark themes.
 - Do not make isolated visual fixes that create inconsistencies elsewhere.

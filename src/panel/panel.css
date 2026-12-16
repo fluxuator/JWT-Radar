@@ -62,12 +62,12 @@ body {
 .search-field input {
   width: 100%;
   box-sizing: border-box;
-  padding: 0 8px 0 30px;
+  padding: 0 14px 0 32px;
 }
 
 .search-icon {
   position: absolute;
-  left: 9px;
+  left: 14px;
   top: 50%;
   width: 14px;
   height: 14px;
@@ -85,7 +85,7 @@ body {
   height: 32px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-icon);
   background: var(--surface);
   color: var(--fg);
   cursor: pointer;
@@ -344,7 +344,7 @@ body {
   height: 28px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-icon);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -504,7 +504,7 @@ body {
    and the textarea on top is transparent, so editing, the caret and the selection stay native. */
 .raw-field {
   position: relative;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-editor);
   background: var(--bg);
 }
 

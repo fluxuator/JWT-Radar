@@ -25,6 +25,7 @@ import {
 } from '../lib/related'
 import { sitePatternFromHash } from '../lib/related-link'
 import { SITE_ADDED_HASH } from '../lib/site-added'
+import { CountBadge } from '../ui/count-badge'
 import { SuccessStatus } from '../ui/feedback-status'
 import { HelpIcon } from '../ui/help-icon'
 import { HelpPopover } from '../ui/help-popover'
@@ -59,7 +60,7 @@ export function WebsitesCard({ prefs, grants, reload }: WebsitesCardProps) {
       <div className="card-title">
         <Icon name="globe" className="card-icon card-icon-active" />
         <span>Allowed websites</span>
-        <small>({sites.length})</small>
+        <CountBadge count={sites.length} />
         <HelpControl />
       </div>
       <SiteList sites={sites} grants={grants} prefs={prefs} reload={reload} openSite={openSite} />
@@ -185,7 +186,8 @@ function SiteItem({
           <div className="related-heading">
             <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
               <Icon name={open ? 'chevronDown' : 'chevronRight'} className="disclosure-icon" />
-              <span>Related hosts ({related.length})</span>
+              <span>Related hosts</span>
+              <CountBadge count={related.length} />
             </button>
             <RelatedHelp id={`related-help-${slug(site)}`} />
           </div>

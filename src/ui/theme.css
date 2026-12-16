@@ -19,19 +19,20 @@
   --border: #e4e4e7;
   --border-strong: #a1a1aa;
 
-  /* Corner radius scale. Components use these names, never a raw px value. docs/ui-spec.md, "Corner radius". */
-  --radius-control: 8px; /* buttons, inputs, selects, textareas, standard icon buttons */
-  --radius-control-compact: 6px; /* DevTools buttons and icon buttons, disclosure, keycaps, popover close */
-  --radius-section: 8px; /* collapsible inspector sections, status panels, diagnostics preview */
-  --radius-token: 10px; /* token cards */
-  --radius-card: 12px; /* Settings cards */
-  --radius-popover: 10px; /* help popovers and dropdown menus */
-  --radius-menu-item: 6px; /* dropdown menu items */
-  --radius-segment: 8px; /* segmented control container */
-  --radius-segment-item: 6px; /* segmented control item */
-  --radius-checkbox: 4px; /* checkboxes */
-  --radius-inline: 4px; /* inline code, footer and help links, small tags */
-  --radius-pill: 999px; /* count and status badges, toggle tracks, chips */
+  /* Corner radius scale. The one source of truth: components use these names, never a raw px value.
+     Single-line controls are pills (9999px); icon-only buttons are circles (50%). docs/ui-spec.md, "Corner radius". */
+  --radius-control: 9999px; /* buttons, single-line inputs, search fields, selects */
+  --radius-icon: 50%; /* icon-only buttons, radio buttons, status dots */
+  --radius-keycap: 6px; /* keyboard keycaps */
+  --radius-segment: 9999px; /* segmented control track */
+  --radius-segment-item: 9999px; /* segmented control item */
+  --radius-pill: 9999px; /* count and status badges, toggle tracks, chips */
+  --radius-editor: 12px; /* textareas and the Raw JWT editor (multiline) */
+  --radius-token: 12px; /* token cards (multiline) */
+  --radius-section: 12px; /* inspector sections, diagnostics preview, site status */
+  --radius-popover: 12px; /* help popovers and dropdown panels */
+  --radius-card: 16px; /* Settings cards */
+  --radius-inline: 4px; /* inline code and text links (not in the table, kept small on purpose) */
 
   /* Graphite: primary controls and neutral branding */
   --graphite: #1e293b;
@@ -259,7 +260,7 @@ html:has(body.popup) {
   justify-content: center;
   gap: 6px;
   min-height: 32px;
-  padding: 0 12px;
+  padding: 0 16px;
   font-size: 13px;
   cursor: pointer;
 }
@@ -278,6 +279,7 @@ html:has(body.popup) {
 .button.icon {
   width: 32px;
   padding: 0;
+  border-radius: var(--radius-icon);
 }
 
 .button:disabled,
@@ -322,7 +324,7 @@ html:has(body.popup) {
   gap: 4px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-control);
 }
 
 .button.compact .button-icon {
@@ -517,7 +519,7 @@ input:not([type]) {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  padding: 0 8px;
+  padding: 0 14px;
   width: 100%;
   height: 32px;
   font-size: 13px;
@@ -525,7 +527,8 @@ input:not([type]) {
 
 textarea {
   height: auto;
-  padding: 6px 8px;
+  border-radius: var(--radius-editor);
+  padding: 6px 12px;
   font-size: 12px;
   min-height: 70px;
   font-family: ui-monospace, Menlo, monospace;
@@ -1036,7 +1039,15 @@ input:disabled {
   font-weight: 600;
 }
 
+/* Count badges: a neutral pill beside a title, for ordinary counts only. Status colours stay on status badges. */
+.count-badge,
 .section-title .count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 20px;
   padding: 0 7px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -1044,6 +1055,8 @@ input:disabled {
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 /* Only the list shrinks. Header, status, heading, hint, action and footer keep their size. */
@@ -1446,7 +1459,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-icon);
   background: none;
   color: var(--muted);
   cursor: pointer;
@@ -1512,27 +1525,30 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .popup-state-action .popup-state-circle {
   box-shadow: var(--elevation-action);
-  transition: box-shadow 150ms ease;
+  transform: translateY(0);
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out;
 }
 
+/* Hover and keyboard focus lift the circle 2px and deepen the shadow. The colour, opacity and label stay put. */
 .popup-state-action:hover .popup-state-circle,
 .popup-state-action.is-engaged .popup-state-circle {
+  transform: translateY(-2px);
   box-shadow: var(--elevation-action-hover);
 }
 
+/* Pressed: back to the resting position with the smallest shadow. */
 .popup-state-action:active .popup-state-circle {
+  transform: translateY(0);
   box-shadow: var(--elevation-action-pressed);
-}
-
-.popup-state-action:hover:not(:disabled) .popup-state-circle,
-.popup-state-action:active .popup-state-circle {
-  background: var(--primary-hover);
 }
 
 .popup-state-action:disabled .popup-state-circle {
   background: var(--surface);
   color: var(--muted);
   box-shadow: none;
+  transform: none;
 }
 
 .popup-state-action:disabled {
@@ -1552,6 +1568,12 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .popup-state-icon {
   width: 24px;
   height: 24px;
+}
+
+/* Shield plus and Reload draw 18px inside a 24px box. A 32px box draws them at 24px, on the 52px circle. */
+.popup-state-action .popup-state-icon {
+  width: 32px;
+  height: 32px;
 }
 
 .popup-state-label {
@@ -1580,16 +1602,15 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 }
 
 /* Pause or Play, drawn over the radar while the control is hovered or focused. */
-/* The glyph is 30% of the circle, solid white, with no background of its own. It fades in over 150ms. */
+/* The overlay covers the circle; the glyph inside is 16px high on the 52px circle (30.8%), so it scales with the circle.
+   Its width is its own viewBox ratio at that height: pause 11:16, play 13.5:16. */
 .popup-state-overlay {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  inset: 0;
   z-index: 1;
   display: flex;
-  width: 30%;
-  height: 30%;
-  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
   opacity: 0;
   color: #ffffff;
   pointer-events: none;
@@ -1598,9 +1619,16 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .popup-state-overlay-icon {
   display: block;
-  width: 100%;
-  height: 100%;
+  height: 30.8%;
   overflow: visible;
+}
+
+.popup-state-overlay-pause {
+  width: 21.15%;
+}
+
+.popup-state-overlay-play {
+  width: 25.96%;
 }
 
 .popup-state-action.is-engaged .popup-state-overlay {
@@ -1608,6 +1636,25 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 }
 
 /* A subtle black veil over the radar while the action is hovered or focused. Only radar actions have it. */
+/* Reduced motion: the circle does not move. Hover and press still change the shadow, so the feedback stays. */
+@media (prefers-reduced-motion: reduce) {
+  .popup-state-action:hover .popup-state-circle,
+  .popup-state-action.is-engaged .popup-state-circle,
+  .popup-state-action:active .popup-state-circle {
+    transform: none;
+  }
+}
+
+/* Focus follows the circle: the ring goes round the circle, not round the circle and its label. */
+.popup-state-action:focus-visible {
+  outline: none;
+}
+
+.popup-state-action:focus-visible .popup-state-circle {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .popup-state-action.has-overlay .popup-state-circle::after {
   content: '';
   position: absolute;
@@ -1851,7 +1898,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   min-height: 24px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-icon);
   background: none;
   color: var(--help-icon);
   cursor: pointer;
@@ -1976,7 +2023,7 @@ body.popup > #app {
   margin-right: -4px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-icon);
   background: none;
   color: var(--muted);
   cursor: pointer;

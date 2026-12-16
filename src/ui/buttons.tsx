@@ -60,17 +60,29 @@ export function StateCircle({
  * control swaps the label for it (the label area keeps its size) and shows the pause or play glyph over the visual. The
  * accessible name is "label: actionLabel", so the visible text is part of the name.
  */
-/** Solid pause bars and play triangle with rounded corners. Both fill a 24 unit box centred on 12, 12. */
+/**
+ * Solid pause bars and play triangle, each on a viewBox cropped to its own visible shape, so the drawn glyph and its
+ * box are the same size. On the 52px circle the glyph is 16px high: 11 x 16 for the pause bars (two 3.5px bars, a 4px
+ * gap, 1.2px corners) and 13.5 x 16 for the play triangle (stroke-rounded, so its visible edge reaches the box).
+ */
 export type OverlayGlyph = 'pause' | 'play'
 
-const OVERLAY_GLYPHS: Record<OverlayGlyph, ReactNode> = {
-  pause: (
-    <>
-      <rect x="6.4" y="5" width="3.8" height="14" rx="1.4" />
-      <rect x="13.8" y="5" width="3.8" height="14" rx="1.4" />
-    </>
-  ),
-  play: <path d="M7.2 5.8L16.8 12L7.2 18.2Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />,
+const OVERLAY_GLYPHS: Record<OverlayGlyph, { viewBox: string; node: ReactNode }> = {
+  pause: {
+    viewBox: '0 0 11 16',
+    node: (
+      <>
+        <rect x="0" y="0" width="3.5" height="16" rx="1.2" />
+        <rect x="7.5" y="0" width="3.5" height="16" rx="1.2" />
+      </>
+    ),
+  },
+  play: {
+    viewBox: '0 0 13.5 16',
+    node: (
+      <path d="M1.5 1L12 8L1.5 15Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    ),
+  },
 }
 
 export function PopupStateAction({
@@ -106,8 +118,12 @@ export function PopupStateAction({
         {visual}
         {overlay !== undefined && (
           <span className="popup-state-overlay" aria-hidden="true">
-            <svg className="popup-state-overlay-icon" viewBox="0 0 24 24" fill="currentColor">
-              {OVERLAY_GLYPHS[overlay]}
+            <svg
+              className={`popup-state-overlay-icon popup-state-overlay-${overlay}`}
+              viewBox={OVERLAY_GLYPHS[overlay].viewBox}
+              fill="currentColor"
+            >
+              {OVERLAY_GLYPHS[overlay].node}
             </svg>
           </span>
         )}

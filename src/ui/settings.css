@@ -74,12 +74,6 @@
   font-weight: 700;
 }
 
-.card-title .count {
-  font-weight: 400;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .card-title .help {
   margin-left: auto;
 }
@@ -176,7 +170,7 @@
   margin-top: 4px;
   padding: 2px 6px 2px 0;
   border: 0;
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-icon);
   background: none;
   color: var(--muted);
   font: inherit;
@@ -689,7 +683,7 @@
 .footer-links a {
   color: var(--fg);
   text-underline-offset: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-inline);
 }
 
 .footer-links a:hover {
@@ -860,7 +854,7 @@
   padding: 0 5px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: var(--radius-control-compact);
+  border-radius: var(--radius-keycap);
   background: var(--surface);
   color: var(--fg);
   font: 500 13px/1 inherit;
