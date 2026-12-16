@@ -2,7 +2,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { Prefs } from '../lib/prefs'
+import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 
 import { AddSite, evaluatePattern, freshPatterns, RelatedPanel, WebsitesCard } from './websites-card'
 
@@ -15,6 +15,7 @@ const FIELD = 'Website or match pattern'
 const SITE = 'https://app.staging.example.test/*'
 const HOST_FIELD = `Related host for ${SITE}`
 const HOST = 'api.staging.example.test'
+const HOST_ORIGIN = `https://${HOST}`
 
 const NOTICE = 'Website added. Reload its open tabs to start monitoring.'
 
@@ -305,5 +306,101 @@ describe('related host input errors', () => {
     await user.paste('localhost:8002-8005')
 
     expect(screen.queryByText(/Wildcards|not a valid host|at most/)).toBeNull()
+  })
+})
+
+describe('related hosts saved from the panel', () => {
+  beforeEach(() => {
+    vi.mocked(getPrefs).mockReset()
+    vi.mocked(setPrefs).mockReset()
+    vi.stubGlobal('chrome', {
+      permissions: {
+        request: vi.fn(() => Promise.resolve(true)),
+        remove: vi.fn(() => Promise.resolve(true)),
+      },
+    })
+  })
+
+  function renderPanel(prefs: Prefs) {
+    vi.mocked(getPrefs).mockResolvedValue(prefs)
+    render(<RelatedPanel site={SITE} prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
+  }
+
+  it('saves a port range as one related entry', async () => {
+    renderPanel({ relatedOrigins: { [SITE]: [] }, relatedRanges: {} } as unknown as Prefs)
+
+    await userEvent.type(screen.getByRole('textbox', { name: HOST_FIELD }), 'localhost:8002-8005')
+    await userEvent.click(screen.getByRole('button', { name: '+ Add host' }))
+
+    await waitFor(() =>
+      expect(setPrefs).toHaveBeenCalledWith({
+        relatedRanges: { [SITE]: [{ origin: 'http://localhost', start: 8002, end: 8005 }] },
+      })
+    )
+  })
+
+  it('removes one related host and gives its origin back to Chrome', async () => {
+    renderPanel({ relatedOrigins: { [SITE]: [HOST_ORIGIN] }, relatedRanges: {} } as unknown as Prefs)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+
+    await waitFor(() => expect(setPrefs).toHaveBeenCalledWith({ relatedOrigins: { [SITE]: [] }, relatedRanges: {} }))
+    expect(chrome.permissions.remove).toHaveBeenCalledWith({ origins: [`${HOST_ORIGIN}/*`] })
+  })
+
+  it('removes a whole port range from its row', async () => {
+    renderPanel({
+      relatedOrigins: { [SITE]: [] },
+      relatedRanges: { [SITE]: [{ origin: 'http://localhost', start: 8002, end: 8003 }] },
+    } as unknown as Prefs)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+
+    await waitFor(() =>
+      expect(setPrefs).toHaveBeenCalledWith({ relatedOrigins: { [SITE]: [] }, relatedRanges: { [SITE]: [] } })
+    )
+    expect(chrome.permissions.remove).toHaveBeenCalled()
+  })
+
+  it('removes the whole website only after confirmation, with its related hosts', async () => {
+    vi.mocked(getPrefs).mockResolvedValue({ relatedOrigins: {}, relatedRanges: {} } as unknown as Prefs)
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const reload = vi.fn(() => Promise.resolve())
+
+    render(
+      <WebsitesCard
+        prefs={{ relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs}
+        grants={[SITE]}
+        reload={reload}
+      />
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove website' }))
+
+    await waitFor(() => expect(reload).toHaveBeenCalled())
+    expect(confirm).toHaveBeenCalledWith(`Remove ${SITE} and its related hosts?`)
+    expect(chrome.permissions.remove).toHaveBeenCalledWith({ origins: [SITE] })
+    confirm.mockRestore()
+  })
+})
+
+describe('related hosts disclosure and fresh patterns', () => {
+  it('opens and closes the related hosts panel from its chevron', async () => {
+    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
+
+    render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
+
+    const disclosure = screen.getByRole('button', { name: /Related hosts/, expanded: false })
+
+    await userEvent.click(disclosure)
+    expect(disclosure.getAttribute('aria-expanded')).toBe('true')
+
+    await userEvent.click(disclosure)
+    expect(disclosure.getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('asks for nothing when the input is not a valid host or range', () => {
+    expect(freshPatterns('*:8000-8001', [])).toEqual([])
   })
 })

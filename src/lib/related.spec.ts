@@ -1,4 +1,4 @@
-import { effectiveRelatedBySite, RelatedRangeMap, releasableOrigins, siteRelatedOrigins } from './related'
+import { effectiveRelatedBySite, rangeEntry, RelatedRangeMap, releasableOrigins, siteRelatedOrigins } from './related'
 
 const SITE = 'http://localhost:3000/*'
 
@@ -75,5 +75,19 @@ describe('effectiveRelatedBySite', () => {
     )
 
     expect(Object.keys(result).sort()).toEqual(['a', 'b'])
+  })
+})
+
+describe('rangeEntry', () => {
+  it('reads a port range as its origin and bounds, HTTP for localhost', () => {
+    expect(rangeEntry('localhost:8000-8005')).toEqual({ origin: 'http://localhost', start: 8000, end: 8005 })
+  })
+
+  it('returns null for a single host, which is not a range', () => {
+    expect(rangeEntry('localhost:8000')).toBeNull()
+  })
+
+  it('returns null for a range whose host is a wildcard', () => {
+    expect(rangeEntry('*:8000-8005')).toBeNull()
   })
 })

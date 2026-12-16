@@ -320,6 +320,10 @@ describe('parseSitePatterns', () => {
     expect(result.ok && result.patterns).toEqual(['https://example.com/*'])
   })
 
+  it('rejects a range whose host cannot become a pattern', () => {
+    expect(parseSitePatterns('*:8000-8001')).toMatchObject({ ok: false })
+  })
+
   it('expands a port range into one pattern per port, HTTP for localhost', () => {
     const result = parseSitePatterns('localhost:8002-8004')
 
