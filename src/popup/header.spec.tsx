@@ -4,10 +4,10 @@ import { render, screen } from '@testing-library/react'
 import { Header } from './header'
 
 describe(Header, () => {
-  it('shows a short Reload label while the page needs a reload', () => {
+  it('says Reload required while the page needs a reload, distinct from the Reload page action', () => {
     render(<Header hostname="example.com" status="reload" onOpenSettings={vi.fn()} />)
 
-    expect(screen.getByText('Reload')).toBeTruthy()
+    expect(screen.getByText('Reload required')).toBeTruthy()
     expect(screen.queryByText('Monitoring')).toBeNull()
   })
 

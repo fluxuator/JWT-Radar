@@ -1465,6 +1465,73 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   padding: 12px 0;
 }
 
+/* Onboarding: one circular action with its label under it, shared by both steps. Focus is the global outline. */
+.onboarding-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.onboarding-action {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.onboarding-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.onboarding-action:hover .onboarding-circle {
+  background: var(--primary-hover);
+}
+
+.onboarding-action:active .onboarding-circle {
+  background: var(--primary-hover);
+}
+
+.onboarding-action:disabled .onboarding-circle {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.onboarding-action:disabled {
+  cursor: not-allowed;
+}
+
+.onboarding-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* The stack's 8px gap is the whole space above the description; its own 6px top margin is removed here only. */
+.onboarding-stack .empty-description {
+  margin: 0;
+}
+
+.onboarding-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
 /* ---- Popup: not-allowed state ---- */
 
 .button.primary.centered {
@@ -1621,7 +1688,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   border: 1px solid var(--border);
   border-radius: var(--radius-popover);
   background: var(--panel);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
   /* The trigger sits in the card heading, so the popover must reset the heading's bold weight. */
   font-size: 13px;
   font-weight: 400;

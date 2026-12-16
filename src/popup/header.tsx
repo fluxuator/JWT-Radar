@@ -49,7 +49,7 @@ function StatusLabel({ status }: { status: Status }) {
     return (
       <span className="status-label status-reload">
         <Icon name="refresh" className="status-icon" />
-        <span>Reload</span>
+        <span>Reload required</span>
       </span>
     )
   }

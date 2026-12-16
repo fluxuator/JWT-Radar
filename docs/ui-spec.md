@@ -568,6 +568,18 @@ Settings help, with its headings and placement:
 
 Keep help icons for explanations a user cannot get from the control itself. Self-explanatory controls get none.
 
+### Onboarding action
+
+The two onboarding states of the popup, "Enable for this site" (step 1, Website allowed or not) and "Reload page"
+(step 2), share one layout and one action, `OnboardingAction` in `src/ui/buttons.tsx`:
+
+- The two-step progress stays at the top, unchanged.
+- A 52px circle (`--primary`, graphite) with a 24px icon, and the label under it at 12px. The circle and the label are
+  one button, so a click on either runs the action and one Tab stop covers both.
+- The description follows the label 8px below it. Links (Manage allowed websites) and the related-host hint follow the
+  description. Each step keeps its own natural height; the circle is at the same position in both steps.
+- Hover uses `--primary-hover`. Focus is the global outline, drawn around the whole action.
+
 ### Remove token
 
 Each detected token in the popup and in the DevTools sidebar has a Remove token button (`RemoveTokenButton`,

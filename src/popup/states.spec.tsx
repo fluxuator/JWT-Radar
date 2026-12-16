@@ -42,10 +42,10 @@ describe('IdleView', () => {
 })
 
 describe('WaitingView', () => {
-  it('offers Reload page and no Pause or Disable action', () => {
+  it('offers Reload page and no Pause or Disable action, with no separate heading', () => {
     render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
-    expect(screen.getByText('Reload required')).toBeTruthy()
+    expect(screen.queryByText('Reload required')).toBeNull()
     expect(screen.getByText('Reload this page to start monitoring requests.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Reload page' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
@@ -111,6 +111,30 @@ describe('WaitingView', () => {
 
     expect(onReload).toHaveBeenCalledTimes(1)
   })
+
+  it('reloads from the label as well as the circle: both are the same button', async () => {
+    const onReload = vi.fn()
+
+    render(<WaitingView onReload={onReload} onManageRelatedHosts={vi.fn()} />)
+
+    const button = screen.getByRole('button', { name: 'Reload page' })
+
+    await userEvent.click(within(button).getByText('Reload page'))
+
+    expect(onReload).toHaveBeenCalledTimes(1)
+    expect(screen.getAllByRole('button', { name: 'Reload page' })).toHaveLength(1)
+  })
+
+  it('puts the setup progress above the reload action and the description below it', () => {
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
+
+    const progress = screen.getByRole('list', { name: 'Setup progress' })
+    const action = screen.getByRole('button', { name: 'Reload page' })
+    const description = screen.getByText('Reload this page to start monitoring requests.')
+
+    expect(progress.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(action.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })
 
 describe('PausedView', () => {
@@ -131,13 +155,25 @@ describe('DisabledView', () => {
   it('asks for consent with the enable button and the manage link', () => {
     render(<DisabledView onEnable={vi.fn()} />)
 
-    expect(screen.getByText('Enable JWT detection')).toBeTruthy()
+    expect(screen.queryByText('Enable JWT detection')).toBeNull()
     expect(
       screen.getByText('Allow JWT Radar to detect tokens on this website. All processing stays in your browser.')
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Enable for this site' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Manage allowed websites' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
+  })
+
+  it('puts the manage link under the description, in the same action layout as the reload step', () => {
+    render(<DisabledView onEnable={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: 'Enable for this site' }).className).toBe('onboarding-action')
+    expect(
+      screen
+        .getByText('Allow JWT Radar to detect tokens on this website. All processing stays in your browser.')
+        .compareDocumentPosition(screen.getByRole('button', { name: 'Manage allowed websites' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
   })
 
   it('shows the same two steps with the first one current and the reload still waiting', () => {
