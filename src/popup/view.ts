@@ -8,6 +8,8 @@ import { presentToken } from '../lib/token-presentation'
 import { describeExpiry, ExpiryView } from '../lib/token-view'
 import { applyTheme } from '../ui/theme'
 
+import { expiresAtMs } from './expired'
+
 /** 'reload': allowed and not paused, no token, and the page was open before it was allowed, so it needs a reload. */
 export type Status = 'on' | 'off' | 'paused' | 'reload'
 
@@ -22,6 +24,8 @@ export interface TokenRowModel {
   /** Fingerprint and sources, or only the sources when the title is a key name. */
   secondary: string
   expiry: ExpiryView
+  /** The exp claim in epoch milliseconds, when the token has one. */
+  expiresAtMs: number | undefined
 }
 
 export interface PopupView {
@@ -37,6 +41,8 @@ export interface PopupView {
   nowMs: number
   /** The user cleared the tokens of this tab and none came back yet. */
   cleared: boolean
+  /** Preference: expired tokens are hidden in the popup until the user shows them. */
+  hideExpiredTokens: boolean
 }
 
 /** Loads everything the popup shows from the active tab, the background and storage. */
@@ -64,6 +70,7 @@ export async function loadPopupView(): Promise<PopupView> {
     nowMs,
     clipboardTimeoutMs: prefs.clipboardTimeoutMs,
     cleared: data.cleared,
+    hideExpiredTokens: prefs.hideExpiredTokens,
   }
 
   if (!data.authorized) {
@@ -97,6 +104,7 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
     pending: undefined,
     clipboardTimeoutMs,
     nowMs,
+    hideExpiredTokens: false,
   }
 }
 
@@ -125,5 +133,12 @@ async function livePending(nowMs: number): Promise<TimedCleanup | undefined> {
 async function tokenRow(item: TokenListItem, nowMs: number): Promise<TokenRowModel> {
   const { fingerprint, title, secondary } = await presentToken(item)
 
-  return { item, fingerprint, title, secondary, expiry: describeExpiry(item.token, nowMs) }
+  return {
+    item,
+    fingerprint,
+    title,
+    secondary,
+    expiry: describeExpiry(item.token, nowMs),
+    expiresAtMs: expiresAtMs(item.token),
+  }
 }

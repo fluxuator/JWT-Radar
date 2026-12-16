@@ -2,13 +2,22 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { TabTokensResponse } from '../lib/messages'
+import { TabTokensResponse, TokenListItem } from '../lib/messages'
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
 
 import { App } from './app'
 
 // Synthetic JWT, not a real credential.
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl'
+// Synthetic JWTs, not real credentials. Only the exp claim decides visibility.
+const jwtWith = (payload: Record<string, unknown>) =>
+  `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.c2lnbmF0dXJl`
+const FUTURE = jwtWith({ sub: 'valid', exp: 9_999_999_999 })
+const EXPIRED = jwtWith({ sub: 'old', exp: 1 })
+const EXPIRED_TWO = jwtWith({ sub: 'older', exp: 2 })
+const NO_EXP = jwtWith({ sub: 'no-exp' })
+const entry = (token: string): TokenListItem => ({ token, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 })
+
 const SITE = 'https://app.example.test'
 const TAB_ID = 4
 
@@ -141,6 +150,51 @@ describe(App, () => {
 
     expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({ type: 'remove-token', tabId: TAB_ID, token: JWT })
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(1))
+  })
+
+  it('hides expired tokens by default, keeps the ones without exp, and offers to show the expired', async () => {
+    data = allowed({ tokens: [entry(FUTURE), entry(EXPIRED), entry(NO_EXP)] })
+    renderApp()
+
+    expect(await screen.findAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Show 1 expired token' }))
+
+    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(3)
+    await userEvent.click(screen.getByRole('button', { name: 'Hide expired tokens' }))
+
+    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+  })
+
+  it('shows expired tokens normally, with no toggle, when the preference is off', async () => {
+    fake.local.hideExpiredTokens = false
+    data = allowed({ tokens: [entry(FUTURE), entry(EXPIRED)] })
+    renderApp()
+
+    expect(await screen.findAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: /expired token/ })).toBeNull()
+  })
+
+  it('hides a token while the popup is open, as soon as its exp claim passes', async () => {
+    const soon = jwtWith({ sub: 'soon', exp: Math.floor(Date.now() / 1000) + 1 })
+
+    data = allowed({ tokens: [entry(FUTURE), entry(soon)] })
+    renderApp()
+
+    expect(await screen.findAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
+    expect(await screen.findByRole('button', { name: 'Show 1 expired token' }, { timeout: 4000 })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(1)
+  })
+
+  it('says there are no active tokens, not Waiting, when every token has expired', async () => {
+    data = allowed({ tokens: [entry(EXPIRED), entry(EXPIRED_TWO)] })
+    renderApp()
+
+    expect(await screen.findByText('No active tokens')).toBeTruthy()
+    expect(screen.getByText('All detected tokens have expired.')).toBeTruthy()
+    expect(screen.queryByText('Waiting for JWT tokens')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Show 2 expired tokens' }))
+
+    expect(screen.getAllByRole('button', { name: 'Remove token' })).toHaveLength(2)
   })
 
   it('copies a token, reports it to the background and shows the one-time clipboard tip', async () => {

@@ -13,6 +13,7 @@ import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'
+import { isExpiredAt, nextExpiryDelayMs } from './expired'
 import { Header } from './header'
 import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
@@ -56,6 +57,39 @@ export function App({ version }: { version: string }) {
   }, [refresh])
 
   /** Removes one token from this tab's list. The background writes the change, and the popup reloads on that write. */
+  // Temporary: a popup opened again starts with expired tokens hidden, so this state is never saved.
+  const [showExpired, setShowExpired] = useState(false)
+
+  // Expiry changes with the clock, so the popup sleeps until the next exp claim and re-reads visibility then.
+  useEffect(() => {
+    if (!view) {
+      return
+    }
+
+    const delay = nextExpiryDelayMs(
+      view.rows.map((row) => row.expiresAtMs),
+      now
+    )
+
+    if (delay === undefined) {
+      return
+    }
+
+    const timer = setTimeout(() => setNow(Temporal.Now.instant().epochMilliseconds), delay)
+
+    return () => clearTimeout(timer)
+  }, [view, now])
+
+  // Hidden rows are a view decision only: the stored tokens, retention and the clipboard are not touched.
+  const allRows = view?.rows ?? []
+  const expiredCount = allRows.filter((row) => isExpiredAt(row.item.token, now)).length
+  const hideExpired = view?.hideExpiredTokens === true && !showExpired
+  const visibleRows = hideExpired ? allRows.filter((row) => !isExpiredAt(row.item.token, now)) : allRows
+  const expiredToggle =
+    view?.hideExpiredTokens && expiredCount > 0
+      ? { count: expiredCount, expanded: showExpired, onToggle: () => setShowExpired((shown) => !shown) }
+      : undefined
+
   const tabId = view?.tabId
   const removeRow = useCallback(
     async (row: TokenRowModel) => {
@@ -208,7 +242,7 @@ export function App({ version }: { version: string }) {
       )}
       {view.mode === 'tokens' && (
         <TokenList
-          rows={view.rows}
+          rows={visibleRows}
           flashes={flashes}
           pending={view.pending}
           nowMs={now}
@@ -216,6 +250,7 @@ export function App({ version }: { version: string }) {
           notice={notice}
           onCopy={(row) => void copy(row)}
           onRemove={(row) => void removeRow(row)}
+          expiredToggle={expiredToggle}
           onPause={() => void setPaused(true)}
         />
       )}

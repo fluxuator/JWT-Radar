@@ -9,6 +9,7 @@ import { RemoveTokenButton } from '../ui/remove-token-button'
 import { syncScrollEdges } from '../ui/scroll-edges'
 
 import { cardLabel, Flash } from './cards'
+import { expiredToggleLabel } from './expired'
 import { CopyNotice, CopyStatus, InspectHint } from './footnotes'
 import { TokenRowModel } from './view'
 
@@ -22,6 +23,14 @@ export interface TokenListProps {
   onCopy: (row: TokenRowModel) => void
   onRemove: (row: TokenRowModel) => void
   onPause: () => void
+  /** Shown under the list when expired tokens are hidden or shown. Absent when the preference is off or none expired. */
+  expiredToggle?: ExpiredToggle
+}
+
+export interface ExpiredToggle {
+  count: number
+  expanded: boolean
+  onToggle: () => void
 }
 
 export function TokenList({
@@ -34,6 +43,7 @@ export function TokenList({
   onCopy,
   onRemove,
   onPause,
+  expiredToggle,
 }: TokenListProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -79,6 +89,23 @@ export function TokenList({
               </div>
             )
           })}
+          {rows.length === 0 && (
+            <div className="no-active-tokens">
+              <p className="hint-title">No active tokens</p>
+              <p className="muted">All detected tokens have expired.</p>
+            </div>
+          )}
+          {expiredToggle && (
+            <button
+              type="button"
+              className="link secondary link-with-icon expired-toggle"
+              aria-expanded={expiredToggle.expanded}
+              onClick={expiredToggle.onToggle}
+            >
+              <Icon name={expiredToggle.expanded ? 'chevronDown' : 'chevronRight'} className="link-icon" />
+              {expiredToggleLabel(expiredToggle.count, expiredToggle.expanded)}
+            </button>
+          )}
         </div>
       </div>
       {/* The copy result takes the reserved 16px band between the list and this hint, so it never moves anything. */}

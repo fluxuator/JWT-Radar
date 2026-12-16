@@ -581,6 +581,25 @@ control: the card stays the one copy control, and the copy area keeps its size a
 - The text column leaves 32px on the right, so long names and status chips do not run under the button.
 - In DevTools, removing the selected token selects the next one, or shows the empty state when none is left.
 
+### Expired tokens
+
+Expiry is shown on every token, in the popup and in DevTools. The Popup can hide them, and the preference is "Hide
+expired tokens" in Settings (on by default). It changes what the popup shows and nothing else.
+
+- With the preference on, the popup lists tokens that are valid and tokens without an exp claim. Expired ones are
+  hidden, and a text action under the list (`.expired-toggle`, a link with a chevron, inside the scrolling list) says
+  "Show 1 expired token" or "Show 3 expired tokens". Shown, it reads "Hide expired tokens". The count in the section
+  heading counts the rows on screen.
+- The shown state is temporary. Closing and reopening the popup hides expired tokens again, and the preference is not
+  changed.
+- When every token has expired, the list shows a compact empty state, "No active tokens" with "All detected tokens
+  have expired.", and the toggle below it. The Waiting state is not used then. With no tokens detected at all, the
+  Waiting or Idle state is used, as before.
+- A token whose exp claim passes while the popup is open is hidden at that moment. The popup sleeps until the next exp
+  claim, so no polling runs.
+- DevTools always lists expired tokens, with the Expired badge, and the preference does not affect it.
+- Nothing is deleted because a token expired. Retention, detection and the clipboard are unchanged.
+
 ### Form controls, focus and validation
 
 - One input family: `input` (text, search, no type) and `textarea` share one border (1px `--border`), 8px corners (`--radius-control`), `--bg`
