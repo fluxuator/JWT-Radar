@@ -1,6 +1,6 @@
-import { Change, formatWhatsNew, latestRelease, parseSubject, plain, repoUrl } from './store-whats-new'
+import { Change, CHANGELOG_PAGE, formatWhatsNew, latestRelease, parseSubject, plain } from './store-whats-new'
 
-const URL = 'https://github.com/fluxuator/JWT-Radar/blob/main/CHANGELOG.md'
+const URL = CHANGELOG_PAGE
 
 describe(parseSubject, () => {
   it('reads the type, the title and the pull request number of a squash commit', () => {
@@ -65,36 +65,6 @@ describe(formatWhatsNew, () => {
 describe(plain, () => {
   it('replaces en and em dashes with hyphens', () => {
     expect(plain('a\u2013b\u2014c')).toBe('a-b-c')
-  })
-})
-
-describe(repoUrl, () => {
-  it('takes the address from the GitHub Actions variables when they are set', () => {
-    expect(
-      repoUrl({ GITHUB_SERVER_URL: 'https://github.com', GITHUB_REPOSITORY: 'fluxuator/JWT-Radar' }, undefined)
-    ).toBe('https://github.com/fluxuator/JWT-Radar')
-  })
-
-  it('prefers the variables over the origin remote', () => {
-    expect(
-      repoUrl(
-        { GITHUB_SERVER_URL: 'https://git.example.com/', GITHUB_REPOSITORY: 'team/repo' },
-        'git@github.com:fluxuator/JWT-Radar.git'
-      )
-    ).toBe('https://git.example.com/team/repo')
-  })
-
-  it('reads an SSH origin remote on the local machine', () => {
-    expect(repoUrl({}, 'git@github.com:fluxuator/JWT-Radar.git')).toBe('https://github.com/fluxuator/JWT-Radar')
-  })
-
-  it('reads an HTTPS origin remote, with or without the .git suffix', () => {
-    expect(repoUrl({}, 'https://github.com/fluxuator/JWT-Radar.git')).toBe('https://github.com/fluxuator/JWT-Radar')
-    expect(repoUrl({}, 'https://github.com/fluxuator/JWT-Radar\n')).toBe('https://github.com/fluxuator/JWT-Radar')
-  })
-
-  it('fails with a clear message when there is neither the variables nor an origin remote', () => {
-    expect(() => repoUrl({}, undefined)).toThrow(/GITHUB_REPOSITORY/)
   })
 })
 

@@ -4,10 +4,12 @@
 // that CHANGELOG.md uses, so the store text never shows more than the changelog does.
 // Usage: node scripts/store-whats-new.ts [fromTag=latest release tag] [maxChars=1500]
 // Pass the version that is live in the store as fromTag, because the store may lag behind the newest tag.
-// The GitHub address comes from GITHUB_SERVER_URL and GITHUB_REPOSITORY when they are set (GitHub Actions), and
-// otherwise from the origin remote.
+// The text links to the full changelog on the website, not to the repository.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
+
+/** The full changelog page on the website. The store text links here, so readers see the same list as the site. */
+export const CHANGELOG_PAGE = 'https://www.shkodiak.com/jwt-radar/changelog'
 
 export interface Change {
   type: string
@@ -42,29 +44,6 @@ export function latestRelease(tags: string[]): string | undefined {
   })
 
   return versions[0]
-}
-
-/**
- * The web address of the repository. GitHub Actions sets GITHUB_SERVER_URL and GITHUB_REPOSITORY, so those win.
- * On a local machine the address is read from the origin remote, over HTTPS or SSH.
- */
-export function repoUrl(env: Record<string, string | undefined>, originUrl: string | undefined): string {
-  if (env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY) {
-    return `${env.GITHUB_SERVER_URL.replace(/\/+$/, '')}/${env.GITHUB_REPOSITORY}`
-  }
-
-  const match =
-    originUrl === undefined
-      ? null
-      : /^(?:https?:\/\/|ssh:\/\/git@|git@)([^/:]+)[/:](.+?)(?:\.git)?\/?$/.exec(originUrl.trim())
-
-  if (!match) {
-    throw new Error(
-      'Cannot find the repository address: set GITHUB_SERVER_URL and GITHUB_REPOSITORY, or add an origin remote'
-    )
-  }
-
-  return `https://${match[1]}/${match[2]}`
 }
 
 /** Store text has no dashes of the long kind: hyphens only, as the project's writing rules ask. */
@@ -110,14 +89,6 @@ export function formatWhatsNew(changes: Change[], maxChars: number, changelogUrl
   return plain([...lines, '', footer].join('\n'))
 }
 
-function readOrigin(): string | undefined {
-  try {
-    return execFileSync('git', ['remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim()
-  } catch {
-    return undefined
-  }
-}
-
 if (import.meta.main) {
   const tags = execFileSync('git', ['tag', '--list'], { encoding: 'utf8' }).split('\n').filter(Boolean)
   const fromTag = process.argv[2] ?? latestRelease(tags)
@@ -127,13 +98,11 @@ if (import.meta.main) {
   }
 
   const maxChars = Number(process.argv[3] ?? 1500)
-  const origin = readOrigin()
-  const repo = repoUrl(process.env, origin)
   const subjects = execFileSync('git', ['log', '--format=%s', `${fromTag}..origin/main`], { encoding: 'utf8' })
     .split('\n')
     .filter(Boolean)
   const changes = subjects.map(parseSubject).filter((change) => change !== null)
-  const text = formatWhatsNew(changes, maxChars, `${repo}/blob/main/CHANGELOG.md`)
+  const text = formatWhatsNew(changes, maxChars, CHANGELOG_PAGE)
 
   mkdirSync('release/store-assets', { recursive: true })
   writeFileSync('release/store-assets/whats-new.txt', `${text}\n`)
