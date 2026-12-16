@@ -1,3 +1,9 @@
+## [1.10.0](https://github.com/fluxuator/JWT-Radar/compare/1.9.0...1.10.0) (2026-12-16)
+
+### Features
+
+* port ranges and clearer errors for website and related host fields ([#40](https://github.com/fluxuator/JWT-Radar/issues/40)) ([dc615be](https://github.com/fluxuator/JWT-Radar/commit/dc615bec87e9568bb74616356255f1391543faac))
+
 ## [1.9.0](https://github.com/fluxuator/JWT-Radar/compare/1.8.0...1.9.0) (2026-12-16)
 
 ### Features
