@@ -25,10 +25,10 @@ The extension does not send anything anywhere. It is a local developer tool.
 
 ## Non-goals
 
-- Verifying JWT signatures. We have no keys. The signature is shown as raw text,
+- Checking JWT signatures. We have no keys. The signature is shown as raw text,
   labelled "not verified".
 - Editing or re-signing tokens.
-- Reading HttpOnly cookies. Extensions cannot see them; this is a known limit.
+- Reading HttpOnly cookies. Extensions cannot see them. This is a known limit.
 - Syncing anything across devices or machines.
 
 ## Anti-goals
@@ -45,8 +45,8 @@ The extension does not send anything anywhere. It is a local developer tool.
 - Chrome Web Store review. The extension must justify each permission, and the
   store listing needs a privacy policy.
 - Project conventions (see AGENTS.md): TypeScript, pnpm, Vitest with
-  `*.spec.ts` or `*.spec.tsx` next to the code, dates through Temporal (`temporal-polyfill`), never
-  native `Date`, single quotes, 120-char lines, no em or en dashes anywhere.
+  `*.spec.ts` or `*.spec.tsx` next to the code. Dates through Temporal (`temporal-polyfill`), never
+  native `Date`. Single quotes, 120-char lines, no em or en dashes anywhere.
 
 ## Approaches considered
 
@@ -129,8 +129,8 @@ Where candidates come from:
   while the tab is visible. A cheap check per scan keeps this light.
 
 Limitations to state in the store listing: tokens kept only in JavaScript memory
-(for example, a SPA that never writes to storage) are not seen unless they appear
-in a request header.
+are not seen unless they appear in a request header. An example is a SPA that never
+writes to storage.
 
 ## Token lifecycle
 
@@ -151,37 +151,38 @@ The popup is set per tab with `chrome.action.setPopup`, so one click does the ri
 | Allowed, token found | coloured | empty           | copies latest token, badge shows a check for about 1.5 s |
 
 The grey icon is three thin, evenly spaced concentric rings on a transparent background, in one mid grey (#7d8390)
-for both icon sets, so it reads on a light and a dark toolbar. At 16px each ring is a 1px line on whole pixels. The
+for both icon sets. So it reads on a light and a dark toolbar. At 16px each ring is a 1px line on whole pixels. The
 files are drawn by `node scripts/inactive-icons.ts`. The coloured icons keep their dark square.
 
 The row above covers both "Allowed, no token" cases: the grey icon is the same file as the no-access icon.
 
-A page that was already open when its site was allowed is marked in session storage (`reload:<tabId>`, set when the
-extension injects its script into the open page, cleared when the tab starts loading, a token is found for it, or it closes). Adding a related host marks the open
+A page that was already open when its site was allowed is marked in session storage (`reload:<tabId>`). The extension
+sets the mark when it injects its script into the open page. The mark is cleared when the tab starts loading, when a
+token is found for it, or when it closes. Adding a related host marks the open
 tabs of its website too, because requests to the new host are read only after a reload. Only a marked page
 is "waiting": a reload is the one thing that shows its earlier requests. An allowed page with no mark was read from
-its first request, so the toolbar icon is grey (the inactive file) with the tooltip "JWT Radar - Monitoring, no tokens
-yet", no `↻` badge, and the popup shows the Idle view below instead of Reload required.
+its first request. So the toolbar icon is grey (the inactive file) with the tooltip "JWT Radar - Monitoring, no tokens
+yet". It has no `↻` badge. The popup shows the Idle view below instead of Reload required.
 
-While a marked page is waiting for its first token, the toolbar icon carries a reload hint, so the user sees the
+While a marked page is waiting for its first token, the toolbar icon carries a reload hint. The user sees the
 next step without opening the popup:
 
 - Badge text `↻` in the normal graphite badge colour, and the tooltip reads "JWT Radar - Reload the page to find
   tokens". It is shown whatever the "show token count" preference says, because it is a hint and not a count.
-- It is derived from the same state as the popup's Waiting view, so it appears right after the site is allowed, also
-  after the one-time extension restart, and it disappears when the first token is found, the site is paused or
+- It is derived from the same state as the popup's Waiting view. It appears right after the site is allowed, also
+  after the one-time extension restart. It disappears when the first token is found, the site is paused or
   removed, or the tab moves to another site.
 - It never covers the failure mark: the red `!` after a failed copy wins while it is shown.
 - The first site ever allowed makes the extension restart once (see `src/background/restart.ts`), and a restart
-  closes the popup. When the site was allowed from the popup (the popup marks its request, and the mark expires after
-  two minutes), the restarted extension opens the popup again with
-  `chrome.action.openPopup`, so the user lands on the Waiting view and its "Reload page" button. Chrome before 127
+  closes the popup. When the site was allowed from the popup, the popup marks its request, and the mark expires after
+  two minutes. In that case, the restarted extension opens the popup again with
+  `chrome.action.openPopup`. So the user lands on the Waiting view and its "Reload page" button. Chrome before 127
   refuses the call, and the badge stays as the hint. A site allowed anywhere else, for example in `chrome://extensions`,
   does not bring the popup back. Allowing a site in Settings reopens Settings instead.
 - The hint reloads nothing and sends no notification. It needs no extra permission.
-- The same message is written out where the user looks next: the popup's Waiting text ("One more step left: reload
-  this page so JWT Radar can read its requests.") and a confirmation under the Add field in Settings, shown only after
-  a website was added ("Website added. Reload its open tabs to start monitoring."). No system notification is used:
+- The same message is written out where the user looks next. One place is the popup's Waiting text ("One more step left: reload
+  this page so JWT Radar can read its requests."). The other is a confirmation under the Add field in Settings, shown
+  only after a website was added ("Website added. Reload its open tabs to start monitoring."). No system notification is used:
   it would need the `notifications` permission.
 
 `chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
@@ -192,16 +193,19 @@ popup the restart closed. Everywhere else the per-tab `setPopup` covers the need
 - Keyboard shortcuts card (Settings): the two clear commands also have a "Clear now" button, which sends the same
   action as the shortcut. Quick Copy and Open popup have no button, because they act on the active tab, which is the
   Settings page itself.
-- After a press, the result shows on the same line as the button for 3 seconds, in a status region that screen
-  readers announce, so the row height never changes: "Detected tokens cleared" or "Clipboard cleared" (success
-  colour with a check), "Clipboard had changed. Left as is." when the clipboard no longer held the copied token,
-  "Nothing to clear" (muted), or "Could not clear. Try again." (error colour). The background accepts Clear copied
+- After a press, the result shows on the same line as the button for 3 seconds. It shows in a status region that
+  screen readers announce, so the row height never changes. The result is one of these:
+  - "Detected tokens cleared" or "Clipboard cleared" (success colour with a check).
+  - "Clipboard had changed. Left as is." when the clipboard no longer held the copied token.
+  - "Nothing to clear" (muted).
+  - "Could not clear. Try again." (error colour).
+- The background accepts Clear copied
   token only from the Settings page URL (Settings opens in a tab), never from a web page.
-- "Clear now" is a compact link-style button (`link secondary link-with-icon`): muted 12px text with underline, a
-  12px icon (trash for detected tokens, clipboard with a cross for the copied token), 8px below the description.
+- "Clear now" is a compact link-style button (`link secondary link-with-icon`). It shows muted 12px text with underline and a
+  12px icon (trash for detected tokens, clipboard with a cross for the copied token). It sits 8px below the description.
   Hover takes the foreground colour, focus shows the shared focus ring. The shortcut or "Not assigned" stays
   vertically centred on the right.
-- Each "Clear now" is enabled only when there is something to clear: a detected token in any tab, or a copied token
+- Each "Clear now" is enabled only when there is something to clear. This means a detected token in any tab, or a copied token
   still tracked for cleanup. Otherwise it is disabled (dimmed to 0.45, no underline) with a tooltip saying why, and it
   updates as soon as session storage changes.
 
@@ -215,13 +219,13 @@ it:
 - A typed one is replaced when the field loses focus. The field is never rewritten while the user types.
 - A line under the field says "Removed the path: a permission covers the whole website." It goes away on the next
   keystroke. An address without a path, or with only `/` or `/*`, is left as typed.
-- Under the field there are three helper lines, in the muted text style and close together: "Supports Chrome match
+- Under the field there are three helper lines, in the muted text style and close together. They are "Supports Chrome match
   patterns.", "Only explicitly allowed websites are monitored." and the port range note. The port range note has a
   12px help icon before its text (the same icon as the help trigger) and only the example `localhost:8000-8005`.
   The scheme default (localhost is HTTP, other hosts HTTPS) is shown in the preview and in the help popover, not
   under the field.
-- The Related hosts panel opens with one muted hint line that says what a related host is: another server the site
-  calls (an API on another host or port), and that its requests are read only after it is allowed there.
+- The Related hosts panel opens with one muted hint line. The line says what a related host is: another server the site
+  calls (an API on another host or port). The line also says that its requests are read only after it is allowed there.
 - A port range (`localhost:8000-8005`, host:start-end only, both ends included, at most 50 ports) is JWT Radar's
   shortcut, not a Chrome match pattern. It becomes one pattern per port and is requested in one permission request,
   so Chrome shows one prompt for all of them. Ports that
@@ -231,16 +235,22 @@ it:
   no room while empty, and it goes away when the user starts typing again. After the one-time restart that follows
   the first site added here, Settings opens with `#site-added` so the confirmation is shown again, and the hash is
   removed.
-- A Related host entry that cannot be added (a wildcard, an invalid host, or a port range that is reversed or too large)
-  shows the reason in the field error style under its field, the same as the Add field. The Add button stays disabled.
+- These Related host entries cannot be added: a wildcard, an invalid host, and a port range that is reversed or too large.
+  Such an entry shows the reason in the field error style under its field, the same as the Add field. The Add button stays disabled.
 - Path-limited detection is not offered. It would be a filter, not a permission, so it needs its own decision.
 
 ## Popup and DevTools UI
 
-Every popup state is built from the same shared parts: `Header` (compact logo, title, Settings), `SiteStatusBar`
-(hostname and status, always directly above the footer, or directly above the bottom action area in the onboarding
-states), `PopupStateAction` (the circular visual, see "Popup state action"), `BottomActions` (the shared action area)
-and `Footer`. A new popup state must use these parts. It must not add its own spacing, type sizes or state-specific
+Every popup state is built from the same shared parts:
+
+- `Header` (compact logo, title, Settings)
+- `SiteStatusBar` (hostname and status, always directly above the footer, or directly above the bottom action area in
+  the onboarding states)
+- `PopupStateAction` (the circular visual, see "Popup state action")
+- `BottomActions` (the shared action area)
+- `Footer`
+
+A new popup state must use these parts. It must not add its own spacing, type sizes or state-specific
 CSS beyond the icon tone and its actions.
 
 Popup states (light and dark use the same layout). The site row never sits next to the radar and never in the header:
@@ -270,16 +280,16 @@ footer
 
 Rules:
 
-- The site row (`SiteStatusBar`) is one full-width row of information, not a control: the globe icon and the hostname
-  on the left, the status with its own icon on the right. It has no dropdown arrow and no action. The status says the
-  current state in a short phrase: "Not allowed" (amber, ban icon), "Reload required" (amber, refresh icon),
-  "Monitoring" (cyan, activity icon) or "Paused" (amber, pause icon). The hostname is 12px and takes every pixel the
+- The site row (`SiteStatusBar`) is one full-width row of information, not a control. The globe icon and the hostname
+  are on the left. The status with its own icon is on the right. It has no dropdown arrow and no action. The status
+  says the current state in a short phrase. The phrases are: "Not allowed" (amber, ban icon), "Reload required" (amber,
+  refresh icon), "Monitoring" (cyan, activity icon) or "Paused" (amber, pause icon). The hostname is 12px and takes every pixel the
   status leaves. It is cut with an ellipsis only when it must be, and its tooltip is the full name. The status
   (11px, 13px icon) never shrinks or wraps. The longest expected host, `krokodil-uat.train-dev.flix.tech`, fits next
-  to "Monitoring"; next to "Reload required" it is cut, which is the intended trade.
+  to "Monitoring". Next to "Reload required" it is cut, which is the intended trade.
 - Waiting is the "reload required" state. The header status is an amber "Reload" label with a refresh icon,
   not the cyan "Monitoring". It is derived from the data (allowed, not paused, no token read yet, and the page was
-  open before it was allowed), the same condition as the Waiting view. An allowed page that was read from the start
+  open before it was allowed). This is the same condition as the Waiting view. An allowed page that was read from the start
   and has no token shows the Idle view instead, with the cyan "Monitoring" status. Once a token is read, the status is "Monitoring" again.
 - Idle ("Waiting for JWT tokens", activity icon in a cyan 44px badge, "Tokens will appear here as soon as they are
   detected.") has no progress line and no Reload. After the user clears the tokens of the tab (Settings or the clear
@@ -289,33 +299,40 @@ Rules:
   with the same two links as Waiting. The popup is as tall as its content.
 - Every state circle (the radar and the icon circles) is 60px. Icon circles are passive and neutral: `--surface` with a
   `--muted` icon, in the same place as the radar.
-- Waiting shows a two-step progress line above the badge, centred: "Website allowed" with a green check in a 20px
-  circle tinted 16% green, then a 1px line, then "2 Reload page" in amber in a 20px circle tinted 16% amber. The
+- Waiting shows a two-step progress line above the badge, centred. It has "Website allowed" with a green check in a
+  20px circle tinted 16% green. Then it has a 1px line. Then it has "2 Reload page" in amber in a 20px circle tinted
+  16% amber. The
   labels are 12px, weight 500. Green is the completed step, amber the current one.
 - The two-step line is the initial website setup. It does not promise that tokens will be found.
-- The hint under the button sits below a 1px divider (12px above and below it), left-aligned, in 12px muted text: the
-  title ("No tokens after reloading?" in Waiting, "Missing tokens?" in Idle; weight 600, foreground colour), 6px below
-  it "Your application may send authenticated requests to another domain." at line height 1.5, and 12px below that the
-  links. This one shared component serves both states. Under it, stacked vertically with 8px between them and their icons in one column, two secondary text links (the Settings link
-  style, each with a 12px icon): "How to find related hosts" (circle-help icon, because it opens a popover on this
-  page and not another page) opens the how-to popover, and "Manage related hosts" (gear icon) opens Settings in a new
-  tab on this website's Related hosts panel, expanded. The links stay in the muted secondary colour, not the violet of
+- The hint under the button sits below a 1px divider (12px above and below it). It is left-aligned, in 12px muted
+  text. It has three parts. The first is the title ("No tokens after reloading?" in Waiting, "Missing tokens?" in
+  Idle) in weight 600 and foreground colour. The second is, 6px below the title, "Your application may send
+  authenticated requests to another domain." at line height 1.5. The third is the links, 12px below that. This one
+  shared component serves both states. Under it are two secondary text links (the Settings link style, each with a
+  12px icon). They are stacked vertically with 8px between them and their icons in one column. "How to find related hosts"
+  (circle-help icon, because it opens a popover on this page and not another page) opens the how-to popover. "Manage
+  related hosts" (gear icon) opens Settings in a new tab on this website's Related hosts panel, expanded. The links stay in the muted secondary colour, not the violet of
   the mockup, because violet is the DevTools accent. There is no separator between the links.
 - The how-to popover is a sheet 12px from the sides of the popup with 12px padding. Its top is 53px
   from the top of the popup, so the header with the logo stays visible. It grows downward by its content and may cover
   the hint block under it (in the shorter Idle state, also the divider). It adds no height to the popup and has no
   scrollbar. It has a heading "How to find related hosts" (13px, weight 600) with a
-  Close button (24px hit area, 14px cross) at its right. Then four steps in 12px / 16px text with 4px between them,
-  where the DevTools labels (Network, Fetch/XHR, Headers, Request Headers, Authorization: Bearer, General, Request URL)
-  are in weight 500: open DevTools and the Network tab; reload or repeat the action (the Fetch/XHR filter narrows the
-  list); select a request and look for Authorization: Bearer under Request Headers; copy the host from Request URL, add
-  it as a related host, then reload. A muted 11px note says that Fetch/XHR does not cover every authenticated request
-  and that JWT Radar cannot see requests to hosts that are not allowed, so the check is manual. At the bottom, a
+  Close button (24px hit area, 14px cross) at its right. Then it has four steps in 12px / 16px text with 4px between
+  them. The DevTools labels (Network, Fetch/XHR, Headers, Request Headers, Authorization: Bearer, General, Request URL)
+  are in weight 500. The steps are:
+  1. Open DevTools and the Network tab.
+  2. Reload or repeat the action (the Fetch/XHR filter narrows the list).
+  3. Select a request and look for Authorization: Bearer under Request Headers.
+  4. Copy the host from Request URL, add it as a related host, then reload.
+
+  A muted 11px note says that Fetch/XHR does not cover every authenticated request. The note also says that JWT Radar
+  cannot see requests to hosts that are not allowed. So the check is manual. At the bottom, a
   full-width "Manage related hosts" button (gear icon, the standard secondary button, 28px high) opens the same Settings
   panel. At the normal popup height the sheet has no scrollbar. It scrolls only when the popup is shorter than the
-  content. Focus moves to Close when it opens. Escape and Close dismiss it and return focus to the link that opened it;
-  a click outside also dismisses it. It is named by its heading for screen readers. It reuses `HelpPopover` (styles in
+  content. Focus moves to Close when it opens. Escape and Close dismiss it and return focus to the link that opened it.
+  A click outside also dismisses it. It is named by its heading for screen readers. It reuses `HelpPopover` (styles in
   theme.css). No permission is requested from it.
+
 - Reload required uses a passive 60px circle with the refresh icon, the title "Almost ready" and "Reload the page to
   start detecting tokens.". The one action is the primary "Reload page" button in the bottom action area, directly
   above the footer, in the graphite primary style (never purple). There is no "later" button: closing the popup
@@ -323,7 +340,7 @@ Rules:
 - Waiting has no "Disable monitoring" action. Removing a site's permission stays in Settings.
 - Waiting offers only "Reload page". It uses the dark primary style, because it is the next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
   Pause appears in the token list, and Settings still has the site switch.
-  The Waiting popup closes by itself when its tab starts loading (also after a reload with the keyboard), so it never
+  The Waiting popup closes by itself when its tab starts loading (also after a reload with the keyboard). So it never
   keeps asking for a reload that already happened. A token list does not close.
   Reload reloads only the tab the popup belongs to and runs only on click. Enabling a site does not reload it,
   because the page's Authorization header is read only for requests sent after the permission is granted. The
@@ -337,32 +354,34 @@ Rules:
   where step 1 is complete.
 - Unsupported ("Unsupported page") is the state for a tab JWT Radar cannot read, such as chrome:// or the new tab page.
   It uses the same passive 60px circle as the setup states, in neutral grey (`--surface` background,
-  `--muted` globe icon, no amber), then the heading "Unsupported page" and the description "Open an HTTP or HTTPS
-  website to use JWT Radar.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
+  `--muted` globe icon, no amber). Below it are the heading "Unsupported page" and the description "Open an HTTP or
+  HTTPS website to use JWT Radar.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
   tall as its content, with the usual header and footer.
 - Clipboard tip (popup): after the first successful copy, while auto-clear is off, a compact hint appears under the
-  monitoring action. A 1px divider above it, then a neutral 14px lightbulb at the left (1px down, level with the first
-  line) and two left-aligned lines in 12px / 16px muted text: "Automatically clear copied tokens after a delay." and
-  the underlined link "Enable clipboard auto-clear" (foreground colour, 4px below). The link opens Settings in a new
+  monitoring action. A 1px divider is above it. Then there is a neutral 14px lightbulb at the left (1px down, level
+  with the first line). Then there are two left-aligned lines in 12px / 16px muted text. The first line is
+  "Automatically clear copied tokens after a delay." The second line is the underlined link "Enable clipboard
+  auto-clear" (foreground colour, 4px below). The link opens Settings in a new
   tab on the Auto-clear clipboard switch (`#security`: the page scrolls to it, focuses it and drops the hash). It is a
   link, not a button: no card, no tinted background. It is shown once (`clipboardHintSeen` in local storage records
   that) and never while auto-clear is on. It does not switch auto-clear on.
-- DevTools panel empty states use the popup's headings, icons and badges: "Enable JWT detection" (amber shield),
-  "Monitoring paused", "Reload required" (amber refresh, only for a marked page) and "Waiting for JWT tokens" (cyan
-  activity). The panel has no actions; its descriptions point to the popup.
+- DevTools panel empty states use the popup's headings, icons and badges. The states are: "Enable JWT detection"
+  (amber shield), "Monitoring paused" and "Reload required" (amber refresh, only for a marked page). The last state is
+  "Waiting for JWT tokens" (cyan activity). The panel has no actions. Its descriptions point to the popup.
 - Related hosts (Settings, Allowed websites): the panel is nested under its website, 16px in, with a thin line at its
   left and 12px of padding. It has no Close button (the chevron opens and closes it) and no divider between the
   "Related hosts" heading and its content. The divider sits under the whole website entry, expanded content included.
   The field and "+ Add host" share the main "+ Add" row styling (36px, primary button, 45% opacity when disabled). The
   button is disabled for an empty or invalid host and for a host that is already listed or is the website itself
   ("Already added." shows in the last two cases). Enter adds a valid host. Existing hosts sit in the same nested column.
-- Security card (Settings): a short paragraph at the top explains the clipboard timeout: after the delay JWT Radar
+- Security card (Settings): a short paragraph at the top explains the clipboard timeout. After the delay JWT Radar
   replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
-  default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.
+  default. It needs the clipboardRead permission, which is requested only by the user's click on the switch.
 - Header: the 32px logo file drawn at 28px, title 15px, Settings icon 16px in a 32px hit area, 8px vertical padding. The
   same compact header is used in every state, and it carries no website row.
-- EmptyState: an optional `lead` slot above the icon (used for the setup progress). Icon 28px with 12px below it, heading 14px / 20px, description 13px / 20px with 6px above it, 16px
-  padding above and none below, so the last action sits 12px above the footer divider like in every other state.
+- EmptyState: an optional `lead` slot above the icon (used for the setup progress).
+  Icon 28px with 12px below it, heading 14px / 20px, and description 13px / 20px with 6px above it. It has 16px
+  padding above and none below. So the last action sits 12px above the footer divider like in every other state.
 
 Popup, allowed with tokens:
 
@@ -401,7 +420,7 @@ Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--
 Token card (`TokenCard` in `src/popup/token-card.tsx`), three short lines on the left and one action area on the right:
 
 - Line 1, the source, as an icon and a label with no background (`SourcePill`, 20px high, 11px, weight 500, a 12px
-  icon): Authorization header (key), Local storage (database), Session storage (layers), Cookies (cookie). The label
+  icon). The sources are: Authorization header (key), Local storage (database), Session storage (layers), Cookies (cookie). The label
   is `--muted` (4.5:1 on `--panel`). Only the icon is coloured, with the `--source-*-fg` tokens (teal, violet, blue,
   amber), checked for 3:1 against `--panel` in both themes. There is no fill, border, shadow, accent strip or card
   background. The source icon, the fingerprint and the expiry icon start on the same left edge.
@@ -416,27 +435,27 @@ Token card (`TokenCard` in `src/popup/token-card.tsx`), three short lines on the
 Token actions (`.token-actions`): one segmented pill, 88px wide and 32px high, centred vertically in the card. It has a
 1px `--border`, the `--surface` fill and a full pill radius. Copy (left) and Remove (right) are two equal segments
 with a thin vertical divider between them. Each segment is its own button with its own hover (`--surface-hover`),
-pressed (`--surface-pressed`) and focus state; only Remove turns `--color-error` on hover. The outer size is the same
+pressed (`--surface-pressed`) and focus state. Only Remove turns `--color-error` on hover. The outer size is the same
 in every state.
 
 - Copy: copy icon. Remove: trash icon, neutral by default and `--color-error` on hover, tooltip "Remove detected
   token". It removes the token from JWT Radar's cache only. It does not invalidate, revoke or log out anything, and the
   token can be detected again. A pending clipboard cleanup is not cancelled.
 - Countdown pill: when a copy starts an auto-clear countdown, the Copy segment grows over the whole pill, in
-  200ms (`--duration-expand`) ease-out, while the divider and Remove fade out. The pill itself keeps its 88px by 32px
+  200ms (`--duration-expand`) ease-out. The divider and Remove fade out at the same time. The pill itself keeps its 88px by 32px
   size, border and fill. Remove becomes inert (not focusable, not clickable) while it is covered. Inside, from the left: "Clear in" (11px, regular
-  weight, muted), then the 30px countdown ring at the right end, with the remaining time centred in it in tabular
-  numerals. Times under a minute read 42s, 9s, 1s; a minute or more reads 1:00, 2:35, 9:59. Nothing longer is ever shown:
+  weight, muted). Then the 30px countdown ring is at the right end, with the remaining time centred in it in tabular
+  numerals. Times under a minute read 42s, 9s, 1s. A minute or more reads 1:00, 2:35, 9:59. Nothing longer is ever shown:
   a 10 minute delay reads 9:59 for its first second and still lasts 10 minutes. The number is 9px (7.5px for four
   characters), so at least 1.6px stays clear between it and the ring stroke. The ring keeps its colour steps: green, amber for the
   final 30 seconds, red for the final 10. No shadow or glow. The pill is still the Copy button, so a second click
   copies again and restarts the countdown.
-- When the cleanup has really cleared the clipboard, "Clipboard cleared" (check circle, two short lines) shows in
-  the same pill for 2 seconds, then the two segments come back. The result is read from the background's cleanup
+- When the cleanup really clears the clipboard, "Clipboard cleared" (check circle, two short lines) shows in
+  the same pill for 2 seconds. Then the two segments come back. The result is read from the background's cleanup
   result, which is written only after the write succeeded. If the clipboard changed meanwhile, or the write failed,
   nothing is shown. A copy made in the Manual decoder never marks a detected card.
-- Auto-clear off: no countdown. The copy icon turns into a green check for 1.5 seconds (a red alert on failure), and
-  the "Copied to clipboard" line shows under the list.
+- Auto-clear off: no countdown. The copy icon turns into a green check for 1.5 seconds (a red alert on failure).
+  The "Copied to clipboard" line shows under the list.
 - The card, the text and everything around the area never change size or position in any of these states.
 - Reduced motion: no transition, the states switch at once.
 - Focus: the shared 2px violet ring follows the segment. Inside the pill it is drawn 2px inside the segment (`outline-offset: -2px`), so the pill border never clips it, also while Copy fills the pill. A mouse click leaves
@@ -452,27 +471,28 @@ Copy feedback:
 - The line is always rendered, so showing or hiding it never changes the popup height.
 - The action area on a card is described under "Token actions" above. The caption sits beside the ring inside the pill.
 - Clipboard countdown: the ring has the tooltip "Time until the copied token
-  is cleared from the clipboard", which is also the ring's accessible name (the card's name keeps the seconds left).
-  The ring and the number inside share one semantic colour: `--color-success` (green) while more than 30 seconds are
-  left, `--color-expiring` (amber) for the final 30 seconds and `--color-error` (red) for the final 10, whatever
-  delay is configured. The colour eases between tones (600ms) and the arc follows the time left (1s linear); both
-  are instant under reduced motion. The track is the same colour at 18% opacity. The number is always shown. The
+  is cleared from the clipboard". This tooltip is also the ring's accessible name (the card's name keeps the seconds left).
+  The ring and the number inside share one semantic colour. The colour is `--color-success` (green) while more than 30
+  seconds are left. It is `--color-expiring` (amber) for the final 30 seconds. It is `--color-error` (red) for the
+  final 10. This holds whatever delay is configured. The colour eases between tones (600ms) and the arc follows the
+  time left (1s linear). Both are instant under reduced motion. The track is the same colour at 18% opacity. The number is always shown. The
   countdown is shown in the popup only: the toolbar icon never carries it.
 
-Expiry on a popup token card is metadata, not a control: an icon followed by a short text, with no border and no
-background, 11px, with the icon at the left edge of the card text. A valid token reads "Expires in" with one unit:
+Expiry on a popup token card is metadata, not a control. It is an icon followed by a short text, 11px, with no
+border and no background. The icon is at the left edge of the card text. A valid token reads "Expires in" with one unit:
 "Expires in 4 days", "Expires in 2 h", "Expires in 33 min", "Expires in 42 s". Otherwise "Expired", and "No expiry" with
 the infinity icon. A token that is not yet valid reads "Not yet valid". The
 icons and colours are unchanged: neutral for valid, amber for expiring soon (under 5 minutes, the triangle icon), red
-for expired. The tooltip, also read by screen readers, has the full wording and the exact local time, for example
+for expired. The tooltip, also read by screen readers, has the full wording and the exact local time. For example,
 "Expires in 2 h (2026-12-13 14:00)" or "Expired 15 min ago (2026-12-13 11:45)". The thresholds and the card size do not
 change. In the DevTools panel the same status is a status badge with the long wording (see "Status badges" below).
 
-Status badges (`StatusBadge` in `src/ui/chip.tsx`) are the one badge style for informational status. A soft tint with
-its text colour, no border, no shadow, 22px high, 8px side padding, 11px medium text, a 12px icon 4px before the text,
-and 6px between badges. Badges have no hover effect and no pointer cursor. Tones and their colours come from the
-`--badge-*` tokens in `theme.css`, never from a component: neutral (clock, help, infinity), success (check), warning
-(triangle for expiring, shield-alert for an unverified signature) and error (circle-x for expired or a failed decode).
+Status badges (`StatusBadge` in `src/ui/chip.tsx`) are the one badge style for informational status. A badge has a soft tint
+with its text colour, no border and no shadow. It is 22px high with 8px side padding. It has 11px medium text and a
+12px icon 4px before the text. There are 6px between badges. Badges have no hover effect and no pointer cursor. Tones
+and their colours come from the `--badge-*` tokens in `theme.css`, never from a component. The tones are: neutral
+(clock, help, infinity), success (check) and warning (triangle for expiring, shield-alert for an unverified signature).
+The last tone is error (circle-x for expired or a failed decode).
 A success badge only says the token decoded. It never says the signature was checked. Counters, buttons, navigation
 labels and plain metadata (the popup token card expiry) are not badges.
 
@@ -482,7 +502,7 @@ Token card states are separate:
   shows the shared hover and pressed colours. Keyboard focus: `:focus-visible` shows the shared 2px violet ring round the
   focused button. There is no selected state in the popup.
 
-Verification matrix. Check each state in light and dark before a popup change is done: unsupported, disabled, waiting,
+Verification matrix. Check each state in light and dark before a popup change is done. The states are: unsupported, disabled, waiting,
 paused, one token, several tokens, scrolling list, successful copy, countdown, countdown completion, copy failure,
 keyboard focus.
 
@@ -500,33 +520,34 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
 ```
 
 - Two tabs: Decoded (default) and Claims. Decoded lists Raw JWT first, then Header, Payload, Signature, Timestamps,
-  History and Token comparison. Header, Payload and Timestamps are expanded by default; Signature, History, Token
+  History and Token comparison. Header, Payload and Timestamps are expanded by default. Signature, History, Token
   comparison and Raw JWT are collapsed.
 - Raw JWT is one section in both modes. For a detected token it is read-only, pre-filled with the token, collapsed by
   default and collapsed again whenever the selected token changes. The token is not in the DOM while it is collapsed.
-- Sidebar items have a 16px icon in a left column (key for a detected token, code for Manual decoder), an 8px gap and
+- Sidebar items have a 16px icon in a left column (key for a detected token, code for Manual decoder). They have an 8px gap and
   the text in the right column, aligned with the first line. Manual decoder has only its title.
 - Manual decoder is the last sidebar item, selected like a token row. It opens in the main area and uses the same
   inspector. The header reads "Manual decoder" with "Paste a JWT to decode and inspect its contents." and shows no
-  token data until a decode succeeds. The tabs stay in place in both modes; Claims is disabled until a decode succeeds.
-- Raw JWT is the first section of Decoded in both modes. Its header toolbar holds, from left to right: Clear (ghost,
-  trash icon) and Decode (primary) in manual mode; the clipboard countdown and Copy JWT (primary) when a token exists.
+  token data until a decode succeeds. The tabs stay in place in both modes. Claims is disabled until a decode succeeds.
+- Raw JWT is the first section of Decoded in both modes. Its header toolbar holds, from left to right, these items.
+  In manual mode: Clear (ghost, trash icon) and Decode (primary). When a token exists: the clipboard countdown and
+  Copy JWT (primary).
   Buttons are 28px high. Copying works with the section collapsed and does not toggle it. Copy JWT is not in the
   inspector header.
-- The Raw JWT field has the shared textarea border; keyboard focus turns the border violet. The input is trimmed before
-  it is checked, and whitespace-only input counts as empty. Decode is disabled while the input is empty; Clear is
+- The Raw JWT field has the shared textarea border. Keyboard focus turns the border violet. The input is trimmed before
+  it is checked, and whitespace-only input counts as empty. Decode is disabled while the input is empty. Clear is
   disabled while there is nothing to clear. A failed decode shows "Invalid JWT. Check the token format and try again."
   inline. Any input change drops the decoded result. Before a valid token decodes, the Decoded tab shows only the Raw
   JWT field.
 - Sidebar items show a violet inset ring on keyboard focus, and no ring after a mouse click.
 - Manual mode has no History and no Token comparison, and manual tokens never join the detected list or its counter.
   The manual input and result survive switching to a detected token and back. They live in panel memory only.
-- Tabs: the violet underline marks the selected tab. Keyboard focus shows a 1px inset ring in the focus colour; the
+- Tabs: the violet underline marks the selected tab. Keyboard focus shows a 1px inset ring in the focus colour. The
   mouse does not draw one.
 - Claims: the Claim column is compact, Description is 340px on wide panels and wraps on narrow ones, and Value takes
   the rest. The time zone is shown once above the table, not after each timestamp.
 - Claims lists the standard claims (iss, sub, aud, exp, iat, nbf, jti) even when the token does not set them
-  ("not set"), then custom claims with their values.
+  ("not set"). It then lists custom claims with their values.
 - Header and payload are open by default, the signature is collapsed.
 - Expired tokens show "expired" in red. The payload is shown as a JSON tree.
 - History is a compact table with one row: Source, First seen, Last seen (timestamps use the panel's time zone and
@@ -534,14 +555,14 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   invented per-source times.
 - Token comparison is its own collapsible section. Its header shows "N changed · N added · N removed" once a token is
   chosen, each count in its semantic colour. Left: a compact picker (200px) listing the other tokens of the tab with
-  their name and source, in the sidebar's token style, with its own scroll above 240px. The current token is never a
+  their name and source, in the sidebar's token style. It has its own scroll above 240px. The current token is never a
   candidate. Right: a table with three columns, Claim, Compared token (the inspected token) and Selected token. Claim
-  names and change marks use the semantic colours, values are monospace, and each mark has an accessible label
+  names and change marks use the semantic colours. Values are monospace. Each mark has an accessible label
   ("changed", "added", "removed"), so the kind is not carried by colour alone. Nothing else in the rows is coloured.
   With nothing chosen the result says "Choose a token to see the claims that differ.", with identical claims
   "Same claims.". Below 560px the picker is a native select and the two columns stack.
 - Colours come from the existing theme tokens: changed amber (`--amber`), added green (`--green`), removed red
-  (`--red`). Intentional deviation: the light-theme red is the product's error red (#b91c1c), not #DC2626, so the
+  (`--red`). Intentional deviation: the light-theme red is the product's error red (#b91c1c), not #DC2626. So the
   DevTools panel uses the same red as the rest of the product in both themes.
 
 ## UI consistency rules
@@ -551,10 +572,10 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
 - Before a UI change, read this section and the "Popup and DevTools UI" section. Reuse shared components
   (`EmptyState`, the popup buttons in `src/ui/buttons.tsx`, `CopyButton`, `Footer`, `Icon`, `Logo`, `Chip`) and the tokens in `src/ui/theme.css`.
   Do not create a second implementation of a component that already exists.
-- Spacing and type come from the shared values: header 12px vertical padding, 12px between major sections,
-  12px before the footer divider, 13px body text, 12px secondary text, 13px semibold section headings.
-- Colours are semantic tokens, in light and dark themes: active cyan, paused amber, disabled grey, error red,
-  privacy and copy success green, JWT header cyan, payload violet, signature pink. Colour never carries
+- Spacing and type come from the shared values. Use header 12px vertical padding, 12px between major sections,
+  12px before the footer divider, 13px body text, 12px secondary text and 13px semibold section headings.
+- Colours are semantic tokens, in light and dark themes. They are active cyan, paused amber, disabled grey, error red,
+  privacy and copy success green, JWT header cyan, payload violet and signature pink. Colour never carries
   meaning alone: every status has an icon and a text label.
 - Every state keeps its approved behaviour: Waiting offers Reload page, Paused offers Resume, Disabled asks
   for explicit consent, Unsupported has no actions. Do not reintroduce removed elements.
@@ -583,7 +604,7 @@ Tokens in `src/ui/theme.css`, defined once and used everywhere:
 | `--elevation-action*`          | rest, hover and pressed shadows, per theme | Circular action only                    |
 | `--surface-hover` / `-pressed` | a tint of `--surface` towards `--fg`       | Secondary and outline buttons           |
 | `--ghost-hover` / `-pressed`   | a 7% / 14% tint of `--fg`                  | Ghost buttons and circular icon buttons |
-| `--primary-hover` / `-pressed` | a deeper graphite; pressed mixes 16% black | Primary buttons                         |
+| `--primary-hover` / `-pressed` | a deeper graphite, pressed mixes 16% black | Primary buttons                         |
 
 The hierarchy:
 
@@ -608,7 +629,7 @@ Focus: the shared violet focus ring (`:focus-visible`) is unchanged. A circular 
 
 ### Corner radius
 
-The pill-based design system. Every corner radius comes from a `--radius-*` token in `src/ui/theme.css`; a component
+The pill-based design system. Every corner radius comes from a `--radius-*` token in `src/ui/theme.css`. A component
 names the token and never writes a px value. The tokens are the same in Popup, Settings and DevTools, and in both
 themes.
 
@@ -628,7 +649,7 @@ soft rectangle. Do not turn a card, editor, table or JSON block into a pill.
 | `--radius-section`      | 12px   | Collapsible inspector sections, the site status panel, the diagnostics preview                     |
 | `--radius-popover`      | 12px   | Help popovers and dropdown panels                                                                  |
 | `--radius-card`         | 16px   | Settings cards                                                                                     |
-| `--radius-inline`       | 4px    | Inline code and text links (not in the table of the design brief; kept small on purpose)           |
+| `--radius-inline`       | 4px    | Inline code and text links (not in the table of the design brief, kept small on purpose)           |
 
 Not tokens, on purpose:
 
@@ -637,7 +658,7 @@ Not tokens, on purpose:
 - The in-page copy toast (`src/background/copy.ts`) is injected with inline styles and cannot read the stylesheet. It
   uses 12px, the value of `--radius-popover`. Change it by hand if that token moves.
 
-Focus follows the shape: the global `:focus-visible` outline is drawn on the border box, so a pill gets a pill ring and
+Focus follows the shape. The global `:focus-visible` outline is drawn on the border box. A pill gets a pill ring and
 a circle gets a circle ring. Multiline editors keep their rounded rectangle. Form controls use the violet border (see
 "Form controls, focus and validation").
 
@@ -658,9 +679,9 @@ no border or permanent background. Hover adds a `--surface` background, and focu
   13px semibold and has a Close button.
 - Opens on click, not on hover. Escape and a click outside close it, and focus moves to Close when it has a heading.
 - In Settings it is fixed to the viewport. Its right edge stays on the trigger's right edge, it is kept 8px inside
-  both viewport edges, and it opens above the trigger when there is no room below.
+  both viewport edges. It opens above the trigger when there is no room below.
 - The popup uses a sheet that fills the popup width. A popup text link ("How to find related hosts") keeps its link
-  look and its small help glyph, because it is a text link, not an icon button.
+  look and its small help glyph. This is because it is a text link, not an icon button.
 
 Settings help, with its headings and placement:
 
@@ -691,14 +712,15 @@ the radar (`TokenRadar`). The popup states that use it:
 - The circle and the label are one button, so one Tab stop covers both. The label is centred under the circle at 13px
   and 600 weight, 16px below the circle. The label area keeps the size of the longer text, so hovering does not move
   anything.
-- Hover or keyboard focus shows the action: on the radar a pause or play glyph fades in over it, and where the label
-  is a status (Waiting, Paused) it is replaced by the action text in the same place. The label never disappears. The
-  glyph is solid white and about 18.5px high on the 60px circle (30.8%), centred on its own drawn shape. A black veil at 18% dims the radar under it. The radar rings, beam
+- Hover or keyboard focus shows the action. On the radar a pause or play glyph fades in over it. Where the label
+  is a status (Waiting, Paused), the action text replaces it in the same place. The label never disappears. The
+  glyph is solid white and about 18.5px high on the 60px circle (30.8%), centred on its own drawn shape.
+  A black veil at 18% dims the radar under it. The radar rings, beam
   and markers stay visible. The accessible name is "label: action", so the visible text is part of it (WCAG 2.5.3).
 - Glyph sizes on the 60px circle: Shield plus and Reload draw about 27px high (a 36px box), Pause and Play 30.8% of the
   circle height. Sizes are set on
-  the drawn shape (the SVG box is larger for the shield and reload, to leave room for the icon's own padding), and the
-  circle never changes size.
+  the drawn shape (the SVG box is larger for the shield and reload, to leave room for the icon's own padding).
+  The circle never changes size.
 - Hover and keyboard focus: the circle rises 2px and grows to 1.07, and its shadow deepens to the hover value, over
   180ms ease-out.
   Pressed: back to the resting position with the pressed shadow. The colour, the opacity and the icon do not change,
@@ -708,11 +730,11 @@ the radar (`TokenRadar`). The popup states that use it:
 - Elevation: subtle, on interactive circles only. Light: 0 2px 6px at 16% black by default, 0 4px 10px at 20% on hover,
   0 1px 2px at 12% when pressed. Dark: 30%, 40% and 20%. These are the `--elevation-action*` tokens in
   `src/ui/theme.css`. No scaling, bouncing or glow.
-- A passive circle (Unsupported page, Website not allowed, Reload required) uses the same size on a neutral surface,
-  but has no elevation, no hover and no action. It is a div, not a button.
+- A passive circle (Unsupported page, Website not allowed, Reload required) uses the same size on a neutral surface.
+  It has no elevation, no hover and no action. It is a div, not a button.
 - The two onboarding steps keep their progress indicator (numbered circles, the connecting line, the check mark) and
   the same circle position. Their primary action is a full-width pill in the shared bottom action area
-  (`BottomActions`, `.popup-actions`): directly above the footer, outside any scrolling content, graphite primary,
+  (`BottomActions`, `.popup-actions`). It is directly above the footer, outside any scrolling content, graphite primary,
   with at most one secondary button under it. Each state keeps its natural height.
 
 ### Token radar
@@ -726,7 +748,7 @@ list it is given and never detects anything.
 - Only the beam and its sector rotate: a clockwise CSS rotation of 3s per turn, no JavaScript timers, no canvas.
   Rings and markers stay still.
 - One marker per token, in the popup and in the paused state. Markers are placed from a hash of the token's
-  fingerprint (a SHA-256 prefix), never from the token itself, and the token is never written into the markup.
+  fingerprint (a SHA-256 prefix), never from the token itself. The token is never written into the markup.
 - Position rule: a token starts at its hashed angle and radius (band 17 to 38 units from the centre). If a marker is
   already there, the next candidate is tried. A token keeps its place when other tokens come or go, unless an earlier
   token sits on its spot.
@@ -739,11 +761,11 @@ list it is given and never detects anything.
   no marker, so the radar and the visible count agree.
 - Reduced motion: the global rule removes the sweep and the marker animations. The radar is then static (the beam
   stands still at half opacity) but still shows the markers.
-- Marker pulse: while the beam crosses a marker's angle, that marker brightens (about 1.5x) and swells to 1.2x, and
-  sends out one thin ring that grows to 2x and fades, then settles within a fifth of a turn. The pulse is driven by
-  the beam's own clock: the beam and every marker get `--radar-sweep-delay` from the same wall clock, so a pulse
-  starts at the instant the beam is on its marker, however late the radar or the marker appeared (`sweepPhaseMs`, with
-  the marker angle from `angleAround`). Nothing pulses at random. A paused radar draws no pulses.
+- Marker pulse: while the beam crosses a marker's angle, that marker brightens (about 1.5x) and swells to 1.2x.
+  It sends out one thin ring that grows to 2x and fades, then settles within a fifth of a turn. The beam's own clock
+  drives the pulse. The beam and every marker get `--radar-sweep-delay` from the same wall clock.
+  So a pulse starts at the instant the beam is on its marker. This is true however late the radar or the marker appeared (`sweepPhaseMs`,
+  with the marker angle from `angleAround`). Nothing pulses at random. A paused radar draws no pulses.
 - Tactile rim: the radar looks slightly embedded in its surface. A thin recessed rim outside (`--radar-rim`), soft
   inset shadows and a faint inner highlight on a pseudo-element above the radar (`--radar-rim-inset`), and a small soft
   drop shadow (`--radar-drop`). Light and dark have their own rim values. Hover lifts it with the shared elevation.
@@ -760,7 +782,7 @@ Each detected token in the popup and in the DevTools sidebar has a Remove button
   detected token", accessible name "Remove detected token" plus the card's name.
 - DevTools: the 24px corner button, accessible name and tooltip "Remove token". The text column leaves 32px on the right.
 - Neutral colour by default, the destructive colour (`--color-error`) on hover, never a permanently red button.
-- No confirmation. Removal deletes only that tab's detection record, from JWT Radar's cache. It does not invalidate or
+- No confirmation. Removal removes only that tab's detection record, from JWT Radar's cache. It does not invalidate or
   revoke the token on the website. The site stays allowed and monitored, the token is not blacklisted, and it can be
   detected again later. A pending clipboard cleanup is not cancelled.
 - In DevTools, removing the selected token selects the next one, or shows the empty state when none is left.
@@ -771,22 +793,22 @@ Expiry is shown on every token, in the popup and in DevTools. The Popup can hide
 expired tokens" in Settings (on by default). It changes what the popup shows and nothing else.
 
 - With the preference on, the popup lists tokens that are valid and tokens without an exp claim. Expired ones are
-  hidden, and a text action under the list (`.expired-toggle`, a link with a chevron, inside the scrolling list) says
+  hidden. A text action under the list (`.expired-toggle`, a link with a chevron, inside the scrolling list) says
   "Show 1 expired token" or "Show 3 expired tokens". Shown, it reads "Hide expired tokens". The count in the section
   heading counts the rows on screen.
 - The shown state is temporary. Closing and reopening the popup hides expired tokens again, and the preference is not
   changed.
-- When every token has expired, the list shows a compact empty state, "No active tokens" with "All detected tokens
-  have expired.", and the toggle below it. The Waiting state is not used then. With no tokens detected at all, the
-  Waiting or Idle state is used, as before.
+- When every token is expired, the list shows a compact empty state. It has "No active tokens" with "All detected tokens
+  have expired." and the toggle below it. The Waiting state is not used then.
+  With no tokens detected at all, the Waiting or Idle state is used, as before.
 - A token whose exp claim passes while the popup is open is hidden at that moment. The popup sleeps until the next exp
-  claim, so no polling runs.
+  claim. No polling runs.
 - One rule decides the visible set (`visibleTokens` in `src/lib/visible-tokens.ts`). The popup list, the "Detected
-  tokens" count, the toolbar count badge, the radar markers and the Quick Copy shortcut all use it, so they always
+  tokens" count, the toolbar count badge, the radar markers and the Quick Copy shortcut all use it. So they always
   agree. The toolbar redraws when the next token expires (an `alarms` alarm per tab), so the count follows the clock.
   The toolbar icon state still looks at every token, so a tab whose tokens all expired shows the expired icon.
 - DevTools always lists expired tokens, with the Expired badge, and the preference does not affect it.
-- Nothing is deleted because a token expired. Retention, detection and the clipboard are unchanged.
+- Nothing is removed because a token expired. Retention, detection and the clipboard are unchanged.
 
 ### Form controls, focus and validation
 
@@ -801,7 +823,7 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
   `aria-describedby`. A status badge is never used for form validation.
 - Disabled: muted text on `--surface`, a `--border` border, and a not-allowed cursor, for inputs and buttons alike.
 - Raw JWT colours only text with the JWT shape (three base64url segments). Any other text stays in the neutral text
-  colour, so arbitrary input is never coloured as a token. Shape only: nothing is decoded or repaired for colouring.
+  colour, so arbitrary input is never coloured as a token. Shape only: nothing is decoded or fixed for colouring.
 - Validation clears when the input changes, and a decoded result from an old input is dropped at the same time.
 - DevTools waiting state (monitoring on, no tokens, website allowed): the popup's Reload page action, a secondary
   button, reloads only the inspected page through `chrome.tabs.reload`. No other permission is needed.
@@ -811,12 +833,12 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
 - Compact toolbar button: `.button.compact`, 28px high, 10px side padding, 12px medium text, 4px between icon and
   label, 14px icon, a pill (`--radius-control`), one 1px border. Clear, Decode and Copy JWT use it in both inspector modes. It is the
   only compact size. Standalone buttons keep their own size.
-- Variants only change the look: Decode is primary, Clear is ghost, Copy JWT is primary in detected mode (no Decode
+- Variants only change the look. Decode is primary and Clear is ghost. Copy JWT is primary in detected mode (no Decode
   there) and secondary in Manual decoder.
 - The Raw JWT header is two groups: editing (Clear, Decode) and clipboard (Auto-clear, countdown, Copy JWT). A 1px
-  divider sits between them, and only when both groups are present.
-- A label that changes (Copy JWT, Copied, Copy failed) keeps one width: every label is laid out in one cell, sized by
-  the longest, and only the current one is visible. The button never moves its neighbours.
+  divider sits between them. It shows only when both groups are present.
+- A label that changes (Copy JWT, Copied, Copy failed) keeps one width. Every label is laid out in one cell, sized by
+  the longest. Only the current one is visible. The button never moves its neighbours.
 - Feedback belongs to its token. "Copied" and "Copy failed" show only for the text that was copied, and disappear when
   the text changes. Pasting, decoding and switching never show a confirmation.
 - Countdown: a 28px ring in the toolbar (32px in the popup card), with a clipboard icon and "Auto-clear" in muted text
@@ -832,14 +854,14 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
   copy identity), one timer. Switching views, pasting, decoding, editing or clearing Manual decoder never starts,
   restarts or cancels it. Hiding a countdown is a presentation decision only.
 - A copy is identified by its copy identity, created by the Copy JWT action. Feedback is shown only to the view that
-  owns that copy: detected tokens own copies made from the detected list, Manual decoder owns only its own explicit
+  owns that copy. Detected tokens own copies made from the detected list. Manual decoder owns only its own explicit
   Copy JWT in the current workflow. Matching a token's fingerprint alone is never enough.
 - Manual decoder drops its identity when its input changes, on Clear, and when the view is left. Coming back shows no
   countdown or confirmation from the last visit.
-- Toolbar states, right-aligned: active countdown ("Auto-clear", ring, Copy JWT); then, once the clipboard was actually
-  cleared (the write succeeded), "Clipboard cleared" with a 14px check-circle in the success colour for 2 seconds in
-  place of the countdown group; then the default, Copy JWT alone. Reaching zero is not enough: the confirmation waits for
-  the cleared result. Skipped or failed cleanups show nothing.
+- Toolbar states, right-aligned. First, the active countdown ("Auto-clear", ring, Copy JWT). Then, once the clipboard was
+  actually cleared (the write succeeded), the toolbar shows "Clipboard cleared". It has a 14px check-circle in the
+  success colour and shows for 2 seconds in place of the countdown group. Then the default, Copy JWT alone.
+  Reaching zero is not enough: the confirmation waits for the cleared result. Skipped or failed cleanups show nothing.
 - The cleared result holds the fingerprint and the copy identity, never the token. It is written only after the write
   succeeded.
 - Copy JWT stays on the right edge in every state, so its position never changes. The countdown text is centred on its
@@ -856,26 +878,29 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
   the footer.
 - Support & diagnostics: a card as wide as the trust block (680px), centred, with the same card styles as the other
   cards. Title with the help icon, then the hint "Having trouble with JWT Radar? Include a diagnostic report when
-  reporting an issue or contacting support.". Three secondary buttons, centred in the card, in this order, 36px high, 14px icons, 8px gap,
-  wrapping onto a new line on narrow screens: "Copy diagnostics" (clipboard icon), "Report an issue" (GitHub mark,
-  then the external-link mark, opens the repository's new issue form in a new tab), "Contact support" (mail icon).
+  reporting an issue or contacting support.". Three secondary buttons, centred in the card, in this order. Each is 36px high with a 14px icon.
+  The gap is 8px. They wrap onto a new line on narrow screens. The buttons are "Copy diagnostics" (clipboard icon), "Report an issue" and "Contact support"
+  (mail icon). "Report an issue" has the GitHub mark, then the external-link mark. It opens the repository's new issue
+  form in a new tab.
   The buttons sit 12px below the hint. The title, the hints, the report preview and the privacy line stay left-aligned.
   Copy diagnostics opens a preview of the exact report (12px monospace, 18px line height, max 240px tall, scrolls,
   focusable). Under it is one action row, 12px below the preview, that wraps on narrow screens. On the right: "Cancel",
-  then "Copy report" (primary), so the primary action is last. On the left: the result, a polite live region that is
+  then "Copy report" (primary), so the primary action is last. On the left: the result. It is a polite live region that is
   always in the row and always as tall as the buttons, so a result appearing never moves anything. A successful copy
   shows the check icon (14px) and "Report copied" in the same green as the Popup copy confirmation
-  (`--color-copy-success`, 12px, medium weight, 6px gap), and "Cancel" becomes "Close" (same width). A failed copy
+  (`--color-copy-success`, 12px, medium weight, 6px gap). Also "Cancel" becomes "Close" (same width). A failed copy
   shows the message in the error colour and keeps the preview. A last line with the shield icon says that nothing is
   sent automatically. The report is built from an allowlist of fields (see `src/lib/diagnostics.ts`). Contact
   support opens a pre-addressed email with a fixed subject and no report attached, or the contact page while no
   support address is configured. A divider (1px border colour) separates the buttons from the privacy line below, which
   keeps its green shield. There is no empty line between the buttons and the divider. This section is not in the popup.
 - Footer links, centred, one row of 12px muted text links: Website (the JWT Radar project page, not the site's home
-  page), Privacy policy. Each opens in a new tab. A link is hidden while its address is not configured. The repository is not in this footer: it is in the header.
+  page), Privacy policy. Each opens in a new tab. A link is hidden while its address is not configured.
+  The repository is not in this footer: it is in the header.
 - Header: the logo, the title and the tagline on the left. On the right, on one line and centred vertically, the
   version (13px muted) then the GitHub mark (20px, muted), 14px apart. The mark has the tooltip and accessible name
-  "View on GitHub", no border or background, a subtle hover to the foreground colour and the violet focus ring. It is
+  "View on GitHub". It has no border or background. It has a subtle hover to the foreground colour and the violet
+  focus ring. It is
   the shared `GitHubLink` component, the same URL as the other places.
 - Popup and DevTools footer: the GitHub mark (16px, muted) after the version, from the same `GitHubLink` component,
   labelled "View source on GitHub".
@@ -894,17 +919,17 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
   `eyJ` false positives), base64url edge cases, claim dates, and expiry. Dates in
   tests come from Temporal, not `Date`.
 - Permission-state logic (per-tab state table above) is a pure function with a spec.
-- Manual checklist, with the unpacked extension loaded from `chrome://extensions`:
-  allow a site, confirm the icon colours, copy, check the DevTools tab, revoke,
-  confirm the icon goes grey and the content script stops.
-- Spike first: confirm that `Authorization` is visible in `onBeforeSendHeaders` for
+- Manual checklist. Load the unpacked extension from `chrome://extensions`. Then do these steps:
+  allow a site, check the icon colours, copy, check the DevTools tab and revoke.
+  Then check that the icon goes grey and the content script stops.
+- Spike first: check that `Authorization` is visible in `onBeforeSendHeaders` for
   an MV3 extension without `extraHeaders`, and that the offscreen clipboard write works.
   If either fails, the design changes before any other code is written.
 
 ## Decisions made by me (change any of these)
 
-- TypeScript, pnpm, Vitest, React 19 for the popup, Settings and DevTools panel pages (the
-  service worker, content scripts, offscreen document and `lib/` stay framework-free), no
+- TypeScript, pnpm, Vitest. React 19 for the popup, Settings and DevTools panel pages (the
+  service worker, content scripts, offscreen document and `lib/` stay framework-free). No
   bundler beyond what the build needs.
 - `temporal-polyfill` is the one runtime dependency, for dates (team rule).
 - No signature verification.

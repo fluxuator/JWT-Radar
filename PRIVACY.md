@@ -10,7 +10,7 @@ code of the version named in the extension's settings page.
 
 - All processing happens in your browser. JWT Radar has no server and makes no network requests of its own.
 - JWT Radar does not collect analytics, telemetry, crash reports or usage data.
-- JWT Radar does not transmit tokens, pages, URLs or browsing data anywhere.
+- JWT Radar does not send tokens, pages, URLs or browsing data anywhere.
 
 ## What JWT Radar reads, and when
 
@@ -19,7 +19,7 @@ in JWT Radar settings or in Chrome.
 
 For each allowed site, JWT Radar looks at:
 
-- the `Authorization` header of requests the site makes, to find tokens in the form `Bearer <JWT>`;
+- the `Authorization` header of requests the site makes, to find tokens in the form `Bearer <JWT>`.
 - values in the page's `localStorage` and `sessionStorage`, and cookies, that look like JWTs. Cookie detection
   covers only cookies that JavaScript on the page can read (`document.cookie`). HttpOnly cookies are not accessible
   to JWT Radar and are never read.
@@ -28,16 +28,16 @@ Paused sites are not read until you resume them.
 
 ## What is stored, and where
 
-| Data                                                                                                                                    | Where                                     | Lifetime                                                                                                 |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Detected JWTs, per browser tab, with the source and the name of the storage key or cookie                                               | `chrome.storage.session` (browser memory) | Until the tab is closed, the site is revoked or you clear tokens, or the browser closes                  |
-| Allowed sites, related API hosts, pauses and preferences                                                                                | `chrome.storage.local`                    | Until you change or remove them, or uninstall the extension                                              |
-| Your OS dark-mode and reduced-motion settings, mirrored for the toolbar icon                                                            | `chrome.storage.local`                    | Updated when a JWT Radar page opens or the setting changes                                               |
-| A per-tab flag that the open page needs a reload before its earlier requests can be read (tab number only, no address)                  | `chrome.storage.session`                  | Until the tab loads again, a token is found, the tab closes, or the browser closes                       |
-| A per-tab note that the user cleared the tokens of the tab, so the popup can say so (tab number only, no address)                       | `chrome.storage.session`                  | Until a new token is found, the tab closes or moves to another site, or the browser closes               |
-| Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on                                              | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                                  |
-| A short note for the one-time restart after the first allowed site: where the Settings page was open, or a flag to open the popup again | `chrome.storage.local`                    | Removed when the extension starts again                                                                  |
-| The time the popup last asked for a site permission, so the restart knows to open the popup again                                       | `chrome.storage.session`                  | Removed when the restart reads it. Counts as expired after two minutes, and gone when the browser closes |
+| Data                                                                                                                     | Where                                     | Lifetime                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Detected JWTs, per browser tab, with the source and the name of the storage key or cookie                                | `chrome.storage.session` (browser memory) | Until the tab is closed, the site is revoked or you clear tokens, or the browser closes                  |
+| Allowed sites, related API hosts, pauses and preferences                                                                 | `chrome.storage.local`                    | Until you change or remove them, or uninstall the extension                                              |
+| Your OS dark-mode and reduced-motion settings, mirrored for the toolbar icon                                             | `chrome.storage.local`                    | Updated when a JWT Radar page opens or the setting changes                                               |
+| A per-tab flag that the open page needs a reload before its earlier requests can be read (tab number only, no address)   | `chrome.storage.session`                  | Until the tab loads again, a token is found, the tab closes, or the browser closes                       |
+| A per-tab note that the user cleared the tokens of the tab, so the popup can say so (tab number only, no address)        | `chrome.storage.session`                  | Until a new token is found, the tab closes or moves to another site, or the browser closes               |
+| Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on                               | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                                  |
+| A note for the one-time restart after the first allowed site: where Settings was open, or a flag to open the popup again | `chrome.storage.local`                    | Removed when the extension starts again                                                                  |
+| The time the popup last asked for a site permission, so the restart knows to open the popup again                        | `chrome.storage.session`                  | Removed when the restart reads it. Counts as expired after two minutes, and gone when the browser closes |
 
 Raw JWTs are never written to disk or to `chrome.storage.local`. They are not written to the console either.
 Browsers can keep session storage in memory and may discard it earlier than you expect.
@@ -47,8 +47,8 @@ detection. The popup and DevTools never show an entry past its retention, even i
 
 ## Copying and inspecting tokens
 
-- Copying a token is always an explicit action: a press of the Quick Copy keyboard shortcut, or a click on a token
-  row in the popup. A click on the toolbar icon only opens the popup and never copies. JWT Radar never copies a token
+- Copying a token is always an explicit action. It is a press of the Quick Copy keyboard shortcut or a click on a
+  token row in the popup. A click on the toolbar icon only opens the popup and never copies. JWT Radar never copies a token
   on its own.
 - Quick Copy feedback (on by default, switch in settings): after a shortcut copies a token, a short message appears
   inside the page you are on. It uses no extra permission, its text is fixed and contains no token content, and it
@@ -80,14 +80,19 @@ detection. The popup and DevTools never show an entry past its retention, even i
 Settings has a "Support & diagnostics" section. If something does not work, you can ask it for a diagnostic report.
 This is your choice each time, and it is not telemetry:
 
-- The report is built on your device when you click "Copy diagnostics". You see the whole text first and then choose
-  to copy it or cancel. JWT Radar never sends it anywhere and never attaches it to an email. You decide whether to
-  paste it into a support request.
-- It holds the extension version and its manifest version, the browser version, the operating system and CPU
-  architecture, whether the service worker answers and how long it has been running, whether the needed browser APIs
-  exist, whether the clipboard permissions are granted, counts of allowed, active and paused sites, these settings:
-  token retention, radar animation, token count badge, quick copy feedback, theme, clipboard auto-clear and its delay,
-  and counters of internal error codes.
+- The report is built on your device when you click "Copy diagnostics". You see the whole text first. Then you
+  choose to copy it or cancel. JWT Radar never sends it anywhere and never attaches it to an email. You decide
+  whether to paste it into a support request.
+- It holds these items:
+  - the extension version and its manifest version
+  - the browser version, the operating system and the CPU architecture
+  - whether the service worker answers, and how long it runs
+  - whether the needed browser APIs exist
+  - whether the clipboard permissions are granted
+  - counts of allowed, active and paused sites
+  - these settings: token retention, radar animation, token count badge, quick copy feedback, theme, clipboard
+    auto-clear and its delay
+  - counters of internal error codes
 - It never holds tokens, decoded claims, headers, cookies, website addresses or permission patterns, page content,
   clipboard content, user identifiers, or error messages.
 - The error counters live in the memory of the service worker only. They are not written to disk, and they start
@@ -97,14 +102,15 @@ This is your choice each time, and it is not telemetry:
 
 JWT Radar asks for these Chrome permissions:
 
-- `activeTab`: to read the URL of the tab only after you click the toolbar icon, so the popup can show the current site and offer to allow it.
+- `activeTab`: to read the URL of the tab only after you click the toolbar icon. The popup then shows the current
+  site and offers to allow it.
 - `storage`: to keep session token state and your preferences.
 - `webRequest`: to read the `Authorization` header of requests on sites you allowed.
 - `scripting`: to run the reader on sites you allowed, and to copy text into the page you are on.
 - `alarms`: to run the clipboard cleanup timer. Used only when auto-clear is on.
 - `offscreen`: to read and write the clipboard for clipboard cleanup and the Clear copied token command.
 - `clipboardRead` and `clipboardWrite` (optional): requested together, only when you turn on auto-clear. They let
-  JWT Radar read the clipboard once when a cleanup runs, to check it still holds the copied token. The clipboard text
+  JWT Radar read the clipboard once when a cleanup runs, to see whether it still holds the copied token. The clipboard text
   is compared by a SHA-256 fingerprint and is never stored, logged or sent anywhere. Clipboard content that differs
   from the copied token is not replaced.
 - Optional host permissions for each site you allow. Nothing is granted at installation.
@@ -126,13 +132,17 @@ port does not cover another port.
 JWT Radar's use of user data complies with the Chrome Web Store User Data Policy, including the Limited Use
 requirements (https://developer.chrome.com/docs/webstore/program-policies/limited-use).
 
-User data is processed locally and exclusively for the extension's disclosed purpose of detecting, copying, and
-inspecting JWTs on websites the user has authorized. The data covered is the JWTs, the values of page storage and
-cookies that look like JWTs, the Authorization headers of authorized sites, the origins of the tabs where they
-were found, and clipboard text only during a cleanup check (compared by fingerprint, not stored).
+User data is processed locally and exclusively for the extension's disclosed purpose. That purpose is to detect,
+copy and inspect JWTs on websites the user authorizes. The data covered is:
 
-JWT Radar does not transfer user data to any server or third party, does not sell it, and does not use it for
-advertising, profiling, creditworthiness, or any unrelated purpose. No person can read this data through the
+- the JWTs
+- the values of page storage and cookies that look like JWTs
+- the Authorization headers of authorized sites
+- the origins of the tabs where they were found
+- clipboard text, only during a cleanup check (compared by fingerprint, not stored)
+
+JWT Radar does not transfer user data to any server or third party. It does not sell the data. It does not use the
+data for advertising, profiling, creditworthiness or any unrelated purpose. No person can read this data through the
 developer, because it never leaves the browser.
 
 JWT Radar does not use Google OAuth and does not access Google account data.
