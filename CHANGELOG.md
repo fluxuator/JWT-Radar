@@ -1,3 +1,9 @@
+## [1.11.0](https://github.com/fluxuator/JWT-Radar/compare/1.10.0...1.11.0) (2026-12-18)
+
+### Features
+
+* UI refinement: corner radii, Help icons, token removal, expired tokens ([#41](https://github.com/fluxuator/JWT-Radar/issues/41)) ([02d882d](https://github.com/fluxuator/JWT-Radar/commit/02d882da24e5a7408d63a1ce079dbc96c1fc1099))
+
 ## [1.10.0](https://github.com/fluxuator/JWT-Radar/compare/1.9.0...1.10.0) (2026-12-16)
 
 ### Features
