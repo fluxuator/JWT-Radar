@@ -63,3 +63,9 @@ release/
 
 # Vitest browser mode artifacts (failure screenshots)
 .vitest/
+
+# End-to-end tests: the patched extension copy, reports and screenshots
+e2e/.extension/
+e2e/test-results/
+e2e/report/
+e2e/screenshots/

@@ -13,6 +13,7 @@ them, and decodes them in a DevTools panel.
 - `pnpm dev`: development build that rebuilds `dist/` on every save (watch mode)
 - `pnpm test`: Vitest, specs live next to the code as `*.spec.ts` or `*.spec.tsx`
 - `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
+- `pnpm test:e2e`: the built extension in a real Chromium against a test site (needs `dist/`, so run `pnpm build:dev` first), in `e2e/`. Writes screenshots of every state and mode to `e2e/screenshots/`. See `e2e/README.md`
 - `pnpm lint` / `pnpm lint:fix`: ESLint with `eslint-config-fluxuator`
 - `pnpm check-types`: TypeScript check
 - `pnpm format:check`: Prettier check (CI runs it, so run it before pushing)
@@ -73,7 +74,8 @@ place for dimensions, colours, typography, spacing and state definitions.
   (code that no spec reaches, such as wiring inside `src/background/index.ts`) is closed with a test before a release,
   not noted and left. If code is hard to test, move the logic into a module that can be (see `restart.ts`) and keep
   the entry file thin. Do not release or merge with a known untested behaviour. A check that only a person did by
-  hand is reported as manual, never as covered.
+  hand is reported as manual, never as covered. What jsdom cannot see (clipping, focus rings, the service worker, the
+  badge) gets an end-to-end test in `e2e/`.
 
 ## Git and releases
 
