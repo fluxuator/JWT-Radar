@@ -1,17 +1,17 @@
 # AGENTS.md
 
-Shared instructions for AI coding agents working on JWT Radar. Claude Code reads this file through `CLAUDE.md`,
-other agents read it directly.
+Shared instructions for AI coding agents that work on JWT Radar. Claude Code reads this file through `CLAUDE.md`.
+Other agents read it directly.
 
-JWT Radar is a Chrome extension (Manifest V3) that finds JWTs used by sites the user explicitly allows, copies
-them, and decodes them in a DevTools panel.
+JWT Radar is a Chrome extension (Manifest V3). It finds JWTs that sites use, but only on sites the user explicitly
+allows. It copies the JWTs, and it decodes them in a DevTools panel.
 
 ## Commands
 
 - `pnpm build`: release-style build into `dist/`. Do not use it to test in Chrome
-- `pnpm build:dev`: one development build into `dist/`, numbered `<version>.<n>`. Use this for every build meant for loading or checking in Chrome. Confirm the `.<n>` suffix in `dist/manifest.json`
+- `pnpm build:dev`: one development build into `dist/`, numbered `<version>.<n>`. Use this for every build meant for loading or checking in Chrome. Check the `.<n>` suffix in `dist/manifest.json`
 - `pnpm dev`: development build that rebuilds `dist/` on every save (watch mode)
-- `pnpm test`: Vitest, specs live next to the code as `*.spec.ts` or `*.spec.tsx`
+- `pnpm test`: Vitest. Specs sit next to the code as `*.spec.ts` or `*.spec.tsx`
 - `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
 - `pnpm test:e2e`: the built extension in a real Chromium against a test site (needs `dist/`, so run `pnpm build:dev` first), in `e2e/`. Writes screenshots of every state and mode to `e2e/screenshots/`. See `e2e/README.md`
 - `pnpm lint` / `pnpm lint:fix`: ESLint with `eslint-config-fluxuator`
@@ -22,19 +22,19 @@ them, and decodes them in a DevTools panel.
 ## UI changes
 
 The popup, Settings and DevTools panel are one product. Before any UI change, follow the "UI consistency rules" and
-"Popup and DevTools UI" sections of `docs/ui-spec.md`. The spec is the only
-place for dimensions, colours, typography, spacing and state definitions.
+"Popup and DevTools UI" sections of `docs/ui-spec.md`. The spec is the only place for dimensions, colours,
+typography, spacing and state definitions.
 
 - Reuse shared components and design tokens. Do not duplicate a component for another screen.
 - Form fields, focus rings, validation messages and disabled states follow the "Form controls, focus and validation"
   section of `docs/ui-spec.md`. Fix them in the shared component or token, never with a page-level override.
-- Corner radii come from the `--radius-*` tokens in `src/ui/theme.css`, documented under "Corner radius" in
-  `docs/ui-spec.md`. A component never writes a px radius. The system is pill-based: single-line controls use
-  `--radius-control` (a pill), icon-only buttons use `--radius-icon` (a circle), and multiline or content containers
-  use a soft rectangle (12px or 16px). New components follow this; do not add a rectangular control radius.
+- Corner radii come from the `--radius-*` tokens in `src/ui/theme.css`. `docs/ui-spec.md` documents them under
+  "Corner radius". A component never writes a px radius. The system is pill-based. Single-line controls use
+  `--radius-control` (a pill). Icon-only buttons use `--radius-icon` (a circle). Multiline or content containers
+  use a soft rectangle (12px or 16px). New components follow this. Do not add a rectangular control radius.
 - Interaction (hover, pressed, focus, transitions) follows the "Interaction" section of `docs/ui-spec.md`. Only the
-  circular radar actions of the Popup lift and scale; ordinary controls change colour only. Use the `--duration-*` and
-  `--ease-interact` tokens, never a literal duration.
+  circular radar actions of the Popup lift and scale. Ordinary controls change colour only. Use the `--duration-*`
+  and `--ease-interact` tokens. Never write a literal duration.
 - Keep previously approved design and interaction decisions. Do not reintroduce removed elements.
 - Check every affected screen and state for regressions, in light and dark themes.
 - Do not make isolated visual fixes that create inconsistencies elsewhere.
@@ -42,15 +42,15 @@ place for dimensions, colours, typography, spacing and state definitions.
 
 ## Language and tooling
 
-- TypeScript first. Use it for source, specs, configs and scripts whenever the tool loads TypeScript itself, or
-  Node 24+ runs it through type stripping (scripts in `scripts/` run this way with plain `node`).
+- TypeScript first. Use it for source, specs, configs and scripts in two cases. Case 1: the tool loads TypeScript
+  itself. Case 2: Node 24+ runs it through type stripping (scripts in `scripts/` run this way with plain `node`).
 - Use JavaScript (`.mjs`) only where the tool cannot load TypeScript without an extra loader. Example:
   `eslint.config.mjs`. Release config is `.releaserc.json`, which is static JSON with schema support.
 - A small, widely used dev dependency such as `tsx` is acceptable when it makes a TypeScript config or script
   work. Do not add a dependency just to load one config.
 - Use pnpm. Install only package versions that are at least 7 days old (`minimumReleaseAge` in
-  `pnpm-workspace.yaml`). The one exception is `eslint-config-fluxuator`, which the maintainer owns and has
-  exempted via `minimumReleaseAgeExclude`.
+  `pnpm-workspace.yaml`). The one exception is `eslint-config-fluxuator`. The maintainer owns it and exempted it in
+  `minimumReleaseAgeExclude`.
 
 ## Conventions
 
@@ -70,16 +70,20 @@ place for dimensions, colours, typography, spacing and state definitions.
 - Tokens live only in `chrome.storage.session`. Never write them to disk, logs or the network.
 - Tests use synthetic JWTs only. Never put real tokens or production credentials in tests or fixtures.
 - Specs sit next to the code (`*.spec.ts`, `*.spec.tsx` for React). Shared test helpers go in `src/testing/`.
-- Tests are a must-have. Every behaviour change ships with a test that fails without it, and a gap found later
-  (code that no spec reaches, such as wiring inside `src/background/index.ts`) is closed with a test before a release,
-  not noted and left. If code is hard to test, move the logic into a module that can be (see `restart.ts`) and keep
-  the entry file thin. Do not release or merge with a known untested behaviour. A check that only a person did by
-  hand is reported as manual, never as covered. What jsdom cannot see (clipping, focus rings, the service worker, the
-  badge) gets an end-to-end test in `e2e/`.
+- Tests are a must-have. Every behaviour change ships with a test that fails without the change.
+- A gap found later is code that no spec reaches, for example the wiring inside `src/background/index.ts`. Close
+  the gap with a test before a release. Do not only note it.
+- If code is hard to test, move the logic into a module that tests can reach (see `restart.ts`). Keep the entry file
+  thin.
+- Do not release or merge with a known untested behaviour.
+- Report a check that only a person did by hand as manual. Never report it as covered.
+- Add an end-to-end test in `e2e/` for what jsdom cannot see: clipping, focus rings, the service worker and the
+  badge.
 
 ## Git and releases
 
-- Work on `dev`, open a pull request into `main`. Do not push to `main` directly.
+- Work on a short-lived branch cut from `main` (`feat/...`, `fix/...`, `test/...`), open a pull request into `main`
+  and remove the branch after the merge. Do not push to `main` directly.
 - Conventional Commits, checked by commitlint. Commit body lines up to 100 characters.
 - semantic-release runs on `main` after CI passes. It tags the version, updates `CHANGELOG.md` and the manifest,
   and attaches the zip. Only `feat`, `fix`, `perf`, `refactor`, `style` and `chore(deps)` trigger a release.
