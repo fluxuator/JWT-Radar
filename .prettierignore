@@ -5,3 +5,7 @@ release/
 dev-assets/
 docs/superpowers/
 CHANGELOG.md
+e2e/.extension/
+e2e/report/
+e2e/test-results/
+e2e/screenshots/

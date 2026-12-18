@@ -6,7 +6,7 @@
     "moduleResolution": "bundler",
     "moduleDetection": "force",
     "isolatedModules": true,
-    "allowImportingTsExtensions": false,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "noEmit": true,
     "skipLibCheck": true,
@@ -29,6 +29,8 @@
     "vitest.visual.config.ts",
     ".prettierrc.ts",
     "commitlint.config.ts",
+    "playwright.config.ts",
+    "e2e",
     "scripts"
   ]
 }
