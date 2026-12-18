@@ -1,18 +1,11 @@
-import { IconTheme } from './appearance'
+import { ToolbarIconState } from './toolbar-icon'
 
-export type IconPaths = Record<16 | 24 | 32, string>
-
-/** Paths for one asset name in one icon set, e.g. icons/dark/active-16.png. */
-const statePaths = (theme: IconTheme, name: string): IconPaths => ({
-  16: `icons/${theme}/${name}-16.png`,
-  24: `icons/${theme}/${name}-24.png`,
-  32: `icons/${theme}/${name}-32.png`,
-})
-
-/** 'idle': monitored and already reading the page, no token yet. It uses the grey inactive icon. */
-export type IconState = 'inactive' | 'idle' | 'paused' | 'waiting' | 'active' | 'expired' | 'copied'
+/** 'idle': scanning and already reading the page, no token yet. It draws the same radar as 'waiting'. */
+export type IconState = ToolbarIconState
 
 export interface TabIconInput {
+  /** The tab shows a page that is not http or https, so JWT Radar can never read it. */
+  unsupported?: boolean
   authorized: boolean
   /** Allowed site the user paused: shown apart from a site with no access. */
   paused?: boolean
@@ -27,16 +20,15 @@ export const COPY_FEEDBACK_MS = 2000
 export const SCAN_FRAME_COUNT = 24
 export const SCAN_FRAME_MS = 40
 
-/** Static toolbar icon for a state in the given icon set. */
-export function staticIconPaths(state: IconState, theme: IconTheme): IconPaths {
-  return statePaths(theme, state === 'idle' ? 'inactive' : state)
-}
-
 /**
- * No authorization is inactive, a paused site is paused, and copy feedback beats what is left. Otherwise: no token is waiting,
- * all distinct tokens expired is expired, and anything else is active.
+ * A page that cannot be read is unsupported, no authorization is inactive, a paused site is paused, and copy
+ * feedback beats what is left. Otherwise: no token is waiting, all distinct tokens expired is expired, and anything
+ * else is active.
  */
 export function deriveIconState(input: TabIconInput): IconState {
+  if (input.unsupported) {
+    return 'unsupported'
+  }
   if (!input.authorized) {
     return 'inactive'
   }
@@ -56,11 +48,13 @@ export function deriveIconState(input: TabIconInput): IconState {
 export function tooltipFor(state: IconState, tokenCount: number): string {
   switch (state) {
     case 'inactive':
-      return 'JWT Radar - Site access required'
+      return 'JWT Radar - Website not allowed'
+    case 'unsupported':
+      return 'JWT Radar - Unsupported page'
     case 'idle':
-      return 'JWT Radar - Monitoring, no tokens yet'
+      return 'JWT Radar - Scanning on, waiting for JWT tokens'
     case 'paused':
-      return 'JWT Radar - Monitoring paused'
+      return 'JWT Radar - Scanning off'
     case 'waiting':
       return 'JWT Radar - Reload the page to find tokens'
     case 'copied':
