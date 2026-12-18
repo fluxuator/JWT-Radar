@@ -1,0 +1,29 @@
+# Codecov settings. Coverage comes in two flags: `unit` (Vitest) and `e2e` (Playwright in Chromium).
+# Codecov reads lcov directly, so no Cobertura conversion is needed; it marks covered and missed lines in its
+# file view and on the pull request diff.
+coverage:
+  status:
+    project:
+      default:
+        # The unit and e2e reports are merged, so a drop shows up on the whole.
+        informational: true
+    patch:
+      default:
+        informational: true
+
+flags:
+  unit:
+    paths:
+      - src/
+  e2e:
+    paths:
+      - src/
+
+comment:
+  # The pull request comment: the change in coverage, per flag, and the files that moved.
+  layout: "condensed_header, diff, flags, files"
+  require_changes: false
+
+github_checks:
+  # Marks uncovered new lines in the pull request's "Files changed" view.
+  annotations: true

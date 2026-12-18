@@ -16,6 +16,7 @@ export default [
       'e2e/screenshots/**',
       'e2e/coverage/**',
       'e2e/coverage-raw/**',
+      '**/junit.xml',
     ],
   },
   ...reactConfig,

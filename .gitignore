@@ -71,3 +71,7 @@ e2e/report/
 e2e/screenshots/
 e2e/coverage/
 e2e/coverage-raw/
+
+# JUnit results for Codecov
+junit.xml
+e2e/junit.xml
