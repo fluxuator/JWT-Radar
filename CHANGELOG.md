@@ -1,3 +1,9 @@
+## [1.12.0](https://github.com/fluxuator/JWT-Radar/compare/1.11.0...1.12.0) (2026-12-18)
+
+### Features
+
+* pause scanning in place and refine the popup ([#46](https://github.com/fluxuator/JWT-Radar/issues/46)) ([17cdbc3](https://github.com/fluxuator/JWT-Radar/commit/17cdbc38e6364daf683dff52d0da75f058269ec5))
+
 ## [1.11.0](https://github.com/fluxuator/JWT-Radar/compare/1.10.0...1.11.0) (2026-12-18)
 
 ### Features
