@@ -1709,10 +1709,13 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   height: 16px;
 }
 
-/* Expired tokens: a text action under the list, and the empty state when every token has expired. Both sit in the
-   scrolling list, so they follow its layout and its focus clearance. */
+/* Expired tokens: a text action pinned under the list, and the empty state when every token has expired. */
 .expired-toggle {
-  margin: 8px 0 4px;
+  /* Pinned under the scrolling list, so it is reachable without scrolling. Outside the list's clipping, so its focus
+     ring is never cut off. It hugs its text instead of stretching across the popup. */
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--radius-control);
 }
 
 .no-active-tokens {

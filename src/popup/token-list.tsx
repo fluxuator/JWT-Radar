@@ -98,19 +98,19 @@ export function TokenList({
               <p className="muted">All detected tokens have expired.</p>
             </div>
           )}
-          {expiredToggle && (
-            <button
-              type="button"
-              className="link secondary link-with-icon expired-toggle"
-              aria-expanded={expiredToggle.expanded}
-              onClick={expiredToggle.onToggle}
-            >
-              <Icon name={expiredToggle.expanded ? 'chevronDown' : 'chevronRight'} className="link-icon" />
-              {expiredToggleLabel(expiredToggle.count, expiredToggle.expanded)}
-            </button>
-          )}
         </div>
       </div>
+      {expiredToggle && (
+        <button
+          type="button"
+          className="link secondary link-with-icon expired-toggle"
+          aria-expanded={expiredToggle.expanded}
+          onClick={expiredToggle.onToggle}
+        >
+          <Icon name={expiredToggle.expanded ? 'chevronDown' : 'chevronRight'} className="link-icon" />
+          {expiredToggleLabel(expiredToggle.count, expiredToggle.expanded)}
+        </button>
+      )}
       {/* The copy result takes the reserved 16px band between the list and this hint, so it never moves anything. */}
       <div className="list-footnote">
         <CopyStatus notice={notice} />

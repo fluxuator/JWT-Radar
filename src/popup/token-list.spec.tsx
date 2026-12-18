@@ -93,4 +93,15 @@ describe('TokenList', () => {
     expect(list.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(hint.compareDocumentPosition(radar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
+
+  it('pins the expired tokens toggle outside the scrolling list, so it is reachable without scrolling', () => {
+    render(<TokenList {...props} expiredToggle={{ count: 2, expanded: false, onToggle: vi.fn() }} />)
+
+    const toggle = screen.getByRole('button', { name: 'Show 2 expired tokens' })
+    // eslint-disable-next-line testing-library/no-node-access -- the scrolling container has no role to query by
+    const list = screen.getByRole('button', { name: 'Token abc123. Copy token' }).closest('.token-list')
+
+    expect(list).not.toBeNull()
+    expect(list?.contains(toggle)).toBe(false)
+  })
 })
