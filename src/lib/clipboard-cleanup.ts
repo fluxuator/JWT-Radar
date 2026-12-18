@@ -89,9 +89,12 @@ export function decideCleanup(input: {
   return input.clipboardFingerprint === input.pending.fingerprint ? 'clear' : 'keep-unrelated'
 }
 
-/** Seconds left as a compact label: "42s", "2:30" for longer spans. Never negative. */
+/** The longest value the countdown shows: 9:59. A longer delay still runs in full, it just reads 9:59 at first. */
+export const MAX_COUNTDOWN_SECONDS = 9 * 60 + 59
+
+/** Seconds left as a compact label: "42s" under a minute, "2:30" from a minute, never past "9:59". Never negative. */
 export function formatCountdown(remainingMs: number): string {
-  const total = Math.max(0, Math.ceil(remainingMs / 1000))
+  const total = Math.min(MAX_COUNTDOWN_SECONDS, Math.max(0, Math.ceil(remainingMs / 1000)))
 
   if (total < 60) {
     return `${total}s`

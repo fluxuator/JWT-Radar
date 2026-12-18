@@ -400,10 +400,12 @@ Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--
 
 Token card (`TokenCard` in `src/popup/token-card.tsx`), three short lines on the left and one action area on the right:
 
-- Line 1, the source, as a soft pill (`SourcePill`, 20px high, 11px, a 12px icon): Authorization header (teal, key),
-  Local storage (violet, database), Session storage (blue, layers), Cookies (amber, cookie). The tints are the
-  `--source-*` tokens, checked for 4.5:1 text contrast in both themes. There is no coloured border, accent strip or
-  card background. A token found in several places shows one pill per source.
+- Line 1, the source, as an icon and a label with no background (`SourcePill`, 20px high, 11px, weight 500, a 12px
+  icon): Authorization header (key), Local storage (database), Session storage (layers), Cookies (cookie). The label
+  is `--muted` (4.5:1 on `--panel`). Only the icon is coloured, with the `--source-*-fg` tokens (teal, violet, blue,
+  amber), checked for 3:1 against `--panel` in both themes. There is no fill, border, shadow, accent strip or card
+  background. The source icon, the fingerprint and the expiry icon start on the same left edge.
+  A token found in several places shows one label per source.
 - Line 2, the identifier: the short fingerprint (8 characters, monospace, 12px, weight 500). A storage key name takes
   its place when there is one, with the fingerprint after it in muted type. The raw token is never shown.
 - Line 3, the expiry, 11px and muted, with its icon (see below). Its tooltip is the exact expiry with seconds, the
@@ -424,8 +426,9 @@ in every state.
   200ms (`--duration-expand`) ease-out, while the divider and Remove fade out. The pill itself keeps its 88px by 32px
   size, border and fill. Remove becomes inert (not focusable, not clickable) while it is covered. Inside, from the left: "Clear in" (11px, regular
   weight, muted), then the 30px countdown ring at the right end, with the remaining time centred in it in tabular
-  numerals. Times under a minute read 42s, 9s, 1s; a minute or more reads 1:00, 2:35, 10:00. The number is 9px (7.5px
-  for four characters, 6px for 10:00), so at least 1.6px stays clear between it and the ring stroke. The ring keeps its colour steps: green, amber for the
+  numerals. Times under a minute read 42s, 9s, 1s; a minute or more reads 1:00, 2:35, 9:59. Nothing longer is ever shown:
+  a 10 minute delay reads 9:59 for its first second and still lasts 10 minutes. The number is 9px (7.5px for four
+  characters), so at least 1.6px stays clear between it and the ring stroke. The ring keeps its colour steps: green, amber for the
   final 30 seconds, red for the final 10. No shadow or glow. The pill is still the Copy button, so a second click
   copies again and restarts the countdown.
 - When the cleanup has really cleared the clipboard, "Clipboard cleared" (check circle, two short lines) shows in
@@ -818,7 +821,7 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
   the text changes. Pasting, decoding and switching never show a confirmation.
 - Countdown: a 28px ring in the toolbar (32px in the popup card), with a clipboard icon and "Auto-clear" in muted text
   beside it. Its tooltip says the time left is the time before the copied JWT is cleared from the clipboard. Times are
-  shown as 59s, 1:00, 9:59, 10:00. Values of a minute or more are set smaller so they stay inside the ring. The number
+  shown as 59s, 1:00, 9:59 (never 10:00 or more, the formatter caps at 9:59). Values of a minute or more are set smaller so they stay inside the ring. The number
   is never truncated and the toolbar height does not change while it counts down.
 - Focus clearance: the section header has 6px above and below the buttons. The 2px focus ring with its 2px offset
   fits inside that space, so nothing is clipped.

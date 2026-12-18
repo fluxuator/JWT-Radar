@@ -66,11 +66,7 @@ export function CountdownRing({
   )
 }
 
-/** Longer times need a smaller number to stay inside the ring: 4 characters (1:00) and 5 characters (10:00). */
+/** Longer times need a smaller number to stay inside the ring: 4 characters (1:00, 9:59). */
 function countdownTextClass(text: string): string {
-  if (text.length > 4) {
-    return 'countdown-text countdown-text-long countdown-text-longest'
-  }
-
   return text.length > 3 ? 'countdown-text countdown-text-long' : 'countdown-text'
 }

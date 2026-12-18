@@ -88,13 +88,9 @@
   --badge-error-bg: #fbe8e8;
   --badge-error-fg: #b42323;
   /* Source pills: where a token was found. Soft tints with readable text, one pair per source. */
-  --source-header-bg: #dff3f1;
   --source-header-fg: #0f6b63;
-  --source-local-bg: #eee8fb;
   --source-local-fg: #5b3bb0;
-  --source-session-bg: #e2edfb;
   --source-session-fg: #1d58a8;
-  --source-cookie-bg: #f7efdc;
   --source-cookie-fg: #8a5a12;
 
   --part-header: #3f3f46;
@@ -187,13 +183,9 @@
     --badge-warning-fg: #e5bc7b;
     --badge-error-bg: #3d2528;
     --badge-error-fg: #f0a0a0;
-    --source-header-bg: #1a3836;
     --source-header-fg: #7fd6cd;
-    --source-local-bg: #2d2845;
     --source-local-fg: #bfb0f5;
-    --source-session-bg: #1f2f47;
     --source-session-fg: #93bbf0;
-    --source-cookie-bg: #38301f;
     --source-cookie-fg: #e0bf80;
   }
 }
@@ -227,13 +219,9 @@
   --badge-warning-fg: #e5bc7b;
   --badge-error-bg: #3d2528;
   --badge-error-fg: #f0a0a0;
-  --source-header-bg: #1a3836;
   --source-header-fg: #7fd6cd;
-  --source-local-bg: #2d2845;
   --source-local-fg: #bfb0f5;
-  --source-session-bg: #1f2f47;
   --source-session-fg: #93bbf0;
-  --source-cookie-bg: #38301f;
   --source-cookie-fg: #e0bf80;
   --part-header: #e4e4e7;
   --part-payload: #a1a1aa;
@@ -1293,14 +1281,15 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   gap: 4px;
 }
 
-/* Where the token was found: a soft tint with its own icon. No border, shadow or hover, it is not a control. */
+/* Where the token was found: an icon and a label on the card itself. Only the icon carries the source colour. No
+   fill, border, shadow or hover, it is not a control. */
 .source-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 20px;
-  padding: 0 8px 0 6px;
-  border-radius: var(--radius-pill);
+  padding: 0;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -1313,28 +1302,22 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   flex: none;
 }
 
-.source-header {
-  background: var(--source-header-bg);
+.source-header .source-pill-icon {
   color: var(--source-header-fg);
 }
 
-.source-local-storage {
-  background: var(--source-local-bg);
+.source-local-storage .source-pill-icon {
   color: var(--source-local-fg);
 }
 
-.source-session-storage {
-  background: var(--source-session-bg);
+.source-session-storage .source-pill-icon {
   color: var(--source-session-fg);
 }
 
-.source-cookie {
-  background: var(--source-cookie-bg);
+.source-cookie .source-pill-icon {
   color: var(--source-cookie-fg);
 }
 
-/* The short fingerprint is the identifier. A storage key name, when there is one, takes its place and the fingerprint
-   follows it in muted type. Long names wrap inside the card instead of pushing it wider. */
 .token-id {
   max-width: 100%;
   font-family: ui-monospace, Menlo, monospace;
@@ -1503,11 +1486,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .token-copy-timer .countdown-text-long {
   font-size: 7.5px;
   letter-spacing: -0.2px;
-}
-
-/* Five characters (10:00) in the 30px ring. */
-.token-copy-timer .countdown-text-longest {
-  font-size: 6px;
 }
 
 .token-actions.is-expanded .token-copy-idle {

@@ -12,8 +12,8 @@ const SOURCE_ICON: Record<TokenSource, IconName> = {
 }
 
 /**
- * Where a token was found, as a small soft pill with its own icon. The tint comes from the `--source-*` tokens, so the
- * source reads at a glance in both themes. The icon and the words say the source; the colour only reinforces it.
+ * Where a token was found, as an icon and a label with no background. Only the icon takes its colour from the `--source-*-fg` tokens. The
+ * words say the source; the colour only reinforces it.
  */
 export function SourcePill({ source }: { source: TokenSource }) {
   return (

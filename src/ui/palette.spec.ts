@@ -102,9 +102,16 @@ describe.each(Object.entries(THEMES))('%s theme contrast', (_name, selector) => 
     expect(contrast(t[`badge-${tone}-fg`], t[`badge-${tone}-bg`])).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(['header', 'local', 'session', 'cookie'])('source pill %s text reads on its own tint (4.5:1)', (source) => {
-    expect(contrast(t[`source-${source}-fg`], t[`source-${source}-bg`])).toBeGreaterThanOrEqual(4.5)
+  it('source label text reads on the card panel (4.5:1)', () => {
+    expect(contrast(t.muted, t.surface)).toBeGreaterThanOrEqual(4.5)
   })
+
+  it.each(['header', 'local', 'session', 'cookie'])(
+    'source pill %s icon meets 3:1 on the neutral surface',
+    (source) => {
+      expect(contrast(t[`source-${source}-fg`], t.panel)).toBeGreaterThanOrEqual(3)
+    }
+  )
 
   it('focus ring and the support icon meet 3:1 against the panel', () => {
     expect(contrast(t['focus-ring'], t.panel)).toBeGreaterThanOrEqual(3)
