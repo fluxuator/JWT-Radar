@@ -79,6 +79,11 @@ export async function openPopup(
     reducedMotion?: 'reduce' | 'no-preference'
     /** The platform the popup believes it runs on. It only changes which DevTools shortcut is shown. */
     platform?: 'mac' | 'other'
+    /**
+     * Draw every text in Arial (Liberation Sans on Linux has the same widths). The system font differs per machine,
+     * so a test that asks whether a text fits in its row names one font and gets the same answer everywhere.
+     */
+    fixedFont?: boolean
   } = {}
 ): Promise<Page> {
   // The site's tab is the active one, because it was the last page opened. Chrome hides the URL of a site the
@@ -105,6 +110,9 @@ export async function openPopup(
     }, options.platform)
   }
   await popup.goto(`chrome-extension://${extension.id}/popup/popup.html`)
+  if (options.fixedFont === true) {
+    await popup.addStyleTag({ content: "* { font-family: Arial, 'Liberation Sans', sans-serif !important }" })
+  }
 
   return popup
 }

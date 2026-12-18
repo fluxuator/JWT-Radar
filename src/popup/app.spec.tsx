@@ -340,7 +340,7 @@ describe(App, () => {
       fake.spies.runtime.sendMessage.mockImplementation((message) =>
         Promise.resolve(
           (message as { type: string }).type === 'list-tokens'
-            ? { ...data, paused: ((fake.local.pausedOrigins ?? []) as string[]).includes(SITE) }
+            ? { ...data, paused: ((fake.local.pausedOrigins ?? []) as string[]).some((origin) => origin === SITE) }
             : undefined
         )
       )

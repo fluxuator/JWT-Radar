@@ -73,7 +73,7 @@ test.describe('clipboard feedback in the heading row', () => {
     await setPrefs(extension, hintSeen)
 
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
-    const popup = await openPopup(extension, page)
+    const popup = await openPopup(extension, page, { fixedFont: true })
     const before = await settledLayout(popup)
 
     await popup.evaluate(() => {
@@ -149,7 +149,7 @@ test.describe('the DevTools information block', () => {
   for (const platform of ['mac', 'other'] as const) {
     test(`is one line, with the shortcut right after the text (${platform})`, async ({ extension, site }) => {
       const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
-      const popup = await openPopup(extension, page, { platform })
+      const popup = await openPopup(extension, page, { platform, fixedFont: true })
       const block = popup.locator('.devtools-info')
 
       await expect(block).toBeVisible()
