@@ -137,9 +137,13 @@ export async function coverServiceWorker(profile: string): Promise<() => Promise
       params?: { sessionId: string; targetInfo: { type: string; url: string }; waitingForDebugger: boolean }
     }
 
-    if (message.id !== undefined) {
-      pending.get(message.id)?.(message.result ?? {})
-      pending.delete(message.id)
+    if (typeof message.id === 'number') {
+      const resolve = pending.get(message.id)
+
+      if (resolve) {
+        resolve(message.result ?? {})
+        pending.delete(message.id)
+      }
     } else if (message.method === 'Target.attachedToTarget' && message.params) {
       const { sessionId, targetInfo, waitingForDebugger } = message.params
 
