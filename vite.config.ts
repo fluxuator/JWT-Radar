@@ -81,6 +81,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    // Source maps only for the end-to-end coverage build (E2E_COVERAGE=1). Release builds ship without them.
+    sourcemap: process.env.E2E_COVERAGE === '1',
     // Matches manifest minimum_chrome_version. Output must not need syntax newer than the floor.
     target: 'chrome120',
     rolldownOptions: {

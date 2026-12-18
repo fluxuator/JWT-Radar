@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { BrowserContext, chromium, expect, Page, test as base, Worker } from 'playwright/test'
 
 import { startTestSite, TestSite } from './site/server.ts'
+import { COVERAGE_ON, coverPages, coverServiceWorker } from './coverage.ts'
 import { prepareExtension } from './extension.ts'
 
 export interface Extension {
@@ -29,13 +30,19 @@ export const test = base.extend<Fixtures>({
     const context = await chromium.launchPersistentContext(profile, {
       channel: 'chromium',
       headless: true,
-      args: [`--disable-extensions-except=${path}`, `--load-extension=${path}`],
+      args: [
+        `--disable-extensions-except=${path}`,
+        `--load-extension=${path}`,
+        ...(COVERAGE_ON ? ['--remote-debugging-port=0'] : []),
+      ],
       viewport: { width: 1000, height: 700 },
     })
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
     const id = new URL(worker.url()).host
+    const finishCoverage = COVERAGE_ON ? [await coverServiceWorker(profile), coverPages(context)] : []
 
     await provide({ context, worker, id })
+    await Promise.all(finishCoverage.map((finish) => finish()))
     await context.close()
     rmSync(profile, { recursive: true, force: true })
   },

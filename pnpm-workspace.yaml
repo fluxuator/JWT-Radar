@@ -11,6 +11,7 @@ minimumReleaseAgeExclude:
 allowBuilds:
   esbuild: false
   unrs-resolver: false
+  monocart-coverage-reports: false
 
 publicHoistPattern:
   - "@commitlint*"
