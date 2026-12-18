@@ -117,7 +117,7 @@ export async function coverServiceWorker(profile: string): Promise<() => Promise
   const ready = new Promise<void>((resolve) => {
     started = resolve
   })
-  const pending = new Map<number, (result: Record<string, unknown>) => void>()
+  let pending: { id: number; resolve: (result: Record<string, unknown>) => void }[] = []
   const workers = new Set<string>()
   const results: RawEntry[] = []
 
@@ -125,7 +125,7 @@ export async function coverServiceWorker(profile: string): Promise<() => Promise
     new Promise((resolve) => {
       const id = ++nextId
 
-      pending.set(id, resolve)
+      pending.push({ id, resolve })
       socket.send(JSON.stringify({ id, method, params, sessionId }))
     })
 
@@ -138,11 +138,12 @@ export async function coverServiceWorker(profile: string): Promise<() => Promise
     }
 
     if (typeof message.id === 'number') {
-      const resolve = pending.get(message.id)
+      const answered = message.id
+      const call = pending.find((entry) => entry.id === answered)
 
-      if (resolve) {
-        resolve(message.result ?? {})
-        pending.delete(message.id)
+      if (call) {
+        pending = pending.filter((entry) => entry !== call)
+        call.resolve(message.result ?? {})
       }
     } else if (message.method === 'Target.attachedToTarget' && message.params) {
       const { sessionId, targetInfo, waitingForDebugger } = message.params
