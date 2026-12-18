@@ -58,9 +58,10 @@ jobs:
 
       - name: Upload unit test results to Codecov
         if: always()
-        uses: codecov/test-results-action@0fa95f0e1eeaafde2c782583b36b28ad0d8c77d3 # v1.2.1
+        uses: codecov/codecov-action@2320916714171c258d01dbd81040d64d798c6f8e # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
           files: junit.xml
           flags: unit
           fail_ci_if_error: false
@@ -102,9 +103,10 @@ jobs:
 
       - name: Upload end-to-end test results to Codecov
         if: always()
-        uses: codecov/test-results-action@0fa95f0e1eeaafde2c782583b36b28ad0d8c77d3 # v1.2.1
+        uses: codecov/codecov-action@2320916714171c258d01dbd81040d64d798c6f8e # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
           files: e2e/junit.xml
           flags: e2e
           fail_ci_if_error: false
