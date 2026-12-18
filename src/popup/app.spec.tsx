@@ -2,6 +2,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import { CLEANUP_RESULT_KEY, fingerprintOf, PENDING_KEY } from '../lib/clipboard-cleanup'
 import { TabTokensResponse, TokenListItem } from '../lib/messages'
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
 
@@ -178,11 +179,98 @@ describe(App, () => {
     data = allowed({ tokens: [{ token: JWT, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 }] })
     renderApp()
 
-    await userEvent.click(await screen.findByRole('button', { name: /Token/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Copy token/ }))
 
     expect(writeText).toHaveBeenCalledWith(JWT)
     expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({ type: 'copied-token', token: JWT, tabId: TAB_ID })
     expect(await screen.findByText('Automatically clear copied tokens after a delay.')).toBeTruthy()
     expect(fake.local.clipboardHintSeen).toBe(true)
+  })
+
+  it('removes one token from the cache with the background message, and says nothing about the website', async () => {
+    data = allowed({ tokens: [entry(FUTURE)] })
+    renderApp()
+
+    await userEvent.click(await screen.findByRole('button', { name: /Remove detected token/ }))
+
+    expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({
+      type: 'remove-token',
+      tabId: TAB_ID,
+      token: FUTURE,
+    })
+  })
+
+  it('puts the website row after the radar and directly before the footer', async () => {
+    data = allowed({ tokens: [entry(FUTURE)] })
+    renderApp()
+
+    const radar = await screen.findByRole('button', { name: 'Pause monitoring' })
+    const site = screen.getByText('app.example.test')
+    const footer = screen.getByText('Local processing only.')
+
+    expect(radar.compareDocumentPosition(site) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(site.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // The row is its own element: it is not inside the radar's button.
+    expect(radar.contains(site)).toBe(false)
+  })
+
+  it('shows the website row below the heading, not above the first token', async () => {
+    data = allowed({ tokens: [entry(FUTURE)] })
+    renderApp()
+
+    const heading = await screen.findByText('Detected tokens')
+    const site = screen.getByText('app.example.test')
+
+    expect(site.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+  })
+
+  describe('clipboard countdown', () => {
+    it('turns Copy and Remove into one countdown pill while a cleanup is pending', async () => {
+      const deadlineMs = Date.now() + 45_000
+
+      fake.session[PENDING_KEY] = { fingerprint: await fingerprintOf(FUTURE), deadlineMs, tabId: TAB_ID }
+      data = allowed({ tokens: [entry(FUTURE)] })
+      renderApp()
+
+      expect(await screen.findByText('Clear in')).toBeTruthy()
+      expect(screen.getByRole('img', { name: /cleared from the clipboard/ })).toBeTruthy()
+      // The covered Remove button is inert: out of the tab order and unclickable until the pill is gone.
+      expect(screen.getByRole('button', { name: /Remove detected token/, hidden: true }).hasAttribute('inert')).toBe(
+        true
+      )
+    })
+
+    it('shows Clipboard cleared for the token that was cleared, and restores Copy and Remove after it', async () => {
+      fake.session[CLEANUP_RESULT_KEY] = {
+        fingerprint: await fingerprintOf(FUTURE),
+        origin: 'detected',
+        clearedAt: Date.now(),
+      }
+      data = allowed({ tokens: [entry(FUTURE)] })
+      renderApp()
+
+      expect(await screen.findByText('Clipboard cleared')).toBeTruthy()
+      await waitFor(() => expect(screen.queryByText('Clipboard cleared')).toBeNull(), { timeout: 3500 })
+      expect(screen.getByRole('button', { name: /Remove detected token/ })).toBeTruthy()
+    })
+
+    it('does not confirm a cleanup that is old, belongs to another token, or came from the Manual decoder', async () => {
+      const fingerprint = await fingerprintOf(FUTURE)
+
+      for (const result of [
+        { fingerprint, origin: 'detected', clearedAt: Date.now() - 10_000 },
+        { fingerprint: '0000000000000000', origin: 'detected', clearedAt: Date.now() },
+        { fingerprint, origin: 'manual', clearedAt: Date.now() },
+      ]) {
+        fake.session[CLEANUP_RESULT_KEY] = result
+        data = allowed({ tokens: [entry(FUTURE)] })
+
+        const { unmount } = renderApp()
+
+        await screen.findByRole('button', { name: /Copy token/ })
+        expect(screen.queryByText('Clipboard cleared')).toBeNull()
+        unmount()
+      }
+    })
   })
 })

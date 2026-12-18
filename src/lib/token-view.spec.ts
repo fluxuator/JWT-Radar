@@ -14,6 +14,19 @@ function tokenWith(payload: Record<string, unknown>): string {
 const seconds = (ms: number): number => Math.floor((NOW + ms) / 1000)
 
 describe('describeExpiry', () => {
+  it('gives the exact exp time with its time zone for a tooltip', () => {
+    const view = describeExpiry(tokenWith({ exp: seconds(2 * 60 * 60 * 1000) }), NOW, 'Europe/Berlin')
+
+    expect(view.exact).toBe('Expires 2026-12-13 15:00:00 (Europe/Berlin, UTC+01:00)')
+  })
+
+  it('says Expired in the exact time of an expired token, and has none without an exp claim', () => {
+    expect(describeExpiry(tokenWith({ exp: seconds(-60_000) }), NOW, 'UTC').exact).toBe(
+      'Expired 2026-12-13 11:59:00 (UTC, UTC+00:00)'
+    )
+    expect(describeExpiry(tokenWith({ sub: 'a' }), NOW).exact).toBeUndefined()
+  })
+
   it('uses normal status when exp is far away', () => {
     const view = describeExpiry(tokenWith({ exp: seconds(2 * 60 * 60 * 1000) }), NOW)
 

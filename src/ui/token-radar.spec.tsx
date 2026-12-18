@@ -2,7 +2,17 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG, so it has no role or name to query */
 import { render } from '@testing-library/react'
 
-import { RADAR_COLORS, RADAR_MAX_MARKERS, radarLayout, radarOverflowCount, RadarToken, TokenRadar } from './token-radar'
+import {
+  angleAround,
+  RADAR_COLORS,
+  RADAR_MAX_MARKERS,
+  radarLayout,
+  radarOverflowCount,
+  RadarToken,
+  SWEEP_MS,
+  sweepPhaseMs,
+  TokenRadar,
+} from './token-radar'
 
 const MIN_DISTANCE = 14
 const CENTRE = 56
@@ -123,5 +133,68 @@ describe(TokenRadar, () => {
     const { container } = render(<TokenRadar tokens={[token(first)]} animated />)
 
     expect(container.innerHTML).not.toContain(first)
+  })
+})
+
+describe(angleAround, () => {
+  it('measures clockwise from the right, the way the beam turns', () => {
+    expect(angleAround(CENTRE + 10, CENTRE)).toBe(0)
+    expect(angleAround(CENTRE, CENTRE + 10)).toBe(90)
+    expect(angleAround(CENTRE - 10, CENTRE)).toBe(180)
+    expect(angleAround(CENTRE, CENTRE - 10)).toBe(270)
+  })
+})
+
+describe(sweepPhaseMs, () => {
+  it('peaks a marker at the instant the beam is on it', () => {
+    // The beam is at angle A when the clock is at (A / 360) of a turn. The marker at A must be at the start of its cycle.
+    for (const angle of [0, 45, 90, 200, 359]) {
+      const beamOnMarkerAt = (angle / 360) * SWEEP_MS + 7 * SWEEP_MS
+
+      expect(sweepPhaseMs(beamOnMarkerAt, angle)).toBeCloseTo(0, 6)
+    }
+  })
+
+  it('stays inside one turn, also for a time before the crossing', () => {
+    expect(sweepPhaseMs(0, 270)).toBeCloseTo(SWEEP_MS * 0.25, 6)
+    expect(sweepPhaseMs(123_456, 10)).toBeGreaterThanOrEqual(0)
+    expect(sweepPhaseMs(123_456, 10)).toBeLessThan(SWEEP_MS)
+  })
+
+  it('is the same cycle for a radar or a marker that appears later, so nothing drifts', () => {
+    const angle = 120
+    const early = sweepPhaseMs(1000, angle)
+    const later = sweepPhaseMs(1000 + 5 * SWEEP_MS, angle)
+
+    expect(later).toBeCloseTo(early, 6)
+  })
+})
+
+describe('radar pulses', () => {
+  const token = (id: string): RadarToken => ({ id, lastSeen: 1 })
+
+  it('gives the beam and every marker a delay from the shared clock while animated', () => {
+    const { container } = render(<TokenRadar tokens={ids(3).map(token)} animated />)
+    const delays = [
+      container.querySelector('.token-radar-beam'),
+      ...container.querySelectorAll('.token-radar-marker'),
+    ].map((node) => (node as SVGElement).style.getPropertyValue('--radar-sweep-delay'))
+
+    expect(delays).toHaveLength(4)
+
+    for (const delay of delays) {
+      expect(delay).toMatch(/^-?\d+(\.\d+)?ms$/)
+    }
+  })
+
+  it('draws one pulse ring per marker only while animated, and none when paused', () => {
+    const { container, rerender } = render(<TokenRadar tokens={ids(3).map(token)} animated />)
+
+    expect(container.querySelectorAll('.token-radar-pulse')).toHaveLength(3)
+
+    rerender(<TokenRadar tokens={ids(3).map(token)} animated={false} />)
+
+    expect(container.querySelectorAll('.token-radar-pulse')).toHaveLength(0)
+    expect(container.querySelectorAll('.token-radar-core')).toHaveLength(3)
   })
 })

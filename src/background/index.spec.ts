@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   removeToken: vi.fn(() => Promise.resolve()),
   renderAll: vi.fn(() => Promise.resolve()),
   renderTab: vi.fn(() => Promise.resolve()),
+  handleExpiryAlarm: vi.fn(() => Promise.resolve()),
   reconcile: vi.fn(() => Promise.resolve()),
   markOpenTabs: vi.fn(() => Promise.resolve()),
   handleTabUpdated: vi.fn(() => Promise.resolve()),
@@ -34,7 +35,7 @@ vi.mock('./tab-tokens', () => ({
   removeToken: mocks.removeToken,
   renderAll: mocks.renderAll,
 }))
-vi.mock('./icon', () => ({ renderTab: mocks.renderTab }))
+vi.mock('./icon', () => ({ renderTab: mocks.renderTab, handleExpiryAlarm: mocks.handleExpiryAlarm }))
 vi.mock('./reconcile', () => ({ reconcile: mocks.reconcile, markOpenTabs: mocks.markOpenTabs }))
 vi.mock('./tab-lifecycle', () => ({
   handleTabUpdated: mocks.handleTabUpdated,
@@ -222,6 +223,15 @@ describe('service worker wiring', () => {
 
     expect(mocks.runCleanup).toHaveBeenCalled()
     expect(mocks.renderTab).toHaveBeenCalledWith(8)
+  })
+
+  it('hands every alarm to the expiry handler, which redraws the tab of its own alarms', async () => {
+    await start()
+
+    fake.spies.alarms.onAlarm.fire({ name: 'jwt-radar-expiry:8' })
+    await settle()
+
+    expect(mocks.handleExpiryAlarm).toHaveBeenCalledWith('jwt-radar-expiry:8')
   })
 
   it('ignores other alarms', async () => {

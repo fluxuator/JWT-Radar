@@ -7,7 +7,7 @@ import { IconName } from './icons'
 const TONE_CLASSES = {
   reload: 'primary centered',
   enable: 'primary centered',
-  secondary: 'secondary',
+  secondary: 'secondary centered',
 } as const
 
 export type ActionTone = keyof typeof TONE_CLASSES
@@ -33,23 +33,19 @@ export function ActionButton({
 }
 
 /**
- * A circular popup state visual. Interactive states put a 52px (standard) or 36px (compact) circle around the icon or
- * the radar. Passive states (Unsupported) use the same circle without elevation or hover.
+ * The shared bottom action area of the popup: the primary action a state needs (and at most one secondary action),
+ * directly above the footer. Buttons fill the width. It sits outside any scrolling content and has no fixed height.
  */
-export function StateCircle({
-  children,
-  size = 'standard',
-  passive = false,
-}: {
-  children: ReactNode
-  size?: 'standard' | 'compact'
-  passive?: boolean
-}) {
-  return (
-    <span className={`popup-state-circle popup-state-circle-${size}${passive ? ' popup-state-passive' : ''}`}>
-      {children}
-    </span>
-  )
+export function BottomActions({ children }: { children: ReactNode }) {
+  return <div className="popup-actions">{children}</div>
+}
+
+/**
+ * A circular popup state visual: the radar or an icon in one circle. Interactive states are buttons around it. Passive
+ * states (Unsupported, Not allowed, Reload) use the same circle without elevation or hover.
+ */
+export function StateCircle({ children, passive = false }: { children: ReactNode; passive?: boolean }) {
+  return <span className={`popup-state-circle${passive ? ' popup-state-passive' : ''}`}>{children}</span>
 }
 
 /**
@@ -92,7 +88,6 @@ export function PopupStateAction({
   actionLabel,
   overlay,
   swapLabel = false,
-  size = 'standard',
   passive = false,
   onClick,
 }: {
@@ -104,11 +99,10 @@ export function PopupStateAction({
   overlay?: OverlayGlyph
   /**
    * When true, hovering or focusing the button swaps the status label for the action label.
-   * Only the two large radar states (Waiting, Paused) opt in. Enable, Reload and the compact
-   * radar keep their label visible at all times.
+   * Only the two radar states without a token list (Waiting, Paused) opt in. The label never disappears: it is
+   * replaced by the action wording and keeps its place.
    */
   swapLabel?: boolean
-  size?: 'standard' | 'compact'
   /**
    * Passive informational states (Unsupported page). Renders a div instead of a button: same
    * visual layout but no interaction, no elevation, no hover, no cursor change.
@@ -122,10 +116,8 @@ export function PopupStateAction({
 
   if (passive) {
     return (
-      <div className={`popup-state-info popup-state-action-${size}`}>
-        <StateCircle size={size} passive>
-          {visual}
-        </StateCircle>
+      <div className="popup-state-info">
+        <StateCircle passive>{visual}</StateCircle>
         <p className="popup-state-label popup-state-info-label">{label}</p>
         {description !== undefined && <p className="popup-state-info-desc">{description}</p>}
       </div>
@@ -135,7 +127,7 @@ export function PopupStateAction({
   return (
     <button
       type="button"
-      className={`popup-state-action popup-state-action-${size}${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}${swaps ? ' swap-label' : ''}`}
+      className={`popup-state-action${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}${swaps ? ' swap-label' : ''}`}
       aria-label={name}
       onClick={onClick}
       onPointerEnter={() => setEngaged(true)}
@@ -143,7 +135,7 @@ export function PopupStateAction({
       onFocus={() => setEngaged(true)}
       onBlur={() => setEngaged(false)}
     >
-      <StateCircle size={size}>
+      <StateCircle>
         {visual}
         {overlay !== undefined && (
           <span className="popup-state-overlay" aria-hidden="true">
@@ -176,14 +168,6 @@ export function SettingsButton({ onOpenSettings }: { onOpenSettings: () => void 
       onClick={onOpenSettings}
     >
       <Icon name="gear" className="button-icon" />
-    </button>
-  )
-}
-
-export function ManageWebsitesLink({ onManage }: { onManage: () => void }) {
-  return (
-    <button type="button" className="link secondary" onClick={onManage}>
-      Manage allowed websites
     </button>
   )
 }

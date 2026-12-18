@@ -17,6 +17,9 @@ vi.mock('./session', () => ({ getTab: vi.fn(() => Promise.resolve(undefined)) })
 
 const TAB_URL = 'https://app.example.com/dashboard'
 const NOW = Date.now()
+// Synthetic unsigned tokens. The second one expired in 2001.
+const LIVE_JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl'
+const EXPIRED_JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjEwMDAwMDAwMDB9.c2lnbmF0dXJl'
 
 const record = (
   token: string,
@@ -153,5 +156,30 @@ describe(runQuickCopy, () => {
     await runQuickCopy()
 
     expect(copyWithFeedback).not.toHaveBeenCalled()
+  })
+
+  describe('with an expired token next to a live one', () => {
+    beforeEach(() => {
+      vi.mocked(getTab).mockResolvedValue({
+        origin: 'https://app.example.com',
+        tokens: [record(LIVE_JWT), record(EXPIRED_JWT)],
+      })
+    })
+
+    it('copies the live token when expired tokens are hidden, because it is the only visible one', async () => {
+      await runQuickCopy()
+
+      expect(copyWithFeedback).toHaveBeenCalledWith(5, LIVE_JWT)
+      expect(openPopup).not.toHaveBeenCalled()
+    })
+
+    it('opens the popup to choose when expired tokens are shown', async () => {
+      local = { hideExpiredTokens: false }
+
+      await runQuickCopy()
+
+      expect(copyWithFeedback).not.toHaveBeenCalled()
+      expect(openPopup).toHaveBeenCalledOnce()
+    })
   })
 })

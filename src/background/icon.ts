@@ -3,12 +3,12 @@ import { Temporal } from 'temporal-polyfill'
 import { FALLBACK_ICON_THEME, IconTheme, iconThemeFor, SYSTEM_DARK_KEY } from '../lib/appearance'
 import { recordDiagnostic } from '../lib/diagnostic-errors'
 import { badgeTextFor, COPY_FEEDBACK_MS, deriveIconState, staticIconPaths, tooltipFor } from '../lib/icon-state'
-import { expiryState, parseJwt } from '../lib/jwt'
 import { isPausedFor } from '../lib/match-pattern'
 import { originOf } from '../lib/origin'
 import { getPrefs, Theme } from '../lib/prefs'
 import { withinRetention } from '../lib/retention'
 import { ScanScheduler } from '../lib/scan-scheduler'
+import { isTokenExpired, nextExpiryAtMs, visibleTokens } from '../lib/visible-tokens'
 
 import { isAuthorized } from './access'
 import { copyTextToTab } from './copy'
@@ -107,10 +107,23 @@ function copiedIconData(): Promise<Record<(typeof COPIED_ICON_SIZES)[number], Im
   return copiedIcon
 }
 
-function isExpired(token: string, nowMs: number): boolean {
-  const parsed = parseJwt(token)
+/** Alarm that redraws a tab when its next token expires, so the toolbar count follows the clock. */
+export const EXPIRY_ALARM_PREFIX = 'jwt-radar-expiry:'
 
-  return parsed !== null && expiryState(parsed.payload, nowMs) === 'expired'
+/** Tab id of an expiry alarm name, or undefined for any other alarm. */
+export function expiryAlarmTab(name: string): number | undefined {
+  const id = name.startsWith(EXPIRY_ALARM_PREFIX) ? Number(name.slice(EXPIRY_ALARM_PREFIX.length)) : Number.NaN
+
+  return Number.isInteger(id) ? id : undefined
+}
+
+/** Redraws the tab of an expiry alarm. Other alarms are ignored. */
+export async function handleExpiryAlarm(name: string): Promise<void> {
+  const tabId = expiryAlarmTab(name)
+
+  if (tabId !== undefined) {
+    await renderTab(tabId)
+  }
 }
 
 /** Recomputes icon, tooltip, badge and popup for one tab from its current state. */
@@ -133,8 +146,10 @@ export async function renderTab(tabId: number): Promise<void> {
   const state = await getTab(tabId)
   const tokens =
     monitored && state?.origin === origin ? withinRetention(state.tokens, nowMs, prefs.tokenRetentionMs) : []
-  const views = tokens.map((record) => ({ expired: isExpired(record.token, nowMs) }))
-  const count = views.length
+  // Every token still decides the icon, but the count shows only what the popup list shows.
+  const views = tokens.map((record) => ({ expired: isTokenExpired(record.token, nowMs) }))
+  const count = visibleTokens(tokens, nowMs, prefs.hideExpiredTokens).length
+  const nextExpiry = prefs.hideExpiredTokens ? nextExpiryAtMs(tokens, nowMs) : undefined
   const failed = failures.has(tabId)
   const iconState = deriveIconState({
     authorized: allowed,
@@ -145,6 +160,15 @@ export async function renderTab(tabId: number): Promise<void> {
   })
 
   iconTheme = await resolveIconTheme(prefs.theme)
+
+  // The count changes when a token expires, so the tab is drawn again then. An alarm survives a sleeping worker.
+  const expiryAlarm = `${EXPIRY_ALARM_PREFIX}${tabId}`
+
+  if (nextExpiry === undefined) {
+    await chrome.alarms.clear(expiryAlarm)
+  } else {
+    await chrome.alarms.create(expiryAlarm, { when: nextExpiry + 1000 })
+  }
 
   if (!scanner.isRunning(tabId)) {
     // Copied is a colour state that has no PNG set: it is drawn. Every other state uses the theme's files. The
@@ -211,4 +235,5 @@ export function clearTabRuntime(tabId: number): void {
   clearTimeout(failureTimers.get(tabId))
   failureTimers.delete(tabId)
   failures.delete(tabId)
+  void chrome.alarms.clear(`${EXPIRY_ALARM_PREFIX}${tabId}`)
 }

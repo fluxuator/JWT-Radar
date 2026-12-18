@@ -2,15 +2,14 @@ import { useLayoutEffect, useRef } from 'react'
 
 import { TimedCleanup } from '../lib/clipboard-cleanup'
 import { PopupStateAction } from '../ui/buttons'
-import { ExpiryChip } from '../ui/chip'
-import { CountdownRing } from '../ui/countdown-ring'
 import { Icon } from '../ui/icon'
 import { syncScrollEdges } from '../ui/scroll-edges'
 import { TokenRadar } from '../ui/token-radar'
 
-import { cardLabel, Flash } from './cards'
+import { Flash } from './cards'
 import { expiredToggleLabel } from './expired'
 import { CopyNotice, CopyStatus, InspectHint } from './footnotes'
+import { TokenCard } from './token-card'
 import { radarTokens, TokenRowModel } from './view'
 
 export interface TokenListProps {
@@ -20,7 +19,11 @@ export interface TokenListProps {
   nowMs: number
   clipboardTimeoutMs: number
   notice: CopyNotice | null
+  /** Fingerprint of the token whose copy was just cleared from the clipboard, for the short confirmation. */
+  clearedFingerprint?: string
   onCopy: (row: TokenRowModel) => void
+  /** Removes the token from JWT Radar's cache only. */
+  onRemove: (row: TokenRowModel) => void
   onPause: () => void
   /** Shown under the list when expired tokens are hidden or shown. Absent when the preference is off or none expired. */
   expiredToggle?: ExpiredToggle
@@ -39,7 +42,9 @@ export function TokenList({
   nowMs,
   clipboardTimeoutMs,
   notice,
+  clearedFingerprint,
   onCopy,
+  onRemove,
   onPause,
   expiredToggle,
 }: TokenListProps) {
@@ -79,9 +84,11 @@ export function TokenList({
                 row={row}
                 flash={flashes[row.fingerprint]}
                 cleanup={cleanupHere}
+                cleared={clearedFingerprint === row.fingerprint}
                 nowMs={nowMs}
                 totalMs={clipboardTimeoutMs}
                 onCopy={onCopy}
+                onRemove={onRemove}
               />
             )
           })}
@@ -118,98 +125,5 @@ export function TokenList({
         />
       </div>
     </div>
-  )
-}
-
-interface TokenCardProps {
-  row: TokenRowModel
-  flash: Flash | undefined
-  cleanup: TimedCleanup | undefined
-  nowMs: number
-  totalMs: number
-  onCopy: (row: TokenRowModel) => void
-}
-
-/** The card is the only control: one tab stop, Enter or Space copies. The copy icon is decorative. */
-function TokenCard({ row, flash, cleanup, nowMs, totalMs, onCopy }: TokenCardProps) {
-  const label = cardLabel(row.title, flash, cleanup, nowMs)
-
-  return (
-    <div
-      className="token-row"
-      role="button"
-      tabIndex={0}
-      data-fingerprint={row.fingerprint}
-      aria-label={label}
-      title={label}
-      // A mouse click copies without leaving the keyboard focus ring behind. Keyboard users keep their focus.
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={(event) => {
-        event.currentTarget.blur()
-        onCopy(row)
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onCopy(row)
-        }
-      }}
-    >
-      <div className="token-main">
-        <span className="token-name" title={row.title}>
-          {row.title}
-        </span>
-        <span className="muted token-meta">{row.secondary}</span>
-        <ExpiryChip view={row.expiry} plain />
-      </div>
-      {/* One fixed action area for every copy state, so the button and the ring sit in the same place. */}
-      <span className="copy-action">
-        <CopySlot flash={flash} cleanup={cleanup} nowMs={nowMs} totalMs={totalMs} />
-      </span>
-    </div>
-  )
-}
-
-/** The copy state on a card: a flash, a countdown, or the copy icon. Decorative; the card carries the name. */
-function CopySlot({
-  flash,
-  cleanup,
-  nowMs,
-  totalMs,
-}: {
-  flash: Flash | undefined
-  cleanup: TimedCleanup | undefined
-  nowMs: number
-  totalMs: number
-}) {
-  if (flash === 'failed') {
-    return (
-      <span className="copy-slot">
-        <Icon name="alertCircle" className="copy-icon status-danger" />
-      </span>
-    )
-  }
-  if (flash === 'copied') {
-    return (
-      <span className="copy-slot">
-        <Icon name="check" className="copy-icon status-privacy" />
-      </span>
-    )
-  }
-  if (cleanup) {
-    return (
-      <CountdownRing
-        remainingMs={cleanup.deadlineMs - nowMs}
-        totalMs={totalMs}
-        caption={{ icon: 'clipboard', text: 'Auto-clear' }}
-        description="Time until the copied token is cleared from the clipboard"
-      />
-    )
-  }
-
-  return (
-    <span className="copy-slot">
-      <Icon name="copy" className="copy-icon" />
-    </span>
   )
 }

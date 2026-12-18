@@ -10,7 +10,7 @@ import { sitesWithNewRelatedHosts } from '../lib/related-changes'
 
 import { grantedPatterns } from './access'
 import { CLEANUP_ALARM, disarmCleanup, runCleanup, scheduleCleanup } from './clipboard'
-import { renderTab } from './icon'
+import { handleExpiryAlarm, renderTab } from './icon'
 import { runQuickCopy } from './quick-copy'
 import { markOpenTabs, reconcile } from './reconcile'
 import { handleCandidates, handleRequest, readerStatus } from './recorder'
@@ -106,6 +106,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === CLEANUP_ALARM) {
     void runCleanupAndRefresh().catch(() => undefined)
   }
+
+  void handleExpiryAlarm(alarm.name).catch(() => undefined)
 })
 
 /** Runs the cleanup, then redraws the tab it belonged to, so the toolbar icon is current. */

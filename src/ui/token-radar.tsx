@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { ReactNode, RefObject, useId, useLayoutEffect, useRef, useState } from 'react'
+import { Temporal } from 'temporal-polyfill'
 
 /**
  * The JWT Radar visual: a radar that shows one marker per detected token. It is presentation only. It reads the token
@@ -25,6 +26,39 @@ const CHIP_RADIUS = 9
 /** Golden angle in degrees: successive candidate angles spread out evenly. */
 const GOLDEN_ANGLE = 137.508
 const MAX_ATTEMPTS = 200
+
+/** One turn of the sweep beam in milliseconds. The CSS animation has the same duration (`radar-sweep`). */
+export const SWEEP_MS = 3000
+
+/**
+ * Where a point is around the centre, in degrees clockwise from the right. The beam starts pointing right and turns
+ * clockwise, so this is the beam's own angle at the moment it crosses the point.
+ */
+export function angleAround(x: number, y: number): number {
+  const degrees = (Math.atan2(y - CENTRE, x - CENTRE) * 180) / Math.PI
+
+  return (degrees + 360) % 360
+}
+
+/**
+ * How far into its cycle a marker's pulse is at `nowMs`, when the pulse must peak the moment the beam crosses
+ * `angle`. Beam and pulses are all driven by the same clock, so a pulse can never drift away from the beam, whenever
+ * the radar or the marker appeared. The result is the (negative) CSS animation delay's magnitude, in milliseconds.
+ */
+export function sweepPhaseMs(nowMs: number, angle: number): number {
+  const crossing = (angle / 360) * SWEEP_MS
+
+  return (((nowMs - crossing) % SWEEP_MS) + SWEEP_MS) % SWEEP_MS
+}
+
+/** Locks the element's animations to the shared sweep clock through the `--radar-sweep-delay` property. */
+function useSweepClock(ref: RefObject<SVGGElement | null>, angle: number, active: boolean): void {
+  useLayoutEffect(() => {
+    const phase = sweepPhaseMs(Temporal.Now.instant().epochMilliseconds, angle)
+
+    ref.current?.style.setProperty('--radar-sweep-delay', `${-phase}ms`)
+  }, [ref, angle, active])
+}
 
 export interface RadarToken {
   /** Stable identity of the token. The fingerprint, never the token. */
@@ -169,32 +203,20 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
         <circle cx={CENTRE} cy={CENTRE} r="15" />
         <path d="M12 56H100M56 12V100" opacity=".3" />
       </g>
-      <g className="token-radar-beam">
+      <Beam active={animated}>
         <path d="M56 56L56 12A44 44 0 0 1 100 56Z" fill={`url(#${trailId})`} />
         <path d="M56 56H100" stroke="#22d3ee" strokeWidth="2" strokeLinecap="round" />
-      </g>
+      </Beam>
       <g className="token-radar-markers">
-        {markers.map((marker) => {
-          const refreshedAt = changes.refreshed.get(marker.id)
-          const entering = changes.entering.has(marker.id)
-
-          return (
-            <g key={marker.id} className={entering ? 'token-radar-marker token-radar-enter' : 'token-radar-marker'}>
-              {refreshedAt !== undefined && (
-                <circle
-                  // The key changes with lastSeen, so every repeated detection replays the ring animation.
-                  key={refreshedAt}
-                  className="token-radar-ring"
-                  cx={marker.x}
-                  cy={marker.y}
-                  r={MARKER_RADIUS}
-                  stroke={marker.color}
-                />
-              )}
-              <circle cx={marker.x} cy={marker.y} r={MARKER_RADIUS} fill={marker.color} />
-            </g>
-          )
-        })}
+        {markers.map((marker) => (
+          <Marker
+            key={marker.id}
+            marker={marker}
+            animated={animated}
+            entering={changes.entering.has(marker.id)}
+            refreshedAt={changes.refreshed.get(marker.id)}
+          />
+        ))}
       </g>
       {overflow > 0 && (
         <g className="token-radar-overflow">
@@ -205,5 +227,66 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
         </g>
       )}
     </svg>
+  )
+}
+
+/** The sweep beam, locked to the shared clock so the markers' pulses can follow it. */
+function Beam({ active, children }: { active: boolean; children: ReactNode }) {
+  const ref = useRef<SVGGElement>(null)
+
+  useSweepClock(ref, 0, active)
+
+  return (
+    <g ref={ref} className="token-radar-beam">
+      {children}
+    </g>
+  )
+}
+
+/**
+ * One token marker. While the radar is animated, the marker brightens and swells for a moment and sends out one thin
+ * ring as the beam crosses its angle. The timing comes from the marker's own angle, so it is the beam that sets the
+ * rhythm and nothing pulses on its own. A paused or reduced-motion radar draws the plain marker.
+ */
+function Marker({
+  marker,
+  animated,
+  entering,
+  refreshedAt,
+}: {
+  marker: RadarMarker
+  animated: boolean
+  entering: boolean
+  refreshedAt: number | undefined
+}) {
+  const ref = useRef<SVGGElement>(null)
+
+  useSweepClock(ref, angleAround(marker.x, marker.y), animated)
+
+  return (
+    <g ref={ref} className={entering ? 'token-radar-marker token-radar-enter' : 'token-radar-marker'}>
+      {animated && (
+        <circle
+          className="token-radar-pulse"
+          cx={marker.x}
+          cy={marker.y}
+          r={MARKER_RADIUS}
+          fill="none"
+          stroke={marker.color}
+        />
+      )}
+      {refreshedAt !== undefined && (
+        <circle
+          // The key changes with lastSeen, so every repeated detection replays the ring animation.
+          key={refreshedAt}
+          className="token-radar-ring"
+          cx={marker.x}
+          cy={marker.y}
+          r={MARKER_RADIUS}
+          stroke={marker.color}
+        />
+      )}
+      <circle className="token-radar-core" cx={marker.x} cy={marker.y} r={MARKER_RADIUS} fill={marker.color} />
+    </g>
   )
 }

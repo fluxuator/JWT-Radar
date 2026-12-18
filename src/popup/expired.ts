@@ -1,12 +1,12 @@
 import { claimTimes, parseJwt } from '../lib/jwt'
-import { describeExpiry } from '../lib/token-view'
+import { isTokenExpired } from '../lib/visible-tokens'
 
 /** The longest delay setTimeout accepts. A later expiry is reached in steps, so it never fires early or in a loop. */
 export const MAX_TIMER_MS = 2_147_483_647
 
 /** True when the token's exp claim has passed at nowMs. Tokens without an exp claim are never expired. */
 export function isExpiredAt(token: string, nowMs: number): boolean {
-  return describeExpiry(token, nowMs).status === 'expired'
+  return isTokenExpired(token, nowMs)
 }
 
 /** The disclosure label under the list while expired tokens are hidden or shown. */

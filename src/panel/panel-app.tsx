@@ -8,6 +8,7 @@ import { describeExpiry } from '../lib/token-view'
 import { ExpiryChip } from '../ui/chip'
 import { Footer } from '../ui/footer'
 import { Icon } from '../ui/icon'
+import { trackInputModality } from '../ui/input-modality'
 import { RemoveTokenButton } from '../ui/remove-token-button'
 import { applyTheme, followThemePreference, mirrorSystemTheme } from '../ui/theme'
 
@@ -81,6 +82,7 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
 
   useEffect(() => {
     mirrorSystemTheme()
+    trackInputModality()
     followThemePreference()
     void getPrefs().then((prefs) => applyTheme(prefs.theme))
     void load()

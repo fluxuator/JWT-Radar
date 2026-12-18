@@ -32,7 +32,7 @@ place for dimensions, colours, typography, spacing and state definitions.
   `--radius-control` (a pill), icon-only buttons use `--radius-icon` (a circle), and multiline or content containers
   use a soft rectangle (12px or 16px). New components follow this; do not add a rectangular control radius.
 - Interaction (hover, pressed, focus, transitions) follows the "Interaction" section of `docs/ui-spec.md`. Only the
-  four circular Popup actions lift and scale; ordinary controls change colour only. Use the `--duration-*` and
+  circular radar actions of the Popup lift and scale; ordinary controls change colour only. Use the `--duration-*` and
   `--ease-interact` tokens, never a literal duration.
 - Keep previously approved design and interaction decisions. Do not reintroduce removed elements.
 - Check every affected screen and state for regressions, in light and dark themes.

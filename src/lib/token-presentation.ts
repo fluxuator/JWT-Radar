@@ -13,8 +13,16 @@ export interface TokenPresentation {
   sources: string
 }
 
+/** The naming parts of a token, for a card that lays them out on its own lines. */
+export interface TokenIdentity extends TokenPresentation {
+  /** The first 8 characters of the fingerprint: the short identifier shown on a card. */
+  short: string
+  /** The trimmed storage key or cookie name, when the token has one. */
+  keyName: string | undefined
+}
+
 /** Pure part of the naming rules, given the token's fingerprint. */
-export function presentWithFingerprint(item: TokenListItem, fingerprint: string): TokenPresentation {
+export function presentWithFingerprint(item: TokenListItem, fingerprint: string): TokenIdentity {
   const sources = item.sources.map(sourceLabel).join(', ')
   const short = fingerprint.slice(0, 8)
   // The storage key is the title when there is one. The fingerprint stays visible as the secondary line.
@@ -25,9 +33,11 @@ export function presentWithFingerprint(item: TokenListItem, fingerprint: string)
     title: keyName ?? `Token ${short}`,
     secondary: keyName === undefined ? sources : `${short} · ${sources}`,
     sources,
+    short,
+    keyName,
   }
 }
 
-export async function presentToken(item: TokenListItem): Promise<TokenPresentation> {
+export async function presentToken(item: TokenListItem): Promise<TokenIdentity> {
   return presentWithFingerprint(item, await fingerprintOf(item.token))
 }

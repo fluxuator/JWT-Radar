@@ -1,7 +1,15 @@
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
 
 import { copyTextToTab } from './copy'
-import { clearTabRuntime, copyWithFeedback, isCopyActive, renderTab, resolveIconTheme, scanner } from './icon'
+import {
+  clearTabRuntime,
+  copyWithFeedback,
+  handleExpiryAlarm,
+  isCopyActive,
+  renderTab,
+  resolveIconTheme,
+  scanner,
+} from './icon'
 import { scanFrameData } from './scan-frames'
 
 vi.mock('./copy', () => ({ copyTextToTab: vi.fn(() => Promise.resolve(false)) }))
@@ -66,7 +74,8 @@ describe(renderTab, () => {
     expect(badge()).toBe('↻')
   })
 
-  it('shows the active icon and the token count', async () => {
+  it('shows the active icon and the count of every token when expired tokens are shown', async () => {
+    fake.local.hideExpiredTokens = false
     withTokens(JWT, EXPIRED)
 
     await renderTab(TAB_ID)
@@ -74,6 +83,34 @@ describe(renderTab, () => {
     expect(iconPath()).toBe('icons/light/active-16.png')
     expect(title()).toBe('JWT Radar - 2 tokens detected')
     expect(badge()).toBe('2')
+  })
+
+  it('counts only the visible tokens when expired tokens are hidden', async () => {
+    withTokens(JWT, EXPIRED)
+
+    await renderTab(TAB_ID)
+
+    expect(badge()).toBe('1')
+  })
+
+  it('sets an alarm for the next expiry while expired tokens are hidden, so the count follows the clock', async () => {
+    const exp = Math.floor(NOW / 1000) + 600
+    const soon = `eyJhbGciOiJIUzI1NiJ9.${btoa(JSON.stringify({ exp })).replace(/=+$/, '')}.c2ln`
+
+    withTokens(soon)
+
+    await renderTab(TAB_ID)
+
+    expect(fake.spies.alarms.create).toHaveBeenCalledWith(`jwt-radar-expiry:${TAB_ID}`, { when: exp * 1000 + 1000 })
+  })
+
+  it('clears the expiry alarm when nothing is left to expire', async () => {
+    withTokens(JWT)
+
+    await renderTab(TAB_ID)
+
+    expect(fake.spies.alarms.create).not.toHaveBeenCalled()
+    expect(fake.spies.alarms.clear).toHaveBeenCalledWith(`jwt-radar-expiry:${TAB_ID}`)
   })
 
   it('shows the expired icon when every token expired', async () => {
@@ -223,5 +260,22 @@ describe(resolveIconTheme, () => {
 
     fake.local.systemDark = true
     expect(await resolveIconTheme('system')).toBe('dark')
+  })
+})
+
+describe(handleExpiryAlarm, () => {
+  it('redraws the tab of an expiry alarm', async () => {
+    withTokens(JWT)
+
+    await handleExpiryAlarm(`jwt-radar-expiry:${TAB_ID}`)
+
+    expect(fake.spies.action.setBadgeText).toHaveBeenCalled()
+  })
+
+  it('ignores other alarms', async () => {
+    await handleExpiryAlarm('clipboard-cleanup')
+    await handleExpiryAlarm('jwt-radar-expiry:abc')
+
+    expect(fake.spies.action.setBadgeText).not.toHaveBeenCalled()
   })
 })

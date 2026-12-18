@@ -237,40 +237,46 @@ it:
 
 ## Popup and DevTools UI
 
-Every popup state is built from the same shared parts: `PopupHeader` (logo, title, Settings), `WebsiteStatus`
-(hostname and status label), `EmptyState` (icon, heading, description, optional actions), `PopupStateAction` (the circular action, see
-"Popup state action") and `PopupFooter`. A new popup state must use these parts. It must not add its own spacing, type sizes or state-specific
+Every popup state is built from the same shared parts: `Header` (compact logo, title, Settings), `SiteStatusBar`
+(hostname and status, always directly above the footer, or directly above the bottom action area in the onboarding
+states), `PopupStateAction` (the circular visual, see "Popup state action"), `BottomActions` (the shared action area)
+and `Footer`. A new popup state must use these parts. It must not add its own spacing, type sizes or state-specific
 CSS beyond the icon tone and its actions.
 
-Popup states (light and dark use the same layout):
+Popup states (light and dark use the same layout). The site row never sits next to the radar and never in the header:
 
 ```
-Waiting                            Paused                             Disabled                           Unsupported
-JWT Radar                          JWT Radar                          JWT Radar                          JWT Radar
-example.com  Reload                example.com  Paused                example.com  Not allowed           (no site status)
-(refresh icon in a                 (pause-circle icon)                (shield-plus icon in an            (globe icon in a
-amber badge, 44px)                 Monitoring paused                  amber badge, 44px)                 grey badge, 44px)
-Website allowed > (2) Reload page  Resume monitoring to detect        (1) Allow website > Reload page    Unsupported page
-Reload required                    new tokens on this website.        Enable JWT detection               Open an HTTP or HTTPS
-Reload this page to start          [ Resume monitoring ]              Allow JWT Radar to detect          website to use JWT Radar.
-monitoring requests.                                                  tokens on this website. All        (no actions)
-[ Reload page ]                                                       processing stays in your browser.
-----------------------------                                          [ Enable for this site ]
-No tokens after reloading?                                            Manage allowed websites
-Your application may send
-authenticated requests to another
-domain.
-(?) How to find related hosts
-(link) Manage related hosts
+Tokens                   Waiting                  Paused                   Not allowed
+header                   header                   header                   header
+Detected tokens (n)      radar (animated)         radar (static, markers)  (1) Allow > (2) Reload
+card, card, ...          Waiting for JWT tokens   Monitoring paused        shield circle
+DevTools hint            description              description              Website not allowed
+radar                    related hosts hint       site row                 why it is needed
+Pause monitoring         site row                 footer                   site row
+site row                 footer                                            [ Enable for this site ]
+footer                                                                     [ Manage allowed websites ]
+                                                                           footer
+
+Reload required                              Unsupported
+header                                       header
+Website allowed > (2) Reload page            globe circle
+reload circle, "Almost ready"                Unsupported page
+Reload the page to start detecting tokens.   Open an HTTP or HTTPS website to use JWT Radar.
+related hosts hint                           (no site row, no actions)
+site row                                     footer
+[ Reload page ]
+footer
 ```
 
 Rules:
 
-- The website status bar states the current state in one short word and never explains it: "Not allowed" (amber, ban
-  icon), "Reload" (amber, refresh icon), "Monitoring" (cyan, activity icon) or "Paused" (amber, pause icon). The
-  detail is in the heading, description and action below. The hostname takes the remaining width and is cut with an
-  ellipsis when it is too long, with the full name in its tooltip. The status icon (14px) and its label never shrink or
-  wrap, so the bar keeps one height in every state.
+- The site row (`SiteStatusBar`) is one full-width row of information, not a control: the globe icon and the hostname
+  on the left, the status with its own icon on the right. It has no dropdown arrow and no action. The status says the
+  current state in a short phrase: "Not allowed" (amber, ban icon), "Reload required" (amber, refresh icon),
+  "Monitoring" (cyan, activity icon) or "Paused" (amber, pause icon). The hostname is 12px and takes every pixel the
+  status leaves. It is cut with an ellipsis only when it must be, and its tooltip is the full name. The status
+  (11px, 13px icon) never shrinks or wraps. The longest expected host, `krokodil-uat.train-dev.flix.tech`, fits next
+  to "Monitoring"; next to "Reload required" it is cut, which is the intended trade.
 - Waiting is the "reload required" state. The header status is an amber "Reload" label with a refresh icon,
   not the cyan "Monitoring". It is derived from the data (allowed, not paused, no token read yet, and the page was
   open before it was allowed), the same condition as the Waiting view. An allowed page that was read from the start
@@ -281,8 +287,8 @@ Rules:
   loads, reload the page." in the same place, still without a button. Its one action is "Pause monitoring", the same button as the token
   list, so a site can be paused before any token is found. It keeps the related hosts hint (title "Missing tokens?")
   with the same two links as Waiting. The popup is as tall as its content.
-- Every state with an icon uses the same 44px badge with a 22px icon and a 16% tint: cyan for monitoring, amber for
-  setup (Not allowed, Reload) and Paused, neutral grey for Unsupported page.
+- Every state circle (the radar and the icon circles) is 60px. Icon circles are passive and neutral: `--surface` with a
+  `--muted` icon, in the same place as the radar.
 - Waiting shows a two-step progress line above the badge, centred: "Website allowed" with a green check in a 20px
   circle tinted 16% green, then a 1px line, then "2 Reload page" in amber in a 20px circle tinted 16% amber. The
   labels are 12px, weight 500. Green is the completed step, amber the current one.
@@ -310,9 +316,10 @@ Rules:
   content. Focus moves to Close when it opens. Escape and Close dismiss it and return focus to the link that opened it;
   a click outside also dismisses it. It is named by its heading for screen readers. It reuses `HelpPopover` (styles in
   theme.css). No permission is requested from it.
-- Waiting's icon is a 22px refresh icon in a 44px amber circle (16% tint), 12px above the heading. The heading is
-  "Reload required" and the description "Reload this page to start monitoring requests.". The reload button keeps the
-  graphite primary style.
+- Reload required uses a passive 60px circle with the refresh icon, the title "Almost ready" and "Reload the page to
+  start detecting tokens.". The one action is the primary "Reload page" button in the bottom action area, directly
+  above the footer, in the graphite primary style (never purple). There is no "later" button: closing the popup
+  already postpones the step.
 - Waiting has no "Disable monitoring" action. Removing a site's permission stays in Settings.
 - Waiting offers only "Reload page". It uses the dark primary style, because it is the next step after enabling. Pause is not shown here: the site has not been read yet, so there is nothing to pause.
   Pause appears in the token list, and Settings still has the site switch.
@@ -323,13 +330,13 @@ Rules:
   reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.
 - Disabled ("not allowed") keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
   The header status is an amber "Not allowed" label with a ban icon. The same two-step line is shown with step 1 "Allow
-  website" current (amber, 1) and step 2 "Reload page" waiting (muted grey, 2). The icon is a shield-plus in the same
-  44px amber badge. The heading is "Enable JWT detection" and the description "Allow JWT Radar to detect tokens on this
-  website. All processing stays in your browser.". "Enable for this site" is the same dark navy primary button as
-  "Reload page", with "Manage allowed websites" below it. Amber stays on the status, the progress step, and the icon. After the grant the state becomes Waiting,
+  website" current (amber, 1) and step 2 "Reload page" waiting (muted grey, 2). The icon is a shield-plus in a passive
+  60px circle. The title is "Website not allowed" and the description "JWT Radar reads tokens only on websites you
+  allow. All processing stays in your browser.". The site row follows, then the bottom action area: "Enable for this
+  site" (graphite primary) and below it "Manage allowed websites" (secondary, gear icon). Amber stays on the status, the progress step, and the icon. After the grant the state becomes Waiting,
   where step 1 is complete.
 - Unsupported ("Unsupported page") is the state for a tab JWT Radar cannot read, such as chrome:// or the new tab page.
-  It uses the same 44px circular badge and 22px icon as the setup states, in neutral grey (`--surface` background,
+  It uses the same passive 60px circle as the setup states, in neutral grey (`--surface` background,
   `--muted` globe icon, no amber), then the heading "Unsupported page" and the description "Open an HTTP or HTTPS
   website to use JWT Radar.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
   tall as its content, with the usual header and footer.
@@ -352,47 +359,96 @@ Rules:
 - Security card (Settings): a short paragraph at the top explains the clipboard timeout: after the delay JWT Radar
   replaces the copied token with a space, but only if the clipboard still holds that token. Auto-clear stays off by
   default; it needs the clipboardRead permission, which is requested only by the user's click on the switch.
-- Header: logo 32px, title 16px / 20px line-height, Settings icon 16px in a 32px hit area, with a hover background, 12px vertical padding.
+- Header: the 32px logo file drawn at 28px, title 15px, Settings icon 16px in a 32px hit area, 8px vertical padding. The
+  same compact header is used in every state, and it carries no website row.
 - EmptyState: an optional `lead` slot above the icon (used for the setup progress). Icon 28px with 12px below it, heading 14px / 20px, description 13px / 20px with 6px above it, 16px
   padding above and none below, so the last action sits 12px above the footer divider like in every other state.
 
 Popup, allowed with tokens:
 
 ```
-example.com   Monitoring
-Detected tokens 3
-[ token card: name, meta, expiry (icon + short text), one 32px action slot ]   (scrolls after 4 rows)
-     v Copied to clipboard            (16px line, always reserved, centred)
+JWT Radar                                              [gear]
+Detected tokens (3)
++--------------------------------------------------------+
+| [key] Authorization header                [copy] [trash] |
+| bf47411c                                                  |
+| (clock) Expires in 2 days                                 |
++--------------------------------------------------------+
+   (scrolls when the popup reaches 600px)
+     v Copied to clipboard            (14px line, always reserved, centred)
 </> Inspect tokens in DevTools (violet, 12px / 500)
     Press ⌥⌘I and select the JWT Radar tab. (secondary, 11px; Ctrl+Shift+I on Windows and Linux)
-[ Pause monitoring ]
+          (radar, 60px)
+        Pause monitoring
+[globe] app.example.com                       Monitoring
 Local processing only.                                      v0.x
 ```
 
+The popup takes its natural height up to Chrome's 600px limit. Only the token list scrolls. The header, the hint, the
+radar, the site row and the footer keep their size.
+
 Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--space-lg` 16):
 
-- Token list to DevTools hint 36px: the 16px copy line is always reserved in that gap (8px under the list, 12px
-  between it and the hint), so a copy result never moves anything. The line is centred, green, 11px (the DevTools hint
-  title is 12px). Hint to the Pause action 12px.
+- Token list to DevTools hint: 28px. The copy line (16px, 6px of air above and below) sits inside that gap and reserves no height, so a copy result never
+  moves anything. The line is centred, green, 11px.
+- The radar is 60px with its label 16px under it, and the site row 8px under the label.
 - Last action (or last text, when there is no action) to the footer divider 12px in every popup state.
-- Cards, site status and footer all end on the same right edge. The scrollbar sits in the popup padding.
+- Cards, the site row and the footer all end on the same right edge. The scrollbar sits in the popup padding.
 - Footer right side: installed version, then the GitHub icon (16px, muted, focus ring violet). It opens the public
   repository in a new tab and is labelled "View source on GitHub" for screen readers. It is the same in the popup
   and the DevTools panel.
+
+Token card (`TokenCard` in `src/popup/token-card.tsx`), three short lines on the left and one action area on the right:
+
+- Line 1, the source, as a soft pill (`SourcePill`, 20px high, 11px, a 12px icon): Authorization header (teal, key),
+  Local storage (violet, database), Session storage (blue, layers), Cookies (amber, cookie). The tints are the
+  `--source-*` tokens, checked for 4.5:1 text contrast in both themes. There is no coloured border, accent strip or
+  card background. A token found in several places shows one pill per source.
+- Line 2, the identifier: the short fingerprint (8 characters, monospace, 12px, weight 500). A storage key name takes
+  its place when there is one, with the fingerprint after it in muted type. The raw token is never shown.
+- Line 3, the expiry, 11px and muted, with its icon (see below). Its tooltip is the exact expiry with seconds, the
+  time zone name and its UTC offset, for example "Expires 2026-12-15 12:00:00 (Europe/Berlin, UTC+01:00)". Expired
+  tokens keep the red status, tokens without an exp claim say "No expiry".
+- The card is not a button. Copy and Remove are two real buttons, in that Tab order.
+
+Token actions (`.token-actions`): one segmented pill, 88px wide and 32px high, centred vertically in the card. It has a
+1px `--border`, the `--surface` fill and a full pill radius. Copy (left) and Remove (right) are two equal segments
+with a thin vertical divider between them. Each segment is its own button with its own hover (`--surface-hover`),
+pressed (`--surface-pressed`) and focus state; only Remove turns `--color-error` on hover. The outer size is the same
+in every state.
+
+- Copy: copy icon. Remove: trash icon, neutral by default and `--color-error` on hover, tooltip "Remove detected
+  token". It removes the token from JWT Radar's cache only. It does not invalidate, revoke or log out anything, and the
+  token can be detected again. A pending clipboard cleanup is not cancelled.
+- Countdown pill: when a copy starts an auto-clear countdown, the Copy segment grows over the whole pill, in
+  200ms (`--duration-expand`) ease-out, while the divider and Remove fade out. The pill itself keeps its 88px by 32px
+  size, border and fill. Remove becomes inert (not focusable, not clickable) while it is covered. Inside, from the left: "Clear in" (11px, regular
+  weight, muted), then the 30px countdown ring at the right end, with the remaining time centred in it in tabular
+  numerals. Times under a minute read 42s, 9s, 1s; a minute or more reads 1:00, 2:35, 10:00. The number is 9px (7.5px
+  for four characters, 6px for 10:00), so at least 1.6px stays clear between it and the ring stroke. The ring keeps its colour steps: green, amber for the
+  final 30 seconds, red for the final 10. No shadow or glow. The pill is still the Copy button, so a second click
+  copies again and restarts the countdown.
+- When the cleanup has really cleared the clipboard, "Clipboard cleared" (check circle, two short lines) shows in
+  the same pill for 2 seconds, then the two segments come back. The result is read from the background's cleanup
+  result, which is written only after the write succeeded. If the clipboard changed meanwhile, or the write failed,
+  nothing is shown. A copy made in the Manual decoder never marks a detected card.
+- Auto-clear off: no countdown. The copy icon turns into a green check for 1.5 seconds (a red alert on failure), and
+  the "Copied to clipboard" line shows under the list.
+- The card, the text and everything around the area never change size or position in any of these states.
+- Reduced motion: no transition, the states switch at once.
+- Focus: the shared 2px violet ring follows the segment. Inside the pill it is drawn 2px inside the segment (`outline-offset: -2px`), so the pill border never clips it, also while Copy fills the pill. A mouse click leaves
+  no ring: `trackInputModality` (`src/ui/input-modality.ts`) sets `data-input` on the root, and the shared rule in
+  `theme.css` draws no ring while it is `pointer`. Any key press switches back at once, and focus is never moved.
+
+Superseded older notes below (kept for history): the card was one button with a single 32px action slot.
 
 Copy feedback:
 
 - "Copied to clipboard" is 12px, weight 500, success green with a check icon, centred. It shows for 2 seconds and only
   after a successful clipboard write. A failure shows "Could not copy the token. Try again." in the error colour.
 - The line is always rendered, so showing or hiding it never changes the popup height.
-- The action area on a card is fixed: 72px wide (`--copy-action-width`, the width of the countdown caption) and 32px
-  tall, centred in the card. It takes 4px of the card's right padding, so the controls sit close to the border and
-  the caption keeps 6px from it. The copy button, the success check, the failure mark and the countdown ring are all
-  32px and sit in the same spot, so the token text keeps its width and position in every state. The countdown
-  caption hangs 2px under the ring, outside the layout, inside the card padding, so the card height (76px for a
-  three-line card) never changes.
-- Clipboard countdown: the caption under the ring is the clipboard icon (12px) and "Auto-clear" on one line, 4px
-  apart, 11px, muted, centred under the ring. The ring and the caption have the tooltip "Time until the copied token
+- The action area on a card is described under "Token actions" above. The caption sits beside the ring inside the pill.
+- Clipboard countdown: the ring has the tooltip "Time until the copied token
   is cleared from the clipboard", which is also the ring's accessible name (the card's name keeps the seconds left).
   The ring and the number inside share one semantic colour: `--color-success` (green) while more than 30 seconds are
   left, `--color-expiring` (amber) for the final 30 seconds and `--color-error` (red) for the final 10, whatever
@@ -419,10 +475,9 @@ labels and plain metadata (the popup token card expiry) are not badges.
 
 Token card states are separate:
 
-- Default: neutral 1px border. Hover: stronger neutral border. Successful copy: no border change, the check in the
-  slot and the copy line carry it. Keyboard focus: `:focus-visible` shows a 2px violet inset ring. A mouse click
-  copies and releases focus, so a ring is shown only to keyboard users. The ring is inset, so the scroll container
-  never clips it. There is no selected state in the popup.
+- Default: neutral 1px border, no hover change on the card itself (it is not a control). Each segment of the action pill
+  shows the shared hover and pressed colours. Keyboard focus: `:focus-visible` shows the shared 2px violet ring round the
+  focused button. There is no selected state in the popup.
 
 Verification matrix. Check each state in light and dark before a popup change is done: unsupported, disabled, waiting,
 paused, one token, several tokens, scrolling list, successful copy, countdown, countdown completion, copy failure,
@@ -616,30 +671,33 @@ Keep help icons for explanations a user cannot get from the control itself. Self
 
 ### Popup state action
 
-Every popup state with an action uses one circular control, `PopupStateAction` in `src/ui/buttons.tsx`. Its visual is
-passed in: an icon, or the radar (`TokenRadar`). The popup states that use it:
+Popup states use one circular visual, `PopupStateAction` in `src/ui/buttons.tsx`. Its visual is passed in: an icon, or
+the radar (`TokenRadar`). The popup states that use it:
 
-| State                 | Visual                     | Label                  | Action                  |
-| --------------------- | -------------------------- | ---------------------- | ----------------------- |
-| Website not allowed   | Shield plus                | Enable for this site   | Request permission      |
-| Reload required       | Reload                     | Reload page            | Reload the current page |
-| Monitoring, no tokens | Animated radar             | Waiting for JWT tokens | Pause monitoring        |
-| Monitoring paused     | Static radar, with markers | Monitoring paused      | Resume monitoring       |
-| Unsupported page      | Globe, passive             | Unsupported page       | None                    |
+| State                 | Visual                     | Label                  | Action               |
+| --------------------- | -------------------------- | ---------------------- | -------------------- |
+| Tokens detected       | Animated radar, markers    | Pause monitoring       | Pause monitoring     |
+| Monitoring, no tokens | Animated radar             | Waiting for JWT tokens | Pause monitoring     |
+| Monitoring paused     | Static radar, with markers | Monitoring paused      | Resume monitoring    |
+| Website not allowed   | Shield plus, passive       | Website not allowed    | None (bottom button) |
+| Reload required       | Reload, passive            | Almost ready           | None (bottom button) |
+| Unsupported page      | Globe, passive             | Unsupported page       | None                 |
 
-- Interactive circles are 52px (standard) or 36px (compact, the token list control). A 24px icon sits in the standard
-  circle. The circle is fully rounded and uses the graphite `--primary` colour (the radar brings its own navy).
+- Every circle is 60px (`--state-circle-size`), the radar included. There is no compact variant. The circle is fully
+  rounded and uses the graphite `--primary` colour (the radar brings its own navy).
 - The circle and the label are one button, so one Tab stop covers both. The label is centred under the circle at 13px
-  and 600 weight, 12px below the circle. The label area keeps the size of the longer text, so hovering does not move
+  and 600 weight, 16px below the circle. The label area keeps the size of the longer text, so hovering does not move
   anything.
-- Hover or keyboard focus shows the action: the label swaps to the action text (for example "Pause monitoring"),
-  and on the radar a pause or play glyph fades in over it. The glyph is solid white and 16px high on the 52px circle
-  (about 31%), centred on its own drawn shape. A black veil at 18% dims the radar under it. The radar rings, beam
+- Hover or keyboard focus shows the action: on the radar a pause or play glyph fades in over it, and where the label
+  is a status (Waiting, Paused) it is replaced by the action text in the same place. The label never disappears. The
+  glyph is solid white and about 18.5px high on the 60px circle (30.8%), centred on its own drawn shape. A black veil at 18% dims the radar under it. The radar rings, beam
   and markers stay visible. The accessible name is "label: action", so the visible text is part of it (WCAG 2.5.3).
-- Glyph sizes on the 52px circle: Shield plus and Reload draw 24px high, Pause and Play 16px high. Sizes are set on
+- Glyph sizes on the 60px circle: Shield plus and Reload draw about 27px high (a 36px box), Pause and Play 30.8% of the
+  circle height. Sizes are set on
   the drawn shape (the SVG box is larger for the shield and reload, to leave room for the icon's own padding), and the
   circle never changes size.
-- Hover and keyboard focus: the circle rises 2px and its shadow deepens to the hover value, over 150ms ease-out.
+- Hover and keyboard focus: the circle rises 2px and grows to 1.07, and its shadow deepens to the hover value, over
+  180ms ease-out.
   Pressed: back to the resting position with the pressed shadow. The colour, the opacity and the icon do not change,
   so the button never looks lighter or faded. Only the circle moves, never the label, and nothing else shifts.
 - Reduced motion: the rise is removed. The shadow change stays, so hover and press still show feedback.
@@ -647,16 +705,19 @@ passed in: an icon, or the radar (`TokenRadar`). The popup states that use it:
 - Elevation: subtle, on interactive circles only. Light: 0 2px 6px at 16% black by default, 0 4px 10px at 20% on hover,
   0 1px 2px at 12% when pressed. Dark: 30%, 40% and 20%. These are the `--elevation-action*` tokens in
   `src/ui/theme.css`. No scaling, bouncing or glow.
-- A passive circle (Unsupported page) uses the same size and surface, but has no elevation, no hover and no action.
+- A passive circle (Unsupported page, Website not allowed, Reload required) uses the same size on a neutral surface,
+  but has no elevation, no hover and no action. It is a div, not a button.
 - The two onboarding steps keep their progress indicator (numbered circles, the connecting line, the check mark) and
-  the same circle position. Each state keeps its natural height.
+  the same circle position. Their primary action is a full-width pill in the shared bottom action area
+  (`BottomActions`, `.popup-actions`): directly above the footer, outside any scrolling content, graphite primary,
+  with at most one secondary button under it. Each state keeps its natural height.
 
 ### Token radar
 
 `TokenRadar` in `src/ui/token-radar.tsx` is the JWT Radar brand visual. It is presentation only: it reads the token
 list it is given and never detects anything.
 
-- Square `viewBox` 0 0 112 112, so it scales to the 52px and 36px circles. Navy circle `#141C28`, three rings and
+- Square `viewBox` 0 0 112 112, so it scales to the 60px circle. Navy circle `#141C28`, three rings and
   crosshair lines in `#64748B`, a cyan beam `#22D3EE` with a translucent trailing sector. Markers use the brand palette
   `#22D3EE`, `#F472B6` and `#A78BFA`. Colour is a decorative identifier, never a validity signal.
 - Only the beam and its sector rotate: a clockwise CSS rotation of 3s per turn, no JavaScript timers, no canvas.
@@ -673,24 +734,32 @@ list it is given and never detects anything.
   opacity, and the markers stay.
 - Expired tokens: the radar draws only the tokens the list shows. When "Hide expired tokens" is on, hidden tokens get
   no marker, so the radar and the visible count agree.
-- Reduced motion: the global rule removes the sweep and the marker animations. The radar is then static but still
-  shows the markers.
+- Reduced motion: the global rule removes the sweep and the marker animations. The radar is then static (the beam
+  stands still at half opacity) but still shows the markers.
+- Marker pulse: while the beam crosses a marker's angle, that marker brightens (about 1.5x) and swells to 1.2x, and
+  sends out one thin ring that grows to 2x and fades, then settles within a fifth of a turn. The pulse is driven by
+  the beam's own clock: the beam and every marker get `--radar-sweep-delay` from the same wall clock, so a pulse
+  starts at the instant the beam is on its marker, however late the radar or the marker appeared (`sweepPhaseMs`, with
+  the marker angle from `angleAround`). Nothing pulses at random. A paused radar draws no pulses.
+- Tactile rim: the radar looks slightly embedded in its surface. A thin recessed rim outside (`--radar-rim`), soft
+  inset shadows and a faint inner highlight on a pseudo-element above the radar (`--radar-rim-inset`), and a small soft
+  drop shadow (`--radar-drop`). Light and dark have their own rim values. Hover lifts it with the shared elevation.
 - Hover and focus: the radar background darkens (`--radar-bg-engaged`) and the overlay icon appears. The radar tokens
   are `--radar-bg`, `--radar-chip` and `--radar-chip-text`, the same in both themes.
 - Tooltips: the visible label and the action text are the tooltip, so the control has no native `title`.
-- Known limit: the "+N" chip text is about 3px tall in the 36px compact control. The exact count is in the list header.
 
 ### Remove token
 
-Each detected token in the popup and in the DevTools sidebar has a Remove token button (`RemoveTokenButton`,
-`src/ui/remove-token-button.tsx`). It sits in the top-right corner of its row, beside the card, never inside the copy
-control: the card stays the one copy control, and the copy area keeps its size and its countdown.
+Each detected token in the popup and in the DevTools sidebar has a Remove button (`RemoveTokenButton`,
+`src/ui/remove-token-button.tsx`). It is a sibling of the copy control, never inside it.
 
-- Accessible name and tooltip: "Remove token". Neutral colour by default, the destructive colour
-  (`--color-error`) on hover, a subtle `--surface` background, the shared radius and focus ring.
-- No confirmation. Removal deletes only that tab's detection record. The site stays allowed and monitored, the
-  token is not blacklisted, and it can be detected again later. A pending clipboard cleanup is not cancelled.
-- The text column leaves 32px on the right, so long names and status chips do not run under the button.
+- Popup: the right segment of the action pill (see "Token actions"). Tooltip "Remove
+  detected token", accessible name "Remove detected token" plus the card's name.
+- DevTools: the 24px corner button, accessible name and tooltip "Remove token". The text column leaves 32px on the right.
+- Neutral colour by default, the destructive colour (`--color-error`) on hover, never a permanently red button.
+- No confirmation. Removal deletes only that tab's detection record, from JWT Radar's cache. It does not invalidate or
+  revoke the token on the website. The site stays allowed and monitored, the token is not blacklisted, and it can be
+  detected again later. A pending clipboard cleanup is not cancelled.
 - In DevTools, removing the selected token selects the next one, or shows the empty state when none is left.
 
 ### Expired tokens
@@ -709,6 +778,10 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
   Waiting or Idle state is used, as before.
 - A token whose exp claim passes while the popup is open is hidden at that moment. The popup sleeps until the next exp
   claim, so no polling runs.
+- One rule decides the visible set (`visibleTokens` in `src/lib/visible-tokens.ts`). The popup list, the "Detected
+  tokens" count, the toolbar count badge, the radar markers and the Quick Copy shortcut all use it, so they always
+  agree. The toolbar redraws when the next token expires (an `alarms` alarm per tab), so the count follows the clock.
+  The toolbar icon state still looks at every token, so a tab whose tokens all expired shows the expired icon.
 - DevTools always lists expired tokens, with the Expired badge, and the preference does not affect it.
 - Nothing is deleted because a token expired. Retention, detection and the clipboard are unchanged.
 

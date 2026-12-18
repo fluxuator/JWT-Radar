@@ -43,12 +43,12 @@ describe('IdleView', () => {
 })
 
 describe('WaitingView', () => {
-  it('offers Reload page and no Pause or Disable action, with no separate heading', () => {
+  it('offers Reload page and no Pause, Disable or "later" action', () => {
     render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
-    expect(screen.queryByText('Reload required')).toBeNull()
-    expect(screen.getByText('Reload this page to start monitoring requests.')).toBeTruthy()
+    expect(screen.getByText('Reload the page to start detecting tokens.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Reload page' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /later/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /disable monitoring/i })).toBeNull()
   })
@@ -113,28 +113,38 @@ describe('WaitingView', () => {
     expect(onReload).toHaveBeenCalledTimes(1)
   })
 
-  it('reloads from the label as well as the circle: both are the same button', async () => {
-    const onReload = vi.fn()
+  it('has the radar-less state circle as information only, so Reload page is the one reload control', () => {
+    render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
-    render(<WaitingView onReload={onReload} onManageRelatedHosts={vi.fn()} />)
-
-    const button = screen.getByRole('button', { name: 'Reload page' })
-
-    await userEvent.click(within(button).getByText('Reload page'))
-
-    expect(onReload).toHaveBeenCalledTimes(1)
     expect(screen.getAllByRole('button', { name: 'Reload page' })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: /Almost ready/ })).toBeNull()
   })
 
-  it('puts the setup progress above the reload action and the description below it', () => {
+  it('puts the website row before the action area and the action area last', () => {
+    render(
+      <WaitingView
+        onReload={vi.fn()}
+        onManageRelatedHosts={vi.fn()}
+        siteBar={<div data-testid="site-bar">example.com</div>}
+      />
+    )
+
+    const bar = screen.getByTestId('site-bar')
+    const action = screen.getByRole('button', { name: 'Reload page' })
+
+    expect(bar.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(action.closest('.popup-actions')?.nextElementSibling ?? null).toBeNull()
+  })
+
+  it('puts the setup progress above the description and the description above the reload action', () => {
     render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
     const progress = screen.getByRole('list', { name: 'Setup progress' })
     const action = screen.getByRole('button', { name: 'Reload page' })
-    const description = screen.getByText('Reload this page to start monitoring requests.')
+    const description = screen.getByText('Reload the page to start detecting tokens.')
 
-    expect(progress.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(action.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(progress.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(description.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 
@@ -168,34 +178,40 @@ describe('PausedView', () => {
 })
 
 describe('DisabledView', () => {
-  it('asks for consent with the enable button and the manage link', () => {
-    render(<DisabledView onEnable={vi.fn()} />)
+  it('explains why the permission is needed and offers Enable plus Manage allowed websites', () => {
+    render(<DisabledView onEnable={vi.fn()} onManageWebsites={vi.fn()} />)
 
-    expect(screen.queryByText('Enable JWT detection')).toBeNull()
     expect(
-      screen.getByText('Allow JWT Radar to detect tokens on this website. All processing stays in your browser.')
+      screen.getByText('JWT Radar reads tokens only on websites you allow. All processing stays in your browser.')
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Enable for this site' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Manage allowed websites' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
   })
 
-  it('puts the manage link under the description, in the same action layout as the reload step', () => {
-    render(<DisabledView onEnable={vi.fn()} />)
+  it('puts both actions in the shared bottom action area, below the description', () => {
+    render(<DisabledView onEnable={vi.fn()} onManageWebsites={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: 'Enable for this site' }).className).toBe(
-      'popup-state-action popup-state-action-standard'
-    )
-    expect(
-      screen
-        .getByText('Allow JWT Radar to detect tokens on this website. All processing stays in your browser.')
-        .compareDocumentPosition(screen.getByRole('button', { name: 'Manage allowed websites' })) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
+    const enable = screen.getByRole('button', { name: 'Enable for this site' })
+    const manage = screen.getByRole('button', { name: 'Manage allowed websites' })
+    const description = screen.getByText(/reads tokens only on websites you allow/)
+
+    expect(enable.closest('.popup-actions')).toBe(manage.closest('.popup-actions'))
+    expect(description.compareDocumentPosition(enable) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(enable.compareDocumentPosition(manage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('opens the allowed websites from Manage allowed websites', async () => {
+    const onManageWebsites = vi.fn()
+
+    render(<DisabledView onEnable={vi.fn()} onManageWebsites={onManageWebsites} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Manage allowed websites' }))
+
+    expect(onManageWebsites).toHaveBeenCalledTimes(1)
   })
 
   it('shows the same two steps with the first one current and the reload still waiting', () => {
-    render(<DisabledView onEnable={vi.fn()} />)
+    render(<DisabledView onEnable={vi.fn()} onManageWebsites={vi.fn()} />)
 
     const progress = screen.getByRole('list', { name: 'Setup progress' })
 
@@ -208,7 +224,7 @@ describe('DisabledView', () => {
   it('calls onEnable from the Enable for this site button', async () => {
     const onEnable = vi.fn()
 
-    render(<DisabledView onEnable={onEnable} />)
+    render(<DisabledView onEnable={onEnable} onManageWebsites={vi.fn()} />)
     await userEvent.click(screen.getByRole('button', { name: 'Enable for this site' }))
 
     expect(onEnable).toHaveBeenCalledTimes(1)

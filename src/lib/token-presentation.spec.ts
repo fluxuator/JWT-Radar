@@ -10,6 +10,8 @@ describe('presentWithFingerprint', () => {
       title: 'Token 01234567',
       secondary: 'Local storage',
       sources: 'Local storage',
+      short: '01234567',
+      keyName: undefined,
     })
   })
 

@@ -7,6 +7,7 @@ import { getPrefs } from '../lib/prefs'
 import { withinRetention } from '../lib/retention'
 import { ToastView, toastView } from '../lib/toast'
 import { latestToken } from '../lib/token-store'
+import { visibleTokens } from '../lib/visible-tokens'
 
 import { isAuthorized } from './access'
 import { scheduleCleanup } from './clipboard'
@@ -35,7 +36,11 @@ export async function runQuickCopy(): Promise<void> {
   const prefs = await getPrefs()
   const authorized = origin !== null && (await isAuthorized(origin)) && !isPausedFor(prefs.pausedOrigins, origin)
   const state = await getTab(tab.id)
-  const tokens = state?.origin === origin ? withinRetention(state.tokens, now(), prefs.tokenRetentionMs) : []
+  // The same visible set as the popup list and the toolbar count, so the shortcut copies what the popup shows.
+  const tokens =
+    state?.origin === origin
+      ? visibleTokens(withinRetention(state.tokens, now(), prefs.tokenRetentionMs), now(), prefs.hideExpiredTokens)
+      : []
   const action = quickCopyAction({ authorized, count: tokens.length })
   const theme = await resolveIconTheme(prefs.theme)
 

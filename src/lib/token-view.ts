@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill'
 
 import { claimTimes, expiryState, parseJwt } from './jwt'
-import { formatAbsolute, formatCompactSpan, formatRelative } from './time'
+import { formatAbsolute, formatCompactSpan, formatExact, formatRelative } from './time'
 import { TokenSource } from './token-store'
 
 /**
@@ -28,6 +28,8 @@ export interface ExpiryView {
   short: string
   /** The full wording for a tooltip and screen readers, with the exact local time when the token has one. */
   detail: string
+  /** The exact exp time with seconds and time zone, when the token has an exp claim. For a tooltip. */
+  exact?: string
 }
 
 /**
@@ -53,7 +55,13 @@ export function describeExpiry(token: string, nowMs: number, timeZone = Temporal
     case 'expired': {
       const text = exp ? `Expired ${formatRelative(exp, now)}` : 'Expired'
 
-      return { status: 'expired', text, short: 'Expired', detail: exp ? `${text} ${at(exp)}` : text }
+      return {
+        status: 'expired',
+        text,
+        short: 'Expired',
+        detail: exp ? `${text} ${at(exp)}` : text,
+        exact: exp ? `Expired ${formatExact(exp, timeZone)}` : undefined,
+      }
     }
     case 'not-yet-valid': {
       const text = nbf ? `Not yet valid, starts ${formatRelative(nbf, now)}` : 'Not yet valid'
@@ -71,7 +79,13 @@ export function describeExpiry(token: string, nowMs: number, timeZone = Temporal
       const status: ExpiryStatus = remainingMs < EXPIRING_SOON_MS ? 'expiring' : 'normal'
       const text = `Expires ${formatRelative(exp, now)}`
 
-      return { status, text, short: `Expires in ${formatCompactSpan(remainingMs)}`, detail: `${text} ${at(exp)}` }
+      return {
+        status,
+        text,
+        short: `Expires in ${formatCompactSpan(remainingMs)}`,
+        detail: `${text} ${at(exp)}`,
+        exact: `Expires ${formatExact(exp, timeZone)}`,
+      }
     }
   }
 }

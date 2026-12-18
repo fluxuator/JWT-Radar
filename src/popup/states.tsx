@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
-import { ManageWebsitesLink, PopupStateAction } from '../ui/buttons'
+import { ActionButton, BottomActions, PopupStateAction } from '../ui/buttons'
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
@@ -13,57 +13,68 @@ import { RadarToken, TokenRadar } from '../ui/token-radar'
  */
 
 /**
- * Both onboarding steps share one layout: the two-step progress, the circular action with its label, the description,
- * then optional links and a hint. The natural height of each step is kept; only the layout is shared.
+ * Both onboarding steps share one layout: the two-step progress, a passive state circle with its title and one
+ * explanation, then optional help. The website row and the bottom action area follow, directly above the footer.
  */
 function OnboardingStep({
   step,
   icon,
   label,
   description,
-  onAction,
-  extra,
+  actions,
   hint,
+  siteBar,
 }: {
   step: 'allow' | 'reload'
   icon: IconName
   label: string
   description: string
-  onAction: () => void
-  extra?: ReactNode
+  actions: ReactNode
   hint?: ReactNode
+  siteBar?: ReactNode
 }) {
   return (
-    <div className="empty-state" data-testid="empty-state">
-      <SetupProgress step={step} />
-      <div className="popup-state-stack">
-        <PopupStateAction visual={<Icon name={icon} className="popup-state-icon" />} label={label} onClick={onAction} />
-        <p className="empty-description">{description}</p>
-        {extra}
+    <>
+      <div className="empty-state" data-testid="empty-state">
+        <SetupProgress step={step} />
+        <div className="popup-state-stack">
+          <PopupStateAction
+            passive
+            visual={<Icon name={icon} className="popup-state-icon" />}
+            label={label}
+            description={description}
+          />
+        </div>
+        {hint !== undefined && <div className="empty-hint">{hint}</div>}
       </div>
-      {hint !== undefined && <div className="empty-hint">{hint}</div>}
-    </div>
+      {siteBar}
+      <BottomActions>{actions}</BottomActions>
+    </>
   )
 }
 
 /**
- * Monitoring is on but no token has been read yet, so the page needs a reload. Pause shows once tokens are listed.
+ * Monitoring is on but no token has been read yet, so the page needs a reload. The next step is one primary button in
+ * the bottom action area. Closing the popup is the way to postpone it, so there is no "later" button.
  */
 export function WaitingView({
   onReload,
   onManageRelatedHosts,
+  siteBar,
 }: {
   onReload: () => void
   onManageRelatedHosts: () => void
+  siteBar?: ReactNode
 }) {
   return (
     <OnboardingStep
       step="reload"
       icon="refresh"
-      label="Reload page"
-      description="Reload this page to start monitoring requests."
-      onAction={onReload}
+      label="Almost ready"
+      description="Reload the page to start detecting tokens."
+      actions={<ActionButton tone="reload" icon="refresh" label="Reload page" onClick={onReload} />}
       hint={<RelatedHostsHint title="No tokens after reloading?" onManage={onManageRelatedHosts} />}
+      siteBar={siteBar}
     />
   )
 }
@@ -212,15 +223,28 @@ export function PausedView({ tokens, onResume }: { tokens: RadarToken[]; onResum
 }
 
 /** Shown when the site has no permission yet. Enabling asks Chrome for it, so it must stay a direct user click. */
-export function DisabledView({ onEnable }: { onEnable: () => void }) {
+export function DisabledView({
+  onEnable,
+  onManageWebsites,
+  siteBar,
+}: {
+  onEnable: () => void
+  onManageWebsites: () => void
+  siteBar?: ReactNode
+}) {
   return (
     <OnboardingStep
       step="allow"
       icon="shieldPlus"
-      label="Enable for this site"
-      description="Allow JWT Radar to detect tokens on this website. All processing stays in your browser."
-      onAction={onEnable}
-      extra={<ManageWebsitesLink onManage={() => void chrome.runtime.openOptionsPage()} />}
+      label="Website not allowed"
+      description="JWT Radar reads tokens only on websites you allow. All processing stays in your browser."
+      actions={
+        <>
+          <ActionButton tone="enable" icon="shieldPlus" label="Enable for this site" onClick={onEnable} />
+          <ActionButton tone="secondary" icon="gear" label="Manage allowed websites" onClick={onManageWebsites} />
+        </>
+      }
+      siteBar={siteBar}
     />
   )
 }

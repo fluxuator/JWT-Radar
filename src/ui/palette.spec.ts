@@ -102,6 +102,10 @@ describe.each(Object.entries(THEMES))('%s theme contrast', (_name, selector) => 
     expect(contrast(t[`badge-${tone}-fg`], t[`badge-${tone}-bg`])).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each(['header', 'local', 'session', 'cookie'])('source pill %s text reads on its own tint (4.5:1)', (source) => {
+    expect(contrast(t[`source-${source}-fg`], t[`source-${source}-bg`])).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('focus ring and the support icon meet 3:1 against the panel', () => {
     expect(contrast(t['focus-ring'], t.panel)).toBeGreaterThanOrEqual(3)
     expect(contrast(t['focus-ring'], t.bg)).toBeGreaterThanOrEqual(3)
