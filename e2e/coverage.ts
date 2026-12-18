@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { BrowserContext, Page } from 'playwright/test'
 
+import { RAW_DIR } from './coverage-paths.ts'
 import { DIST } from './extension.ts'
 
 /**
@@ -13,7 +14,6 @@ import { DIST } from './extension.ts'
  */
 
 export const COVERAGE_ON = process.env.E2E_COVERAGE === '1'
-export const RAW_DIR = join(import.meta.dirname, 'coverage-raw')
 
 interface RawEntry {
   url: string
