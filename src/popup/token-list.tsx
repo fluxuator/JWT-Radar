@@ -8,7 +8,7 @@ import { TokenRadar } from '../ui/token-radar'
 
 import { Flash } from './cards'
 import { expiredToggleLabel } from './expired'
-import { CopyNotice, CopyStatus, InspectHint } from './footnotes'
+import { ClipboardFeedback, ClipboardFeedbackLine, DevToolsInfo } from './footnotes'
 import { TokenCard } from './token-card'
 import { radarTokens, TokenRowModel } from './view'
 
@@ -18,13 +18,16 @@ export interface TokenListProps {
   pending: TimedCleanup | undefined
   nowMs: number
   clipboardTimeoutMs: number
-  notice: CopyNotice | null
+  /** The last clipboard result, shown at the right end of the heading row for two seconds. */
+  feedback: ClipboardFeedback | null
   /** Fingerprint of the token whose copy was just cleared from the clipboard, for the short confirmation. */
   clearedFingerprint?: string
   onCopy: (row: TokenRowModel) => void
   /** Removes the token from JWT Radar's cache only. */
   onRemove: (row: TokenRowModel) => void
-  onPause: () => void
+  /** Monitoring is paused for this site. The list stays as it is and only the radar and its action change. */
+  paused: boolean
+  onTogglePause: () => void
   /** Shown under the list when expired tokens are hidden or shown. Absent when the preference is off or none expired. */
   expiredToggle?: ExpiredToggle
 }
@@ -41,11 +44,12 @@ export function TokenList({
   pending,
   nowMs,
   clipboardTimeoutMs,
-  notice,
+  feedback,
   clearedFingerprint,
   onCopy,
   onRemove,
-  onPause,
+  paused,
+  onTogglePause,
   expiredToggle,
 }: TokenListProps) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -59,12 +63,15 @@ export function TokenList({
 
   return (
     <div className="stack">
-      <h2 className="section-title">
-        <span>Detected tokens</span>
-        <span className="count" aria-label={`${rows.length} tokens`}>
-          {rows.length}
-        </span>
-      </h2>
+      <div className="section-row">
+        <h2 className="section-title">
+          <span>Detected tokens</span>
+          <span className="count" aria-label={`${rows.length} tokens`}>
+            {rows.length}
+          </span>
+        </h2>
+        <ClipboardFeedbackLine feedback={feedback} />
+      </div>
       <div className="token-list-frame scroll-frame">
         <div
           ref={listRef}
@@ -111,17 +118,13 @@ export function TokenList({
           {expiredToggleLabel(expiredToggle.count, expiredToggle.expanded)}
         </button>
       )}
-      {/* The copy result takes the reserved 16px band between the list and this hint, so it never moves anything. */}
-      <div className="list-footnote">
-        <CopyStatus notice={notice} />
-        <InspectHint />
-      </div>
+      <DevToolsInfo />
       <div className="popup-state-stack popup-state-stack-tokens">
         <PopupStateAction
-          visual={<TokenRadar tokens={radarTokens(rows)} animated />}
-          label="Pause monitoring"
-          overlay="pause"
-          onClick={onPause}
+          visual={<TokenRadar tokens={radarTokens(rows)} animated={!paused} />}
+          label={paused ? 'Resume scanning' : 'Pause scanning'}
+          overlay={paused ? 'play' : 'pause'}
+          onClick={onTogglePause}
         />
       </div>
     </div>

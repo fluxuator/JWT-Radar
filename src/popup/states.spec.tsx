@@ -3,25 +3,25 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
+import { ClipboardTip, DisabledView, IdleView, UnsupportedView, WaitingView } from './states'
 
 describe('IdleView', () => {
-  it('says the page is watched, offers Pause monitoring and no reload', async () => {
-    const onPause = vi.fn()
+  it('says the page is watched, offers Pause scanning and no reload', async () => {
+    const onTogglePause = vi.fn()
 
-    render(<IdleView onPause={onPause} onManageRelatedHosts={vi.fn()} />)
+    render(<IdleView onTogglePause={onTogglePause} onManageRelatedHosts={vi.fn()} />)
 
     expect(screen.getByText('Waiting for JWT tokens')).toBeTruthy()
     expect(screen.getByText('Tokens will appear here as soon as they are detected.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
     expect(screen.queryByText('Reload required')).toBeNull()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Waiting for JWT tokens: Pause monitoring' }))
-    expect(onPause).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByRole('button', { name: 'Waiting for JWT tokens: Pause scanning' }))
+    expect(onTogglePause).toHaveBeenCalledTimes(1)
   })
 
   it('explains cleared tokens and suggests a reload, without a reload button', () => {
-    render(<IdleView cleared onPause={vi.fn()} onManageRelatedHosts={vi.fn()} />)
+    render(<IdleView cleared onTogglePause={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
     expect(
       screen.getByText('Tokens were cleared. If the site sends them only when it loads, reload the page.')
@@ -33,7 +33,7 @@ describe('IdleView', () => {
   it('keeps the related hosts help and Settings link under the Missing tokens heading', async () => {
     const onManageRelatedHosts = vi.fn()
 
-    render(<IdleView onPause={vi.fn()} onManageRelatedHosts={onManageRelatedHosts} />)
+    render(<IdleView onTogglePause={vi.fn()} onManageRelatedHosts={onManageRelatedHosts} />)
     expect(screen.getByText('Missing tokens?')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Manage related hosts' }))
 
@@ -148,32 +148,47 @@ describe('WaitingView', () => {
   })
 })
 
-describe('PausedView', () => {
-  it('keeps one radar marker per detected token while paused', () => {
-    const { container } = render(
-      <PausedView
-        tokens={[
-          { id: '1a2b3c4d5e6f7081', lastSeen: 1 },
-          { id: '2b3c4d5e6f708192', lastSeen: 1 },
-        ]}
-        onResume={vi.fn()}
-      />
-    )
+describe('IdleView while paused', () => {
+  const idle = (paused: boolean, cleared = false, onTogglePause = vi.fn()) => (
+    <IdleView paused={paused} cleared={cleared} onTogglePause={onTogglePause} onManageRelatedHosts={vi.fn()} />
+  )
 
-    expect(container.querySelectorAll('.token-radar-marker')).toHaveLength(2)
+  it('stops the radar, says it is paused and offers Resume scanning', async () => {
+    const onTogglePause = vi.fn()
+    const { container } = render(idle(true, false, onTogglePause))
+
     expect(container.querySelector('.token-radar')?.getAttribute('data-animated')).toBe('false')
+    expect(screen.getByText('Scanning off')).toBeTruthy()
+    expect(screen.getByText('Resume scanning to detect new tokens on this website.')).toBeTruthy()
+    expect(screen.queryByText('Waiting for JWT tokens')).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Scanning off: Resume scanning' }))
+    expect(onTogglePause).toHaveBeenCalledTimes(1)
   })
 
-  it('shows the paused copy and a Resume action', async () => {
-    const onResume = vi.fn()
+  it('keeps the related hosts hint, so the layout below the radar does not change', () => {
+    render(idle(true))
 
-    render(<PausedView tokens={[]} onResume={onResume} />)
+    expect(screen.getByText('Missing tokens?')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Manage related hosts' })).toBeTruthy()
+  })
 
-    expect(screen.getByText('Monitoring paused')).toBeTruthy()
-    expect(screen.getByText('Resume monitoring to detect new tokens on this website.')).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Monitoring paused: Resume monitoring' }))
+  it('updates the same elements in place when monitoring pauses and resumes', () => {
+    const { container, rerender } = render(idle(false))
+    const view = container.querySelector('[data-testid="empty-state"]')
+    const radar = container.querySelector('.token-radar')
+    const button = container.querySelector('.popup-state-action')
+    const hint = container.querySelector('.empty-hint')
 
-    expect(onResume).toHaveBeenCalledTimes(1)
+    for (const paused of [true, false, true]) {
+      rerender(idle(paused))
+
+      expect(container.querySelector('[data-testid="empty-state"]')).toBe(view)
+      expect(container.querySelector('.token-radar')).toBe(radar)
+      expect(container.querySelector('.popup-state-action')).toBe(button)
+      expect(container.querySelector('.empty-hint')).toBe(hint)
+      expect(radar?.getAttribute('data-animated')).toBe(paused ? 'false' : 'true')
+    }
   })
 })
 
@@ -182,7 +197,7 @@ describe('DisabledView', () => {
     render(<DisabledView onEnable={vi.fn()} onManageWebsites={vi.fn()} />)
 
     expect(
-      screen.getByText('JWT Radar reads tokens only on websites you allow. All processing stays in your browser.')
+      screen.getByText('JWT Radar detects tokens only on websites you allow. All processing stays in your browser.')
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Enable for this site' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Manage allowed websites' })).toBeTruthy()
@@ -194,7 +209,7 @@ describe('DisabledView', () => {
 
     const enable = screen.getByRole('button', { name: 'Enable for this site' })
     const manage = screen.getByRole('button', { name: 'Manage allowed websites' })
-    const description = screen.getByText(/reads tokens only on websites you allow/)
+    const description = screen.getByText(/detects tokens only on websites you allow/)
 
     expect(enable.closest('.popup-actions')).toBe(manage.closest('.popup-actions'))
     expect(description.compareDocumentPosition(enable) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -236,7 +251,7 @@ describe('UnsupportedView', () => {
     render(<UnsupportedView />)
 
     expect(screen.getByText('Unsupported page')).toBeTruthy()
-    expect(screen.getByText('Open an HTTP or HTTPS website to use JWT Radar.')).toBeTruthy()
+    expect(screen.getByText('Open an HTTP or HTTPS website to get started.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Setup progress' })).toBeNull()
   })

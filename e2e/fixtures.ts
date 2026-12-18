@@ -74,7 +74,17 @@ export { expect }
 export async function openPopup(
   extension: Extension,
   sitePage: Page,
-  options: { colorScheme?: 'light' | 'dark'; reducedMotion?: 'reduce' | 'no-preference' } = {}
+  options: {
+    colorScheme?: 'light' | 'dark'
+    reducedMotion?: 'reduce' | 'no-preference'
+    /** The platform the popup believes it runs on. It only changes which DevTools shortcut is shown. */
+    platform?: 'mac' | 'other'
+    /**
+     * Draw every text in Arial (Liberation Sans on Linux has the same widths). The system font differs per machine,
+     * so a test that asks whether a text fits in its row names one font and gets the same answer everywhere.
+     */
+    fixedFont?: boolean
+  } = {}
 ): Promise<Page> {
   // The site's tab is the active one, because it was the last page opened. Chrome hides the URL of a site the
   // extension has no access to (a real popup gets it through activeTab), so the URL comes from the page itself.
@@ -91,7 +101,40 @@ export async function openPopup(
   await popup.addInitScript((siteTab) => {
     chrome.tabs.query = () => Promise.resolve([siteTab])
   }, tab)
+  if (options.platform !== undefined) {
+    await popup.addInitScript((platform) => {
+      const agent =
+        platform === 'mac' ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' : 'Mozilla/5.0 (Windows NT 10.0)'
+
+      Object.defineProperty(navigator, 'userAgent', { get: () => agent })
+    }, options.platform)
+  }
   await popup.goto(`chrome-extension://${extension.id}/popup/popup.html`)
+  if (options.fixedFont === true) {
+    await popup.addStyleTag({ content: "* { font-family: Arial, 'Liberation Sans', sans-serif !important }" })
+  }
 
   return popup
+}
+
+/**
+ * The DevTools panel as a page. The panel reads one thing from DevTools: the id of the inspected tab. That id comes
+ * from the site's tab here. The messages to the service worker and the rendering are the real code.
+ */
+export async function openPanel(extension: Extension, sitePage: Page): Promise<Page> {
+  const tabId = await extension.worker.evaluate(async (url) => {
+    const [found] = await chrome.tabs.query({ url: `${url.split('#')[0]}*` })
+
+    return found.id
+  }, sitePage.url())
+
+  const panel = await extension.context.newPage()
+
+  await panel.setViewportSize({ width: 900, height: 600 })
+  await panel.addInitScript((id) => {
+    ;(chrome as unknown as { devtools: unknown }).devtools = { inspectedWindow: { tabId: id } }
+  }, tabId)
+  await panel.goto(`chrome-extension://${extension.id}/panel/panel.html`)
+
+  return panel
 }

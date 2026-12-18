@@ -47,10 +47,34 @@ describe(listTokens, () => {
     expect((await listTokens(TAB_ID)).needsReload).toBe(true)
   })
 
-  it('lists nothing for a paused site, but says it is paused and allowed', async () => {
+  it('keeps the tokens of a paused site in the list, and says it is paused and allowed', async () => {
     fake.local.pausedOrigins = [`${SITE}/*`]
 
-    expect(await listTokens(TAB_ID)).toMatchObject({ authorized: true, paused: true, tokens: [] })
+    const data = await listTokens(TAB_ID)
+
+    expect(data).toMatchObject({ authorized: true, paused: true, origin: SITE })
+    expect(data.tokens).toEqual([expect.objectContaining({ token: JWT })])
+  })
+
+  it('applies the retention to the tokens of a paused site, as it does when monitoring runs', async () => {
+    fake.local.pausedOrigins = [`${SITE}/*`]
+    fake.local.tokenRetentionMs = 60_000
+    fake.session[`tokens:${TAB_ID}`] = {
+      origin: SITE,
+      tokens: [{ token: JWT, sources: ['header'], firstSeen: NOW - 120_000, lastSeen: NOW - 120_000 }],
+    }
+
+    expect(await listTokens(TAB_ID)).toMatchObject({ paused: true, tokens: [] })
+  })
+
+  it('lists no token of another site on a paused tab', async () => {
+    fake.local.pausedOrigins = [`${SITE}/*`]
+    fake.session[`tokens:${TAB_ID}`] = {
+      origin: 'https://other.example.test',
+      tokens: [{ token: JWT, sources: ['header'], firstSeen: NOW, lastSeen: NOW }],
+    }
+
+    expect(await listTokens(TAB_ID)).toMatchObject({ paused: true, tokens: [] })
   })
 
   it('lists nothing once the site is no longer allowed', async () => {

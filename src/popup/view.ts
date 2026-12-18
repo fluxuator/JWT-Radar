@@ -21,8 +21,11 @@ import { expiresAtMs } from './expired'
 /** 'reload': allowed and not paused, no token, and the page was open before it was allowed, so it needs a reload. */
 export type Status = 'on' | 'off' | 'paused' | 'reload'
 
-/** What the popup shows below the header. Decided once per load, from the background's answer. */
-export type Mode = 'unsupported' | 'permission' | 'paused' | 'waiting' | 'idle' | 'tokens'
+/**
+ * What the popup shows below the header. Decided once per load, from the background's answer. A paused site has no mode
+ * of its own: it shows 'tokens' or 'idle' like a monitored one, and `status` says that it is paused.
+ */
+export type Mode = 'unsupported' | 'permission' | 'waiting' | 'idle' | 'tokens'
 
 export interface TokenRowModel {
   item: TokenListItem
@@ -92,14 +95,9 @@ export async function loadPopupView(): Promise<PopupView> {
   if (!data.authorized) {
     return { ...base, mode: 'permission', rows: [], pending: undefined }
   }
-  if (data.paused) {
-    // Paused keeps the detected tokens on the radar, so their rows are read too. No list is shown in this state.
-    const rows = await Promise.all(data.tokens.map((item) => tokenRow(item, nowMs)))
-
-    return { ...base, mode: 'paused', rows, pending: undefined }
-  }
   if (data.tokens.length === 0) {
-    return { ...base, mode: data.needsReload ? 'waiting' : 'idle', rows: [], pending: undefined }
+    // A paused site is not read, so it never asks for a reload.
+    return { ...base, mode: data.needsReload && !data.paused ? 'waiting' : 'idle', rows: [], pending: undefined }
   }
 
   // The live pending copy and the token rows do not depend on each other.

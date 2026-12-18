@@ -2,41 +2,63 @@ import { currentPlatform, Platform } from '../lib/shortcut-format'
 import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
 import { Icon } from '../ui/icon'
 
-/** Chrome's own shortcut for opening DevTools, so the hint tells the reader how to reach the JWT Radar tab. */
-export function devToolsHint(platform: Platform): string {
-  const keys = platform === 'mac' ? '\u2325\u2318I' : 'Ctrl+Shift+I'
+/** The one extra instruction Chrome allows: it has no API to open DevTools on a given panel. */
+export const DEVTOOLS_TOOLTIP = 'Open DevTools and select the JWT Radar tab.'
 
-  return `Press ${keys} and select the JWT Radar tab.`
+/** Chrome's own shortcut for opening DevTools, as the keycap shows it and as a screen reader says it. */
+export function devToolsShortcut(platform: Platform): { label: string; spoken: string } {
+  return platform === 'mac'
+    ? { label: '⌥⌘I', spoken: 'Option Command I' }
+    : { label: 'Ctrl+Shift+I', spoken: 'Control Shift I' }
 }
 
-/** Information only: not a link or a button. The title carries the DevTools accent, the description is secondary. */
-export function InspectHint({ platform = currentPlatform() }: { platform?: Platform }) {
+/**
+ * One line under the token list: the DevTools icon, the text and the shortcut right after it. Information only: not a
+ * link or a button, because Chrome cannot open DevTools on a chosen panel. The extra step is the tooltip, and it is
+ * also read by screen readers, so it does not depend on hovering.
+ */
+export function DevToolsInfo({ platform = currentPlatform() }: { platform?: Platform }) {
+  const shortcut = devToolsShortcut(platform)
+
   return (
-    <div className="inspect-hint">
-      <Icon name="code" className="inspect-icon" />
-      <div>
-        <p className="inspect-title">Inspect tokens in DevTools</p>
-        <p className="inspect-description">{devToolsHint(platform)}</p>
-      </div>
+    <div className="devtools-info" title={DEVTOOLS_TOOLTIP}>
+      <Icon name="code" className="devtools-info-icon" />
+      <span className="devtools-info-text">Detailed inspection in DevTools</span>
+      <kbd className="devtools-keycap" aria-hidden="true">
+        {shortcut.label}
+      </kbd>
+      <span className="sr-only">
+        {shortcut.spoken}. {DEVTOOLS_TOOLTIP}
+      </span>
     </div>
   )
 }
 
-/** Result of the last copy. The id changes on every copy, so a repeated message is announced again. */
-export interface CopyNotice {
-  ok: boolean
+/** What the last clipboard operation did. The id changes every time, so a repeated message is announced again. */
+export interface ClipboardFeedback {
+  kind: 'copied' | 'cleared' | 'failed'
   id: number
 }
 
 /**
- * One line under the token list, always rendered so that showing or hiding a result never moves the layout. The
- * live region is the only announcement: it says "Copied to clipboard" or the failure, and the check is decorative.
+ * The result of a clipboard operation, at the right end of the "Detected tokens" row. The row always has the same
+ * height, so showing or hiding the message never moves anything. The live region is the only announcement. The message
+ * fades in and out on its own (CSS), and the app removes it after the same two seconds.
  */
-export function CopyStatus({ notice }: { notice: CopyNotice | null }) {
+export function ClipboardFeedbackLine({ feedback }: { feedback: ClipboardFeedback | null }) {
   return (
-    <div className="copy-status" role="status" aria-live="polite">
-      {notice?.ok === true && <SuccessStatus key={notice.id}>Copied to clipboard</SuccessStatus>}
-      {notice?.ok === false && <ErrorStatus key={notice.id}>Could not copy the token. Try again.</ErrorStatus>}
+    <div className="clipboard-feedback" role="status" aria-live="polite">
+      {feedback?.kind === 'copied' && (
+        <SuccessStatus key={feedback.id} icon="circleCheck">
+          Copied to clipboard
+        </SuccessStatus>
+      )}
+      {feedback?.kind === 'cleared' && (
+        <SuccessStatus key={feedback.id} icon="circleCheck">
+          Clipboard cleared
+        </SuccessStatus>
+      )}
+      {feedback?.kind === 'failed' && <ErrorStatus key={feedback.id}>Could not copy. Try again.</ErrorStatus>}
     </div>
   )
 }

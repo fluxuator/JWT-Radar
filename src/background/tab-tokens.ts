@@ -11,7 +11,10 @@ import { isAuthorized } from './access'
 import { clearTabRuntime, renderTab } from './icon'
 import { clearAllTabs, getTab, isCleared, markCleared, needsReload, serialize, setTab } from './session'
 
-/** What the popup and the DevTools panel show for one tab. Tokens are listed only while the site is monitored. */
+/**
+ * What the popup and the DevTools panel show for one tab. A paused site keeps its tokens in the list: pausing stops
+ * new detections only. Expiry, retention and the clipboard cleanup run the same way as before the pause.
+ */
 export async function listTokens(tabId: number): Promise<TabTokensResponse> {
   let tab: chrome.tabs.Tab | undefined
 
@@ -33,7 +36,7 @@ export async function listTokens(tabId: number): Promise<TabTokensResponse> {
   const paused = origin !== null && isPausedFor(prefs.pausedOrigins, origin)
   const nowMs = Temporal.Now.instant().epochMilliseconds
   const tokens =
-    authorized && !paused && state?.origin === origin
+    authorized && state?.origin === origin
       ? sortForDisplay(withinRetention(state.tokens, nowMs, prefs.tokenRetentionMs)).map((record) => ({
           ...record,
           names: record.names ?? [],
