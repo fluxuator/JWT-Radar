@@ -86,7 +86,7 @@ export function showToastInPage(view: ToastView): boolean {
   const css = `
     .toast {
       box-sizing: border-box; position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px;
-      width: 280px; padding: 10px 12px 12px; border: 1px solid ${palette.border}; border-radius: 10px;
+      width: 280px; padding: 10px 12px 12px; border: 1px solid ${palette.border}; border-radius: 12px;
       background: ${palette.background}; color: ${palette.text}; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
       font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
     }

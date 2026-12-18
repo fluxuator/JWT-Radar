@@ -55,3 +55,11 @@ export function formatRelative(target: Temporal.Instant, now: Temporal.Instant):
 export function formatAbsolute(instant: Temporal.Instant, timeZone: string): string {
   return instant.toZonedDateTimeISO(timeZone).toPlainDateTime().toString({ smallestUnit: 'minute' }).replace('T', ' ')
 }
+
+/** Exact local time with seconds and the time zone, "2026-12-13 15:04:05 (Europe/Berlin, UTC+01:00)". For tooltips. */
+export function formatExact(instant: Temporal.Instant, timeZone: string): string {
+  const zoned = instant.toZonedDateTimeISO(timeZone)
+  const local = zoned.toPlainDateTime().toString({ smallestUnit: 'second' }).replace('T', ' ')
+
+  return `${local} (${timeZone}, UTC${zoned.offset})`
+}

@@ -42,11 +42,17 @@ describe('formatCountdown', () => {
     expect(formatCountdown(300_000)).toBe('5:00')
   })
 
-  it('shows the boundary values the same way everywhere: 59s, 1:00, 9:59, 10:00', () => {
+  it('shows the boundary values the same way everywhere: 59s, 1:00, 9:59', () => {
     expect(formatCountdown(59_000)).toBe('59s')
     expect(formatCountdown(60_000)).toBe('1:00')
     expect(formatCountdown(599_000)).toBe('9:59')
-    expect(formatCountdown(600_000)).toBe('10:00')
+  })
+
+  it('never shows 10:00 or more, so a 10 minute delay starts at 9:59', () => {
+    expect(formatCountdown(600_000)).toBe('9:59')
+    expect(formatCountdown(3_600_000)).toBe('9:59')
+    expect(formatCountdown(598_001)).toBe('9:59')
+    expect(formatCountdown(598_000)).toBe('9:58')
   })
 
   it('never goes negative', () => {

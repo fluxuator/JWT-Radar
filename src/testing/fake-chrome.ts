@@ -125,7 +125,11 @@ function buildApi(state: State) {
       onStartup: event(),
     },
     webRequest: { onBeforeSendHeaders: event() },
-    alarms: { onAlarm: event() },
+    alarms: {
+      onAlarm: event(),
+      create: vi.fn(() => Promise.resolve()),
+      clear: vi.fn(() => Promise.resolve(true)),
+    },
     commands: { getAll: vi.fn(() => Promise.resolve([] as chrome.commands.Command[])), onCommand: event() },
     devtools: {
       inspectedWindow: { tabId: state.tabs[0]?.id ?? 1 },

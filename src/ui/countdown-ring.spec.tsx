@@ -6,24 +6,10 @@ import { CountdownRing } from './countdown-ring'
 const DESCRIPTION = 'Time until the copied token is cleared from the clipboard'
 
 describe(CountdownRing, () => {
-  it('shows the icon caption under the ring, hidden from screen readers', () => {
-    render(<CountdownRing remainingMs={51_000} totalMs={60_000} caption={{ icon: 'clipboard', text: 'Auto-clear' }} />)
-
-    expect(screen.getByText('Auto-clear').getAttribute('aria-hidden')).toBe('true')
-  })
-
-  it('uses the description as the tooltip and accessible name of the ring and the caption', () => {
-    render(
-      <CountdownRing
-        remainingMs={51_000}
-        totalMs={60_000}
-        caption={{ icon: 'clipboard', text: 'Auto-clear' }}
-        description={DESCRIPTION}
-      />
-    )
+  it('uses the description as the tooltip and accessible name of the ring', () => {
+    render(<CountdownRing remainingMs={51_000} totalMs={60_000} description={DESCRIPTION} />)
 
     expect(screen.getByRole('img', { name: DESCRIPTION }).title).toBe(DESCRIPTION)
-    expect(screen.getByText('Auto-clear').title).toBe(DESCRIPTION)
   })
 
   it('goes from green to amber to red as the time runs out, without a description', () => {

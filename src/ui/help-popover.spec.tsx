@@ -88,3 +88,54 @@ describe(HelpPopover, () => {
     })
   })
 })
+
+describe('Settings popover placement', () => {
+  const trigger = (rect: { top: number; bottom: number; right: number }) =>
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      ...rect,
+      left: 0,
+      width: 0,
+      height: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps the popover inside the right edge of a narrow window', async () => {
+    vi.stubGlobal('innerWidth', 360)
+    vi.stubGlobal('innerHeight', 800)
+    trigger({ top: 100, bottom: 120, right: 355 })
+
+    render(
+      <HelpPopover id="help" dialogLabel="Help" triggerClassName="link" triggerContent="Open help">
+        <p>Details</p>
+      </HelpPopover>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Open help' }))
+
+    // The trigger's right edge would put the popover at 35px. It is clamped to 360 - 320 - 8 = 32px.
+    expect(screen.getByRole('dialog', { name: 'Help' }).style.left).toBe('32px')
+  })
+
+  it('opens above the trigger when the space below is too short', async () => {
+    vi.stubGlobal('innerWidth', 800)
+    vi.stubGlobal('innerHeight', 300)
+    trigger({ top: 260, bottom: 280, right: 700 })
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200)
+
+    render(
+      <HelpPopover id="help" dialogLabel="Help" triggerClassName="link" triggerContent="Open help">
+        <p>Details</p>
+      </HelpPopover>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Open help' }))
+
+    // Below would end at 286 + 200, past 292. Above starts at 260 - 6 - 200.
+    expect(screen.getByRole('dialog', { name: 'Help' }).style.top).toBe('54px')
+  })
+})

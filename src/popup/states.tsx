@@ -1,8 +1,11 @@
+import { ReactNode } from 'react'
+
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
-import { ActionButton, ManageWebsitesLink } from '../ui/buttons'
-import { EmptyState } from '../ui/empty-state'
+import { ActionButton, BottomActions, PopupStateAction } from '../ui/buttons'
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
+import { IconName } from '../ui/icons'
+import { RadarToken, TokenRadar } from '../ui/token-radar'
 
 /**
  * The popup states that have no token list. Each one is built from EmptyState and the shared buttons, so the spacing
@@ -10,25 +13,68 @@ import { Icon } from '../ui/icon'
  */
 
 /**
- * Monitoring is on but no token has been read yet, so the page needs a reload. Reload is the only action: Pause shows
- * once tokens are listed. The two-step progress shows the site is allowed and the reload is what is left.
+ * Both onboarding steps share one layout: the two-step progress, a passive state circle with its title and one
+ * explanation, then optional help. The website row and the bottom action area follow, directly above the footer.
+ */
+function OnboardingStep({
+  step,
+  icon,
+  label,
+  description,
+  actions,
+  hint,
+  siteBar,
+}: {
+  step: 'allow' | 'reload'
+  icon: IconName
+  label: string
+  description: string
+  actions: ReactNode
+  hint?: ReactNode
+  siteBar?: ReactNode
+}) {
+  return (
+    <>
+      <div className="empty-state" data-testid="empty-state">
+        <SetupProgress step={step} />
+        <div className="popup-state-stack">
+          <PopupStateAction
+            passive
+            visual={<Icon name={icon} className="popup-state-icon" />}
+            label={label}
+            description={description}
+          />
+        </div>
+        {hint !== undefined && <div className="empty-hint">{hint}</div>}
+      </div>
+      {siteBar}
+      <BottomActions>{actions}</BottomActions>
+    </>
+  )
+}
+
+/**
+ * Monitoring is on but no token has been read yet, so the page needs a reload. The next step is one primary button in
+ * the bottom action area. Closing the popup is the way to postpone it, so there is no "later" button.
  */
 export function WaitingView({
   onReload,
   onManageRelatedHosts,
+  siteBar,
 }: {
   onReload: () => void
   onManageRelatedHosts: () => void
+  siteBar?: ReactNode
 }) {
   return (
-    <EmptyState
+    <OnboardingStep
+      step="reload"
       icon="refresh"
-      tone="attention"
-      title="Reload required"
-      description="Reload this page to start monitoring requests."
-      lead={<SetupProgress step="reload" />}
+      label="Almost ready"
+      description="Reload the page to start detecting tokens."
       actions={<ActionButton tone="reload" icon="refresh" label="Reload page" onClick={onReload} />}
       hint={<RelatedHostsHint title="No tokens after reloading?" onManage={onManageRelatedHosts} />}
+      siteBar={siteBar}
     />
   )
 }
@@ -65,8 +111,8 @@ function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => 
 }
 
 /**
- * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload, so
- * the one action is Pause monitoring, the same button the token list has.
+ * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload. The
+ * radar is the action: it sweeps while monitoring runs, and clicking it pauses monitoring.
  */
 export function IdleView({
   cleared = false,
@@ -78,18 +124,26 @@ export function IdleView({
   onManageRelatedHosts: () => void
 }) {
   return (
-    <EmptyState
-      icon="activity"
-      tone="active"
-      title="Waiting for JWT tokens"
-      description={
-        cleared
-          ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
-          : 'Tokens will appear here as soon as they are detected.'
-      }
-      actions={<ActionButton tone="pause" icon="pause" label="Pause monitoring" onClick={onPause} />}
-      hint={<RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />}
-    />
+    <div className="empty-state" data-testid="empty-state">
+      <div className="popup-state-stack">
+        <PopupStateAction
+          visual={<TokenRadar tokens={[]} animated />}
+          label="Waiting for JWT tokens"
+          actionLabel="Pause monitoring"
+          overlay="pause"
+          swapLabel
+          onClick={onPause}
+        />
+        <p className="empty-description">
+          {cleared
+            ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
+            : 'Tokens will appear here as soon as they are detected.'}
+        </p>
+      </div>
+      <div className="empty-hint">
+        <RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />
+      </div>
+    </div>
   )
 }
 
@@ -147,33 +201,50 @@ function SetupProgress({ step }: { step: 'allow' | 'reload' }) {
   )
 }
 
-export function PausedView({ onResume }: { onResume: () => void }) {
+/**
+ * Monitoring is paused. The radar stands still and keeps the markers of the tokens already detected. Clicking it resumes.
+ */
+export function PausedView({ tokens, onResume }: { tokens: RadarToken[]; onResume: () => void }) {
   return (
-    <EmptyState
-      icon="pauseCircle"
-      tone="paused"
-      title="Monitoring paused"
-      description="Resume monitoring to detect new tokens on this website."
-      actions={<ActionButton tone="resume" icon="play" label="Resume monitoring" onClick={onResume} />}
-    />
+    <div className="empty-state" data-testid="empty-state">
+      <div className="popup-state-stack">
+        <PopupStateAction
+          visual={<TokenRadar tokens={tokens} animated={false} />}
+          label="Monitoring paused"
+          actionLabel="Resume monitoring"
+          overlay="play"
+          swapLabel
+          onClick={onResume}
+        />
+        <p className="empty-description">Resume monitoring to detect new tokens on this website.</p>
+      </div>
+    </div>
   )
 }
 
 /** Shown when the site has no permission yet. Enabling asks Chrome for it, so it must stay a direct user click. */
-export function DisabledView({ onEnable }: { onEnable: () => void }) {
+export function DisabledView({
+  onEnable,
+  onManageWebsites,
+  siteBar,
+}: {
+  onEnable: () => void
+  onManageWebsites: () => void
+  siteBar?: ReactNode
+}) {
   return (
-    <EmptyState
+    <OnboardingStep
+      step="allow"
       icon="shieldPlus"
-      tone="attention"
-      title="Enable JWT detection"
-      description="Allow JWT Radar to detect tokens on this website. All processing stays in your browser."
-      lead={<SetupProgress step="allow" />}
+      label="Website not allowed"
+      description="JWT Radar reads tokens only on websites you allow. All processing stays in your browser."
       actions={
         <>
           <ActionButton tone="enable" icon="shieldPlus" label="Enable for this site" onClick={onEnable} />
-          <ManageWebsitesLink onManage={() => void chrome.runtime.openOptionsPage()} />
+          <ActionButton tone="secondary" icon="gear" label="Manage allowed websites" onClick={onManageWebsites} />
         </>
       }
+      siteBar={siteBar}
     />
   )
 }
@@ -181,12 +252,16 @@ export function DisabledView({ onEnable }: { onEnable: () => void }) {
 /** Information, not an error: the tab is not a page JWT Radar can read (for example chrome:// or the new tab page). */
 export function UnsupportedView() {
   return (
-    <EmptyState
-      icon="globe"
-      tone="inactive"
-      title="Unsupported page"
-      description="Open an HTTP or HTTPS website to use JWT Radar."
-    />
+    <div className="empty-state" data-testid="empty-state">
+      <div className="popup-state-stack">
+        <PopupStateAction
+          visual={<Icon name="globe" className="popup-state-icon" />}
+          label="Unsupported page"
+          description="Open an HTTP or HTTPS website to use JWT Radar."
+          passive
+        />
+      </div>
+    </div>
   )
 }
 

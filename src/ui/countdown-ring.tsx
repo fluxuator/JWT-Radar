@@ -1,9 +1,6 @@
 import { cleanupLabel, countdownTone, formatCountdown, remainingShare } from '../lib/clipboard-cleanup'
 
-import { Icon } from './icon'
-import { IconName } from './icons'
-
-const RING_RADIUS = 16
+const RING_RADIUS = 16.5
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 /**
@@ -13,21 +10,19 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 export function CountdownRing({
   remainingMs,
   totalMs,
-  caption,
   description,
   size = 'default',
 }: {
   remainingMs: number
   totalMs: number
-  /** Icon and short text under the ring, outside the layout, so the ring stays where the copy button is. */
-  caption?: { icon: IconName; text: string }
   /** What the ring counts down: its tooltip and accessible name. Without it the name is the time left. */
   description?: string
   /** `compact` is the 28px toolbar size, the height of the compact buttons beside it. */
   size?: 'default' | 'compact'
 }) {
   const arcOffset = RING_LENGTH * (1 - remainingShare(remainingMs, totalMs))
-  const ring = (
+
+  return (
     <span
       className={['countdown', `countdown-${countdownTone(remainingMs)}`, size === 'compact' && 'countdown-compact']
         .filter(Boolean)
@@ -43,7 +38,7 @@ export function CountdownRing({
         focusable="false"
         fill="none"
         stroke="currentColor"
-        strokeWidth={3}
+        strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       >
@@ -66,26 +61,12 @@ export function CountdownRing({
           transform="rotate(-90 20 20)"
         />
       </svg>
-      <span
-        className={formatCountdown(remainingMs).length > 3 ? 'countdown-text countdown-text-long' : 'countdown-text'}
-      >
-        {formatCountdown(remainingMs)}
-      </span>
+      <span className={countdownTextClass(formatCountdown(remainingMs))}>{formatCountdown(remainingMs)}</span>
     </span>
   )
+}
 
-  if (caption === undefined) {
-    return ring
-  }
-
-  return (
-    <span className="countdown-with-caption">
-      {ring}
-      {/* The card's accessible name already says what the ring counts down. */}
-      <span className="countdown-caption" aria-hidden="true" title={description}>
-        <Icon name={caption.icon} className="countdown-caption-icon" />
-        {caption.text}
-      </span>
-    </span>
-  )
+/** Longer times need a smaller number to stay inside the ring: 4 characters (1:00, 9:59). */
+function countdownTextClass(text: string): string {
+  return text.length > 3 ? 'countdown-text countdown-text-long' : 'countdown-text'
 }

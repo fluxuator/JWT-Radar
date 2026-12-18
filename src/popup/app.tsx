@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Temporal } from 'temporal-polyfill'
 
-import { COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
+import { CLEANUP_RESULT_KEY, CLEARED_CONFIRM_MS, COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
 import { takeClipboardTip } from '../lib/clipboard-hint'
 import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
@@ -13,11 +13,13 @@ import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'
+import { isExpiredAt, nextExpiryDelayMs } from './expired'
 import { Header } from './header'
+import { SiteStatusBar } from './site-status'
 import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
 import { useCloseOnReload } from './use-close-on-reload'
-import { loadPopupView, PopupView, TokenRowModel } from './view'
+import { loadPopupView, PopupView, radarTokens, TokenRowModel } from './view'
 
 const COUNTDOWN_TICK_MS = 1000
 // How long the "Copied to clipboard" line stays. The card checkmark keeps its own COPY_SUCCESS_MS.
@@ -55,11 +57,44 @@ export function App({ version }: { version: string }) {
     void refresh()
   }, [refresh])
 
-  // The background writes the pending cleanup and the tab's tokens. Reload when either changes, so an open popup
-  // stops saying "Waiting" as soon as a token arrives.
+  // Temporary: a popup opened again starts with expired tokens hidden, so this state is never saved.
+  const [showExpired, setShowExpired] = useState(false)
+
+  // Expiry changes with the clock, so the popup sleeps until the next exp claim and re-reads visibility then.
+  useEffect(() => {
+    if (!view) {
+      return
+    }
+
+    const delay = nextExpiryDelayMs(
+      view.rows.map((row) => row.expiresAtMs),
+      now
+    )
+
+    if (delay === undefined) {
+      return
+    }
+
+    const timer = setTimeout(() => setNow(Temporal.Now.instant().epochMilliseconds), delay)
+
+    return () => clearTimeout(timer)
+  }, [view, now])
+
+  // Hidden rows are a view decision only: the stored tokens, retention and the clipboard are not touched.
+  const allRows = view?.rows ?? []
+  const expiredCount = allRows.filter((row) => isExpiredAt(row.item.token, now)).length
+  const hideExpired = view?.hideExpiredTokens === true && !showExpired
+  const visibleRows = hideExpired ? allRows.filter((row) => !isExpiredAt(row.item.token, now)) : allRows
+  const expiredToggle =
+    view?.hideExpiredTokens && expiredCount > 0
+      ? { count: expiredCount, expanded: showExpired, onToggle: () => setShowExpired((shown) => !shown) }
+      : undefined
+
+  // The background writes the pending cleanup, its result and the tab's tokens. Reload when any changes, so an open popup
+  // stops saying "Waiting" as soon as a token arrives, and shows the cleared confirmation when it is real.
   useEffect(() => {
     const listener = (changes: Record<string, unknown>, area: string) => {
-      if (area === 'session' && (PENDING_KEY in changes || touchesTabState(changes))) {
+      if (area === 'session' && (PENDING_KEY in changes || CLEANUP_RESULT_KEY in changes || touchesTabState(changes))) {
         void refresh()
       }
     }
@@ -92,6 +127,25 @@ export function App({ version }: { version: string }) {
   }, [deadline, refresh])
 
   useEffect(() => () => clearTimeout(noticeTimerRef.current), [])
+
+  // The "Clipboard cleared" confirmation lasts CLEARED_CONFIRM_MS. Sleep until then, so it ends without another event.
+  const clearedAt = view?.cleanupResult?.clearedAt
+
+  useEffect(() => {
+    if (clearedAt === undefined) {
+      return
+    }
+
+    const wait = clearedAt + CLEARED_CONFIRM_MS - Temporal.Now.instant().epochMilliseconds
+
+    if (wait < 0) {
+      return
+    }
+
+    const timer = setTimeout(() => setNow(Temporal.Now.instant().epochMilliseconds), wait + 1)
+
+    return () => clearTimeout(timer)
+  }, [clearedAt])
 
   // Only the Waiting view asks for a reload, so only it closes when the page reloads. A token list stays open.
   useCloseOnReload(view?.tabId, view?.mode === 'waiting')
@@ -130,6 +184,14 @@ export function App({ version }: { version: string }) {
     void request.then((granted) => (granted ? refresh() : undefined))
   }
 
+  /** Removes one token from this tab's list, in JWT Radar's cache only. The popup reloads on the background's write. */
+  const removeRow = async (row: TokenRowModel): Promise<void> => {
+    if (view.tabId !== undefined) {
+      await chrome.runtime.sendMessage({ type: 'remove-token', tabId: view.tabId, token: row.item.token })
+    }
+    await refresh()
+  }
+
   /** Opens Settings on this site's Related hosts panel, in a new tab. */
   const openRelatedHosts = (): void => {
     if (origin === null) {
@@ -143,6 +205,15 @@ export function App({ version }: { version: string }) {
   const openSecurity = (): void => {
     void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${SECURITY_HASH}`) })
   }
+
+  // The confirmation belongs to the token whose clipboard copy was really cleared, and only for a short while. A copy
+  // made in the Manual decoder never marks a detected token.
+  const result = view.cleanupResult
+  const clearedFingerprint =
+    result !== undefined && result.origin !== 'manual' && now - result.clearedAt < CLEARED_CONFIRM_MS
+      ? result.fingerprint
+      : undefined
+  const siteBar = view.hostname !== null ? <SiteStatusBar hostname={view.hostname} status={view.status} /> : undefined
 
   const copy = async (row: TokenRowModel): Promise<void> => {
     const ok = await copyText(row.item.token)
@@ -173,14 +244,15 @@ export function App({ version }: { version: string }) {
 
   return (
     <>
-      <Header
-        hostname={view.hostname}
-        status={view.status}
-        onOpenSettings={() => void chrome.runtime.openOptionsPage()}
-      />
+      <Header onOpenSettings={() => void chrome.runtime.openOptionsPage()} />
       {view.mode === 'unsupported' && <UnsupportedView />}
-      {view.mode === 'permission' && <DisabledView onEnable={enable} />}
-      {view.mode === 'paused' && <PausedView onResume={() => void setPaused(false)} />}
+      {view.mode === 'permission' && (
+        <DisabledView
+          onEnable={enable}
+          onManageWebsites={() => void chrome.runtime.openOptionsPage()}
+          siteBar={siteBar}
+        />
+      )}
       {view.mode === 'waiting' && (
         <WaitingView
           onReload={() => {
@@ -189,24 +261,33 @@ export function App({ version }: { version: string }) {
             }
           }}
           onManageRelatedHosts={openRelatedHosts}
+          siteBar={siteBar}
         />
+      )}
+      {view.mode === 'paused' && (
+        <PausedView tokens={radarTokens(visibleRows)} onResume={() => void setPaused(false)} />
       )}
       {view.mode === 'idle' && (
         <IdleView cleared={view.cleared} onPause={() => void setPaused(true)} onManageRelatedHosts={openRelatedHosts} />
       )}
       {view.mode === 'tokens' && (
         <TokenList
-          rows={view.rows}
+          rows={visibleRows}
           flashes={flashes}
           pending={view.pending}
           nowMs={now}
           clipboardTimeoutMs={view.clipboardTimeoutMs}
           notice={notice}
+          clearedFingerprint={clearedFingerprint}
           onCopy={(row) => void copy(row)}
+          onRemove={(row) => void removeRow(row)}
+          expiredToggle={expiredToggle}
           onPause={() => void setPaused(true)}
         />
       )}
       {view.mode === 'tokens' && clipboardTip && <ClipboardTip onOpenSecurity={openSecurity} />}
+      {/* Onboarding states place the website row before their own action area. Every other state ends with it. */}
+      {view.mode !== 'permission' && view.mode !== 'waiting' && siteBar}
       <Footer version={version} />
     </>
   )

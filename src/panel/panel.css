@@ -62,12 +62,12 @@ body {
 .search-field input {
   width: 100%;
   box-sizing: border-box;
-  padding: 0 8px 0 30px;
+  padding: 0 14px 0 32px;
 }
 
 .search-icon {
   position: absolute;
-  left: 9px;
+  left: 14px;
   top: 50%;
   width: 14px;
   height: 14px;
@@ -85,14 +85,24 @@ body {
   height: 32px;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-icon);
   background: var(--surface);
   color: var(--fg);
   cursor: pointer;
+  transition:
+    background-color var(--duration-standard) var(--ease-interact),
+    border-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
 }
 
-.icon-button:hover {
+/* Bordered icon buttons: a surface tint on hover, a stronger one when pressed. No movement. */
+.icon-button:not(:disabled):hover {
   border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.icon-button:not(:disabled):active {
+  background: var(--surface-pressed);
 }
 
 .sidebar-heading {
@@ -120,7 +130,7 @@ body {
   box-sizing: border-box;
   padding: 8px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-token);
   background: transparent;
   color: var(--fg);
   font: inherit;
@@ -266,7 +276,7 @@ body {
 
 .inspector-section {
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-section);
   overflow: hidden;
 }
 
@@ -344,15 +354,19 @@ body {
   height: 28px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-icon);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
 
-.copy-icon-button:hover {
+.copy-icon-button:not(:disabled):hover {
   color: var(--fg);
-  background: var(--surface);
+  background: var(--ghost-hover);
+}
+
+.copy-icon-button:not(:disabled):active {
+  background: var(--ghost-pressed);
 }
 
 .copy-icon-button.copied {
@@ -504,7 +518,7 @@ body {
    and the textarea on top is transparent, so editing, the caret and the selection stay native. */
 .raw-field {
   position: relative;
-  border-radius: 6px;
+  border-radius: var(--radius-editor);
   background: var(--bg);
 }
 
@@ -747,7 +761,7 @@ body {
   height: 32px;
   padding: 0 28px 0 8px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   color: var(--fg);
   font: inherit;
@@ -798,7 +812,7 @@ summary::-webkit-details-marker {
   margin-right: 8px;
   vertical-align: -1px;
   color: var(--muted);
-  transition: transform 120ms;
+  transition: transform var(--duration-standard) var(--ease-interact);
 }
 
 details[open] > summary > .json-chevron {

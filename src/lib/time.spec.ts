@@ -1,6 +1,6 @@
 import { Temporal } from 'temporal-polyfill'
 
-import { formatAbsolute, formatCompactSpan, formatRelative } from './time'
+import { formatAbsolute, formatCompactSpan, formatExact, formatRelative } from './time'
 
 const now = Temporal.Instant.from('2026-12-13T12:00:00Z')
 
@@ -63,5 +63,15 @@ describe('formatCompactSpan', () => {
   it('reads one day as singular and seconds as seconds', () => {
     expect(formatCompactSpan(24 * 60 * minute)).toBe('1 day')
     expect(formatCompactSpan(42_000)).toBe('42 s')
+  })
+})
+
+describe(formatExact, () => {
+  it('gives the date, the time with seconds, the time zone and its offset', () => {
+    expect(formatExact(now, 'Europe/Berlin')).toBe('2026-12-13 13:00:00 (Europe/Berlin, UTC+01:00)')
+  })
+
+  it('follows the zone, also across a date change', () => {
+    expect(formatExact(now.add({ hours: 12 }), 'Asia/Tokyo')).toBe('2026-12-14 09:00:00 (Asia/Tokyo, UTC+09:00)')
   })
 })

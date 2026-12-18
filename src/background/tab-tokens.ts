@@ -9,7 +9,7 @@ import { sortForDisplay } from '../lib/token-store'
 
 import { isAuthorized } from './access'
 import { clearTabRuntime, renderTab } from './icon'
-import { clearAllTabs, getTab, isCleared, markCleared, needsReload } from './session'
+import { clearAllTabs, getTab, isCleared, markCleared, needsReload, serialize, setTab } from './session'
 
 /** What the popup and the DevTools panel show for one tab. Tokens are listed only while the site is monitored. */
 export async function listTokens(tabId: number): Promise<TabTokensResponse> {
@@ -66,6 +66,21 @@ export async function clearEverything(): Promise<void> {
       return [renderTab(tab.id)]
     })
   )
+}
+
+/**
+ * Removes one detected token from one tab's list. Only that stored detection record goes: the site stays allowed,
+ * monitoring stays on, and the token can be detected again later. A pending clipboard cleanup is not touched.
+ */
+export async function removeToken(tabId: number, token: string): Promise<void> {
+  await serialize(async () => {
+    const state = await getTab(tabId)
+
+    if (state?.tokens.some((record) => record.token === token)) {
+      await setTab(tabId, { ...state, tokens: state.tokens.filter((record) => record.token !== token) })
+    }
+  })
+  await renderTab(tabId)
 }
 
 export async function renderAll(): Promise<void> {

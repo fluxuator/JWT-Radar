@@ -5,11 +5,12 @@ describe('withDefaults', () => {
     expect(withDefaults({})).toEqual(DEFAULT_PREFS)
   })
 
-  it('keeps token count, Quick Copy feedback and the radar animation on by default', () => {
+  it('keeps token count, Quick Copy feedback, the radar animation and hiding expired tokens on by default', () => {
     const prefs = withDefaults({})
 
     expect(prefs.quickCopyFeedback).toBe(true)
     expect(prefs.showTokenCount).toBe(true)
+    expect(prefs.hideExpiredTokens).toBe(true)
     expect(prefs.animateOnDetection).toBe(true)
     expect(prefs.theme).toBe('system')
   })

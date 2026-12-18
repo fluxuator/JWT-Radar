@@ -45,10 +45,11 @@ export function StatusBadge({ tone, icon, children }: { tone: BadgeTone; icon: I
  */
 export function ExpiryChip({ view, plain = false }: { view: ExpiryView; plain?: boolean }) {
   if (plain) {
-    // Metadata, not a control: no border or background. The short text is what is seen, the full wording is the
-    // tooltip and what a screen reader reads. The icon and the words still carry the status, colour only reinforces it.
+    // Metadata, not a control: no border or background. The short text is what is seen. The tooltip is the exact time
+    // with its time zone when the token has one, and a screen reader reads the full wording. The icon and the words
+    // still carry the status, colour only reinforces it.
     return (
-      <span className={`expiry status-${view.status}`} title={view.detail}>
+      <span className={`expiry status-${view.status}`} title={view.exact ?? view.detail}>
         <Icon name={EXPIRY_ICON[view.status]} className="chip-icon" />
         <span aria-hidden="true">{view.short}</span>
         <span className="sr-only">{view.detail}</span>

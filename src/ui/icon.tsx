@@ -3,10 +3,12 @@ import { IconName, Shape, SHAPES } from './icons'
 interface IconProps {
   name: IconName
   className?: string
+  /** Defaults to the shared 2px stroke. Help icons use 1.75px. */
+  strokeWidth?: number
 }
 
 /** Decorative inline icon. Colour follows the surrounding text colour through currentColor. */
-export function Icon({ name, className = 'icon' }: IconProps) {
+export function Icon({ name, className = 'icon', strokeWidth = 2 }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -15,7 +17,7 @@ export function Icon({ name, className = 'icon' }: IconProps) {
       focusable="false"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
     >

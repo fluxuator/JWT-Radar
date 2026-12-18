@@ -1,12 +1,22 @@
 import { Temporal } from 'temporal-polyfill'
 
-import { isTimed, PENDING_KEY, PendingCleanup, TimedCleanup } from '../lib/clipboard-cleanup'
+import {
+  CLEANUP_RESULT_KEY,
+  CleanupResult,
+  isTimed,
+  PENDING_KEY,
+  PendingCleanup,
+  TimedCleanup,
+} from '../lib/clipboard-cleanup'
 import { TabTokensResponse, TokenListItem } from '../lib/messages'
 import { originOf } from '../lib/origin'
 import { getPrefs } from '../lib/prefs'
 import { presentToken } from '../lib/token-presentation'
 import { describeExpiry, ExpiryView } from '../lib/token-view'
 import { applyTheme } from '../ui/theme'
+import { RadarToken } from '../ui/token-radar'
+
+import { expiresAtMs } from './expired'
 
 /** 'reload': allowed and not paused, no token, and the page was open before it was allowed, so it needs a reload. */
 export type Status = 'on' | 'off' | 'paused' | 'reload'
@@ -21,7 +31,13 @@ export interface TokenRowModel {
   title: string
   /** Fingerprint and sources, or only the sources when the title is a key name. */
   secondary: string
+  /** The identifier shown on the card: the key name when there is one, otherwise the short fingerprint. */
+  identifier: string
+  /** The short fingerprint, shown beside a key name as the secondary identifier. Undefined when it is the identifier. */
+  fingerprintHint: string | undefined
   expiry: ExpiryView
+  /** The exp claim in epoch milliseconds, when the token has one. */
+  expiresAtMs: number | undefined
 }
 
 export interface PopupView {
@@ -35,8 +51,12 @@ export interface PopupView {
   pending: TimedCleanup | undefined
   clipboardTimeoutMs: number
   nowMs: number
+  /** The last cleanup that really cleared the clipboard, for its short confirmation. Never holds a token. */
+  cleanupResult: CleanupResult | undefined
   /** The user cleared the tokens of this tab and none came back yet. */
   cleared: boolean
+  /** Preference: expired tokens are hidden in the popup until the user shows them. */
+  hideExpiredTokens: boolean
 }
 
 /** Loads everything the popup shows from the active tab, the background and storage. */
@@ -56,7 +76,9 @@ export async function loadPopupView(): Promise<PopupView> {
   }
 
   const data: TabTokensResponse = await chrome.runtime.sendMessage({ type: 'list-tokens', tabId: tab.id })
+  const cleanupResult = await lastCleanupResult()
   const base = {
+    cleanupResult,
     tabId: tab.id,
     hostname: origin.replace(/^https?:\/\//, ''),
     origin,
@@ -64,13 +86,17 @@ export async function loadPopupView(): Promise<PopupView> {
     nowMs,
     clipboardTimeoutMs: prefs.clipboardTimeoutMs,
     cleared: data.cleared,
+    hideExpiredTokens: prefs.hideExpiredTokens,
   }
 
   if (!data.authorized) {
     return { ...base, mode: 'permission', rows: [], pending: undefined }
   }
   if (data.paused) {
-    return { ...base, mode: 'paused', rows: [], pending: undefined }
+    // Paused keeps the detected tokens on the radar, so their rows are read too. No list is shown in this state.
+    const rows = await Promise.all(data.tokens.map((item) => tokenRow(item, nowMs)))
+
+    return { ...base, mode: 'paused', rows, pending: undefined }
   }
   if (data.tokens.length === 0) {
     return { ...base, mode: data.needsReload ? 'waiting' : 'idle', rows: [], pending: undefined }
@@ -91,13 +117,20 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
     tabId: undefined,
     hostname: null,
     cleared: false,
+    cleanupResult: undefined,
     status: null,
     origin: null,
     rows: [],
     pending: undefined,
     clipboardTimeoutMs,
     nowMs,
+    hideExpiredTokens: false,
   }
+}
+
+/** The radar's view of the rows: one entry per token, with the stable fingerprint and the last detection time. */
+export function radarTokens(rows: TokenRowModel[]): RadarToken[] {
+  return rows.map((row) => ({ id: row.fingerprint, lastSeen: row.item.lastSeen }))
 }
 
 /** Status shown in the popup header. Exported so the rule can be tested without Chrome. */
@@ -122,8 +155,24 @@ async function livePending(nowMs: number): Promise<TimedCleanup | undefined> {
   return isTimed(pending) && pending.deadlineMs > nowMs ? pending : undefined
 }
 
-async function tokenRow(item: TokenListItem, nowMs: number): Promise<TokenRowModel> {
-  const { fingerprint, title, secondary } = await presentToken(item)
+/** The stored result of the last real clipboard cleanup, if any. It is written only after the write succeeded. */
+async function lastCleanupResult(): Promise<CleanupResult | undefined> {
+  const stored = await chrome.storage.session.get(CLEANUP_RESULT_KEY)
 
-  return { item, fingerprint, title, secondary, expiry: describeExpiry(item.token, nowMs) }
+  return stored[CLEANUP_RESULT_KEY] as CleanupResult | undefined
+}
+
+async function tokenRow(item: TokenListItem, nowMs: number): Promise<TokenRowModel> {
+  const { fingerprint, title, secondary, short, keyName } = await presentToken(item)
+
+  return {
+    item,
+    fingerprint,
+    title,
+    secondary,
+    identifier: keyName ?? short,
+    fingerprintHint: keyName === undefined ? undefined : short,
+    expiry: describeExpiry(item.token, nowMs),
+    expiresAtMs: expiresAtMs(item.token),
+  }
 }
