@@ -56,6 +56,16 @@ jobs:
           flags: unit
           fail_ci_if_error: false
 
+      - name: Upload unit test results to Codecov
+        if: always()
+        uses: codecov/codecov-action@2320916714171c258d01dbd81040d64d798c6f8e # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: junit.xml
+          flags: unit
+          fail_ci_if_error: false
+
       - name: Build extension
         run: pnpm build
 
@@ -90,6 +100,16 @@ jobs:
         run: pnpm test:e2e
         env:
           E2E_COVERAGE: "1"
+
+      - name: Upload end-to-end test results to Codecov
+        if: always()
+        uses: codecov/codecov-action@2320916714171c258d01dbd81040d64d798c6f8e # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+          files: e2e/junit.xml
+          flags: e2e
+          fail_ci_if_error: false
 
       - name: Build end-to-end coverage report
         if: always()

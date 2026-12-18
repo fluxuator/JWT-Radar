@@ -10,6 +10,10 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   retries: process.env.CI ? 1 : 0,
-  reporter: [['list'], ['html', { outputFolder: 'e2e/report', open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'e2e/report', open: 'never' }],
+    ['junit', { outputFile: 'e2e/junit.xml' }],
+  ],
   use: { trace: 'retain-on-failure' },
 })

@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
+    // junit.xml feeds Codecov's test results (slow and flaky tests). Written only in CI, the terminal stays readable.
+    reporters: process.env.CI ? ['default', ['junit', { outputFile: 'junit.xml' }]] : ['default'],
     include: ['src/**/*.spec.{ts,tsx}', 'scripts/**/*.spec.ts'],
     // Visual specs run in a real browser through vitest.visual.config.ts.
     exclude: [...configDefaults.exclude, 'src/visual/**'],
