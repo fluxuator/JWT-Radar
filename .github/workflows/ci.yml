@@ -53,6 +53,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage/lcov.info
+          flags: unit
           fail_ci_if_error: false
 
       - name: Build extension
@@ -79,11 +80,29 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Build extension
+      # E2E_COVERAGE adds source maps to this build and records Chromium's coverage while the tests run.
+      - name: Build extension with source maps
         run: pnpm build
+        env:
+          E2E_COVERAGE: "1"
 
       - name: Run end-to-end tests
         run: pnpm test:e2e
+        env:
+          E2E_COVERAGE: "1"
+
+      - name: Build end-to-end coverage report
+        if: always()
+        run: pnpm e2e:coverage
+
+      - name: Upload end-to-end coverage to Codecov
+        if: always()
+        uses: codecov/codecov-action@2320916714171c258d01dbd81040d64d798c6f8e # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: e2e/coverage/lcov.info
+          flags: e2e
+          fail_ci_if_error: false
 
       - name: Upload report and screenshots
         if: always()
@@ -94,4 +113,5 @@ jobs:
             e2e/report
             e2e/screenshots
             e2e/test-results
+            e2e/coverage
           retention-days: 14

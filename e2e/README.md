@@ -32,3 +32,14 @@ artifact.
   which answers with the site's tab. Messages, storage and rendering are the real code.
 - Clipboard cleanup after the timeout is not waited for (the shortest timeout is 30 seconds).
 - The DevTools panel needs an inspected window and is not covered.
+
+## Coverage
+
+`E2E_COVERAGE=1 pnpm build` adds source maps (release builds have none). Then `E2E_COVERAGE=1 pnpm test:e2e` records
+Chromium's V8 coverage of the popup, Settings, the content script and the service worker, and `pnpm e2e:coverage`
+writes `e2e/coverage/` (an HTML report and `lcov.info`). CI sends the lcov file to Codecov with the flag `e2e`, and the
+unit tests with the flag `unit`, so Codecov shows both and their union.
+
+The service worker is already running when the coverage tool can attach, so its first start is not seen. The unit
+tests cover that startup code, and the union counts it. A worker that Chrome stops while idle during a test is not
+followed.
