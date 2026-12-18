@@ -14,12 +14,13 @@ import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'
 import { isExpiredAt, nextExpiryDelayMs } from './expired'
+import { ClipboardFeedback } from './footnotes'
 import { Header } from './header'
 import { SiteStatusBar } from './site-status'
-import { ClipboardTip, DisabledView, IdleView, PausedView, UnsupportedView, WaitingView } from './states'
+import { ClipboardTip, DisabledView, IdleView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
 import { useCloseOnReload } from './use-close-on-reload'
-import { loadPopupView, PopupView, radarTokens, TokenRowModel } from './view'
+import { loadPopupView, PopupView, TokenRowModel } from './view'
 
 const COUNTDOWN_TICK_MS = 1000
 // How long the "Copied to clipboard" line stays. The card checkmark keeps its own COPY_SUCCESS_MS.
@@ -155,6 +156,8 @@ export function App({ version }: { version: string }) {
   }
 
   const origin = view.origin
+  // A paused site shows the same layout as a monitored one. Only the radar, its action and the status label change.
+  const paused = view.status === 'paused'
 
   /** Pauses or resumes capture for the site. The permission stays granted; only capture stops. */
   const setPaused = async (paused: boolean): Promise<void> => {
@@ -213,6 +216,17 @@ export function App({ version }: { version: string }) {
     result !== undefined && result.origin !== 'manual' && now - result.clearedAt < CLEARED_CONFIRM_MS
       ? result.fingerprint
       : undefined
+  // One message at the right end of the heading row: the latest of the copy result and the clipboard cleanup result.
+  const copyFeedback: ClipboardFeedback | null =
+    notice === null ? null : { kind: notice.ok ? 'copied' : 'failed', id: notice.id }
+  const clearedFeedback: ClipboardFeedback | null =
+    clearedFingerprint !== undefined &&
+    result !== undefined &&
+    allRows.some((row) => row.fingerprint === clearedFingerprint)
+      ? { kind: 'cleared', id: result.clearedAt }
+      : null
+  const feedback =
+    (clearedFeedback?.id ?? 0) > (copyFeedback?.id ?? 0) ? clearedFeedback : (copyFeedback ?? clearedFeedback)
   const siteBar = view.hostname !== null ? <SiteStatusBar hostname={view.hostname} status={view.status} /> : undefined
 
   const copy = async (row: TokenRowModel): Promise<void> => {
@@ -264,11 +278,13 @@ export function App({ version }: { version: string }) {
           siteBar={siteBar}
         />
       )}
-      {view.mode === 'paused' && (
-        <PausedView tokens={radarTokens(visibleRows)} onResume={() => void setPaused(false)} />
-      )}
       {view.mode === 'idle' && (
-        <IdleView cleared={view.cleared} onPause={() => void setPaused(true)} onManageRelatedHosts={openRelatedHosts} />
+        <IdleView
+          cleared={view.cleared}
+          paused={paused}
+          onTogglePause={() => void setPaused(!paused)}
+          onManageRelatedHosts={openRelatedHosts}
+        />
       )}
       {view.mode === 'tokens' && (
         <TokenList
@@ -277,12 +293,13 @@ export function App({ version }: { version: string }) {
           pending={view.pending}
           nowMs={now}
           clipboardTimeoutMs={view.clipboardTimeoutMs}
-          notice={notice}
+          feedback={feedback}
           clearedFingerprint={clearedFingerprint}
           onCopy={(row) => void copy(row)}
           onRemove={(row) => void removeRow(row)}
           expiredToggle={expiredToggle}
-          onPause={() => void setPaused(true)}
+          paused={paused}
+          onTogglePause={() => void setPaused(!paused)}
         />
       )}
       {view.mode === 'tokens' && clipboardTip && <ClipboardTip onOpenSecurity={openSecurity} />}

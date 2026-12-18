@@ -22,6 +22,7 @@
   /* Interaction tokens. docs/ui-spec.md, "Interaction". Every interactive control uses these names. */
   --duration-standard: 150ms; /* colour, border and selection changes */
   --duration-action: 180ms; /* the prominent circular Popup actions only */
+  --duration-feedback: 2000ms; /* how long a clipboard result stays: the same as CONFIRMATION_MS in popup/app.tsx */
   --ease-interact: ease-out;
   --action-lift: -2px; /* circular action on hover */
   --action-scale-hover: 1.07;
@@ -513,21 +514,6 @@ html:has(body.popup) {
   font-size: 11px;
 }
 
-.inspect-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  color: var(--muted);
-}
-
-.inspect-icon {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  color: var(--color-inspect);
-}
-
 .icon,
 .button-icon {
   width: 14px;
@@ -726,7 +712,7 @@ html[data-input='pointer'] :focus-visible * {
 
   .chip-icon,
   .icon,
-  .inspect-icon,
+  .devtools-info-icon,
   .button-icon {
     forced-color-adjust: auto;
   }
@@ -1101,6 +1087,100 @@ html[data-input='pointer'] :focus-visible * {
 
 .status-danger {
   color: var(--color-error);
+}
+
+/* The heading row: title and count at the left, the clipboard result at the right. The count badge (20px) sets the row
+   height and the result is a 16px line, so the result appearing or fading never moves the row or the list. */
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin: 4px 0 0;
+}
+
+.section-row .section-title {
+  margin: 0;
+}
+
+.clipboard-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* Fades in, stays, and fades out at the end of its two seconds. With reduced motion the animation is off. */
+.clipboard-feedback > span {
+  animation: clipboard-feedback var(--duration-feedback) ease-out both;
+}
+
+@keyframes clipboard-feedback {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* One line under the token list: icon, text and shortcut in a row. The same neutral surface and radius as the website
+   row. Only the icon carries an accent. The shortcut follows the text, it is not pushed to the far edge. The long
+   Windows and Linux shortcut (Ctrl+Shift+I) needs the 6px gaps and 10px sides to fit in the 296px card width. A font
+   wider than expected cuts the text with an ellipsis, never the shortcut. */
+.devtools-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-section);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.devtools-info-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--color-inspect);
+}
+
+.devtools-info-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.devtools-keycap {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-keycap);
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
 }
 
 .section-title {
@@ -1617,32 +1697,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   height: 16px;
 }
 
-.inspect-hint {
-  align-items: flex-start;
-}
-
-/* Title and description are 16px lines, so the 14px icon sits 1px down to share the title's centre line. */
-.inspect-hint .inspect-icon {
-  margin-top: 1px;
-}
-
-.inspect-title,
-.inspect-description {
-  margin: 0;
-  line-height: 16px;
-}
-
-.inspect-title {
-  color: var(--color-inspect);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.inspect-description {
-  color: var(--muted);
-  font-size: 11px;
-}
-
 /* Compact status row, 32px copy slot, white cards, 16px gap above the footer. */
 .site-status {
   padding: 10px 8px;
@@ -2062,9 +2116,17 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   }
 }
 
-/* Paused: the beam stands still and is muted. Markers stay where they are. */
+/* Paused: the beam stands still and is muted, and the face is a little less luminous. Markers stay where they are. */
 .token-radar[data-animated='false'] .token-radar-beam {
   opacity: 0.5;
+}
+
+.token-radar[data-animated='false'] .token-radar-bg {
+  fill: color-mix(in srgb, var(--radar-bg) 80%, black);
+}
+
+.popup-state-action.is-engaged .token-radar[data-animated='false'] .token-radar-bg {
+  fill: color-mix(in srgb, var(--radar-bg-engaged) 80%, black);
 }
 
 @keyframes radar-sweep {
@@ -2188,43 +2250,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 .github-link:hover {
   color: var(--fg);
-}
-
-/* Status line under the token list. It always takes the same 14px, so a result appearing or disappearing never moves
-   the layout. Centred, 12px, medium weight, with no border and no paste hint. */
-.copy-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* The band sits inside the 28px gap between the list and the hint, so it reserves no height of its own and a
-     result appearing never shifts anything. The 16px line has 6px of air above and below it. */
-  position: absolute;
-  top: -28px;
-  left: 0;
-  right: 0;
-  height: 28px;
-  pointer-events: none;
-  /* Slightly smaller than the 12px DevTools hint title. */
-  font-size: 11px;
-  line-height: 28px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-/* The list, the copy result and the DevTools hint. The result line sits inside the 28px gap (stack gap 8px plus the
-   margin here), so it reserves no height. The bottom padding plus the stack gap put the monitoring action 12px under
-   the hint. */
-.list-footnote {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  /* The stack gap of 8px plus this margin make the 28px between the list and the hint. */
-  margin-top: 20px;
-  padding-bottom: var(--space-xs);
-}
-
-.list-footnote .inspect-hint {
-  margin: 0;
 }
 
 .copy-status-ok,
@@ -2439,7 +2464,7 @@ body.popup > #app {
   justify-content: center;
 }
 
-/* In the detected-token view the stack sits below the list footnote, not at the top of an empty state.
+/* In the detected-token view the stack sits below the DevTools row, not at the top of an empty state.
    The 24px empty-state top padding does not apply here, so a smaller top gap keeps the action close to the list. */
 .popup-state-stack-tokens {
   margin-top: 4px;

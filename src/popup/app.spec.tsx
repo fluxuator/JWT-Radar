@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { CLEANUP_RESULT_KEY, fingerprintOf, PENDING_KEY } from '../lib/clipboard-cleanup'
@@ -92,7 +92,7 @@ describe(App, () => {
   it('pauses the site from the waiting view, before any token is found', async () => {
     renderApp()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Waiting for JWT tokens: Pause monitoring' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Waiting for JWT tokens: Pause scanning' }))
 
     await waitFor(() => expect(fake.local.pausedOrigins).toEqual([SITE]))
   })
@@ -102,7 +102,7 @@ describe(App, () => {
     data = allowed({ paused: true })
     renderApp()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Monitoring paused: Resume monitoring' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Scanning off: Resume scanning' }))
 
     await waitFor(() => expect(fake.local.pausedOrigins).toEqual([]))
   })
@@ -204,7 +204,7 @@ describe(App, () => {
     data = allowed({ tokens: [entry(FUTURE)] })
     renderApp()
 
-    const radar = await screen.findByRole('button', { name: 'Pause monitoring' })
+    const radar = await screen.findByRole('button', { name: 'Pause scanning' })
     const site = screen.getByText('app.example.test')
     const footer = screen.getByText('Local processing only.')
 
@@ -249,8 +249,11 @@ describe(App, () => {
       data = allowed({ tokens: [entry(FUTURE)] })
       renderApp()
 
-      expect(await screen.findByText('Clipboard cleared')).toBeTruthy()
+      // The card says it, and so does the heading row, in its live region.
+      expect(await screen.findAllByText('Clipboard cleared')).toHaveLength(2)
+      expect(screen.getByRole('status').textContent).toBe('Clipboard cleared')
       await waitFor(() => expect(screen.queryByText('Clipboard cleared')).toBeNull(), { timeout: 3500 })
+      expect(screen.getByRole('status').textContent).toBe('')
       expect(screen.getByRole('button', { name: /Remove detected token/ })).toBeTruthy()
     })
 
@@ -271,6 +274,171 @@ describe(App, () => {
         expect(screen.queryByText('Clipboard cleared')).toBeNull()
         unmount()
       }
+    })
+  })
+
+  describe('clipboard feedback', () => {
+    // The result sits at the top, in the heading row. The one-time clipboard tip is a status too, further down.
+    const feedbackRegion = () => screen.getAllByRole('status')[0]
+
+    it('says Copied to clipboard in the heading row after a real copy, and removes it after two seconds', async () => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: vi.fn(() => Promise.resolve()) },
+        configurable: true,
+      })
+      data = allowed({ tokens: [entry(FUTURE)] })
+      renderApp()
+
+      await userEvent.click(await screen.findByRole('button', { name: /Copy token/ }))
+
+      const status = feedbackRegion()
+
+      expect(await within(status).findByText('Copied to clipboard')).toBeTruthy()
+      await waitFor(() => expect(status.textContent).toBe(''), { timeout: 3500 })
+    })
+
+    it('never says the copy worked when the clipboard write failed', async () => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: vi.fn(() => Promise.reject(new Error('denied'))) },
+        configurable: true,
+      })
+      data = allowed({ tokens: [entry(FUTURE)] })
+      renderApp()
+
+      await userEvent.click(await screen.findByRole('button', { name: /Copy token/ }))
+
+      expect(await screen.findByText('Could not copy. Try again.')).toBeTruthy()
+      expect(screen.queryByText('Copied to clipboard')).toBeNull()
+    })
+
+    it('shows the latest result: a cleanup after a copy replaces Copied to clipboard', async () => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: vi.fn(() => Promise.resolve()) },
+        configurable: true,
+      })
+      data = allowed({ tokens: [entry(FUTURE)] })
+      renderApp()
+
+      await userEvent.click(await screen.findByRole('button', { name: /Copy token/ }))
+      expect(await screen.findByText('Copied to clipboard')).toBeTruthy()
+
+      await fake.chrome.storage.session.set({
+        [CLEANUP_RESULT_KEY]: {
+          fingerprint: await fingerprintOf(FUTURE),
+          origin: 'detected',
+          clearedAt: Date.now() + 1,
+        },
+      })
+
+      await waitFor(() => expect(feedbackRegion().textContent).toBe('Clipboard cleared'))
+    })
+  })
+
+  describe('pause and resume', () => {
+    /** The background answers the way it does for real: the paused flag follows the stored preference. */
+    const followPausedPreference = () =>
+      fake.spies.runtime.sendMessage.mockImplementation((message) =>
+        Promise.resolve(
+          (message as { type: string }).type === 'list-tokens'
+            ? { ...data, paused: ((fake.local.pausedOrigins ?? []) as string[]).includes(SITE) }
+            : undefined
+        )
+      )
+
+    it('keeps the token list, the heading and the DevTools hint when the site is paused', async () => {
+      fake.local.pausedOrigins = [SITE]
+      data = allowed({ paused: true, tokens: [entry(FUTURE), entry(NO_EXP)] })
+      renderApp()
+
+      expect(await screen.findByText('Detected tokens')).toBeTruthy()
+      expect(screen.getByLabelText('2 tokens')).toBeTruthy()
+      expect(screen.getAllByRole('button', { name: /Copy token/ })).toHaveLength(2)
+      expect(screen.getAllByRole('button', { name: /Remove detected token/ })).toHaveLength(2)
+      expect(screen.getByText('Detailed inspection in DevTools')).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Resume scanning' })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Pause scanning' })).toBeNull()
+      expect(screen.queryByTestId('empty-state')).toBeNull()
+    })
+
+    it('changes the website status from Scanning on to Scanning off and back', async () => {
+      followPausedPreference()
+      data = allowed({ tokens: [entry(FUTURE)] })
+      renderApp()
+
+      expect(await screen.findByText('Scanning on')).toBeTruthy()
+      await userEvent.click(screen.getByRole('button', { name: 'Pause scanning' }))
+      expect(await screen.findByText('Scanning off')).toBeTruthy()
+      expect(screen.queryByText('Scanning on')).toBeNull()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Resume scanning' }))
+      expect(await screen.findByText('Scanning on')).toBeTruthy()
+      expect(screen.queryByText('Scanning off')).toBeNull()
+    })
+
+    it('keeps the same cards while pausing and resuming repeatedly', async () => {
+      followPausedPreference()
+      data = allowed({ tokens: [entry(FUTURE), entry(NO_EXP)] })
+      renderApp()
+
+      const cards = await screen.findAllByRole('button', { name: /Copy token/ })
+
+      for (const label of ['Pause scanning', 'Resume scanning', 'Pause scanning', 'Resume scanning']) {
+        await userEvent.click(screen.getByRole('button', { name: label }))
+        await screen.findByRole('button', {
+          name: label === 'Pause scanning' ? 'Resume scanning' : 'Pause scanning',
+        })
+        // The cards are the same DOM nodes: pausing never rebuilds the list.
+        expect(screen.getAllByRole('button', { name: /Copy token/ })).toEqual(cards)
+      }
+    })
+
+    it('removes a token from a paused site', async () => {
+      fake.local.pausedOrigins = [SITE]
+      data = allowed({ paused: true, tokens: [entry(FUTURE)] })
+      renderApp()
+
+      await userEvent.click(await screen.findByRole('button', { name: /Remove detected token/ }))
+
+      expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({
+        type: 'remove-token',
+        tabId: TAB_ID,
+        token: FUTURE,
+      })
+    })
+
+    it('shows the clipboard countdown on a paused site', async () => {
+      fake.local.pausedOrigins = [SITE]
+      fake.session[PENDING_KEY] = {
+        fingerprint: await fingerprintOf(FUTURE),
+        deadlineMs: Date.now() + 45_000,
+        tabId: TAB_ID,
+      }
+      data = allowed({ paused: true, tokens: [entry(FUTURE)] })
+      renderApp()
+
+      expect(await screen.findByText('Clear in')).toBeTruthy()
+    })
+
+    it('pauses and resumes a site without tokens in place', async () => {
+      followPausedPreference()
+      renderApp()
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Waiting for JWT tokens: Pause scanning' }))
+      expect(await screen.findByRole('button', { name: 'Scanning off: Resume scanning' })).toBeTruthy()
+      expect(screen.getByText('Scanning off', { selector: '.status-label span' })).toBeTruthy()
+      expect(screen.getByText('Missing tokens?')).toBeTruthy()
+
+      await userEvent.click(screen.getByRole('button', { name: 'Scanning off: Resume scanning' }))
+      expect(await screen.findByRole('button', { name: 'Waiting for JWT tokens: Pause scanning' })).toBeTruthy()
+    })
+
+    it('does not ask a paused site for a reload', async () => {
+      fake.local.pausedOrigins = [SITE]
+      data = allowed({ paused: true, needsReload: true })
+      renderApp()
+
+      expect(await screen.findByRole('button', { name: 'Scanning off: Resume scanning' })).toBeTruthy()
+      expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
     })
   })
 })

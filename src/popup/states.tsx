@@ -5,7 +5,7 @@ import { ActionButton, BottomActions, PopupStateAction } from '../ui/buttons'
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
-import { RadarToken, TokenRadar } from '../ui/token-radar'
+import { TokenRadar } from '../ui/token-radar'
 
 /**
  * The popup states that have no token list. Each one is built from EmptyState and the shared buttons, so the spacing
@@ -112,39 +112,51 @@ function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => 
 
 /**
  * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload. The
- * radar is the action: it sweeps while monitoring runs, and clicking it pauses monitoring.
+ * radar is the action: it sweeps while monitoring runs, and clicking it pauses monitoring. A paused site keeps this
+ * layout and changes it in place: the radar stands still, and the label, the action and the description change.
  */
 export function IdleView({
   cleared = false,
-  onPause,
+  paused = false,
+  onTogglePause,
   onManageRelatedHosts,
 }: {
   cleared?: boolean
-  onPause: () => void
+  paused?: boolean
+  onTogglePause: () => void
   onManageRelatedHosts: () => void
 }) {
   return (
     <div className="empty-state" data-testid="empty-state">
       <div className="popup-state-stack">
         <PopupStateAction
-          visual={<TokenRadar tokens={[]} animated />}
-          label="Waiting for JWT tokens"
-          actionLabel="Pause monitoring"
-          overlay="pause"
+          visual={<TokenRadar tokens={[]} animated={!paused} />}
+          label={paused ? 'Scanning off' : 'Waiting for JWT tokens'}
+          actionLabel={paused ? 'Resume scanning' : 'Pause scanning'}
+          overlay={paused ? 'play' : 'pause'}
           swapLabel
-          onClick={onPause}
+          onClick={onTogglePause}
         />
-        <p className="empty-description">
-          {cleared
-            ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
-            : 'Tokens will appear here as soon as they are detected.'}
-        </p>
+        <p className="empty-description">{idleDescription(paused, cleared)}</p>
       </div>
       <div className="empty-hint">
         <RelatedHostsHint title="Missing tokens?" onManage={onManageRelatedHosts} />
       </div>
     </div>
   )
+}
+
+/** The description for each combination. A paused text is as long as its monitored text, so pausing keeps the line count. */
+function idleDescription(paused: boolean, cleared: boolean): string {
+  if (paused) {
+    return cleared
+      ? 'Tokens were cleared. Resume scanning to detect new ones on this website.'
+      : 'Resume scanning to detect new tokens on this website.'
+  }
+
+  return cleared
+    ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
+    : 'Tokens will appear here as soon as they are detected.'
 }
 
 /** Four DevTools steps to find where an authenticated request goes. DevTools labels are set in medium weight. */
@@ -201,27 +213,6 @@ function SetupProgress({ step }: { step: 'allow' | 'reload' }) {
   )
 }
 
-/**
- * Monitoring is paused. The radar stands still and keeps the markers of the tokens already detected. Clicking it resumes.
- */
-export function PausedView({ tokens, onResume }: { tokens: RadarToken[]; onResume: () => void }) {
-  return (
-    <div className="empty-state" data-testid="empty-state">
-      <div className="popup-state-stack">
-        <PopupStateAction
-          visual={<TokenRadar tokens={tokens} animated={false} />}
-          label="Monitoring paused"
-          actionLabel="Resume monitoring"
-          overlay="play"
-          swapLabel
-          onClick={onResume}
-        />
-        <p className="empty-description">Resume monitoring to detect new tokens on this website.</p>
-      </div>
-    </div>
-  )
-}
-
 /** Shown when the site has no permission yet. Enabling asks Chrome for it, so it must stay a direct user click. */
 export function DisabledView({
   onEnable,
@@ -237,7 +228,7 @@ export function DisabledView({
       step="allow"
       icon="shieldPlus"
       label="Website not allowed"
-      description="JWT Radar reads tokens only on websites you allow. All processing stays in your browser."
+      description="JWT Radar detects tokens only on websites you allow. All processing stays in your browser."
       actions={
         <>
           <ActionButton tone="enable" icon="shieldPlus" label="Enable for this site" onClick={onEnable} />
@@ -257,7 +248,7 @@ export function UnsupportedView() {
         <PopupStateAction
           visual={<Icon name="globe" className="popup-state-icon" />}
           label="Unsupported page"
-          description="Open an HTTP or HTTPS website to use JWT Radar."
+          description="Open an HTTP or HTTPS website to get started."
           passive
         />
       </div>

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* eslint-disable testing-library/no-container, testing-library/no-node-access -- the status icons are aria-hidden SVG */
 import { render, screen } from '@testing-library/react'
 
 import { Header } from './header'
@@ -19,13 +20,13 @@ describe(SiteStatusBar, () => {
     render(<SiteStatusBar hostname="example.com" status="reload" />)
 
     expect(screen.getByText('Reload required')).toBeTruthy()
-    expect(screen.queryByText('Monitoring')).toBeNull()
+    expect(screen.queryByText('Scanning on')).toBeNull()
   })
 
-  it('keeps the Monitoring label once tokens are read', () => {
+  it('says Scanning on while the site is read', () => {
     render(<SiteStatusBar hostname="example.com" status="on" />)
 
-    expect(screen.getByText('Monitoring')).toBeTruthy()
+    expect(screen.getByText('Scanning on')).toBeTruthy()
     expect(screen.queryByText('Reload')).toBeNull()
   })
 
@@ -48,6 +49,20 @@ describe(SiteStatusBar, () => {
     render(<SiteStatusBar hostname={long} status="paused" />)
 
     expect(screen.getByText(long).getAttribute('title')).toBe(long)
-    expect(screen.getByText('Paused')).toBeTruthy()
+    expect(screen.getByText('Scanning off')).toBeTruthy()
+  })
+
+  it('draws a radar for Scanning on and the sleep icon for Scanning off, both without an animation', () => {
+    const { container, rerender } = render(<SiteStatusBar hostname="example.com" status="on" />)
+    const icon = () => container.querySelector('.status-icon')
+
+    expect(container.querySelectorAll('.status-active circle')).toHaveLength(2)
+    expect(icon()?.getAttribute('class')).not.toContain('animate')
+
+    rerender(<SiteStatusBar hostname="example.com" status="paused" />)
+
+    // Three Z strokes, each a four-point polyline, and nothing else.
+    expect(container.querySelectorAll('.status-paused polyline')).toHaveLength(3)
+    expect(container.querySelectorAll('.status-paused circle, .status-paused line')).toHaveLength(0)
   })
 })

@@ -16,9 +16,9 @@ function FeedbackLine({ className, icon, children }: { className: string; icon: 
   )
 }
 
-export function SuccessStatus({ children }: { children: ReactNode }) {
+export function SuccessStatus({ children, icon = 'check' }: { children: ReactNode; icon?: IconName }) {
   return (
-    <FeedbackLine className="copy-status-ok" icon="check">
+    <FeedbackLine className="copy-status-ok" icon={icon}>
       {children}
     </FeedbackLine>
   )

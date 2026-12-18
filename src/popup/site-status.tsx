@@ -26,13 +26,16 @@ export function SiteStatusBar({ hostname, status }: SiteStatusBarProps) {
   )
 }
 
-/** Explicit text plus its own icon, so the state does not depend on colour. */
+/**
+ * Explicit text plus its own icon, so the state does not depend on colour. Scanning on is a radar, scanning off is a
+ * sleep icon (three Z strokes), both static. Reload required and Not allowed keep their own icons.
+ */
 function StatusLabel({ status }: { status: Status }) {
   if (status === 'on') {
     return (
       <span className="status-label status-active">
-        <Icon name="activity" className="status-icon" />
-        <span>Monitoring</span>
+        <Icon name="radar" className="status-icon" />
+        <span>Scanning on</span>
       </span>
     )
   }
@@ -47,8 +50,8 @@ function StatusLabel({ status }: { status: Status }) {
   if (status === 'paused') {
     return (
       <span className="status-label status-paused">
-        <Icon name="pause" className="status-icon" />
-        <span>Paused</span>
+        <Icon name="sleep" className="status-icon" />
+        <span>Scanning off</span>
       </span>
     )
   }

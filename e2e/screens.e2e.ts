@@ -82,11 +82,11 @@ for (const mode of MODES) {
     await test.step('paused site', async () => {
       const popup = await open()
 
-      await popup.getByRole('button', { name: 'Pause monitoring' }).click()
-      await expect(popup.getByRole('button', { name: 'Resume monitoring' })).toBeVisible()
+      await popup.getByRole('button', { name: 'Pause scanning' }).click()
+      await expect(popup.getByRole('button', { name: 'Resume scanning' })).toBeVisible()
       await popup.mouse.move(2, 2)
       await shot(popup, mode.name, '09-paused')
-      await popup.getByRole('button', { name: 'Resume monitoring' }).click()
+      await popup.getByRole('button', { name: 'Resume scanning' }).click()
       await popup.close()
     })
 
@@ -98,7 +98,23 @@ for (const mode of MODES) {
       const popup = await openPopup(extension, other, { colorScheme, reducedMotion })
 
       await expect(popup.getByText('Website not allowed')).toBeVisible()
+      await expect(
+        popup.getByText('JWT Radar detects tokens only on websites you allow. All processing stays in your browser.')
+      ).toBeVisible()
       await shot(popup, mode.name, '10-not-allowed')
+      await popup.close()
+    })
+
+    await test.step('a page the extension cannot read', async () => {
+      const blank = await extension.context.newPage()
+
+      await blank.goto('about:blank')
+
+      const popup = await openPopup(extension, blank, { colorScheme, reducedMotion })
+
+      await expect(popup.getByText('Unsupported page')).toBeVisible()
+      await expect(popup.getByText('Open an HTTP or HTTPS website to get started.')).toBeVisible()
+      await shot(popup, mode.name, '10b-unsupported')
       await popup.close()
     })
 
