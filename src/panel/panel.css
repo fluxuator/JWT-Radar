@@ -300,8 +300,11 @@ body {
   flex: 1;
   min-width: 0;
   min-height: 32px;
-  padding: 0 12px;
+  /* 6px of margin plus 6px of padding keep the title where it was (12px in). The margin leaves room for the ring. */
+  margin-left: 6px;
+  padding: 0 12px 0 6px;
   border: 0;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--fg);
   font: inherit;
@@ -309,6 +312,11 @@ body {
   font-weight: 600;
   text-align: left;
   cursor: pointer;
+}
+
+/* The section clips everything outside its box, so the ring is drawn inside the toggle, never cut. */
+.section-toggle:focus-visible {
+  outline-offset: -2px;
 }
 
 .section-chevron {
@@ -469,7 +477,8 @@ body {
   vertical-align: middle;
 }
 
-.claims-table thead th {
+.claims-table thead th,
+.timestamp-table thead th {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
@@ -503,10 +512,17 @@ body {
   white-space: nowrap;
 }
 
-.timestamp-table td:nth-child(2) {
+.timestamp-table td:nth-child(2),
+.timestamp-table td.timestamp-raw {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
   white-space: nowrap;
+}
+
+/* The raw value can be any JSON the token holds, so a long one wraps instead of being cut by the section. */
+.timestamp-table td.timestamp-raw {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Manual decoder: the last sidebar item uses the token row styles, pushed to the bottom of the sidebar. */
@@ -747,10 +763,35 @@ body {
   font-weight: normal;
 }
 
-.history-table td:nth-child(3) {
+.history-table td {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
   white-space: nowrap;
+}
+
+/* The source is a name, not a date: prose, and it may wrap. */
+.history-table td.history-source {
+  font-family: inherit;
+  font-size: 13px;
+  white-space: normal;
+}
+
+/* Timestamps and History: two halves of one row. Under 440px each, they stack. */
+.inspector-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 12px;
+  /* A collapsed History keeps its own height instead of stretching to the open Timestamps. */
+  align-items: start;
+}
+
+.inspector-pair > .inspector-section {
+  min-width: 0;
+}
+
+/* On a very narrow panel the rows keep their width and scroll sideways, rather than being cut by the section. */
+.inspector-pair .section-body {
+  overflow-x: auto;
 }
 
 .compare-select {

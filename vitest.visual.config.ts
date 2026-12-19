@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config'
 
 // Visual rules run in a real Chromium, headless, in a separate process. Nothing opens on the desktop.
 export default defineConfig({
+  // The inspector imports temporal-polyfill. Listing it up front stops Vite from reloading the page mid-run.
+  optimizeDeps: { include: ['temporal-polyfill'] },
   test: {
     globals: true,
     include: ['src/visual/**/*.spec.tsx'],

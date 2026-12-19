@@ -590,9 +590,17 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   ("not set"). It then lists custom claims with their values.
 - Header and payload are open by default, the signature is collapsed.
 - Expired tokens show "expired" in red. The payload is shown as a JSON tree.
-- History is a compact table with one row: Source, First seen, Last seen (timestamps use the panel's time zone and
-  the timestamp table styles). The data has no timestamps per detection source, so there is one row per token and no
-  invented per-source times.
+- History is a small table of three labelled rows: Source, First seen and Last seen (timestamps use the panel's time
+  zone and the timestamp table styles). The data has no timestamps per detection source, so there is one value per
+  token and no invented per-source times.
+- Timestamps is a table with four columns: Claim, Date and time (in the panel's time zone), Raw value (the number in
+  the token, in monospace) and Relative. It has no copy buttons, because the text can be selected and copied. The raw
+  value is a column of its own, so nobody needs a button to get it.
+- Timestamps and History share one row (`.inspector-pair`): two equal halves side by side, each at least 440px wide.
+  A narrower panel stacks them, Timestamps first. A collapsed History keeps its own height. Without History (Manual
+  decoder) Timestamps takes the full width.
+- Section header focus: the section clips everything outside its box, so the toggle draws its ring inside itself
+  (`outline-offset: -2px`, a pill, 6px from the section edge). Never a ring that the section can cut.
 - Token comparison is its own collapsible section. Its header shows "N changed · N added · N removed" once a token is
   chosen, each count in its semantic colour. Left: a compact picker (200px) listing the other tokens of the tab with
   their name and source, in the sidebar's token style. It has its own scroll above 240px. The current token is never a

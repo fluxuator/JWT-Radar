@@ -335,29 +335,34 @@ function DecodedSections({
         <p className="muted">Not verified. Raw base64url below.</p>
         <div className="raw-text">{parsed.signature || '(empty)'}</div>
       </InspectorSection>
-      <InspectorSection title="Timestamps">
-        <TimestampTable payload={parsed.payload} zone={zone} />
-      </InspectorSection>
-      {detected && (
-        <>
+      {/* Both are short, so they share one row when the panel is wide and stack when it is narrow. */}
+      <div className="inspector-pair">
+        <InspectorSection title="Timestamps">
+          <TimestampTable payload={parsed.payload} zone={zone} />
+        </InspectorSection>
+        {detected && (
           <InspectorSection title="History" defaultOpen={false}>
             <table className="timestamp-table history-table">
-              <thead>
-                <tr>
-                  <th scope="col">Source</th>
-                  <th scope="col">First seen</th>
-                  <th scope="col">Last seen</th>
-                </tr>
-              </thead>
               <tbody>
                 <tr>
-                  <td>{detected.item.sources.map(sourceLabel).join(', ')}</td>
+                  <th scope="row">Source</th>
+                  <td className="history-source">{detected.item.sources.map(sourceLabel).join(', ')}</td>
+                </tr>
+                <tr>
+                  <th scope="row">First seen</th>
                   <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(detected.item.firstSeen), zone)}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Last seen</th>
                   <td>{formatAbsolute(Temporal.Instant.fromEpochMilliseconds(detected.item.lastSeen), zone)}</td>
                 </tr>
               </tbody>
             </table>
           </InspectorSection>
+        )}
+      </div>
+      {detected && (
+        <>
           <TokenComparison
             parsed={parsed}
             current={detected.item}
@@ -599,7 +604,7 @@ export function ClaimsTable({ payload, zone }: { payload: JsonObject; zone: stri
   )
 }
 
-/** The numeric value is copied exactly as the token has it. Absolute times name the zone, so they are unambiguous. */
+/** Each time claim as a date in the panel's zone, its value exactly as the token has it, and a relative time. */
 function TimestampTable({ payload, zone }: { payload: JsonObject; zone: string }) {
   const times = claimTimes(payload)
   const current = Temporal.Now.instant()
@@ -613,6 +618,14 @@ function TimestampTable({ payload, zone }: { payload: JsonObject; zone: string }
     <>
       <p className="muted">{`Time zone: ${zone}`}</p>
       <table className="timestamp-table">
+        <thead>
+          <tr>
+            <th scope="col">Claim</th>
+            <th scope="col">Date and time</th>
+            <th scope="col">Raw value</th>
+            <th scope="col">Relative</th>
+          </tr>
+        </thead>
         <tbody>
           {rows.map((name) => {
             const instant = times[name]
@@ -621,10 +634,8 @@ function TimestampTable({ payload, zone }: { payload: JsonObject; zone: string }
               <tr key={name}>
                 <th scope="row">{TIME_LABELS[name]}</th>
                 <td>{instant ? formatAbsolute(instant, zone) : 'Not a valid timestamp'}</td>
+                <td className="timestamp-raw">{JSON.stringify(payload[name])}</td>
                 <td className="muted">{instant ? formatRelative(instant, current) : ''}</td>
-                <td className="claim-copy">
-                  <CopyButton iconOnly label={`Copy ${name}`} text={JSON.stringify(payload[name])} />
-                </td>
               </tr>
             )
           })}
