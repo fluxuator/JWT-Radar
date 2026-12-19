@@ -89,9 +89,9 @@ Dependency updates from Dependabot are grouped weekly and merged by hand after r
    the changelog: the squashed commit takes the pull request title.
 3. The Release workflow runs CI, then semantic-release picks the version (`fix` gives a patch, `feat` a minor),
    updates `CHANGELOG.md` and the manifest, tags the version and creates the GitHub release with the zip.
-4. Upload to the Chrome Web Store by hand: Actions, Store publish, Run workflow. Leave the version empty to upload the
-   latest release, or start the run from a tag ("Use workflow from", Tags) to upload that version. Set `publish` to
-   submit it for review. The run waits for approval in the `chrome-web-store` environment.
+4. Upload to the Chrome Web Store by hand: Actions, Store publish, Run workflow, with "Use workflow from" set to the
+   release tag (Tags). It uploads that tag's zip and never submits it for review: submit in the dashboard once the
+   listing is ready. The run waits for approval in the `chrome-web-store` environment.
 5. Nothing else to do. The Publish docs workflow checks the live store version twice an hour and publishes that
    version's changelog to "What's new" on the website, so the website follows store review, not the GitHub release.
 
