@@ -12,8 +12,8 @@ describe('TokenList', () => {
     fingerprint: 'abc123',
     title: 'Token abc123',
     secondary: 'Authorization header',
-    identifier: 'abc123',
-    fingerprintHint: undefined,
+    keyName: undefined,
+    short: 'abc123',
     expiry: {
       status: 'normal',
       text: 'Expires in 1 h',

@@ -10,10 +10,12 @@ import { Flash } from './cards'
 import { expiredToggleLabel } from './expired'
 import { ClipboardFeedback, ClipboardFeedbackLine, DevToolsInfo } from './footnotes'
 import { TokenCard } from './token-card'
-import { radarTokens, TokenRowModel } from './view'
+import { ambiguousFingerprints, radarTokens, TokenRowModel } from './view'
 
 export interface TokenListProps {
   rows: TokenRowModel[]
+  /** The rows the radar draws. Defaults to `rows`. The popup passes every row, so hidden expired tokens stay grey dots. */
+  radarRows?: TokenRowModel[]
   flashes: Record<string, Flash>
   pending: TimedCleanup | undefined
   nowMs: number
@@ -28,6 +30,8 @@ export interface TokenListProps {
   /** Monitoring is paused for this site. The list stays as it is and only the radar and its action change. */
   paused: boolean
   onTogglePause: () => void
+  /** The compact layout: no DevTools block and a pill radar, so the list gets the space. */
+  compact?: boolean
   /** Shown under the list when expired tokens are hidden or shown. Absent when the preference is off or none expired. */
   expiredToggle?: ExpiredToggle
 }
@@ -40,6 +44,7 @@ export interface ExpiredToggle {
 
 export function TokenList({
   rows,
+  radarRows,
   flashes,
   pending,
   nowMs,
@@ -50,9 +55,11 @@ export function TokenList({
   onRemove,
   paused,
   onTogglePause,
+  compact = false,
   expiredToggle,
 }: TokenListProps) {
   const listRef = useRef<HTMLDivElement>(null)
+  const ambiguous = ambiguousFingerprints(rows)
 
   // Fade state follows the content, so it is re-read after every render that can change the list height.
   useLayoutEffect(() => {
@@ -62,7 +69,7 @@ export function TokenList({
   })
 
   return (
-    <div className="stack">
+    <div className={`stack${compact ? ' is-compact' : ''}`}>
       <div className="section-row">
         <h2 className="section-title">
           <span>Detected tokens</span>
@@ -89,6 +96,7 @@ export function TokenList({
               <TokenCard
                 key={row.fingerprint}
                 row={row}
+                ambiguous={ambiguous.has(row.fingerprint)}
                 flash={flashes[row.fingerprint]}
                 cleanup={cleanupHere}
                 cleared={clearedFingerprint === row.fingerprint}
@@ -118,12 +126,15 @@ export function TokenList({
           {expiredToggleLabel(expiredToggle.count, expiredToggle.expanded)}
         </button>
       )}
-      <DevToolsInfo />
+      <DevToolsInfo collapsed={compact} />
       <div className="popup-state-stack popup-state-stack-tokens">
         <PopupStateAction
-          visual={<TokenRadar tokens={radarTokens(rows)} animated={!paused} />}
+          visual={<TokenRadar tokens={radarTokens(radarRows ?? rows, nowMs)} animated={!paused} />}
           label={paused ? 'Resume scanning' : 'Pause scanning'}
           overlay={paused ? 'play' : 'pause'}
+          adaptive
+          reserveLabel={paused ? 'Pause scanning' : 'Resume scanning'}
+          compact={compact}
           onClick={onTogglePause}
         />
       </div>

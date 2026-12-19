@@ -61,7 +61,7 @@ describe('describeExpiry', () => {
       status: 'none',
       text: 'No expiry claim',
       short: 'No expiry',
-      detail: 'No expiry claim',
+      detail: 'No expiration claim (exp)',
     })
   })
 
@@ -120,7 +120,7 @@ describe('describeExpiry', () => {
     })
 
     it('has no timestamp to give for a token without exp or one that is not a JWT', () => {
-      expect(describeExpiry(tokenWith({}), NOW).detail).toBe('No expiry claim')
+      expect(describeExpiry(tokenWith({}), NOW).detail).toBe('No expiration claim (exp)')
       expect(describeExpiry('not-a-token', NOW).detail).toBe('Not a JWT')
     })
   })

@@ -17,11 +17,22 @@ export function devToolsShortcut(platform: Platform): { label: string; spoken: s
  * link or a button, because Chrome cannot open DevTools on a chosen panel. The extra step is the tooltip, and it is
  * also read by screen readers, so it does not depend on hovering.
  */
-export function DevToolsInfo({ platform = currentPlatform() }: { platform?: Platform }) {
+/** `collapsed` hides the block completely, margins included: the compact layout gives its space to the token list. */
+export function DevToolsInfo({
+  platform = currentPlatform(),
+  collapsed = false,
+}: {
+  platform?: Platform
+  collapsed?: boolean
+}) {
   const shortcut = devToolsShortcut(platform)
 
   return (
-    <div className="devtools-info" title={DEVTOOLS_TOOLTIP}>
+    <div
+      className={`devtools-info${collapsed ? ' is-collapsed' : ''}`}
+      title={DEVTOOLS_TOOLTIP}
+      aria-hidden={collapsed || undefined}
+    >
       <Icon name="code" className="devtools-info-icon" />
       <span className="devtools-info-text">Detailed inspection in DevTools</span>
       <kbd className="devtools-keycap" aria-hidden="true">

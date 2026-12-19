@@ -38,7 +38,7 @@ body {
   min-width: 200px;
   max-width: 60vw;
   resize: horizontal;
-  overflow: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -111,13 +111,24 @@ body {
   font-weight: 600;
 }
 
+/* Only the list scrolls. The search, the heading and Manual decoder keep their place. The 3px padding and the equal
+   negative margin leave room for the focus rings of the rows, which the scroll box would clip otherwise. */
 .panel-token-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: -3px;
+  padding: 3px;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.panel-token-list > * {
+  flex-shrink: 0;
 }
 
 .panel-token {
@@ -169,11 +180,39 @@ body {
 .detail {
   flex: 1;
   min-width: 0;
-  overflow: auto;
+  min-height: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* The inspector is two parts. The top (heading, status badges and tabs) keeps its size and never scrolls. The body
+   below the tabs is the only part with a scrollbar, and it sits at the edge of the panel. */
+.inspector-top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
   gap: 12px;
+  padding: 12px 12px 0;
+}
+
+.inspector-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.detail-empty {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: auto;
   padding: 12px;
 }
 
@@ -525,9 +564,9 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* Manual decoder: the last sidebar item uses the token row styles, pushed to the bottom of the sidebar. */
+/* Manual decoder: the last sidebar item uses the token row styles, pinned to the bottom of the sidebar. */
 .manual-nav {
-  margin-top: auto;
+  flex: none;
 }
 
 /* Raw JWT field: the shared textarea border (theme.css) sits on the textarea itself. The token is coloured underneath,

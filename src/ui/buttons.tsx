@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react'
+import { CSSProperties, ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
 import { Icon } from './icon'
 import { IconName } from './icons'
@@ -98,6 +98,9 @@ export function PopupStateAction({
   overlay,
   swapLabel = false,
   passive = false,
+  adaptive = false,
+  compact = false,
+  reserveLabel,
   onClick,
 }: {
   visual: ReactNode
@@ -117,6 +120,15 @@ export function PopupStateAction({
    * visual layout but no interaction, no elevation, no hover, no cursor change.
    */
   passive?: boolean
+  /**
+   * The radar of the token list: one control with two layouts. The large circle with its label below is the normal
+   * one. With `compact` it becomes a full-width pill with a small radar and the label beside it. The same elements
+   * move and resize, so the radar keeps running through the change.
+   */
+  adaptive?: boolean
+  compact?: boolean
+  /** The other wording the label takes (Pause or Resume). The compact layout reserves room for the longer of the two, so the radar stays put when the label changes. */
+  reserveLabel?: string
   onClick?: () => void
 }) {
   // Hover and keyboard focus show the action. A mouse click leaves focus on the button without a ring, and that
@@ -126,6 +138,18 @@ export function PopupStateAction({
   const engaged = hovered || keyboardFocus
   const name = actionLabel === undefined ? label : `${label}: ${actionLabel}`
   const swaps = swapLabel && actionLabel !== undefined
+  const labelRef = useRef<HTMLSpanElement>(null)
+  const reserveRef = useRef<HTMLSpanElement>(null)
+  const [labelWidths, setLabelWidths] = useState<{ own: number; max: number }>()
+
+  // The adaptive layout places the label with CSS, so it needs the width of its text and of the longer wording.
+  useLayoutEffect(() => {
+    if (adaptive && labelRef.current) {
+      const own = labelRef.current.offsetWidth
+
+      setLabelWidths({ own, max: Math.max(own, reserveRef.current?.offsetWidth ?? 0) })
+    }
+  }, [adaptive, label, actionLabel, reserveLabel])
 
   if (passive) {
     return (
@@ -140,7 +164,12 @@ export function PopupStateAction({
   return (
     <button
       type="button"
-      className={`popup-state-action${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}${swaps ? ' swap-label' : ''}`}
+      className={`popup-state-action${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}${swaps ? ' swap-label' : ''}${adaptive ? ' is-adaptive' : ''}${compact ? ' is-compact' : ''}`}
+      style={
+        adaptive && labelWidths
+          ? ({ '--label-w': `${labelWidths.own}px`, '--label-max': `${labelWidths.max}px` } as CSSProperties)
+          : undefined
+      }
       aria-label={name}
       onClick={onClick}
       onPointerEnter={() => setHovered(true)}
@@ -163,9 +192,14 @@ export function PopupStateAction({
           </span>
         )}
       </StateCircle>
-      <span className="popup-state-label">
+      <span ref={labelRef} className="popup-state-label">
         <span className="popup-state-label-text">{label}</span>
         {actionLabel !== undefined && <span className="popup-state-label-action">{actionLabel}</span>}
+        {reserveLabel !== undefined && (
+          <span ref={reserveRef} className="popup-state-label-reserve" aria-hidden="true">
+            {reserveLabel}
+          </span>
+        )}
       </span>
     </button>
   )

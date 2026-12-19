@@ -10,7 +10,7 @@ export const EXPIRY_ICON: Record<ExpiryStatus, IconName> = {
   expiring: 'triangle',
   expired: 'circleX',
   pending: 'clock',
-  none: 'infinity',
+  none: 'clock',
   invalid: 'circleX',
 }
 

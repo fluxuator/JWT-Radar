@@ -82,10 +82,27 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
     { tag: 'line', attrs: { x1: '5.6', y1: '5.6', x2: '18.4', y2: '18.4' } },
   ],
-  // Infinity: no expiry claim.
-  infinity: [
-    { tag: 'path', attrs: { d: 'M18.2 8.6a4 4 0 0 0-6.2 3.4 4 4 0 0 0 6.2 3.4 4 4 0 1 0 0-6.8z' } },
-    { tag: 'path', attrs: { d: 'M5.8 15.4a4 4 0 0 0 6.2-3.4 4 4 0 0 0-6.2-3.4 4 4 0 1 0 0 6.8z' } },
+  // Tag: the key or cookie name a token was stored under. Shape from Lucide "tag" (ISC licence).
+  tag: [
+    {
+      tag: 'path',
+      attrs: {
+        d: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z',
+      },
+    },
+    { tag: 'circle', attrs: { cx: '7.5', cy: '7.5', r: '.5', fill: 'currentColor' } },
+  ],
+  // Fingerprint: the short hash that tells tokens apart. Shape from Lucide "fingerprint" (ISC licence).
+  fingerprint: [
+    { tag: 'path', attrs: { d: 'M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4' } },
+    { tag: 'path', attrs: { d: 'M14 13.12c0 2.38 0 6.38-1 8.88' } },
+    { tag: 'path', attrs: { d: 'M17.29 21.02c.12-.6.43-2.3.5-3.02' } },
+    { tag: 'path', attrs: { d: 'M2 12a10 10 0 0 1 18-6' } },
+    { tag: 'path', attrs: { d: 'M2 16h.01' } },
+    { tag: 'path', attrs: { d: 'M21.8 16c.2-2 .131-5.354 0-6' } },
+    { tag: 'path', attrs: { d: 'M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2' } },
+    { tag: 'path', attrs: { d: 'M8.65 22c.21-.66.45-1.32.57-2' } },
+    { tag: 'path', attrs: { d: 'M9 6.8a6 6 0 0 1 9 5.2v2' } },
   ],
   // Circle with a bang: invalid input.
   alertCircle: [
@@ -247,6 +264,8 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
 
 export type IconName =
   | 'radar'
+  | 'tag'
+  | 'fingerprint'
   | 'database'
   | 'layers'
   | 'cookie'
@@ -256,7 +275,6 @@ export type IconName =
   | 'circleCheck'
   | 'circleX'
   | 'ban'
-  | 'infinity'
   | 'alertCircle'
   | 'shieldCheck'
   | 'shieldPlus'

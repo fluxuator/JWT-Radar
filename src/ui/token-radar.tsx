@@ -65,6 +65,8 @@ export interface RadarToken {
   id: string
   /** Last detection time. A change flashes the marker, so a repeated detection is visible. */
   lastSeen: number
+  /** The token has expired. The radar draws it as a grey marker with no pulse. */
+  inactive?: boolean
 }
 
 export interface RadarMarker {
@@ -72,6 +74,8 @@ export interface RadarMarker {
   x: number
   y: number
   color: string
+  /** Drawn grey and still. Set by the radar from the token, not by the layout. */
+  inactive?: boolean
 }
 
 /** 32-bit FNV-1a over a salted string. Deterministic, so a token keeps its place across renders and popups. */
@@ -179,7 +183,11 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
     setRecorded(changes)
   }
 
-  const markers = radarLayout(tokens.map((token) => token.id))
+  const inactiveIds = new Set(tokens.filter((token) => token.inactive === true).map((token) => token.id))
+  const markers = radarLayout(tokens.map((token) => token.id)).map((marker) => ({
+    ...marker,
+    inactive: inactiveIds.has(marker.id),
+  }))
   const overflow = radarOverflowCount(tokens.length)
 
   return (
@@ -264,8 +272,11 @@ function Marker({
   useSweepClock(ref, angleAround(marker.x, marker.y), animated)
 
   return (
-    <g ref={ref} className={entering ? 'token-radar-marker token-radar-enter' : 'token-radar-marker'}>
-      {animated && (
+    <g
+      ref={ref}
+      className={`token-radar-marker${entering ? ' token-radar-enter' : ''}${marker.inactive === true ? ' is-inactive' : ''}`}
+    >
+      {animated && marker.inactive !== true && (
         <circle
           className="token-radar-pulse"
           cx={marker.x}
@@ -275,7 +286,7 @@ function Marker({
           stroke={marker.color}
         />
       )}
-      {refreshedAt !== undefined && (
+      {refreshedAt !== undefined && marker.inactive !== true && (
         <circle
           // The key changes with lastSeen, so every repeated detection replays the ring animation.
           key={refreshedAt}

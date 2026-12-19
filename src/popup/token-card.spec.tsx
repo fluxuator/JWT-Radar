@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { TimedCleanup } from '../lib/clipboard-cleanup'
 import { TokenSource } from '../lib/token-store'
 
-import { TokenCard, TokenCardProps } from './token-card'
+import { FINGERPRINT_TOOLTIP, TokenCard, TokenCardProps } from './token-card'
 import { TokenRowModel } from './view'
 
 const row = (overrides: Partial<TokenRowModel> = {}, sources: TokenSource[] = ['header']): TokenRowModel =>
@@ -15,8 +15,8 @@ const row = (overrides: Partial<TokenRowModel> = {}, sources: TokenSource[] = ['
     fingerprint: 'bf47411c00000000',
     title: 'Token bf47411c',
     secondary: 'Authorization header',
-    identifier: 'bf47411c',
-    fingerprintHint: undefined,
+    keyName: undefined,
+    short: 'bf47411c',
     expiry: {
       status: 'normal',
       text: 'Expires in 2 days',
@@ -91,12 +91,44 @@ describe(TokenCard, () => {
     expect(screen.getByText('Expired', { selector: '[aria-hidden]' })).toBeTruthy()
   })
 
-  it('shows a key name as the identifier with the fingerprint beside it, and never the token', () => {
-    const { container } = renderCard({ row: row({ identifier: 'auth.token', fingerprintHint: 'bf47411c' }) })
+  it('shows a key name with a Tag icon, and no fingerprint beside it unless the name is shared', () => {
+    const { container, unmount } = renderCard({ row: row({ keyName: 'auth.token' }) })
 
     expect(screen.getByText('auth.token')).toBeTruthy()
-    expect(screen.getByText('bf47411c')).toBeTruthy()
+    expect(screen.queryByText('bf47411c')).toBeNull()
+    expect(container.querySelector('.token-id .token-line-icon')).toBeTruthy()
+    expect(container.querySelector('.token-id-fingerprint')).toBeNull()
+    expect(container.querySelector('.token-id')?.getAttribute('title')).toBe('auth.token')
     expect(container.textContent).not.toContain('a.b.c')
+
+    unmount()
+
+    const { container: sharedCard } = renderCard({ row: row({ keyName: 'auth.token' }), ambiguous: true })
+
+    expect(screen.getByText('bf47411c').className).toBe('token-id-hint')
+    expect(sharedCard.querySelector('.token-id')?.getAttribute('title')).toBe('auth.token (bf47411c)')
+  })
+
+  it('shows the short fingerprint with a Fingerprint icon when there is no name, and explains it in a tooltip', () => {
+    const { container } = renderCard()
+    const id = container.querySelector('.token-id-fingerprint')
+
+    expect(id?.textContent).toBe('bf47411c')
+    expect(id?.getAttribute('title')).toBe(FINGERPRINT_TOOLTIP)
+    expect(FINGERPRINT_TOOLTIP).toContain('SHA-256')
+    expect(FINGERPRINT_TOOLTIP).not.toContain('unique')
+    // No "Authorization header" or "Fingerprint" words on the second row: the icon and the tooltip say it.
+    expect(id?.textContent).not.toMatch(/Authorization|Bearer|Fingerprint/)
+  })
+
+  it('has exactly three single-line rows, each with its own icon: source, identifier and expiry', () => {
+    const { container } = renderCard()
+    const rows = container.querySelectorAll('.token-main > *')
+
+    expect(rows).toHaveLength(3)
+    for (const line of rows) {
+      expect(line.querySelectorAll('svg')).toHaveLength(1)
+    }
   })
 
   it('has two circular actions of the same kind and no countdown by default', () => {

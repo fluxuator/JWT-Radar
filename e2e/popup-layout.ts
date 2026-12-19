@@ -98,3 +98,29 @@ export async function expectLayout(popup: Page, expected: Layout, message: strin
   await popup.mouse.move(2, 2)
   await expect.poll(async () => distance(await layoutOf(popup), expected), { message }).toBeLessThan(0.1)
 }
+
+type Box = [number, number, number, number]
+
+/** The boxes that the compact layout moves or must not move, in CSS pixels. */
+export async function compactProbe(
+  popup: Page
+): Promise<Record<'app' | 'list' | 'devtools' | 'action' | 'circle' | 'label' | 'site' | 'footer', Box>> {
+  return popup.evaluate(() => {
+    const box = (selector: string): Box => {
+      const rect = document.querySelector(selector)?.getBoundingClientRect()
+
+      return rect === undefined ? [0, 0, 0, 0] : ([rect.x, rect.y, rect.width, rect.height].map(Math.round) as Box)
+    }
+
+    return {
+      app: box('#app'),
+      list: box('.token-list-frame'),
+      devtools: box('.devtools-info'),
+      action: box('.popup-state-action'),
+      circle: box('.popup-state-action .popup-state-circle'),
+      label: box('.popup-state-action .popup-state-label'),
+      site: box('.site-status'),
+      footer: box('.footer'),
+    }
+  })
+}

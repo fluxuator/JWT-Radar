@@ -69,10 +69,20 @@ export function describeExpiry(token: string, nowMs: number, timeZone = Temporal
       return { status: 'pending', text, short: 'Not yet valid', detail: nbf ? `${text} ${at(nbf)}` : text }
     }
     case 'none':
-      return { status: 'none', text: 'No expiry claim', short: 'No expiry', detail: 'No expiry claim' }
+      return {
+        status: 'none',
+        text: 'No expiry claim',
+        short: 'No expiry',
+        detail: 'No expiration claim (exp)',
+      }
     case 'valid': {
       if (!exp) {
-        return { status: 'none', text: 'No expiry claim', short: 'No expiry', detail: 'No expiry claim' }
+        return {
+          status: 'none',
+          text: 'No expiry claim',
+          short: 'No expiry',
+          detail: 'No expiration claim (exp)',
+        }
       }
 
       const remainingMs = exp.epochMilliseconds - nowMs

@@ -16,6 +16,7 @@ import { Flash } from './cards'
 import { isExpiredAt, nextExpiryDelayMs } from './expired'
 import { ClipboardFeedback } from './footnotes'
 import { Header } from './header'
+import { holdPopupHeight, isCompactLayout, releasePopupHeight } from './list-layout'
 import { SiteStatusBar } from './site-status'
 import { ClipboardTip, DisabledView, IdleView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
@@ -86,9 +87,18 @@ export function App({ version }: { version: string }) {
   const expiredCount = allRows.filter((row) => isExpiredAt(row.item.token, now)).length
   const hideExpired = view?.hideExpiredTokens === true && !showExpired
   const visibleRows = hideExpired ? allRows.filter((row) => !isExpiredAt(row.item.token, now)) : allRows
+  // The popup keeps its height while the layout changes, so the freed space goes to the list. Showing expired tokens
+  // takes the compact layout. Hiding them gives it back, and the popup is free to resize once that has ended.
+  const toggleExpired = () => {
+    holdPopupHeight()
+    if (showExpired) {
+      releasePopupHeight()
+    }
+    setShowExpired((shown) => !shown)
+  }
   const expiredToggle =
     view?.hideExpiredTokens && expiredCount > 0
-      ? { count: expiredCount, expanded: showExpired, onToggle: () => setShowExpired((shown) => !shown) }
+      ? { count: expiredCount, expanded: showExpired, onToggle: toggleExpired }
       : undefined
 
   // The background writes the pending cleanup, its result and the tab's tokens. Reload when any changes, so an open popup
@@ -289,6 +299,7 @@ export function App({ version }: { version: string }) {
       {view.mode === 'tokens' && (
         <TokenList
           rows={visibleRows}
+          radarRows={allRows}
           flashes={flashes}
           pending={view.pending}
           nowMs={now}
@@ -298,6 +309,7 @@ export function App({ version }: { version: string }) {
           onCopy={(row) => void copy(row)}
           onRemove={(row) => void removeRow(row)}
           expiredToggle={expiredToggle}
+          compact={isCompactLayout(visibleRows.length, showExpired && expiredToggle !== undefined)}
           paused={paused}
           onTogglePause={() => void setPaused(!paused)}
         />
