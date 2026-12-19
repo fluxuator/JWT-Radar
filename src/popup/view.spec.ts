@@ -1,4 +1,4 @@
-import { statusOf } from './view'
+import { radarTokens, statusOf, TokenRowModel } from './view'
 
 const ALLOWED = {
   authorized: true,
@@ -35,5 +35,22 @@ describe(statusOf, () => {
 
   it('is on once a token has been read', () => {
     expect(statusOf({ ...ALLOWED, tokens: [TOKEN] })).toBe('on')
+  })
+})
+
+describe(radarTokens, () => {
+  const jwtWith = (payload: Record<string, unknown>) =>
+    `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify(payload))}.c2ln`.replaceAll('=', '')
+  const row = (fingerprint: string, payload: Record<string, unknown>): TokenRowModel =>
+    ({ fingerprint, item: { ...TOKEN, token: jwtWith(payload), lastSeen: 5 } }) as unknown as TokenRowModel
+
+  it('keeps one entry per row with its fingerprint and last detection time', () => {
+    expect(radarTokens([row('aa', {})], 1000)).toEqual([{ id: 'aa', lastSeen: 5, inactive: false }])
+  })
+
+  it('marks a token inactive once its exp has passed, and not before or without exp', () => {
+    const rows = [row('old', { exp: 1 }), row('new', { exp: 9_999_999_999 }), row('none', {})]
+
+    expect(radarTokens(rows, 5_000_000).map((token) => token.inactive)).toEqual([true, false, false])
   })
 })

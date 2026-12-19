@@ -16,7 +16,7 @@ import { describeExpiry, ExpiryView } from '../lib/token-view'
 import { applyTheme } from '../ui/theme'
 import { RadarToken } from '../ui/token-radar'
 
-import { expiresAtMs } from './expired'
+import { expiresAtMs, isExpiredAt } from './expired'
 
 /** 'reload': allowed and not paused, no token, and the page was open before it was allowed, so it needs a reload. */
 export type Status = 'on' | 'off' | 'paused' | 'reload'
@@ -126,9 +126,16 @@ function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {
   }
 }
 
-/** The radar's view of the rows: one entry per token, with the stable fingerprint and the last detection time. */
-export function radarTokens(rows: TokenRowModel[]): RadarToken[] {
-  return rows.map((row) => ({ id: row.fingerprint, lastSeen: row.item.lastSeen }))
+/**
+ * The radar's view of the rows: one entry per token, with the stable fingerprint and the last detection time. A token
+ * whose exp has passed is inactive: the radar draws it grey.
+ */
+export function radarTokens(rows: TokenRowModel[], nowMs: number): RadarToken[] {
+  return rows.map((row) => ({
+    id: row.fingerprint,
+    lastSeen: row.item.lastSeen,
+    inactive: isExpiredAt(row.item.token, nowMs),
+  }))
 }
 
 /** Status shown in the popup header. Exported so the rule can be tested without Chrome. */

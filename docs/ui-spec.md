@@ -834,10 +834,13 @@ list it is given and never detects anything.
 - At most 12 markers. With more tokens, 11 markers and a "+N" chip at the centre. The exact count stays in the
   "Detected tokens" counter.
 - Live behaviour: a new token fades in (260ms). A repeated detection rings its marker once (700ms, keyed by the last
-  seen time). A removed or expired token loses its marker. Paused monitoring stops the beam and mutes it to half
+  seen time). A removed token loses its marker. An expired token turns grey. Paused monitoring stops the beam and mutes it to half
   opacity, and the markers stay.
-- Expired tokens: the radar draws only the tokens the list shows. When "Hide expired tokens" is on, hidden tokens get
-  no marker, so the radar and the visible count agree.
+- Expired tokens: the radar draws every detected token, also the ones the list hides. An active token keeps its
+  brand colour. An expired (inactive) token is a still grey marker (`--radar-inactive`, 55% opacity) with no glow, no
+  pulse and no ring, so a reader sees at once which dots are live. A token that expires turns grey in place. The marker
+  count can be higher than the "Detected tokens" counter while "Hide expired tokens" is on. Markers are placed in
+  list order, so the 12-marker cap and the "+N" chip count grey markers too.
 - Reduced motion: the global rule removes the sweep and the marker animations. The radar is then static (the beam
   stands still at half opacity) but still shows the markers.
 - Marker pulse: while the beam crosses a marker's angle, that marker brightens (about 1.5x) and swells to 1.2x.

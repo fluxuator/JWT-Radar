@@ -14,6 +14,8 @@ import { radarTokens, TokenRowModel } from './view'
 
 export interface TokenListProps {
   rows: TokenRowModel[]
+  /** The rows the radar draws. Defaults to `rows`. The popup passes every row, so hidden expired tokens stay grey dots. */
+  radarRows?: TokenRowModel[]
   flashes: Record<string, Flash>
   pending: TimedCleanup | undefined
   nowMs: number
@@ -40,6 +42,7 @@ export interface ExpiredToggle {
 
 export function TokenList({
   rows,
+  radarRows,
   flashes,
   pending,
   nowMs,
@@ -121,7 +124,7 @@ export function TokenList({
       <DevToolsInfo />
       <div className="popup-state-stack popup-state-stack-tokens">
         <PopupStateAction
-          visual={<TokenRadar tokens={radarTokens(rows)} animated={!paused} />}
+          visual={<TokenRadar tokens={radarTokens(radarRows ?? rows, nowMs)} animated={!paused} />}
           label={paused ? 'Resume scanning' : 'Pause scanning'}
           overlay={paused ? 'play' : 'pause'}
           onClick={onTogglePause}

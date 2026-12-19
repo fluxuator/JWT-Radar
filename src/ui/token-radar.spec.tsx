@@ -136,6 +136,40 @@ describe(TokenRadar, () => {
   })
 })
 
+describe('inactive tokens', () => {
+  const token = (id: string, inactive = false, lastSeen = 1): RadarToken => ({ id, lastSeen, inactive })
+
+  it('draws an inactive token as a grey marker beside the coloured ones', () => {
+    const [active, expired] = ids(2)
+    const { container } = render(<TokenRadar tokens={[token(active), token(expired, true)]} animated />)
+
+    expect(container.querySelectorAll('.token-radar-marker')).toHaveLength(2)
+    expect(container.querySelectorAll('.token-radar-marker.is-inactive')).toHaveLength(1)
+  })
+
+  it('gives an inactive marker no pulse and no ring, while the active one keeps its pulse', () => {
+    const [active, expired] = ids(2)
+    const { container, rerender } = render(<TokenRadar tokens={[token(active), token(expired, true, 1)]} animated />)
+
+    expect(container.querySelectorAll('.token-radar-pulse')).toHaveLength(1)
+
+    rerender(<TokenRadar tokens={[token(active), token(expired, true, 2)]} animated />)
+
+    expect(container.querySelectorAll('.token-radar-ring')).toHaveLength(0)
+  })
+
+  it('turns a marker grey in place when its token expires, without moving it', () => {
+    const [first] = ids(1)
+    const { container, rerender } = render(<TokenRadar tokens={[token(first)]} animated />)
+    const before = container.querySelector('.token-radar-core')?.getAttribute('cx')
+
+    rerender(<TokenRadar tokens={[token(first, true)]} animated />)
+
+    expect(container.querySelectorAll('.token-radar-marker.is-inactive')).toHaveLength(1)
+    expect(container.querySelector('.token-radar-core')?.getAttribute('cx')).toBe(before)
+  })
+})
+
 describe(angleAround, () => {
   it('measures clockwise from the right, the way the beam turns', () => {
     expect(angleAround(CENTRE + 10, CENTRE)).toBe(0)

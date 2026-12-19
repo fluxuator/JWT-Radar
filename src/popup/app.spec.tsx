@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG with no role or name */
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -140,6 +141,26 @@ describe(App, () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hide expired tokens' }))
 
     expect(screen.getAllByRole('button', { name: /^Token / })).toHaveLength(2)
+  })
+
+  it('keeps the hidden expired tokens on the radar as grey markers, beside the coloured active ones', async () => {
+    data = allowed({ tokens: [entry(FUTURE), entry(EXPIRED), entry(NO_EXP)] })
+
+    const { container } = renderApp()
+
+    expect(await screen.findAllByRole('button', { name: /^Token / })).toHaveLength(2)
+    expect(container.querySelectorAll('.token-radar-marker')).toHaveLength(3)
+    expect(container.querySelectorAll('.token-radar-marker.is-inactive')).toHaveLength(1)
+  })
+
+  it('draws only grey markers when every token has expired', async () => {
+    data = allowed({ tokens: [entry(EXPIRED), entry(EXPIRED_TWO)] })
+
+    const { container } = renderApp()
+
+    expect(await screen.findByText('No active tokens')).toBeTruthy()
+    expect(container.querySelectorAll('.token-radar-marker.is-inactive')).toHaveLength(2)
+    expect(container.querySelectorAll('.token-radar-marker:not(.is-inactive)')).toHaveLength(0)
   })
 
   it('shows expired tokens normally, with no toggle, when the preference is off', async () => {

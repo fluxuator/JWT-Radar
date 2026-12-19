@@ -289,6 +289,7 @@ export function App({ version }: { version: string }) {
       {view.mode === 'tokens' && (
         <TokenList
           rows={visibleRows}
+          radarRows={allRows}
           flashes={flashes}
           pending={view.pending}
           nowMs={now}

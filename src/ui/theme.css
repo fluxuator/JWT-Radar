@@ -106,6 +106,7 @@
   --state-circle-size: 60px;
   --radar-bg: #141c28;
   --radar-bg-engaged: #0b1019;
+  --radar-inactive: #94a3b8;
   --radar-chip: #1e293b;
   --radar-chip-stroke: #64748b;
   --radar-chip-text: #e2e8f0;
@@ -2138,6 +2139,13 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 .token-radar-marker .token-radar-core {
   stroke: var(--radar-bg);
   stroke-width: 1.5;
+}
+
+/* An expired token: a still grey marker with no glow, so it reads as there but not live. */
+.token-radar .token-radar-marker.is-inactive .token-radar-core {
+  fill: var(--radar-inactive);
+  opacity: 0.55;
+  animation: none;
 }
 
 /* Reduced motion: a static radar. The beam stands still and muted, the markers stay plain. */

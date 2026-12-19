@@ -67,6 +67,32 @@ test.describe('with the test site allowed', () => {
     await panel.close()
   })
 
+  test('the radar draws the hidden expired tokens as still grey markers beside the coloured active ones', async ({
+    extension,
+    site,
+  }) => {
+    const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
+    const popup = await openPopup(extension, page)
+
+    await expect(popup.locator('.token-row')).toHaveCount(3)
+    await expect(popup.locator('.token-radar-marker')).toHaveCount(5)
+    await expect(popup.locator('.token-radar-marker.is-inactive')).toHaveCount(2)
+
+    const fills = await popup
+      .locator('.token-radar-marker .token-radar-core')
+      .evaluateAll((cores) => cores.map((core) => getComputedStyle(core).fill))
+    const grey = await popup
+      .locator('.token-radar-marker.is-inactive .token-radar-core')
+      .first()
+      .evaluate((core) => ({
+        fill: getComputedStyle(core).fill,
+        animation: getComputedStyle(core).animationName,
+      }))
+
+    expect(new Set(fills).size).toBeGreaterThan(1)
+    expect(grey).toEqual({ fill: 'rgb(148, 163, 184)', animation: 'none' })
+  })
+
   test('shows every source: header, local storage, session storage and cookie', async ({ extension, site }) => {
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const popup = await openPopup(extension, page)
