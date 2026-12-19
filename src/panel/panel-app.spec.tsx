@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { TabTokensResponse, TokenListItem } from '../lib/messages'
@@ -26,6 +26,7 @@ const allowed = (tokens: TokenListItem[] = []): TabTokensResponse => ({
   paused: false,
   origin: 'https://app.example.test',
   needsReload: false,
+  unsupported: false,
   cleared: false,
   tokens,
 })
@@ -226,5 +227,47 @@ describe(PanelApp, () => {
     expect(row.getAttribute('aria-current')).toBeNull()
     expect(screen.getByRole('button', { name: /Manual decoder/ }).getAttribute('aria-current')).toBe('true')
     expect(screen.queryByText('Paste a token')).toBeNull()
+  })
+  describe('on a page that is not HTTP or HTTPS', () => {
+    const unsupported = (): TabTokensResponse => ({ ...allowed(), authorized: false, origin: null, unsupported: true })
+
+    it('says the page is unsupported, with no filter, Refresh or enable prompt, and keeps the heading and decoder', async () => {
+      data = unsupported()
+      render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+
+      expect(await screen.findByText('Unsupported page')).toBeTruthy()
+      expect(screen.queryByText('Enable JWT detection')).toBeNull()
+      expect(screen.queryByRole('searchbox', { name: 'Filter tokens' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Refresh tokens' })).toBeNull()
+      expect(screen.getByText('Detected tokens (0)')).toBeTruthy()
+      expect(screen.getAllByRole('button', { name: /Manual decoder/ })).toHaveLength(1)
+    })
+
+    it('opens the manual decoder from the button, and only then', async () => {
+      data = unsupported()
+      render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+      expect(screen.queryByRole('textbox', { name: 'Raw JWT' })).toBeNull()
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Open manual decoder' }))
+
+      expect(await screen.findByRole('textbox', { name: 'Raw JWT' })).toBeTruthy()
+    })
+
+    it('follows the tab between supported and unsupported pages without touching the manual input', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true })
+      render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+      await screen.findByText('Waiting for JWT tokens')
+      await userEvent.click(screen.getByRole('button', { name: /Manual decoder/ }))
+      await userEvent.type(await screen.findByRole('textbox'), 'abc')
+
+      data = unsupported()
+      await act(() => vi.advanceTimersByTimeAsync(2000))
+      await waitFor(() => expect(screen.queryByRole('searchbox', { name: 'Filter tokens' })).toBeNull())
+      expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('abc')
+
+      data = allowed()
+      await act(() => vi.advanceTimersByTimeAsync(2000))
+      expect(await screen.findByRole('searchbox', { name: 'Filter tokens' })).toBeTruthy()
+    })
   })
 })

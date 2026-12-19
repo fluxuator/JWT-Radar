@@ -404,6 +404,17 @@ Rules:
   `--muted` globe icon, no amber). Below it are the heading "Unsupported page" and the description "Open an HTTP or
   HTTPS website to get started.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
   tall as its content, with the usual header and footer.
+- Unsupported page (DevTools panel): the panel uses the popup's rule: a tab without an HTTP or HTTPS origin is
+  unsupported (`TabTokensResponse.unsupported`, set by the service worker from `originOf`). It never shows "Enable
+  JWT detection" there, because no allow action can help. The DevTools tab stays. The detail area shows one state,
+  centred (`margin: auto`, so a short panel scrolls and never clips the top): an 80px neutral circle (`--surface`,
+  `--muted`) with a 48px globe, the heading "Unsupported page", the description "Automatic JWT detection is only
+  available on supported HTTP and HTTPS websites." (at most 340px wide) and a secondary pill button "Open manual
+  decoder" with the code icon. The button opens the Manual decoder view. Nothing opens it by itself, and a manual
+  session in progress stays as it is. The sidebar hides the filter input and Refresh and keeps the "Detected tokens
+  (0)" heading, the Manual decoder entry, its size and the footer. The panel polls, so it follows the inspected tab
+  between supported and unsupported pages without reopening. Cached tokens are not deleted. The size is set on the
+  icon (`.unsupported-badge .unsupported-icon`), so the shared icon rules cannot shrink it.
 - Clipboard tip (popup): after the first successful copy, while auto-clear is off, a compact hint appears under the
   radar action. A 1px divider is above it. Then there is a neutral 14px lightbulb at the left (1px down, level
   with the first line). Then there are two left-aligned lines in 12px / 16px muted text. The first line is

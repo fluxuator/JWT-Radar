@@ -128,6 +128,11 @@ export async function openPanel(extension: Extension, sitePage: Page): Promise<P
     return found.id
   }, sitePage.url())
 
+  return openPanelForTab(extension, tabId)
+}
+
+/** The same panel for a tab id, for tabs that are not the test site, such as the extension's own pages. */
+export async function openPanelForTab(extension: Extension, tabId: number | undefined): Promise<Page> {
   const panel = await extension.context.newPage()
 
   await panel.setViewportSize({ width: 900, height: 600 })

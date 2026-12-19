@@ -20,6 +20,7 @@ const EMPTY: TabTokensResponse = {
   authorized: false,
   paused: false,
   origin: null,
+  unsupported: false,
   needsReload: false,
   cleared: false,
   tokens: [],
@@ -141,29 +142,31 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
     <div className="panel-shell">
       <div className="panel-layout">
         <aside className="sidebar" aria-label="Detected tokens">
-          <div className="sidebar-search">
-            <div className="search-field">
-              <Icon name="search" className="search-icon" />
-              <input
-                id="search"
-                type="search"
-                placeholder="Filter tokens"
-                aria-label="Filter tokens"
-                value={query}
-                onChange={(event) => setQuery(event.currentTarget.value.trim().toLowerCase())}
-              />
+          {!data.unsupported && (
+            <div className="sidebar-search">
+              <div className="search-field">
+                <Icon name="search" className="search-icon" />
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Filter tokens"
+                  aria-label="Filter tokens"
+                  value={query}
+                  onChange={(event) => setQuery(event.currentTarget.value.trim().toLowerCase())}
+                />
+              </div>
+              <button
+                id="refresh"
+                type="button"
+                className="icon-button"
+                aria-label="Refresh tokens"
+                title="Refresh tokens"
+                onClick={() => void load()}
+              >
+                <Icon name="refresh" className="button-icon" />
+              </button>
             </div>
-            <button
-              id="refresh"
-              type="button"
-              className="icon-button"
-              aria-label="Refresh tokens"
-              title="Refresh tokens"
-              onClick={() => void load()}
-            >
-              <Icon name="refresh" className="button-icon" />
-            </button>
-          </div>
+          )}
           <h2 className="sidebar-heading">{`Detected tokens (${data.tokens.length})`}</h2>
           <ul id="list" className="panel-token-list">
             {data.tokens.map((token) =>
@@ -204,7 +207,11 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
             />
           ) : (
             <div className="detail-empty">
-              <PanelEmpty data={data} onReload={() => void chrome.tabs.reload(tabId)} />
+              <PanelEmpty
+                data={data}
+                onOpenManual={() => setView('manual')}
+                onReload={() => void chrome.tabs.reload(tabId)}
+              />
             </div>
           )}
         </main>

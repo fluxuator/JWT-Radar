@@ -5,6 +5,7 @@ const ALLOWED = {
   paused: false,
   origin: 'https://example.com',
   needsReload: true,
+  unsupported: false,
   cleared: false,
   tokens: [],
 }

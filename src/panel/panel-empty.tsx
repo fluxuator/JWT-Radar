@@ -1,12 +1,35 @@
 import { TabTokensResponse } from '../lib/messages'
 import { ActionButton } from '../ui/buttons'
 import { EmptyState } from '../ui/empty-state'
+import { Icon } from '../ui/icon'
 
 /**
  * Same headings, icons and badges as the popup, so the same situation reads the same on both surfaces. The only action
  * is the waiting state's Reload page, which reloads the inspected page. The other states point to the popup instead.
  */
-export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onReload: () => void }) {
+export function PanelEmpty({
+  data,
+  onReload,
+  onOpenManual,
+}: {
+  data: TabTokensResponse
+  onReload: () => void
+  onOpenManual: () => void
+}) {
+  if (data.unsupported) {
+    return (
+      <div className="unsupported-state" data-testid="unsupported-state">
+        <span className="unsupported-badge">
+          <Icon name="globe" className="unsupported-icon" />
+        </span>
+        <p className="empty-title">Unsupported page</p>
+        <p className="empty-description unsupported-description">
+          Automatic JWT detection is only available on supported HTTP and HTTPS websites.
+        </p>
+        <ActionButton tone="secondary" icon="code" label="Open manual decoder" onClick={onOpenManual} />
+      </div>
+    )
+  }
   if (!data.authorized) {
     return (
       <EmptyState

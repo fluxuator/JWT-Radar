@@ -95,6 +95,7 @@ describe(listTokens, () => {
       authorized: false,
       paused: false,
       origin: null,
+      unsupported: true,
       needsReload: false,
       cleared: false,
       tokens: [],

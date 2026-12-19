@@ -31,6 +31,7 @@ const allowed = (overrides: Partial<TabTokensResponse> = {}): TabTokensResponse 
   paused: false,
   origin: SITE,
   needsReload: false,
+  unsupported: false,
   cleared: false,
   tokens: [],
   ...overrides,
