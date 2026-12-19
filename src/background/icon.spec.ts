@@ -125,7 +125,7 @@ describe(renderTab, () => {
     expect(icon()).toEqual({ state: 'expired', theme: 'light' })
   })
 
-  it('hides tokens and shows the sleeping radar on a paused site', async () => {
+  it('hides tokens and shows the paused radar on a paused site', async () => {
     withTokens(JWT)
     fake.local.pausedOrigins = [`${SITE}/*`]
 
@@ -164,7 +164,7 @@ describe(renderTab, () => {
     expect(icon()).toEqual({ state: 'inactive', theme: 'light' })
   })
 
-  it('keeps the sleeping radar on a paused site that still has detected tokens', async () => {
+  it('keeps the paused radar on a paused site that still has detected tokens', async () => {
     withTokens(JWT)
     fake.local.pausedOrigins = [`${SITE}/*`]
 

@@ -25,12 +25,6 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '4.5' } },
     { tag: 'line', attrs: { x1: '12', y1: '12', x2: '18.4', y2: '5.6' } },
   ],
-  // Sleep: scanning is off. Three Z strokes, each smaller than the last, from bottom left to top right.
-  sleep: [
-    { tag: 'polyline', attrs: { points: '2 14 9 14 2 21 9 21' } },
-    { tag: 'polyline', attrs: { points: '11 8 16 8 11 13 16 13' } },
-    { tag: 'polyline', attrs: { points: '18 3 21.5 3 18 6.5 21.5 6.5' } },
-  ],
   // Play triangle: resume monitoring.
   play: [{ tag: 'path', attrs: { d: 'M6 3l14 9-14 9z' } }],
   // Pause bars: monitoring is paused.
@@ -253,7 +247,6 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
 
 export type IconName =
   | 'radar'
-  | 'sleep'
   | 'database'
   | 'layers'
   | 'cookie'

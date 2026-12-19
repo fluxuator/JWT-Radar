@@ -1,3 +1,5 @@
+import { drawToolbarIcons } from '../lib/toolbar-icon'
+
 import { toolbarImages } from './toolbar-images'
 
 class FakeImageData {
@@ -30,5 +32,15 @@ describe(toolbarImages, () => {
     expect(toolbarImages('paused', 'dark')).toBe(toolbarImages('paused', 'dark'))
     expect(toolbarImages('paused', 'dark')).not.toBe(toolbarImages('paused', 'light'))
     expect(toolbarImages('paused', 'dark')).not.toBe(toolbarImages('active', 'dark'))
+  })
+
+  it('hands Chrome the same pause drawing in every size and icon set of a paused site', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const drawnIcons = drawToolbarIcons('paused', theme)
+
+      for (const size of [16, 24, 32] as const) {
+        expect(Array.from(toolbarImages('paused', theme)[size].data)).toEqual(Array.from(drawnIcons[size].data))
+      }
+    }
   })
 })

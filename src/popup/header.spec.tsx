@@ -52,7 +52,7 @@ describe(SiteStatusBar, () => {
     expect(screen.getByText('Scanning off')).toBeTruthy()
   })
 
-  it('draws a radar for Scanning on and the sleep icon for Scanning off, both without an animation', () => {
+  it('draws a radar for Scanning on and the pause icon for Scanning off, both without an animation', () => {
     const { container, rerender } = render(<SiteStatusBar hostname="example.com" status="on" />)
     const icon = () => container.querySelector('.status-icon')
 
@@ -61,8 +61,8 @@ describe(SiteStatusBar, () => {
 
     rerender(<SiteStatusBar hostname="example.com" status="paused" />)
 
-    // Three Z strokes, each a four-point polyline, and nothing else.
-    expect(container.querySelectorAll('.status-paused polyline')).toHaveLength(3)
-    expect(container.querySelectorAll('.status-paused circle, .status-paused line')).toHaveLength(0)
+    // Two pause bars and nothing else: no circle behind them.
+    expect(container.querySelectorAll('.status-paused line')).toHaveLength(2)
+    expect(container.querySelectorAll('.status-paused circle, .status-paused polyline')).toHaveLength(0)
   })
 })
