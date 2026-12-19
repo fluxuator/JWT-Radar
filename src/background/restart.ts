@@ -17,6 +17,8 @@ import { recordDiagnostic } from '../lib/diagnostic-errors'
 import { takePopupGrant } from '../lib/popup-grant'
 import { SITE_ADDED_HASH } from '../lib/site-added'
 
+import { openPopupOrRecord, reopenPopupAfterGrant } from './reopen-popup'
+
 export const RESTART_KEY = 'requestReaderRestart'
 
 const SETTINGS_PATH = 'options/options.html'
@@ -89,8 +91,23 @@ export async function continueAfterRestart(reconcile: () => Promise<void>): Prom
   }
   await reconcile()
   if (outcome.openPopup) {
-    // Chrome may refuse this call, for example when no window has focus or there is no user gesture. Count it, so a
-    // support report shows that the popup did not open.
-    await chrome.action.openPopup().catch(() => recordDiagnostic('popup', 'OPEN_FAILED'))
+    await openPopupOrRecord()
   }
+}
+
+/**
+ * Runs when sites are allowed. The first grant of a worker that started without host access restarts the extension,
+ * and the restart brings the popup back (`continueAfterRestart`). Any later grant needs no restart, but Chrome's
+ * prompt closed the popup just the same, so the popup is opened again here when it asked for the grant.
+ */
+export async function afterGrant(added: string[], startedWithHosts: boolean): Promise<void> {
+  if (added.length === 0) {
+    return
+  }
+  if (startedWithHosts) {
+    await reopenPopupAfterGrant()
+
+    return
+  }
+  await restartForRequestReader().catch(() => recordDiagnostic('request-reader', 'RESTART_FAILED'))
 }

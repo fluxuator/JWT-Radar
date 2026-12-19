@@ -1,9 +1,9 @@
 import { Mock } from 'vitest'
 
 import { diagnosticSnapshot, resetDiagnostics } from '../lib/diagnostic-errors'
-import { markPopupGrant } from '../lib/popup-grant'
+import { markPopupGrant, POPUP_GRANT_KEY, POPUP_GRANT_TTL_MS } from '../lib/popup-grant'
 
-import { continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
+import { afterGrant, continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
 
 const SETTINGS_PAGE = 'chrome-extension://ext-id/options/options.html'
 // Settings opens again with the hash that makes it show "Website added", which the restart would have closed.
@@ -181,5 +181,65 @@ describe(continueAfterRestart, () => {
 
     await expect(continueAfterRestart(() => Promise.reject(new Error('sync failed')))).rejects.toThrow('sync failed')
     expect(openPopup).not.toHaveBeenCalled()
+  })
+})
+
+describe(afterGrant, () => {
+  const added = ['https://app.example.test/*']
+
+  it('opens the popup again after a later grant that the popup asked for, with no restart', async () => {
+    await markPopupGrant()
+    await afterGrant(added, true)
+
+    expect(openPopup).toHaveBeenCalledOnce()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('opens the popup only once for one grant', async () => {
+    await markPopupGrant()
+    await afterGrant(added, true)
+    await afterGrant(added, true)
+
+    expect(openPopup).toHaveBeenCalledOnce()
+  })
+
+  it('leaves the popup closed after a later grant made anywhere else, such as chrome://extensions', async () => {
+    await afterGrant(added, true)
+
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('leaves the popup closed when the mark is older than two minutes', async () => {
+    session[POPUP_GRANT_KEY] = Date.now() - POPUP_GRANT_TTL_MS - 1000
+    await afterGrant(added, true)
+
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('counts a refusal of Chrome to open the popup, and carries on', async () => {
+    await markPopupGrant()
+    openPopup.mockRejectedValueOnce(new Error('No window is focused'))
+    resetDiagnostics()
+
+    await expect(afterGrant(added, true)).resolves.toBeUndefined()
+    expect(diagnosticSnapshot()).toEqual([{ component: 'popup', code: 'OPEN_FAILED', count: 1 }])
+  })
+
+  it('restarts the extension on the first grant, and leaves the popup to the restart', async () => {
+    await markPopupGrant()
+    await afterGrant(added, false)
+
+    expect(reload).toHaveBeenCalledOnce()
+    expect(local[RESTART_KEY]).toEqual({ popup: true })
+    expect(openPopup).not.toHaveBeenCalled()
+  })
+
+  it('does nothing when no site was added', async () => {
+    await markPopupGrant()
+    await afterGrant([], true)
+    await afterGrant([], false)
+
+    expect(openPopup).not.toHaveBeenCalled()
+    expect(reload).not.toHaveBeenCalled()
   })
 })
