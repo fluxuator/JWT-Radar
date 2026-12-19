@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
   scheduleCleanup: vi.fn(() => Promise.resolve()),
   disarmCleanup: vi.fn(() => Promise.resolve()),
   clearCopiedFromSettings: vi.fn(() => Promise.resolve({ ok: true })),
-  restartForRequestReader: vi.fn(() => Promise.resolve()),
+  afterGrant: vi.fn(() => Promise.resolve()),
   continueAfterRestart: vi.fn(() => Promise.resolve()),
   recordDiagnostic: vi.fn(),
 }))
@@ -50,7 +50,7 @@ vi.mock('./clipboard', () => ({
 }))
 vi.mock('./settings-clear', () => ({ clearCopiedFromSettings: mocks.clearCopiedFromSettings }))
 vi.mock('./restart', () => ({
-  restartForRequestReader: mocks.restartForRequestReader,
+  afterGrant: mocks.afterGrant,
   continueAfterRestart: mocks.continueAfterRestart,
 }))
 vi.mock('../lib/diagnostic-errors', () => ({
@@ -288,23 +288,23 @@ describe('service worker wiring', () => {
     expect(mocks.reconcile).toHaveBeenCalledWith(['https://app.example.test/*'])
   })
 
-  it('restarts after the first site is granted, so the request reader gets events', async () => {
+  it('hands a grant to afterGrant after syncing, flagged as the first when the worker had no host access', async () => {
     await start()
 
     fake.spies.permissions.onAdded.fire({ origins: ['https://app.example.test/*'] })
     await settle()
 
     expect(mocks.reconcile).toHaveBeenCalledWith(['https://app.example.test/*'])
-    expect(mocks.restartForRequestReader).toHaveBeenCalled()
+    expect(mocks.afterGrant).toHaveBeenCalledWith(['https://app.example.test/*'], false)
   })
 
-  it('does not restart when the worker already had host access', async () => {
+  it('tells afterGrant that the worker already had host access, so a later grant needs no restart', async () => {
     await start(['https://old.example.test/*'])
 
     fake.spies.permissions.onAdded.fire({ origins: ['https://app.example.test/*'] })
     await settle()
 
-    expect(mocks.restartForRequestReader).not.toHaveBeenCalled()
+    expect(mocks.afterGrant).toHaveBeenCalledWith(['https://app.example.test/*'], true)
   })
 
   it('records a diagnostic when syncing the content scripts fails', async () => {

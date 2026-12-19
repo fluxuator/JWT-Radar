@@ -14,7 +14,7 @@ import { handleExpiryAlarm, renderTab } from './icon'
 import { runQuickCopy } from './quick-copy'
 import { markOpenTabs, reconcile } from './reconcile'
 import { handleCandidates, handleRequest, readerStatus } from './recorder'
-import { continueAfterRestart, restartForRequestReader } from './restart'
+import { afterGrant, continueAfterRestart } from './restart'
 import { clearCopiedFromSettings } from './settings-clear'
 import { handleTabRemoved, handleTabUpdated } from './tab-lifecycle'
 import { clearEverything, listTokens, removeToken, renderAll } from './tab-tokens'
@@ -189,11 +189,7 @@ const startedWithHosts = grantedPatterns().then((origins) => origins.length > 0)
 chrome.permissions.onAdded.addListener((changed) => {
   const added = changed.origins ?? []
 
-  void reconcileOrRecord(added).then(async () => {
-    if (added.length > 0 && !(await startedWithHosts)) {
-      await restartForRequestReader().catch(() => recordDiagnostic('request-reader', 'RESTART_FAILED'))
-    }
-  })
+  void reconcileOrRecord(added).then(async () => afterGrant(added, await startedWithHosts))
 })
 
 chrome.permissions.onRemoved.addListener((changed) => {

@@ -198,20 +198,23 @@ next step without opening the popup:
   after the one-time extension restart. It disappears when the first token is found, the site is paused or
   removed, or the tab moves to another site.
 - It never covers the failure mark: the red `!` after a failed copy wins while it is shown.
-- The first site ever allowed makes the extension restart once (see `src/background/restart.ts`), and a restart
-  closes the popup. When the site was allowed from the popup, the popup marks its request, and the mark expires after
-  two minutes. In that case, the restarted extension opens the popup again with
-  `chrome.action.openPopup`. So the user lands on the Waiting view and its "Reload page" button. Chrome before 127
-  refuses the call, and the badge stays as the hint. A site allowed anywhere else, for example in `chrome://extensions`,
-  does not bring the popup back. Allowing a site in Settings reopens Settings instead.
+- Chrome's permission prompt closes the popup that asked for it, and the popup marks its request. The mark expires
+  after two minutes. The first site ever allowed also makes the extension restart once (see
+  `src/background/restart.ts`), and the restarted extension opens the popup again with `chrome.action.openPopup`. Any
+  later site that the popup asks for needs no restart, and `afterGrant` opens the popup again right after the grant.
+  In both cases the user lands on the Waiting view and its "Reload page" button. Chrome before 127 refuses the call, or
+  Chrome refuses it when no window has focus. Then the badge stays as the hint, and a support report counts the refusal
+  as `popup OPEN_FAILED`. A site allowed anywhere else, for example in `chrome://extensions`, does not bring the popup
+  back. Allowing a site in Settings reopens Settings instead.
 - The hint reloads nothing and sends no notification. It needs no extra permission.
 - The same message is written out where the user looks next. One place is the popup's Waiting text ("One more step left: reload
   this page so JWT Radar can read its requests."). The other is a confirmation under the Add field in Settings, shown
   only after a website was added ("Website added. Reload its open tabs to start monitoring."). No system notification is used:
   it would need the `notifications` permission.
 
-`chrome.action.openPopup` is used once: after the restart that follows the first allowed site, to bring back the
-popup the restart closed. Everywhere else the per-tab `setPopup` covers the need.
+`chrome.action.openPopup` is used to bring back a popup that Chrome closed: after the restart that follows the first
+allowed site, and after a later site that the popup asked for (`src/background/reopen-popup.ts`). The mark that the
+popup sets decides both. Everywhere else the per-tab `setPopup` covers the need.
 
 ## Settings: keyboard shortcuts
 
