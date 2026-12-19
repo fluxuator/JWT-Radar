@@ -31,8 +31,6 @@ type Shape =
   | { kind: 'line'; points: readonly Point[]; width: number }
   /** A sector of the radar disc. The angles are in degrees clockwise from the right. */
   | { kind: 'wedge'; from: number; to: number; radius: number }
-  /** A filled polygon, grown by `grow` so that its corners are round. */
-  | { kind: 'polygon'; points: readonly Point[]; grow: number }
 
 /** One shape in the paint order. `erase` makes what it covers transparent instead of painting. */
 interface Layer {
@@ -45,13 +43,23 @@ interface Layer {
 interface Palette {
   /** The radar rings of a state that scans. */
   ring: Rgb
-  /** The rings of a state that does not scan, and its marks. */
+  /** The rings of a state that does not scan, and the prohibition stroke. */
   muted: Rgb
   beam: Rgb
   markers: readonly [Rgb, Rgb, Rgb]
+  /** The status overlays. The same in both sets: a filled disc with a white symbol reads on any toolbar. */
   amber: Rgb
   green: Rgb
+  slate: Rgb
+  symbol: Rgb
 }
+
+const OVERLAY_COLORS = {
+  amber: [183, 121, 31],
+  green: [21, 128, 61],
+  slate: [107, 114, 128],
+  symbol: [255, 255, 255],
+} as const
 
 /**
  * The light set suits a light toolbar and the dark set a dark one. Both are mid tones, so the set that does not match
@@ -67,8 +75,7 @@ export const TOOLBAR_PALETTES: Record<ToolbarIconTheme, Palette> = {
       [167, 139, 250],
       [6, 182, 212],
     ],
-    amber: [194, 123, 10],
-    green: [23, 146, 74],
+    ...OVERLAY_COLORS,
   },
   dark: {
     ring: [150, 166, 188],
@@ -79,69 +86,46 @@ export const TOOLBAR_PALETTES: Record<ToolbarIconTheme, Palette> = {
       [167, 139, 250],
       [34, 211, 238],
     ],
-    amber: [251, 191, 36],
-    green: [74, 222, 128],
+    ...OVERLAY_COLORS,
   },
 }
 
-interface Geometry {
-  /** Ring radii in px, inner first. The outer ring ends inside the canvas edge. */
+/**
+ * Every shape is drawn on a 32 unit canvas and scaled to the size. The radar fills 31 of the 32 units (outer ring
+ * radius 14.5 and stroke 1.7), so the icon is not smaller than it has to be. A little clearance stays at the edge for
+ * the antialiasing.
+ */
+/** Pink, violet and cyan markers. They stay in the upper and left part, away from Chrome's own badge below right. */
+const MARKERS: readonly [Point, Point, Point] = [
+  [8, 8],
+  [7, 21],
+  [22, 7],
+]
+/** The status overlay: a disc in the upper right, so Chrome's badge at the lower right does not cover it. */
+const OVERLAY = { at: [22, 11] as Point, radius: 9, gap: 1.25 }
+
+interface Tuning {
+  /** Ring radii in px, inner first. At 32 px they are 4.5, 9.5 and 14.5. */
   rings: readonly [number, number, number]
   ringWidth: number
   beamWidth: number
   /** Share of the beam colour in the sweep sector. */
   sector: number
   markerRadius: number
-  /** Pink, violet and cyan markers. */
-  markers: readonly [Point, Point, Point]
+  /** The thinnest stroke that stays readable at this size. */
+  minStroke: number
 }
 
-/**
- * Hand tuned per size. At 16 and 24 px the rings are 1px lines whose edges fall on whole pixels, so they stay crisp.
- * The 32 px geometry is the reference one: centre 16, rings 4, 8.5 and 13, marker radius 2.5.
- */
-const GEOMETRY: Record<ToolbarIconSize, Geometry> = {
-  16: {
-    rings: [2.5, 4.5, 6.5],
-    ringWidth: 1,
-    beamWidth: 1.3,
-    sector: 0.2,
-    markerRadius: 1.5,
-    markers: [
-      [4.5, 4],
-      [10, 11],
-      [12.5, 6],
-    ],
-  },
-  24: {
-    rings: [3.5, 7.5, 11.5],
-    ringWidth: 1.1,
-    beamWidth: 1.7,
-    sector: 0.16,
-    markerRadius: 1.9,
-    markers: [
-      [6.75, 6],
-      [15, 16.5],
-      [18.75, 9],
-    ],
-  },
-  32: {
-    rings: [4, 8.5, 13],
-    ringWidth: 1.5,
-    beamWidth: 2,
-    sector: 0.14,
-    markerRadius: 2.5,
-    markers: [
-      [9, 8],
-      [20, 22],
-      [25, 12],
-    ],
-  },
+/** Hand tuned per size. Strokes do not shrink in step with the canvas: a 16 px icon needs a bolder line. */
+const TUNING: Record<ToolbarIconSize, Tuning> = {
+  16: { rings: [2.5, 4.75, 7.25], ringWidth: 1, beamWidth: 1.5, sector: 0.2, markerRadius: 1.7, minStroke: 1.25 },
+  24: { rings: [3.4, 7.1, 10.9], ringWidth: 1.4, beamWidth: 1.9, sector: 0.16, markerRadius: 2.2, minStroke: 1.5 },
+  32: { rings: [4.5, 9.5, 14.5], ringWidth: 1.7, beamWidth: 2.2, sector: 0.14, markerRadius: 2.75, minStroke: 1.7 },
 }
 
 /** The static beam points at the cyan marker. */
 export function restingBeamAngle(): number {
-  const [x, y] = GEOMETRY[32].markers[2]
+  const [x, y] = MARKERS[2]
 
   return (Math.atan2(y - 16, x - 16) * 180) / Math.PI
 }
@@ -149,161 +133,89 @@ export function restingBeamAngle(): number {
 /** The sector behind the beam spans this many degrees. */
 const SECTOR_SPAN_DEG = 45
 
-interface Marks {
-  /** Two Z strokes, big and small, from the lower left to the upper right. */
-  sleep: readonly [readonly Point[], readonly Point[]]
-  sleepWidth: readonly [number, number]
-  /** The round notch that each Z cuts into the rings: centre and radius. */
-  sleepNotch: readonly [{ at: Point; radius: number }, { at: Point; radius: number }]
-  warning: readonly Point[]
-  warningBang: { line: readonly Point[]; dot: Point; lineWidth: number; dotRadius: number }
-  cross: { centre: Point; half: number; width: number }
-  prohibition: { from: Point; to: Point; width: number }
-  check: { points: readonly Point[]; width: number }
-  /** Transparent gap between a mark and the rings under it. */
-  gap: number
-}
+/**
+ * The symbol of each overlay, as lines and dots around the overlay centre (32 unit scale). The big Z and the small Z
+ * do not touch each other, and both stay inside the disc.
+ */
+const SYMBOLS = {
+  sleep: [
+    {
+      points: [
+        [-5.5, -1],
+        [0.5, -1],
+        [-5.5, 5],
+        [0.5, 5],
+      ],
+      width: 1.9,
+    },
+    {
+      points: [
+        [1.8, -5.5],
+        [5.2, -5.5],
+        [1.8, -2.5],
+        [5.2, -2.5],
+      ],
+      width: 1.5,
+    },
+  ],
+  pause: [
+    {
+      points: [
+        [-2.8, -3.8],
+        [-2.8, 3.8],
+      ],
+      width: 3.2,
+    },
+    {
+      points: [
+        [2.8, -3.8],
+        [2.8, 3.8],
+      ],
+      width: 3.2,
+    },
+  ],
+  check: [
+    {
+      points: [
+        [-4.2, 0.3],
+        [-1.4, 3.2],
+        [4.4, -3.2],
+      ],
+      width: 2.8,
+    },
+  ],
+  cross: [
+    {
+      points: [
+        [-3.6, -3.6],
+        [3.6, 3.6],
+      ],
+      width: 2.4,
+    },
+    {
+      points: [
+        [3.6, -3.6],
+        [-3.6, 3.6],
+      ],
+      width: 2.4,
+    },
+  ],
+  bang: [
+    {
+      points: [
+        [0, -4.8],
+        [0, 0.6],
+      ],
+      width: 3.4,
+    },
+  ],
+} as const satisfies Record<string, readonly { points: readonly Point[]; width: number }[]>
 
-const MARKS: Record<ToolbarIconSize, Marks> = {
-  16: {
-    sleep: [
-      [
-        [5.5, 7],
-        [9.5, 7],
-        [5.5, 11],
-        [9.5, 11],
-      ],
-      [
-        [10.5, 2],
-        [13.5, 2],
-        [10.5, 5],
-        [13.5, 5],
-      ],
-    ],
-    sleepWidth: [1.4, 1.1],
-    sleepNotch: [
-      { at: [7.5, 9], radius: 3.4 },
-      { at: [12, 3.5], radius: 2.5 },
-    ],
-    warning: [
-      [12, 8],
-      [15.2, 14.2],
-      [8.8, 14.2],
-    ],
-    warningBang: {
-      line: [
-        [12, 10.4],
-        [12, 11.8],
-      ],
-      dot: [12, 13.2],
-      lineWidth: 1,
-      dotRadius: 0.5,
-    },
-    cross: { centre: [12, 12], half: 2, width: 1.2 },
-    prohibition: { from: [3, 13], to: [13, 3], width: 1.2 },
-    check: {
-      points: [
-        [4.5, 8.5],
-        [7, 11],
-        [11.5, 5.5],
-      ],
-      width: 1.8,
-    },
-    gap: 1,
-  },
-  24: {
-    sleep: [
-      [
-        [10, 10.5],
-        [15.5, 10.5],
-        [10, 16],
-        [15.5, 16],
-      ],
-      [
-        [16.5, 4],
-        [20.5, 4],
-        [16.5, 8],
-        [20.5, 8],
-      ],
-    ],
-    sleepWidth: [1.8, 1.5],
-    sleepNotch: [
-      { at: [12.75, 13.25], radius: 4.3 },
-      { at: [18.5, 6], radius: 3.3 },
-    ],
-    warning: [
-      [18, 13],
-      [23.2, 22.6],
-      [12.8, 22.6],
-    ],
-    warningBang: {
-      line: [
-        [18, 16.4],
-        [18, 18.8],
-      ],
-      dot: [18, 20.8],
-      lineWidth: 1.4,
-      dotRadius: 0.8,
-    },
-    cross: { centre: [18.5, 18.5], half: 2.4, width: 1.6 },
-    prohibition: { from: [4.5, 19.5], to: [19.5, 4.5], width: 1.5 },
-    check: {
-      points: [
-        [7, 12.5],
-        [10.5, 16],
-        [17, 8.5],
-      ],
-      width: 2.2,
-    },
-    gap: 1,
-  },
-  32: {
-    sleep: [
-      [
-        [13, 14],
-        [20, 14],
-        [13, 21],
-        [20, 21],
-      ],
-      [
-        [21.5, 5],
-        [26.5, 5],
-        [21.5, 10],
-        [26.5, 10],
-      ],
-    ],
-    sleepWidth: [2.2, 1.8],
-    sleepNotch: [
-      { at: [16.5, 17.5], radius: 5.4 },
-      { at: [24, 7.5], radius: 4 },
-    ],
-    warning: [
-      [24.5, 19],
-      [30.5, 29.5],
-      [18.5, 29.5],
-    ],
-    warningBang: {
-      line: [
-        [24.5, 22.6],
-        [24.5, 25.4],
-      ],
-      dot: [24.5, 27.6],
-      lineWidth: 1.7,
-      dotRadius: 0.95,
-    },
-    cross: { centre: [25, 25], half: 3, width: 2 },
-    prohibition: { from: [6, 26], to: [26, 6], width: 1.8 },
-    check: {
-      points: [
-        [9.5, 16.5],
-        [14, 21],
-        [22.5, 11],
-      ],
-      width: 3,
-    },
-    gap: 1.5,
-  },
-}
+/** The dot under the exclamation mark. */
+const BANG_DOT = { at: [0, 4.2] as Point, radius: 1.7 }
+
+/** The prohibition stroke of a website that is not allowed, in 32 unit scale. */
+const PROHIBITION = { from: [6, 26] as Point, to: [26, 6] as Point, width: 2.6 }
 
 /** What a state draws. Idle is a monitored page with no token yet, the same as waiting for the first one. */
 type Glyph = 'inactive' | 'waiting' | 'active' | 'paused' | 'copied' | 'expired' | 'unsupported'
@@ -330,88 +242,67 @@ const disc = (point: Point, radius: number, color?: Rgb, erase?: boolean): Layer
   color,
   erase,
 })
-const polygon = (points: readonly Point[], grow: number, color?: Rgb, erase?: boolean): Layer => ({
-  shape: { kind: 'polygon', points, grow },
-  color,
-  erase,
-})
 
 /** The shapes of one icon, in paint order. */
 function layersFor(
   state: ToolbarIconState,
   theme: ToolbarIconTheme,
   size: ToolbarIconSize,
-  beamAngle: number
+  options: ToolbarIconOptions
 ): Layer[] {
   const palette = TOOLBAR_PALETTES[theme]
-  const geometry = GEOMETRY[size]
-  const marks = MARKS[size]
+  const tuning = TUNING[size]
+  const scale = size / 32
   const centre = size / 2
-  const outer = geometry.rings[2]
+  const rings = tuning.rings
+  const outer = rings[2]
   const glyph = GLYPH[state]
-  const rings = (color: Rgb): Layer[] => geometry.rings.map((radius) => ring(radius, geometry.ringWidth, color))
-  const cut = (width: number): number => width + marks.gap * 2
+  const radar = (color: Rgb): Layer[] => rings.map((radius) => ring(radius, tuning.ringWidth, color))
+  const stroke = (width: number): number => Math.max(width * scale, tuning.minStroke)
+  const place = ([x, y]: Point): Point => [(OVERLAY.at[0] + x) * scale, (OVERLAY.at[1] + y) * scale]
+  /**
+   * A filled disc with a white symbol. The rings under the disc and a clear gap around it are cut away, so the disc
+   * stands alone and the gap is transparent, not painted in a toolbar colour.
+   */
+  const overlay = (fill: Rgb, symbol: keyof typeof SYMBOLS, dot?: boolean): Layer[] => [
+    disc(place([0, 0]), (OVERLAY.radius + OVERLAY.gap) * scale, undefined, true),
+    disc(place([0, 0]), OVERLAY.radius * scale, fill),
+    ...SYMBOLS[symbol].map((part) => line(part.points.map(place), stroke(part.width), palette.symbol)),
+    ...(dot ? [disc(place(BANG_DOT.at), Math.max(BANG_DOT.radius * scale, tuning.minStroke / 2), palette.symbol)] : []),
+  ]
 
   switch (glyph) {
     case 'inactive': {
-      const { from, to, width } = marks.prohibition
+      const from: Point = [PROHIBITION.from[0] * scale, PROHIBITION.from[1] * scale]
+      const to: Point = [PROHIBITION.to[0] * scale, PROHIBITION.to[1] * scale]
+      const width = stroke(PROHIBITION.width)
 
       return [
-        ...rings(palette.muted),
-        line([from, to], cut(width), undefined, true),
-        line([from, to], width, palette.muted),
+        ...radar(palette.muted),
+        line([from, to], width + OVERLAY.gap * scale * 2, undefined, true),
+        line([from, to], width, palette.ring),
       ]
     }
-    case 'unsupported': {
-      const { centre: at, half, width } = marks.cross
-      const strokes = [
-        [
-          [at[0] - half, at[1] - half],
-          [at[0] + half, at[1] + half],
-        ],
-        [
-          [at[0] + half, at[1] - half],
-          [at[0] - half, at[1] + half],
-        ],
-      ] as const
-
+    case 'unsupported':
+      return [...radar(palette.muted), ...overlay(palette.slate, 'cross')]
+    case 'paused':
       return [
-        ...rings(palette.muted),
-        disc(at, half * 1.41 + marks.gap + width / 2, undefined, true),
-        ...strokes.map((points) => line(points, width, palette.muted)),
+        ...radar(palette.muted),
+        ...overlay(palette.amber, options.pausedMark ?? (size === 16 ? 'pause' : 'sleep')),
       ]
-    }
-    case 'paused': {
-      const [big, small] = marks.sleep
-
-      return [
-        ...rings(palette.muted),
-        ...marks.sleepNotch.map(({ at, radius }) => disc(at, radius, undefined, true)),
-        line(big, marks.sleepWidth[0], palette.amber),
-        line(small, marks.sleepWidth[1], palette.amber),
-      ]
-    }
     case 'copied':
-      return [ring(outer, geometry.ringWidth, palette.ring), line(marks.check.points, marks.check.width, palette.green)]
-    case 'expired': {
-      const { line: bang, dot, lineWidth, dotRadius } = marks.warningBang
-
-      return [
-        ...rings(palette.ring),
-        polygon(marks.warning, 0.7 + marks.gap, undefined, true),
-        polygon(marks.warning, 0.7, palette.amber),
-        line(bang, lineWidth, undefined, true),
-        disc(dot, dotRadius, undefined, true),
-      ]
-    }
+      return [...radar(palette.ring), ...overlay(palette.green, 'check')]
+    case 'expired':
+      return [...radar(palette.ring), ...overlay(palette.amber, 'bang', true)]
     case 'waiting':
     case 'active': {
+      const beamAngle = options.beamAngle ?? restingBeamAngle()
       const layers: Layer[] = [
-        ...rings(palette.ring),
+        ...radar(palette.ring),
         {
           shape: { kind: 'wedge', from: beamAngle - SECTOR_SPAN_DEG, to: beamAngle, radius: outer },
           color: palette.beam,
-          alpha: geometry.sector,
+          alpha: tuning.sector,
         },
         line(
           [
@@ -421,14 +312,14 @@ function layersFor(
               centre + outer * Math.sin((beamAngle * Math.PI) / 180),
             ],
           ],
-          geometry.beamWidth,
+          tuning.beamWidth,
           palette.beam
         ),
       ]
 
       if (glyph === 'active') {
-        geometry.markers.forEach((point, index) => {
-          layers.push(disc(point, geometry.markerRadius, palette.markers[index]))
+        MARKERS.forEach((point, index) => {
+          layers.push(disc([point[0] * scale, point[1] * scale], tuning.markerRadius, palette.markers[index]))
         })
       }
 
@@ -446,21 +337,6 @@ function distanceToSegment(px: number, py: number, a: Point, b: Point): number {
   const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / length))
 
   return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy))
-}
-
-function insidePolygon(px: number, py: number, points: readonly Point[]): boolean {
-  let inside = false
-
-  for (let index = 0, previous = points.length - 1; index < points.length; previous = index, index += 1) {
-    const [xi, yi] = points[index]
-    const [xj, yj] = points[previous]
-
-    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
-      inside = !inside
-    }
-  }
-
-  return inside
 }
 
 function covers(shape: Shape, px: number, py: number, centre: number): boolean {
@@ -486,15 +362,6 @@ function covers(shape: Shape, px: number, py: number, centre: number): boolean {
 
       return offset <= shape.to - shape.from
     }
-    case 'polygon':
-      return (
-        insidePolygon(px, py, shape.points) ||
-        shape.points.some((point, index) => {
-          const next = shape.points[(index + 1) % shape.points.length]
-
-          return distanceToSegment(px, py, point, next) <= shape.grow
-        })
-      )
   }
 }
 
@@ -563,6 +430,8 @@ function rasterize(layers: readonly Layer[], size: ToolbarIconSize): Uint8Clampe
 export interface ToolbarIconOptions {
   /** Angle of the beam in degrees clockwise from the right. Waiting and active states only. */
   beamAngle?: number
+  /** The symbol of the paused overlay: two sleep Zs, or two pause bars. By default 16 px draws the bars: two Zs do not read at that size. */
+  pausedMark?: 'sleep' | 'pause'
 }
 
 /** One toolbar icon of a state, in one icon set and size. Transparent everywhere the drawing does not paint. */
@@ -572,9 +441,7 @@ export function drawToolbarIcon(
   size: ToolbarIconSize,
   options: ToolbarIconOptions = {}
 ): ToolbarIconPixels {
-  const beamAngle = options.beamAngle ?? restingBeamAngle()
-
-  return { size, data: rasterize(layersFor(state, theme, size, beamAngle), size) }
+  return { size, data: rasterize(layersFor(state, theme, size, options), size) }
 }
 
 /** All sizes of one icon. */
