@@ -127,7 +127,8 @@ JWT Radar reads only sites you have allowed. It looks in three places:
 A page that was already open when you allowed its site has to be reloaded once before request headers are read. Until
 then the toolbar icon shows a reload mark (`↻`), and the popup says so. The very first site you allow also restarts the
 extension once, because Chrome does not deliver request headers to a service worker that started without any site
-access. The popup then opens again on its own (Chrome 127 or newer).
+access. The popup closes when Chrome shows its permission prompt, so it opens again on its own after every site you
+allow from the popup (Chrome 127 or newer).
 
 Nothing is sent to a server. You can check this in the code.
 
