@@ -14,6 +14,10 @@ import { scanFrameData } from './scan-frames'
 
 vi.mock('./copy', () => ({ copyTextToTab: vi.fn(() => Promise.resolve(false)) }))
 vi.mock('./scan-frames', () => ({ scanFrameData: vi.fn() }))
+// The drawing has its own specs. Here the icon is the pair that was asked for.
+vi.mock('./toolbar-images', () => ({
+  toolbarImages: vi.fn((state: string, theme: string) => ({ state, theme })),
+}))
 
 // Synthetic JWTs, not real credentials. The second one expired in 2001.
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl'
@@ -25,7 +29,7 @@ const NOW = Date.now()
 let fake: FakeChrome
 
 const lastCall = (spy: unknown) => vi.mocked(spy as (arg: unknown) => unknown).mock.lastCall?.[0]
-const iconPath = () => (lastCall(fake.spies.action.setIcon) as { path?: Record<number, string> }).path?.[16]
+const icon = () => (lastCall(fake.spies.action.setIcon) as { imageData?: unknown }).imageData
 const title = () => (lastCall(fake.spies.action.setTitle) as { title: string }).title
 const badge = () => (lastCall(fake.spies.action.setBadgeText) as { text: string }).text
 
@@ -47,21 +51,21 @@ afterEach(() => {
 })
 
 describe(renderTab, () => {
-  it('shows the grey icon and asks for access on a site that is not allowed', async () => {
+  it('shows the not allowed radar and asks for access on a site that is not allowed', async () => {
     fake.grants.length = 0
 
     await renderTab(TAB_ID)
 
-    expect(iconPath()).toBe('icons/light/inactive-16.png')
-    expect(title()).toBe('JWT Radar - Site access required')
+    expect(icon()).toEqual({ state: 'inactive', theme: 'light' })
+    expect(title()).toBe('JWT Radar - Website not allowed')
     expect(badge()).toBe('')
   })
 
-  it('stays grey without a reload badge on a monitored page that has no token yet', async () => {
+  it('shows the scanning radar without a reload badge on a monitored page that has no token yet', async () => {
     await renderTab(TAB_ID)
 
-    expect(iconPath()).toBe('icons/light/inactive-16.png')
-    expect(title()).toBe('JWT Radar - Monitoring, no tokens yet')
+    expect(icon()).toEqual({ state: 'idle', theme: 'light' })
+    expect(title()).toBe('JWT Radar - Scanning on, waiting for JWT tokens')
     expect(badge()).toBe('')
   })
 
@@ -70,7 +74,7 @@ describe(renderTab, () => {
 
     await renderTab(TAB_ID)
 
-    expect(iconPath()).toBe('icons/light/waiting-16.png')
+    expect(icon()).toEqual({ state: 'waiting', theme: 'light' })
     expect(badge()).toBe('↻')
   })
 
@@ -80,7 +84,7 @@ describe(renderTab, () => {
 
     await renderTab(TAB_ID)
 
-    expect(iconPath()).toBe('icons/light/active-16.png')
+    expect(icon()).toEqual({ state: 'active', theme: 'light' })
     expect(title()).toBe('JWT Radar - 2 tokens detected')
     expect(badge()).toBe('2')
   })
@@ -118,26 +122,55 @@ describe(renderTab, () => {
 
     await renderTab(TAB_ID)
 
-    expect(iconPath()).toBe('icons/light/expired-16.png')
+    expect(icon()).toEqual({ state: 'expired', theme: 'light' })
   })
 
-  it('hides tokens and says paused on a paused site', async () => {
+  it('hides tokens and shows the sleeping radar on a paused site', async () => {
     withTokens(JWT)
     fake.local.pausedOrigins = [`${SITE}/*`]
 
     await renderTab(TAB_ID)
 
-    expect(iconPath()).toBe('icons/light/paused-16.png')
-    expect(title()).toBe('JWT Radar - Monitoring paused')
+    expect(icon()).toEqual({ state: 'paused', theme: 'light' })
+    expect(title()).toBe('JWT Radar - Scanning off')
     expect(badge()).toBe('')
   })
 
-  it('uses the dark icon set when the OS is dark and the theme follows it', async () => {
+  it('draws the dark icon set when the OS is dark and the theme follows it', async () => {
     fake.local.systemDark = true
 
     await renderTab(TAB_ID)
 
-    expect(iconPath()).toBe('icons/dark/inactive-16.png')
+    expect(icon()).toEqual({ state: 'idle', theme: 'dark' })
+  })
+
+  it('shows the unsupported radar on a page that cannot be read', async () => {
+    fake.chrome.tabs.get = vi.fn(() =>
+      Promise.resolve({ id: TAB_ID, url: 'chrome-extension://abc/popup.html' } as chrome.tabs.Tab)
+    )
+
+    await renderTab(TAB_ID)
+
+    expect(icon()).toEqual({ state: 'unsupported', theme: 'light' })
+    expect(title()).toBe('JWT Radar - Unsupported page')
+  })
+
+  it('keeps the not allowed radar when Chrome hides the URL of the tab', async () => {
+    fake.grants.length = 0
+    fake.chrome.tabs.get = vi.fn(() => Promise.resolve({ id: TAB_ID } as chrome.tabs.Tab))
+
+    await renderTab(TAB_ID)
+
+    expect(icon()).toEqual({ state: 'inactive', theme: 'light' })
+  })
+
+  it('keeps the sleeping radar on a paused site that still has detected tokens', async () => {
+    withTokens(JWT)
+    fake.local.pausedOrigins = [`${SITE}/*`]
+
+    await renderTab(TAB_ID)
+
+    expect(icon()).toEqual({ state: 'paused', theme: 'light' })
   })
 
   it('does nothing for a tab that is gone', async () => {
@@ -162,40 +195,24 @@ describe(copyWithFeedback, () => {
 describe('copy feedback timing', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-
-    // The copied icon is drawn on a canvas. A no-op 2d context is enough to reach setIcon.
-    const context = new Proxy(
-      {},
-      {
-        get: (_target, key) => (key === 'getImageData' ? () => ({}) : () => undefined),
-        set: () => true,
-      }
-    )
-
-    vi.stubGlobal(
-      'OffscreenCanvas',
-      class {
-        getContext = () => context
-      }
-    )
   })
 
   afterEach(() => {
     vi.useRealTimers()
   })
 
-  it('shows the drawn copied icon after a copy, then goes back to the token state', async () => {
+  it('shows the copied icon after a copy, then goes back to the token state', async () => {
     withTokens(JWT)
     vi.mocked(copyTextToTab).mockResolvedValueOnce(true)
 
     expect(await copyWithFeedback(TAB_ID, JWT)).toBe(true)
     expect(isCopyActive(TAB_ID)).toBe(true)
-    expect(lastCall(fake.spies.action.setIcon)).toEqual({ tabId: TAB_ID, imageData: expect.any(Object) as object })
+    expect(icon()).toEqual({ state: 'copied', theme: 'light' })
 
     await vi.advanceTimersByTimeAsync(2000)
 
     expect(isCopyActive(TAB_ID)).toBe(false)
-    expect(iconPath()).toBe('icons/light/active-16.png')
+    expect(icon()).toEqual({ state: 'active', theme: 'light' })
   })
 
   it('clears the failure mark after three seconds', async () => {
@@ -237,6 +254,7 @@ describe('scanner', () => {
     await vi.advanceTimersByTimeAsync(0)
 
     expect(fake.spies.action.setIcon).toHaveBeenCalledWith({ tabId: TAB_ID, imageData: {} })
+    expect(scanFrameData).toHaveBeenCalledWith(0, 'light')
     expect(scanner.isRunning(TAB_ID)).toBe(true)
   })
 
@@ -249,7 +267,7 @@ describe('scanner', () => {
     await vi.advanceTimersByTimeAsync(0)
 
     expect(scanner.isRunning(TAB_ID)).toBe(false)
-    expect(iconPath()).toBe('icons/light/inactive-16.png')
+    expect(icon()).toEqual({ state: 'idle', theme: 'light' })
   })
 })
 

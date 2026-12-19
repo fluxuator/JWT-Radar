@@ -2,7 +2,7 @@ import { Temporal } from 'temporal-polyfill'
 
 import { FALLBACK_ICON_THEME, IconTheme, iconThemeFor, SYSTEM_DARK_KEY } from '../lib/appearance'
 import { recordDiagnostic } from '../lib/diagnostic-errors'
-import { badgeTextFor, COPY_FEEDBACK_MS, deriveIconState, staticIconPaths, tooltipFor } from '../lib/icon-state'
+import { badgeTextFor, COPY_FEEDBACK_MS, deriveIconState, tooltipFor } from '../lib/icon-state'
 import { isPausedFor } from '../lib/match-pattern'
 import { originOf } from '../lib/origin'
 import { getPrefs, Theme } from '../lib/prefs'
@@ -14,6 +14,7 @@ import { isAuthorized } from './access'
 import { copyTextToTab } from './copy'
 import { scanFrameData } from './scan-frames'
 import { getTab, needsReload } from './session'
+import { toolbarImages } from './toolbar-images'
 
 const FAILURE_FEEDBACK_MS = 3000
 
@@ -21,10 +22,6 @@ const FAILURE_COLOR: [number, number, number, number] = [185, 28, 28, 255]
 /** Graphite badge with white text, matching the palette. Red is reserved for the failure state. */
 const BADGE_COLOR: [number, number, number, number] = [51, 65, 85, 255]
 const BADGE_TEXT_COLOR: [number, number, number, number] = [255, 255, 255, 255]
-
-/** Size of the copied icon, drawn in code so no extra image assets ship with the extension. */
-const COPIED_ICON_SIZES = [16, 24, 32] as const
-const COPIED_ICON_GREEN = '#15803d'
 
 const copyActive = new Set<number>()
 const copyTimers = new Map<number, ReturnType<typeof setTimeout>>()
@@ -48,7 +45,7 @@ export const scanner = new ScanScheduler({
   render: (tabId, frame) => {
     try {
       chrome.action
-        .setIcon({ tabId, imageData: scanFrameData(frame) })
+        .setIcon({ tabId, imageData: scanFrameData(frame, iconTheme) })
         .catch(() => recordDiagnostic('toolbar-icon', 'ICON_UPDATE_FAILED'))
     } catch {
       // Drawing failed (no OffscreenCanvas or 2d context). Stop the sweep, or the tab would stay marked as scanning
@@ -64,48 +61,6 @@ export const scanner = new ScanScheduler({
   schedule: (callback, ms) => setTimeout(callback, ms),
   cancelSchedule: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 })
-
-let copiedIcon: Promise<Record<(typeof COPIED_ICON_SIZES)[number], ImageData>> | undefined
-
-/**
- * Green square with a white checkmark, drawn once per service worker. Contrast of white on the green is about 5:1,
- * and the mark is drawn at the size of each toolbar icon so it stays sharp.
- */
-function copiedIconData(): Promise<Record<(typeof COPIED_ICON_SIZES)[number], ImageData>> {
-  copiedIcon ??= Promise.resolve().then(() => {
-    const drawn = {} as Record<(typeof COPIED_ICON_SIZES)[number], ImageData>
-
-    for (const size of COPIED_ICON_SIZES) {
-      const canvas = new OffscreenCanvas(size, size)
-      const context = canvas.getContext('2d')
-
-      if (!context) {
-        throw new Error('2d context unavailable')
-      }
-
-      const scale = size / 32
-
-      context.fillStyle = COPIED_ICON_GREEN
-      context.beginPath()
-      context.roundRect(0, 0, size, size, 6 * scale)
-      context.fill()
-      context.strokeStyle = '#ffffff'
-      context.lineWidth = 4.5 * scale
-      context.lineCap = 'round'
-      context.lineJoin = 'round'
-      context.beginPath()
-      context.moveTo(8 * scale, 17 * scale)
-      context.lineTo(14 * scale, 23 * scale)
-      context.lineTo(24 * scale, 11 * scale)
-      context.stroke()
-      drawn[size] = context.getImageData(0, 0, size, size)
-    }
-
-    return drawn
-  })
-
-  return copiedIcon
-}
 
 /** Alarm that redraws a tab when its next token expires, so the toolbar count follows the clock. */
 export const EXPIRY_ALARM_PREFIX = 'jwt-radar-expiry:'
@@ -151,7 +106,10 @@ export async function renderTab(tabId: number): Promise<void> {
   const count = visibleTokens(tokens, nowMs, prefs.hideExpiredTokens).length
   const nextExpiry = prefs.hideExpiredTokens ? nextExpiryAtMs(tokens, nowMs) : undefined
   const failed = failures.has(tabId)
+  // Chrome hides the URL of a tab the extension cannot read. A visible URL that is not http or https belongs to a
+  // page that no permission can open, such as an extension page.
   const iconState = deriveIconState({
+    unsupported: tab.url !== undefined && tab.url !== '' && origin === null,
     authorized: allowed,
     paused,
     tokens: views,
@@ -171,17 +129,13 @@ export async function renderTab(tabId: number): Promise<void> {
   }
 
   if (!scanner.isRunning(tabId)) {
-    // Copied is a colour state that has no PNG set: it is drawn. Every other state uses the theme's files. The
-    // clipboard countdown is shown in the popup only, never on the toolbar icon.
-    if (iconState === 'copied') {
-      await chrome.action.setIcon({ tabId, imageData: await copiedIconData() })
-    } else {
-      await chrome.action.setIcon({ tabId, path: staticIconPaths(iconState, iconTheme) })
-    }
+    // Every state is drawn for the icon set in use, on a transparent background. The clipboard countdown is shown in
+    // the popup only, never on the toolbar icon.
+    await chrome.action.setIcon({ tabId, imageData: toolbarImages(iconState, iconTheme) })
   }
   await chrome.action.setTitle({
     tabId,
-    title: failed ? 'JWT Radar - Copy failed' : paused ? 'JWT Radar - Monitoring paused' : tooltipFor(iconState, count),
+    title: failed ? 'JWT Radar - Copy failed' : tooltipFor(iconState, count),
   })
   await chrome.action.setBadgeText({
     tabId,

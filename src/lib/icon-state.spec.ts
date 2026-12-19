@@ -1,12 +1,4 @@
-import {
-  badgeFor,
-  badgeTextFor,
-  deriveIconState,
-  quickCopyAction,
-  staticIconPaths,
-  TabIconInput,
-  tooltipFor,
-} from './icon-state'
+import { badgeFor, badgeTextFor, deriveIconState, quickCopyAction, TabIconInput, tooltipFor } from './icon-state'
 
 const base: TabIconInput = { authorized: true, tokens: [], copiedActive: false }
 const fresh = { expired: false }
@@ -14,6 +6,11 @@ const old = { expired: true }
 
 describe('deriveIconState', () => {
   it.each<[string, TabIconInput, string]>([
+    [
+      'an unsupported page beats every other state',
+      { ...base, unsupported: true, authorized: false, tokens: [fresh] },
+      'unsupported',
+    ],
     ['not authorized is inactive even with tokens', { ...base, authorized: false, tokens: [fresh] }, 'inactive'],
     ['authorized without tokens is waiting', base, 'waiting'],
     ['a page read from the start without tokens is idle', { ...base, needsReload: false }, 'idle'],
@@ -32,8 +29,10 @@ describe('deriveIconState', () => {
 
 describe('tooltipFor and badgeFor', () => {
   it('uses the spec wording for each state', () => {
-    expect(tooltipFor('inactive', 0)).toBe('JWT Radar - Site access required')
-    expect(tooltipFor('idle', 0)).toBe('JWT Radar - Monitoring, no tokens yet')
+    expect(tooltipFor('inactive', 0)).toBe('JWT Radar - Website not allowed')
+    expect(tooltipFor('unsupported', 0)).toBe('JWT Radar - Unsupported page')
+    expect(tooltipFor('idle', 0)).toBe('JWT Radar - Scanning on, waiting for JWT tokens')
+    expect(tooltipFor('paused', 2)).toBe('JWT Radar - Scanning off')
     expect(tooltipFor('waiting', 0)).toBe('JWT Radar - Reload the page to find tokens')
     expect(tooltipFor('active', 1)).toBe('JWT Radar - Click to copy JWT')
     expect(tooltipFor('active', 3)).toBe('JWT Radar - 3 tokens detected')
@@ -54,15 +53,6 @@ describe('quickCopyAction', () => {
     expect(quickCopyAction({ authorized: true, count: 0 })).toBe('status')
     expect(quickCopyAction({ authorized: true, count: 1 })).toBe('copy')
     expect(quickCopyAction({ authorized: true, count: 2 })).toBe('select')
-  })
-})
-
-describe('staticIconPaths', () => {
-  it('selects the icon set per theme, for every state', () => {
-    expect(staticIconPaths('active', 'dark')[32]).toBe('icons/dark/active-32.png')
-    expect(staticIconPaths('expired', 'light')[24]).toBe('icons/light/expired-24.png')
-    expect(staticIconPaths('idle', 'dark')[16]).toBe('icons/dark/inactive-16.png')
-    expect(staticIconPaths('copied', 'dark')[16]).toBe('icons/dark/copied-16.png')
   })
 })
 

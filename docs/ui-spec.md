@@ -144,25 +144,50 @@ writes to storage.
 
 The popup is set per tab with `chrome.action.setPopup`, so one click does the right thing:
 
-| State                | Icon     | Popup           | Click                                                    |
-| -------------------- | -------- | --------------- | -------------------------------------------------------- |
-| Site not allowed     | grey     | permission page | opens permission page                                    |
-| Allowed, no token    | grey     | status page     | opens status page                                        |
-| Allowed, token found | coloured | empty           | copies latest token, badge shows a check for about 1.5 s |
+| State                | Icon               | Popup           | Click                                                    |
+| -------------------- | ------------------ | --------------- | -------------------------------------------------------- |
+| Site not allowed     | prohibited radar   | permission page | opens permission page                                    |
+| Allowed, no token    | scanning radar     | status page     | opens status page                                        |
+| Allowed, token found | radar with markers | empty           | copies latest token, badge shows a check for about 1.5 s |
 
-The grey icon is three thin, evenly spaced concentric rings on a transparent background, in one mid grey (#7d8390)
-for both icon sets. So it reads on a light and a dark toolbar. At 16px each ring is a 1px line on whole pixels. The
-files are drawn by `node scripts/inactive-icons.ts`. The coloured icons keep their dark square.
+The toolbar icon is a radar on a transparent background. It is not the dark square of the application logo, which
+stays in the popup header, Settings, DevTools, the store assets and the manifest `icons`. Every state is drawn at run
+time by `src/lib/toolbar-icon.ts` for the icon set in use, at 16, 24 and 32px. The drawing has three thin concentric
+rings (radii 4, 8.5 and 13 on the 32px canvas) and one mark per state. At 16px and 24px the radii and strokes are tuned
+so the rings are crisp. The only files are the manifest default icon `icons/light/inactive-*.png`, which Chrome shows
+before the service worker draws anything. `node scripts/toolbar-icons.ts` writes them from the same drawing. The light
+and the dark set are both mid tones, so the set that does not match Chrome's own toolbar theme still reads.
 
-The row above covers both "Allowed, no token" cases: the grey icon is the same file as the no-access icon.
+| State                        | Radar               | Mark                                                     |
+| ---------------------------- | ------------------- | -------------------------------------------------------- |
+| Website not allowed          | grey rings          | thin diagonal prohibition stroke                         |
+| Waiting for tokens, no token | slate rings         | cyan beam and a faint sector, no markers                 |
+| Tokens detected              | slate rings         | beam, sector and the pink, violet and cyan token markers |
+| Scanning off                 | grey rings, no beam | two amber Z strokes in the upper right, tokens or not    |
+| Token copied                 | one slate ring      | large green check in the centre                          |
+| Expired tokens               | slate rings         | small amber warning triangle at the lower right          |
+| Unsupported page             | grey rings, no beam | small grey cross at the lower right                      |
+
+A mark cuts a transparent gap into the rings under it. It never has its own background. Copying a token shows the
+copied icon for 2 seconds, then the icon of the real state comes back: a paused site goes back to Scanning off. The
+radar sweep (24 frames, 40 ms each, started when tokens are found) is the Tokens detected radar with the beam turned.
+
+The row for "Allowed, no token" covers both of its cases: a page that still needs a reload and a page that was read from
+the start. Both draw the waiting radar.
+
+The tooltips use the popup's words: "Website not allowed", "Scanning on, waiting for JWT tokens", "Scanning off",
+"Unsupported page", "Reload the page to find tokens", "Click to copy JWT" (or "n tokens detected"), "Token expired"
+and "JWT copied to clipboard". The unsupported icon appears only where Chrome shows the tab's URL and it is not http or
+https, such as an extension page. Without the `tabs` permission Chrome hides the URL of other pages, so a chrome://
+page shows the Website not allowed icon in the toolbar. The popup still says "Unsupported page" there.
 
 A page that was already open when its site was allowed is marked in session storage (`reload:<tabId>`). The extension
 sets the mark when it injects its script into the open page. The mark is cleared when the tab starts loading, when a
 token is found for it, or when it closes. Adding a related host marks the open
 tabs of its website too, because requests to the new host are read only after a reload. Only a marked page
 is "waiting": a reload is the one thing that shows its earlier requests. An allowed page with no mark was read from
-its first request. So the toolbar icon is grey (the inactive file) with the tooltip "JWT Radar - Monitoring, no tokens
-yet". It has no `↻` badge. The popup shows the Idle view below instead of Reload required.
+its first request. So the toolbar icon is the waiting radar with the tooltip "JWT Radar - Scanning on, waiting for JWT
+tokens". It has no `↻` badge. The popup shows the Idle view below instead of Reload required.
 
 While a marked page is waiting for its first token, the toolbar icon carries a reload hint. The user sees the
 next step without opening the popup:
@@ -734,7 +759,8 @@ the radar (`TokenRadar`). The popup states that use it:
   - The radar, the website row and the footer keep their positions. There is no placeholder and no extra height.
     A label of another width may move the radar by a fraction of a pixel (centring), which is not visible.
   - A paused site never shows "Reload required": it is not read, so a reload would not help.
-  - The toolbar icon still says paused, and Quick Copy still follows the rule for sites that are not monitored.
+  - The toolbar icon shows the sleeping radar (two amber Z strokes) and Quick Copy still follows the rule for sites
+    that are not monitored.
 - Every circle is 60px (`--state-circle-size`), the radar included. There is no compact variant. The circle is fully
   rounded and uses the graphite `--primary` colour (the radar brings its own navy).
 - The circle and the label are one button, so one Tab stop covers both. The label is centred under the circle at 13px
