@@ -1,3 +1,9 @@
+## [1.13.0](https://github.com/fluxuator/JWT-Radar/compare/1.12.0...1.13.0) (2026-12-19)
+
+### Features
+
+* transparent radar toolbar icons for every state ([#47](https://github.com/fluxuator/JWT-Radar/issues/47)) ([6895c75](https://github.com/fluxuator/JWT-Radar/commit/6895c751f944daa695bd9103504d3e50a749c15d))
+
 ## [1.12.0](https://github.com/fluxuator/JWT-Radar/compare/1.11.0...1.12.0) (2026-12-18)
 
 ### Features
