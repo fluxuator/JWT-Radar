@@ -82,11 +82,8 @@ export const SHAPES: Record<IconName, readonly Shape[]> = {
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
     { tag: 'line', attrs: { x1: '5.6', y1: '5.6', x2: '18.4', y2: '18.4' } },
   ],
-  // Infinity: no expiry claim.
-  infinity: [
-    { tag: 'path', attrs: { d: 'M18.2 8.6a4 4 0 0 0-6.2 3.4 4 4 0 0 0 6.2 3.4 4 4 0 1 0 0-6.8z' } },
-    { tag: 'path', attrs: { d: 'M5.8 15.4a4 4 0 0 0 6.2-3.4 4 4 0 0 0-6.2-3.4 4 4 0 1 0 0 6.8z' } },
-  ],
+  // Infinity: the token never expires. One continuous figure eight on its side, so it does not read as a chain link.
+  infinity: [{ tag: 'path', attrs: { d: 'M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8' } }],
   // Circle with a bang: invalid input.
   alertCircle: [
     { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },

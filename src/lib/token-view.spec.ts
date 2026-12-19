@@ -59,9 +59,9 @@ describe('describeExpiry', () => {
   it('reports a token without exp as none, with a descriptive label', () => {
     expect(describeExpiry(tokenWith({ sub: 'alice' }), NOW)).toEqual({
       status: 'none',
-      text: 'No expiry claim',
-      short: 'No expiry',
-      detail: 'No expiry claim',
+      text: 'Never expires',
+      short: 'Never expires',
+      detail: 'Never expires: the token has no exp claim',
     })
   })
 
@@ -108,9 +108,9 @@ describe('describeExpiry', () => {
       expect(view(EXPIRING_SOON_MS).status).toBe('normal')
     })
 
-    it('says Expired and No expiry in short form', () => {
+    it('says Expired and Never expires in short form', () => {
       expect(view(-15 * 60 * 1000).short).toBe('Expired')
-      expect(describeExpiry(tokenWith({ sub: 'alice' }), NOW).short).toBe('No expiry')
+      expect(describeExpiry(tokenWith({ sub: 'alice' }), NOW).short).toBe('Never expires')
     })
 
     it('puts the exact local time of exp in the tooltip, in the given time zone', () => {
@@ -120,7 +120,7 @@ describe('describeExpiry', () => {
     })
 
     it('has no timestamp to give for a token without exp or one that is not a JWT', () => {
-      expect(describeExpiry(tokenWith({}), NOW).detail).toBe('No expiry claim')
+      expect(describeExpiry(tokenWith({}), NOW).detail).toBe('Never expires: the token has no exp claim')
       expect(describeExpiry('not-a-token', NOW).detail).toBe('Not a JWT')
     })
   })

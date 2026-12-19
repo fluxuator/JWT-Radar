@@ -484,7 +484,7 @@ Token card (`TokenCard` in `src/popup/token-card.tsx`), three short lines on the
   its place when there is one, with the fingerprint after it in muted type. The raw token is never shown.
 - Line 3, the expiry, 11px and muted, with its icon (see below). Its tooltip is the exact expiry with seconds, the
   time zone name and its UTC offset, for example "Expires 2026-12-15 12:00:00 (Europe/Berlin, UTC+01:00)". Expired
-  tokens keep the red status, tokens without an exp claim say "No expiry".
+  tokens keep the red status, tokens without an exp claim say "Never expires" (an infinity sign, drawn as one continuous figure eight).
 - The card is not a button. Copy and Remove are two real buttons, in that Tab order.
 
 Token actions (`.token-actions`): one segmented pill, 88px wide and 32px high, centred vertically in the card. It has a
@@ -536,7 +536,7 @@ Copy feedback:
 
 Expiry on a popup token card is metadata, not a control. It is an icon followed by a short text, 11px, with no
 border and no background. The icon is at the left edge of the card text. A valid token reads "Expires in" with one unit:
-"Expires in 4 days", "Expires in 2 h", "Expires in 33 min", "Expires in 42 s". Otherwise "Expired", and "No expiry" with
+"Expires in 4 days", "Expires in 2 h", "Expires in 33 min", "Expires in 42 s". Otherwise "Expired", and "Never expires" with
 the infinity icon. A token that is not yet valid reads "Not yet valid". The
 icons and colours are unchanged: neutral for valid, amber for expiring soon (under 5 minutes, the triangle icon), red
 for expired. The tooltip, also read by screen readers, has the full wording and the exact local time. For example,

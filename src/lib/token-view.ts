@@ -24,7 +24,7 @@ export type ExpiryStatus = 'normal' | 'expiring' | 'expired' | 'pending' | 'none
 export interface ExpiryView {
   status: ExpiryStatus
   text: string
-  /** Short wording for tight places: "Expires in 4 days", "Expires in 5 min", "Expired", "No expiry". */
+  /** Short wording for tight places: "Expires in 4 days", "Expires in 5 min", "Expired", "Never expires". */
   short: string
   /** The full wording for a tooltip and screen readers, with the exact local time when the token has one. */
   detail: string
@@ -69,10 +69,20 @@ export function describeExpiry(token: string, nowMs: number, timeZone = Temporal
       return { status: 'pending', text, short: 'Not yet valid', detail: nbf ? `${text} ${at(nbf)}` : text }
     }
     case 'none':
-      return { status: 'none', text: 'No expiry claim', short: 'No expiry', detail: 'No expiry claim' }
+      return {
+        status: 'none',
+        text: 'Never expires',
+        short: 'Never expires',
+        detail: 'Never expires: the token has no exp claim',
+      }
     case 'valid': {
       if (!exp) {
-        return { status: 'none', text: 'No expiry claim', short: 'No expiry', detail: 'No expiry claim' }
+        return {
+          status: 'none',
+          text: 'Never expires',
+          short: 'Never expires',
+          detail: 'Never expires: the token has no exp claim',
+        }
       }
 
       const remainingMs = exp.epochMilliseconds - nowMs
