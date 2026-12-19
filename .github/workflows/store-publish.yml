@@ -1,19 +1,10 @@
 name: Store publish
 
-# Manual only. Uploads a GitHub release ZIP to the Chrome Web Store and, if publish is true, submits it for review.
+# Manual only. Start it from a release tag ("Use workflow from", Tags). It uploads that tag's release ZIP to the Chrome
+# Web Store as a draft. It never submits for review: do that by hand in the dashboard, after the listing is updated.
 # Runs in the chrome-web-store environment, so a required reviewer must approve each run.
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Version to upload, for example 1.2.0. Empty: the selected tag, or the latest release"
-        required: false
-        type: string
-      publish:
-        description: "Submit for review after the upload (false = upload only)"
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -24,10 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: chrome-web-store
     env:
-      INPUT_VERSION: ${{ inputs.version }}
       REF_TYPE: ${{ github.ref_type }}
       REF_NAME: ${{ github.ref_name }}
-      PUBLISH: ${{ inputs.publish }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -36,23 +25,15 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # The typed version wins. Otherwise a run started from a tag uses that tag, and a run from a branch uses the
-      # latest GitHub release, so the usual case needs no typing at all.
       - name: Choose the version
         run: |
           set -euo pipefail
-          if [ -n "$INPUT_VERSION" ]; then
-            version="$INPUT_VERSION"
-            source="typed in"
-          elif [ "$REF_TYPE" = "tag" ]; then
-            version="$REF_NAME"
-            source="the selected tag"
-          else
-            version="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
-            source="the latest release"
+          if [ "$REF_TYPE" != "tag" ]; then
+            echo "Start this workflow from a release tag (Use workflow from, Tags), not from a branch." >&2
+            exit 1
           fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "Uploading version $version, from $source." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "VERSION=$REF_NAME" >> "$GITHUB_ENV"
+          echo "Uploading version $REF_NAME." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Download the release ZIP
         run: |
@@ -71,11 +52,11 @@ jobs:
             exit 1
           fi
 
-      - name: Upload (and submit if publish is true)
+      - name: Upload
         env:
           CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
           CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
           CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
           CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
-        run: node scripts/store-publish.ts "$ZIP_PATH" "$PUBLISH"
+        run: node scripts/store-publish.ts "$ZIP_PATH"
