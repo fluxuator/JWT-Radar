@@ -57,9 +57,7 @@ export function SupportCard() {
         <Icon name="help" className="card-icon card-icon-muted" />
         <span id="support-title">Support &amp; diagnostics</span>
       </div>
-      <p className="pref-hint">
-        Having trouble with JWT Radar? Include a diagnostic report when reporting an issue or contacting support.
-      </p>
+      <p className="pref-hint">If JWT Radar does not work, add a diagnostic report to your issue or support message.</p>
       <div className="support-actions support-actions-main">
         <button
           type="button"
@@ -88,7 +86,7 @@ export function SupportCard() {
       {report !== null && (
         <div className="diagnostics-preview-block">
           <p className="pref-hint" id={`${previewId}-label`}>
-            This is exactly what will be copied:
+            JWT Radar copies exactly this text:
           </p>
           <textarea
             className="diagnostics-preview"
@@ -119,7 +117,8 @@ export function SupportCard() {
       <p className="support-privacy">
         <Icon name="shieldCheck" className="support-privacy-icon" />
         <span>
-          Diagnostics do not include tokens, website URLs, cookies or personal data. Nothing is sent automatically.
+          Diagnostics contain no tokens, website addresses, cookies or personal data. JWT Radar sends nothing
+          automatically.
         </span>
       </p>
     </section>

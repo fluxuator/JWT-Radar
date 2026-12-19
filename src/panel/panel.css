@@ -577,7 +577,7 @@ body {
   border-left: 1px solid var(--border);
 }
 
-/* The clipboard group sits at the right edge, so Copy JWT keeps its place when the left side changes width. */
+/* The clipboard group sits at the right edge, so Copy token keeps its place when the left side changes width. */
 .raw-group-clipboard {
   margin-left: auto;
 }
@@ -871,7 +871,7 @@ details[open] > summary > .json-chevron {
   display: none;
 }
 
-/* The primary copy button keeps its width in the idle, copied and failed states ("Copy JWT" is the widest). */
+/* The primary copy button keeps its width in the idle, copied and failed states ("Copy token" is the widest). */
 /* Same 32px control height as the filter field and the refresh button. */
 .copy-button {
   display: inline-flex;

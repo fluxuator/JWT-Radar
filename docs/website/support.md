@@ -5,7 +5,7 @@ in a DevTools panel. It is free. Everything happens in your browser.
 
 ## Getting started
 
-1. Click the JWT Radar toolbar icon on a website and choose "Enable for this site". Chrome asks for permission.
+1. Click the JWT Radar toolbar icon on a website and choose "Allow this website". Chrome asks for permission.
 2. Reload the page. A page that was already open is read only from its next requests on, so the toolbar icon shows a
    reload mark until the first token is found. The first site you allow also restarts the extension once, and the
    popup opens again by itself (Chrome 127 or newer).

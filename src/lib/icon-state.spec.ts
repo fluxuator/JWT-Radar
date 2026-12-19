@@ -34,7 +34,7 @@ describe('tooltipFor and badgeFor', () => {
     expect(tooltipFor('idle', 0)).toBe('JWT Radar - Scanning on, waiting for JWT tokens')
     expect(tooltipFor('paused', 2)).toBe('JWT Radar - Scanning off')
     expect(tooltipFor('waiting', 0)).toBe('JWT Radar - Reload the page to find tokens')
-    expect(tooltipFor('active', 1)).toBe('JWT Radar - Click to copy JWT')
+    expect(tooltipFor('active', 1)).toBe('JWT Radar - Click to copy token')
     expect(tooltipFor('active', 3)).toBe('JWT Radar - 3 tokens detected')
     expect(tooltipFor('copied', 1)).toBe('JWT Radar - JWT copied to clipboard')
   })

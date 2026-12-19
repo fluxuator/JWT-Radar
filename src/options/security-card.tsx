@@ -66,7 +66,7 @@ export function SecurityCard({ prefs }: { prefs: Prefs }) {
       </p>
       <PrefItem
         title="Auto-clear clipboard"
-        hint="Automatically clear copied tokens from the clipboard. Only clears if the copied token is still there."
+        hint="Clear copied tokens from the clipboard after a delay. JWT Radar clears the clipboard only if the copied token is still there."
         control={
           <Toggle
             label="Auto-clear clipboard"
@@ -78,7 +78,7 @@ export function SecurityCard({ prefs }: { prefs: Prefs }) {
       />
       <PrefItem
         title="Clipboard timeout"
-        hint="Delay before clearing a copied token."
+        hint="Time before JWT Radar clears a copied token."
         control={
           <SelectField<ClipboardTimeoutMs>
             label="Clipboard timeout"
@@ -95,7 +95,7 @@ export function SecurityCard({ prefs }: { prefs: Prefs }) {
       </p>
       <PrefItem
         title="Token retention"
-        hint="Time since the token was last detected on an allowed site. Browser session keeps tokens until the browser closes."
+        hint="Time since JWT Radar last detected the token on an allowed website. Browser session keeps tokens until the browser closes."
         control={
           <SelectField<RetentionMs>
             label="Token retention"

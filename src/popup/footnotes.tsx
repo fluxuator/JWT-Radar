@@ -3,7 +3,7 @@ import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
 import { Icon } from '../ui/icon'
 
 /** The one extra instruction Chrome allows: it has no API to open DevTools on a given panel. */
-export const DEVTOOLS_TOOLTIP = 'Open DevTools and select the JWT Radar tab.'
+export const DEVTOOLS_TOOLTIP = 'Open DevTools and select the JWT Radar panel.'
 
 /** Chrome's own shortcut for opening DevTools, as the keycap shows it and as a screen reader says it. */
 export function devToolsShortcut(platform: Platform): { label: string; spoken: string } {

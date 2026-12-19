@@ -50,7 +50,7 @@ describe(AddSite, () => {
     await userEvent.paste('https://hub.example.com/br')
 
     expect(field.value).toBe('https://hub.example.com/*')
-    expect(screen.getByText('Removed the path: a permission covers the whole website.')).toBeTruthy()
+    expect(screen.getByText('JWT Radar removed the path. A permission covers the whole website.')).toBeTruthy()
   })
 
   it('cuts the path when the field is left, but not while typing', async () => {

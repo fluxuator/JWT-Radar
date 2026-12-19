@@ -290,8 +290,8 @@ export function RelatedPanel({
   return (
     <div className="related-panel">
       <p className="hint">
-        Related hosts are other servers this site calls, such as an API on another host or port. JWT Radar reads their
-        requests only after they are allowed here.
+        Related hosts are other servers that this website calls, such as an API on another host or port. JWT Radar reads
+        their requests only after you allow them here.
       </p>
       {singles.length + ranges.length > 0 && (
         <ul>
@@ -376,8 +376,8 @@ function RelatedHelp({ id }: { id: string }) {
       triggerContent={<HelpIcon size="inline" />}
     >
       <p>
-        Allow additional servers that this website sends requests to, such as APIs on another domain or port. JWT Radar
-        only monitors explicitly allowed destinations.
+        Allow more servers that this website sends requests to, such as APIs on another domain or port. JWT Radar reads
+        requests only to servers you allow here.
       </p>
     </HelpPopover>
   )
@@ -400,8 +400,8 @@ function HelpControl() {
       triggerContent={<HelpIcon size="section" />}
     >
       <p>
-        Add websites where JWT Radar is allowed to detect tokens. Supports Chrome match patterns, including wildcard
-        subdomains. Only explicitly allowed websites are monitored.
+        Add the websites where JWT Radar can detect tokens. You can use Chrome match patterns, including wildcard
+        subdomains. JWT Radar scans only the websites you allow.
       </p>
       <ul className="help-examples">
         <Example pattern="https://example.com/*" meaning="HTTPS only" />
@@ -557,7 +557,7 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
     }
     setValue(cut)
     setTouched(true)
-    setStatus('Removed the path: a permission covers the whole website.')
+    setStatus('JWT Radar removed the path. A permission covers the whole website.')
 
     return true
   }

@@ -26,17 +26,17 @@ afterEach(() => {
 describe(CopyButton, () => {
   it('shows Copied after a successful copy and returns to its label after the feedback window', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
-    render(<CopyButton label="Copy JWT" text={TOKEN} />)
+    render(<CopyButton label="Copy token" text={TOKEN} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
 
     await act(() => vi.advanceTimersByTimeAsync(1600))
-    expect(screen.getByRole('button', { name: 'Copy JWT' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy token' })).toBeTruthy()
   })
 
   it('sizes the label by every state, so the width never depends on the current one', () => {
-    const { container } = render(<CopyButton label="Copy JWT" text={TOKEN} />)
+    const { container } = render(<CopyButton label="Copy token" text={TOKEN} />)
 
     expect(container.innerHTML).toContain('stable-label-size')
     expect(container.innerHTML).toMatch(/stable-label-size"[^>]*>Copied</)
@@ -45,9 +45,9 @@ describe(CopyButton, () => {
 
   it('reports the token to the background only after a successful copy', async () => {
     vi.mocked(copyText).mockResolvedValueOnce(false)
-    render(<CopyButton label="Copy JWT" text={TOKEN} tokenForCleanup={TOKEN} />)
+    render(<CopyButton label="Copy token" text={TOKEN} tokenForCleanup={TOKEN} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
     expect(sendMessage).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Copy failed' })).toBeTruthy()
 
@@ -58,14 +58,14 @@ describe(CopyButton, () => {
   })
 
   it('drops its confirmation when the text changes, so it never moves to another token', async () => {
-    const { rerender } = render(<CopyButton label="Copy JWT" text={TOKEN} />)
+    const { rerender } = render(<CopyButton label="Copy token" text={TOKEN} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
 
-    rerender(<CopyButton label="Copy JWT" text="d.e.f" />)
+    rerender(<CopyButton label="Copy token" text="d.e.f" />)
 
-    expect(screen.getByRole('button', { name: 'Copy JWT' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy token' })).toBeTruthy()
   })
 })
 
@@ -73,9 +73,9 @@ describe('CopyButton identity of a copy', () => {
   it('sends the origin and a fresh copy identity, and hands the identity to its view', async () => {
     const onCopied = vi.fn()
 
-    render(<CopyButton label="Copy JWT" text={TOKEN} tokenForCleanup={TOKEN} origin="manual" onCopied={onCopied} />)
+    render(<CopyButton label="Copy token" text={TOKEN} tokenForCleanup={TOKEN} origin="manual" onCopied={onCopied} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
 
     const [sent] = sendMessage.mock.calls[0] as unknown as [{ copyId: string; origin: string }]
 
@@ -88,9 +88,9 @@ describe('CopyButton identity of a copy', () => {
     const onCopied = vi.fn()
 
     vi.mocked(copyText).mockResolvedValueOnce(false)
-    render(<CopyButton label="Copy JWT" text={TOKEN} tokenForCleanup={TOKEN} origin="manual" onCopied={onCopied} />)
+    render(<CopyButton label="Copy token" text={TOKEN} tokenForCleanup={TOKEN} origin="manual" onCopied={onCopied} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
 
     expect(onCopied).not.toHaveBeenCalled()
   })

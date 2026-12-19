@@ -68,7 +68,7 @@ describe(DevToolsInfo, () => {
     const { container } = render(<DevToolsInfo platform="mac" />)
 
     expect(container.querySelector('.devtools-info')?.getAttribute('title')).toBe(DEVTOOLS_TOOLTIP)
-    expect(DEVTOOLS_TOOLTIP).toBe('Open DevTools and select the JWT Radar tab.')
+    expect(DEVTOOLS_TOOLTIP).toBe('Open DevTools and select the JWT Radar panel.')
     expect(container.querySelector('.sr-only')?.textContent).toBe(`Option Command I. ${DEVTOOLS_TOOLTIP}`)
     expect(container.querySelector('.devtools-keycap')?.getAttribute('aria-hidden')).toBe('true')
   })

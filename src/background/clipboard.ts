@@ -94,7 +94,7 @@ async function ensureOffscreen(): Promise<void> {
     await chrome.offscreen.createDocument({
       url: OFFSCREEN_URL,
       reasons: [chrome.offscreen.Reason.CLIPBOARD],
-      justification: 'Read the clipboard once to check it still holds a copied JWT, then replace it.',
+      justification: 'Read the clipboard once to check it still holds a copied token, then replace it.',
     })
   }
 }

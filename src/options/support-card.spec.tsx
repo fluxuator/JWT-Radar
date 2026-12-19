@@ -41,8 +41,8 @@ describe('SupportCard', () => {
     render(<SupportCard />)
 
     expect(screen.getByText('Support & diagnostics')).toBeTruthy()
-    expect(screen.getByText(/Nothing is sent automatically/)).toBeTruthy()
-    expect(screen.queryByText(/This is exactly what will be copied/)).toBeNull()
+    expect(screen.getByText(/sends nothing automatically/)).toBeTruthy()
+    expect(screen.queryByText(/JWT Radar copies exactly this text/)).toBeNull()
   })
 
   it('offers Copy diagnostics, Report an issue and Contact support in this order', () => {
@@ -66,7 +66,7 @@ describe('SupportCard', () => {
     render(<SupportCard />)
     await userEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
 
-    expect(await screen.findByText(/This is exactly what will be copied/)).toBeTruthy()
+    expect(await screen.findByText(/JWT Radar copies exactly this text/)).toBeTruthy()
     expect(screen.getByDisplayValue(new RegExp(REPORT_LINE))).toBeTruthy()
     expect(writeText).not.toHaveBeenCalled()
 

@@ -154,7 +154,7 @@ test.describe('the DevTools information block', () => {
 
       await expect(block).toBeVisible()
       await expect(popup.locator('.devtools-keycap')).toHaveText(platform === 'mac' ? '⌥⌘I' : 'Ctrl+Shift+I')
-      await expect(block).toHaveAttribute('title', 'Open DevTools and select the JWT Radar tab.')
+      await expect(block).toHaveAttribute('title', 'Open DevTools and select the JWT Radar panel.')
 
       const facts = await popup.evaluate(() => {
         const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()

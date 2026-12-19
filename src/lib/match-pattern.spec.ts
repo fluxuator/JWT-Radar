@@ -97,7 +97,7 @@ describe('parseSitePattern: normalization of ordinary input', () => {
     const result = parseSitePattern('localhost:8002')
 
     expect(result.ok && result.pattern).toBe('http://localhost:8002/*')
-    expect(result.ok && result.notes.join(' ')).toContain('so HTTP for localhost')
+    expect(result.ok && result.notes.join(' ')).toContain('uses HTTP for localhost')
   })
 
   it('defaults localhost without a scheme or port to HTTP', () => {
@@ -121,7 +121,7 @@ describe('parseSitePattern: normalization of ordinary input', () => {
     const result = parseSitePattern('https://bücher.de')
 
     expect(result.ok && result.pattern).toBe('https://xn--bcher-kva.de/*')
-    expect(result.ok && result.notes.join(' ')).toContain('Converted')
+    expect(result.ok && result.notes.join(' ')).toContain('JWT Radar uses xn--')
   })
 
   it('accepts a trailing slash without adding a path note', () => {
@@ -144,8 +144,8 @@ describe('parseSitePattern: rejected input with specific messages', () => {
   })
 
   it('rejects an all-sites pattern', () => {
-    expect(rejection('*://*/*')).toContain('All websites cannot be allowed')
-    expect(rejection('*')).toContain('All websites cannot be allowed')
+    expect(rejection('*://*/*')).toContain('You cannot allow all websites')
+    expect(rejection('*')).toContain('You cannot allow all websites')
   })
 
   it('rejects partial hostname wildcards', () => {
@@ -344,7 +344,7 @@ describe('parseSitePatterns', () => {
   it('reports a note once even though every port repeats it', () => {
     const result = parseSitePatterns('localhost:8000-8003')
 
-    expect(result.ok && result.notes.filter((note) => note.startsWith('No scheme given'))).toHaveLength(1)
+    expect(result.ok && result.notes.filter((note) => note.startsWith('You gave no scheme'))).toHaveLength(1)
   })
 
   it('refuses a reversed or oversized range with a message', () => {

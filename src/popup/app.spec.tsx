@@ -65,7 +65,7 @@ describe(App, () => {
     data = allowed({ authorized: false })
     renderApp()
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Enable for this site' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Allow this website' }))
 
     expect(fake.spies.permissions.request).toHaveBeenCalledWith({ origins: [`${SITE}/*`] })
   })
@@ -84,7 +84,9 @@ describe(App, () => {
     renderApp()
 
     expect(
-      await screen.findByText('Tokens were cleared. If the site sends them only when it loads, reload the page.')
+      await screen.findByText(
+        'You cleared the tokens. If the website sends tokens only when it loads, reload the page.'
+      )
     ).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
   })
