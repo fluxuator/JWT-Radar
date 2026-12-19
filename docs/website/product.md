@@ -7,12 +7,12 @@ Stop searching browser storage and network requests every time you need a JWT. J
 ## Key Features
 
 - Detection of JWTs in Authorization headers, page storage (localStorage and sessionStorage) and cookies, on allowed websites only.
-- Toolbar icon opens a popup with all detected tokens. Click a token to copy it.
+- Toolbar icon opens a popup with all detected tokens. Press Copy on a token to copy it.
 - Quick Copy with a keyboard shortcut: copies the token when exactly one is detected, otherwise opens the popup.
 - Optional clipboard auto-clear after a delay you choose (30 seconds to 5 minutes). Best effort: it clears only if the copied token is still on the clipboard.
 - Human-readable token expiration indicators.
 - Dedicated DevTools panel with decoded headers, payloads, claims and readable timestamps.
-- Website-specific monitoring permissions, with pause and revoke.
+- Website-specific permissions, with pause scanning and revoke.
 - Light, dark and system appearance modes.
 
 ## Privacy By Design

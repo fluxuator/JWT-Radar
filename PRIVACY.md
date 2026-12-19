@@ -36,6 +36,7 @@ Paused sites are not read until you resume them.
 | A per-tab flag that the open page needs a reload before its earlier requests can be read (tab number only, no address)   | `chrome.storage.session`                  | Until the tab loads again, a token is found, the tab closes, or the browser closes                       |
 | A per-tab note that the user cleared the tokens of the tab, so the popup can say so (tab number only, no address)        | `chrome.storage.session`                  | Until a new token is found, the tab closes or moves to another site, or the browser closes               |
 | Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on                               | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                                  |
+| The result of the last cleanup: fingerprint, copy source and time (no token), so the popup can say "Clipboard cleared"   | `chrome.storage.session`                  | Until a newer cleanup replaces it, or the browser closes                                                 |
 | A note for the one-time restart after the first allowed site: where Settings was open, or a flag to open the popup again | `chrome.storage.local`                    | Removed when the extension starts again                                                                  |
 | The time the popup last asked for a site permission, so the restart knows to open the popup again                        | `chrome.storage.session`                  | Removed when the restart reads it. Counts as expired after two minutes, and gone when the browser closes |
 
@@ -47,8 +48,8 @@ detection. The popup and DevTools never show an entry past its retention, even i
 
 ## Copying and inspecting tokens
 
-- Copying a token is always an explicit action. It is a press of the Quick Copy keyboard shortcut or a click on a
-  token row in the popup. A click on the toolbar icon only opens the popup and never copies. JWT Radar never copies a token
+- Copying a token is always an explicit action. It is a press of the Quick Copy keyboard shortcut or a press of the Copy button
+  on a token card in the popup. A click on the toolbar icon only opens the popup and never copies. JWT Radar never copies a token
   on its own.
 - Quick Copy feedback (on by default, switch in settings): after a shortcut copies a token, a short message appears
   inside the page you are on. It uses no extra permission, its text is fixed and contains no token content, and it
