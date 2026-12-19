@@ -449,7 +449,9 @@ Local processing only.                                      v0.x
 ```
 
 The popup takes its natural height up to Chrome's 600px limit. Only the token list scrolls. The header, the hint, the
-radar, the site row and the footer keep their size.
+radar, the site row and the footer keep their size. The popup page itself never scrolls: nothing inside the list may
+reach outside the list box (`.token-list` is the containing block of its absolute children, so they are clipped with the
+cards). With 10 tokens the list shows its own scrollbar and the page has none.
 
 Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--space-lg` 16):
 
@@ -580,6 +582,8 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   default and collapsed again whenever the selected token changes. The token is not in the DOM while it is collapsed.
 - Sidebar items have a 16px icon in a left column (key for a detected token, code for Manual decoder). They have an 8px gap and
   the text in the right column, aligned with the first line. Manual decoder has only its title.
+- Only the token list of the sidebar scrolls. The search field, the "Detected tokens" heading and Manual decoder keep
+  their place, and Manual decoder stays pinned to the bottom edge. The sidebar itself has no scrollbar.
 - Manual decoder is the last sidebar item, selected like a token row. It opens in the main area and uses the same
   inspector. The header reads "Manual decoder" with "Paste a JWT to decode and inspect its contents." and shows no
   token data until a decode succeeds. The tabs stay in place in both modes. Claims is disabled until a decode succeeds.
