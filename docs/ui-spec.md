@@ -152,25 +152,40 @@ The popup is set per tab with `chrome.action.setPopup`, so one click does the ri
 
 The toolbar icon is a radar on a transparent background. It is not the dark square of the application logo, which
 stays in the popup header, Settings, DevTools, the store assets and the manifest `icons`. Every state is drawn at run
-time by `src/lib/toolbar-icon.ts` for the icon set in use, at 16, 24 and 32px. The drawing has three thin concentric
-rings (radii 4, 8.5 and 13 on the 32px canvas) and one mark per state. At 16px and 24px the radii and strokes are tuned
-so the rings are crisp. The only files are the manifest default icon `icons/light/inactive-*.png`, which Chrome shows
-before the service worker draws anything. `node scripts/toolbar-icons.ts` writes them from the same drawing. The light
-and the dark set are both mid tones, so the set that does not match Chrome's own toolbar theme still reads.
+time by `src/lib/toolbar-icon.ts` for the icon set in use, at 16, 24 and 32px. The only files are the manifest default
+icon `icons/light/inactive-*.png`, which Chrome shows before the service worker draws anything.
+`node scripts/toolbar-icons.ts` writes them from the same drawing. The light and the dark set are both mid tones, so the
+set that does not match Chrome's own toolbar theme still reads.
 
-| State                        | Radar               | Mark                                                     |
-| ---------------------------- | ------------------- | -------------------------------------------------------- |
-| Website not allowed          | grey rings          | thin diagonal prohibition stroke                         |
-| Waiting for tokens, no token | slate rings         | cyan beam and a faint sector, no markers                 |
-| Tokens detected              | slate rings         | beam, sector and the pink, violet and cyan token markers |
-| Scanning off                 | grey rings, no beam | two amber Z strokes in the upper right, tokens or not    |
-| Token copied                 | one slate ring      | large green check in the centre                          |
-| Expired tokens               | slate rings         | small amber warning triangle at the lower right          |
-| Unsupported page             | grey rings, no beam | small grey cross at the lower right                      |
+- Size: the radar fills about 94% of the canvas. On the 32px canvas the rings have radii 4.5, 9.5 and 14.5, and a stroke
+  of 1.7. The 16px and 24px sizes keep the same proportions, with radii and strokes tuned by hand so that the rings stay
+  crisp. Strokes do not shrink in step with the canvas: the thinnest stroke is 1.25px at 16px.
+- Status overlay: a disc of radius 9 with a white symbol, centred at (22, 11) on the 32px canvas. It is in the upper
+  right on purpose: Chrome draws its own badge (the token count, the reload mark `↻` or the failure mark `!`) at the
+  lower right, and the badge must not cover the status. The rings under the disc and a 1.25px gap around it are cut
+  away, so the gap is transparent. The disc never has a background. Chrome sizes its badge itself, so JWT Radar does
+  not resize it.
+- Markers (tokens detected): pink at (8, 8), violet at (7, 21) and cyan at (22, 7), radius 2.75 (1.7 at 16px). They
+  stay in the upper and left part, away from the badge. The resting beam points at the cyan marker.
 
-A mark cuts a transparent gap into the rings under it. It never has its own background. Copying a token shows the
-copied icon for 2 seconds, then the icon of the real state comes back: a paused site goes back to Scanning off. The
-radar sweep (24 frames, 40 ms each, started when tokens are found) is the Tokens detected radar with the beam turned.
+| State                        | Radar                | Mark                                                       |
+| ---------------------------- | -------------------- | ---------------------------------------------------------- |
+| Website not allowed          | grey rings           | strong diagonal prohibition stroke, with a transparent gap |
+| Waiting for tokens, no token | slate rings          | cyan beam and a faint sector, no markers, no overlay       |
+| Tokens detected              | slate rings          | beam, sector and the pink, violet and cyan token markers   |
+| Scanning off                 | grey rings, no beam  | amber disc (`#B7791F`) with two white Z strokes, see below |
+| Token copied                 | slate rings, no beam | green disc (`#15803D`) with a bold white check             |
+| Expired tokens               | slate rings, no beam | amber disc with a bold white exclamation mark              |
+| Unsupported page             | grey rings, no beam  | grey disc with a bold white X, no diagonal stroke          |
+
+Scanning off draws two white Z strokes (a big one in the lower left of the disc and a small one in the upper right, not
+touching) at 24px and 32px. At 16px two Zs do not read, so the disc shows two white pause bars there. This is
+`pausedMark` in `drawToolbarIcon`. The icon is never a lock, because a lock would suggest a missing permission. The sleep
+icon in the popup's website status block is unchanged.
+
+Copying a token shows the copied icon for 2 seconds, then the icon of the real state comes back: a paused site goes
+back to Scanning off. The radar sweep (24 frames, 40 ms each, started when tokens are found) is the Tokens detected
+radar with the beam turned.
 
 The row for "Allowed, no token" covers both of its cases: a page that still needs a reload and a page that was read from
 the start. Both draw the waiting radar.
