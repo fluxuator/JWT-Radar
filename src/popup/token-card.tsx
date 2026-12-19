@@ -10,6 +10,8 @@ import { TokenRowModel } from './view'
 
 export interface TokenCardProps {
   row: TokenRowModel
+  /** Another visible card shows the same name, so this one adds its short fingerprint. */
+  ambiguous?: boolean
   flash: Flash | undefined
   /** The pending cleanup of this card's token, while its countdown runs. */
   cleanup: TimedCleanup | undefined
@@ -21,23 +23,47 @@ export interface TokenCardProps {
   onRemove: (row: TokenRowModel) => void
 }
 
+/** What the second row says about the fingerprint. The algorithm is in `fingerprintOf` (lib/clipboard-cleanup.ts). */
+export const FINGERPRINT_TOOLTIP =
+  "First 8 characters of the token's SHA-256 hash. Helps distinguish tokens without displaying their contents."
+
 /**
- * One detected token. The source is a soft pill, the short fingerprint is the identifier, and the expiry sits below it
- * in muted type. Copy and Remove are two real buttons of the same size, so the card is never one big button.
+ * One detected token: three single-line rows (source, identifier, expiry), each an icon and a text that start at the
+ * same x, and the segmented Copy and Remove pill on the right. The identifier is the key name with a Tag icon, or the
+ * short fingerprint with a Fingerprint icon when there is no name. Copy and Remove are two real buttons of the same
+ * size, so the card is never one big button.
  */
-export function TokenCard({ row, flash, cleanup, cleared, nowMs, totalMs, onCopy, onRemove }: TokenCardProps) {
+export function TokenCard({
+  row,
+  ambiguous = false,
+  flash,
+  cleanup,
+  cleared,
+  nowMs,
+  totalMs,
+  onCopy,
+  onRemove,
+}: TokenCardProps) {
   return (
     <div className="token-row" data-fingerprint={row.fingerprint}>
       <div className="token-main">
-        <span className="token-sources">
+        <span className="token-line token-sources">
           {row.item.sources.map((source) => (
             <SourcePill key={source} source={source} />
           ))}
         </span>
-        <span className="token-id" title={row.title}>
-          {row.identifier}
-          {row.fingerprintHint !== undefined && <span className="token-id-hint">{row.fingerprintHint}</span>}
-        </span>
+        {row.keyName === undefined ? (
+          <span className="token-line token-id token-id-fingerprint" title={FINGERPRINT_TOOLTIP}>
+            <Icon name="fingerprint" className="token-line-icon" />
+            <span className="token-id-text">{row.short}</span>
+          </span>
+        ) : (
+          <span className="token-line token-id" title={ambiguous ? `${row.keyName} (${row.short})` : row.keyName}>
+            <Icon name="tag" className="token-line-icon" />
+            <span className="token-id-text">{row.keyName}</span>
+            {ambiguous && <span className="token-id-hint">{row.short}</span>}
+          </span>
+        )}
         <ExpiryChip view={row.expiry} plain />
       </div>
       <TokenActions

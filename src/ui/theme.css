@@ -22,6 +22,7 @@
   /* Interaction tokens. docs/ui-spec.md, "Interaction". Every interactive control uses these names. */
   --duration-standard: 150ms; /* colour, border and selection changes */
   --duration-action: 180ms; /* the prominent circular Popup actions only */
+  --duration-layout: 250ms; /* the popup token list taking the space of the DevTools block and the large radar */
   --duration-feedback: 2000ms; /* how long a clipboard result stays: the same as CONFIRMATION_MS in popup/app.tsx */
   --ease-interact: ease-out;
   --action-lift: -2px; /* circular action on hover */
@@ -1351,16 +1352,33 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 /* Source pill, identifier, expiry: three short lines, the pill first. */
 .token-main {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: stretch;
+  gap: 2px;
   min-width: 0;
+  overflow: hidden;
+}
+
+/* The three rows of a card (source, identifier, expiry) are one line each, 16px high, with a 12px icon and 4px before
+   the text, so the icons share a column and the texts share a start. A long text is cut with an ellipsis and never
+   wraps, so the card is the same height whatever it holds. */
+.token-line,
+.token-main .expiry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .token-sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  gap: 8px;
 }
 
 /* Where the token was found: an icon and a label on the card itself. Only the icon carries the source colour. No
@@ -1369,12 +1387,12 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
+  height: 16px;
   padding: 0;
   color: var(--muted);
   font-size: 11px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 16px;
   white-space: nowrap;
 }
 
@@ -1400,18 +1418,36 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   color: var(--source-cookie-fg);
 }
 
+/* The identifier row. A name is neutral text in the UI font. A fingerprint is muted monospace. Both icons are neutral. */
 .token-id {
-  max-width: 100%;
-  font-family: ui-monospace, Menlo, monospace;
+  color: var(--fg);
   font-size: 12px;
-  font-weight: 500;
-  overflow-wrap: anywhere;
 }
 
-.token-id-hint {
-  margin-left: 6px;
+.token-line-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
   color: var(--muted);
-  font-weight: 400;
+}
+
+.token-id-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.token-id-fingerprint {
+  color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+}
+
+/* The short fingerprint of a card whose name another card shares. It keeps its size when the name is cut. */
+.token-id-hint {
+  flex: none;
+  color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace;
   font-size: 11px;
 }
 
@@ -2478,4 +2514,173 @@ body.popup > #app {
 .popup-state-stack-tokens {
   margin-top: 4px;
   padding-bottom: var(--space-xs);
+}
+
+/* ---- Compact layout of the token popup ----
+   The token list can take the space of the DevTools block and the large radar. The radar action is one control with
+   two layouts: the large circle with its label below, and a full-width pill with a 24px radar and the label beside
+   it. Circle and label are absolutely placed, so each moves and resizes on its own, and the radar keeps running. The
+   height of the whole popup is held while the layout changes (see list-layout.ts): the list takes the freed space,
+   and the website row and the footer stay where they are. */
+body.popup.is-held > #app {
+  flex-grow: 1;
+}
+
+body.popup > #app > .stack.is-compact:has(> .token-list-frame),
+.stack.is-compact > .token-list-frame,
+.stack.is-compact .token-list {
+  flex-grow: 1;
+}
+
+.devtools-info {
+  max-height: 32px;
+  overflow: hidden;
+  transition:
+    max-height var(--duration-layout) var(--ease-interact),
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding var(--duration-layout) var(--ease-interact),
+    opacity var(--duration-layout) var(--ease-interact),
+    visibility 0s;
+}
+
+/* Hidden completely: no height, no padding, and a negative margin that takes back the 8px gap above it. */
+.devtools-info.is-collapsed {
+  max-height: 0;
+  margin-top: -8px;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-height var(--duration-layout) var(--ease-interact),
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding var(--duration-layout) var(--ease-interact),
+    opacity var(--duration-layout) var(--ease-interact),
+    visibility 0s linear var(--duration-layout);
+}
+
+.popup-state-stack-tokens {
+  transition:
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding-bottom var(--duration-layout) var(--ease-interact);
+}
+
+.stack.is-compact > .popup-state-stack-tokens {
+  margin-top: 0;
+  padding-bottom: 0;
+}
+
+/* Large layout: the box is as wide as the label and as tall as circle, 16px gap and label. The pill border is an inset
+   shadow, so it never changes the size of the box. */
+.popup-state-action.is-adaptive {
+  --pill-height: 36px;
+  --radar-small: 24px;
+  --label-w: 110px;
+  --label-max: var(--label-w);
+  position: relative;
+  display: block;
+  width: max(var(--label-w), var(--state-circle-size));
+  height: calc(var(--state-circle-size) + 16px + 18px);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    width var(--duration-layout) var(--ease-interact),
+    height var(--duration-layout) var(--ease-interact),
+    background-color var(--duration-standard) var(--ease-interact),
+    box-shadow var(--duration-standard) var(--ease-interact);
+}
+
+.popup-state-action.is-adaptive .popup-state-circle {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--state-circle-size) / 2);
+  transition:
+    transform var(--duration-action) var(--ease-interact),
+    box-shadow var(--duration-action) var(--ease-interact),
+    width var(--duration-layout) var(--ease-interact),
+    height var(--duration-layout) var(--ease-interact),
+    top var(--duration-layout) var(--ease-interact),
+    left var(--duration-layout) var(--ease-interact);
+}
+
+.popup-state-action.is-adaptive .popup-state-label {
+  position: absolute;
+  top: calc(var(--state-circle-size) + 16px);
+  left: calc(50% - var(--label-w) / 2);
+  width: max-content;
+  white-space: nowrap;
+  transition:
+    top var(--duration-layout) var(--ease-interact),
+    left var(--duration-layout) var(--ease-interact);
+}
+
+/* Compact layout: a full-width pill. The radar and the label sit together, centred, 8px apart. The group is as wide as
+   the longer of Pause scanning and Resume scanning (--label-max), so the radar does not move when the label changes. */
+.popup-state-action.is-adaptive.is-compact {
+  width: 100%;
+  height: var(--pill-height);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.popup-state-action.is-adaptive.is-compact:hover {
+  background-color: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.popup-state-action.is-adaptive.is-compact:active {
+  background-color: var(--surface-pressed);
+}
+
+.popup-state-action.is-adaptive.is-compact .popup-state-circle {
+  top: calc((var(--pill-height) - var(--radar-small)) / 2);
+  left: calc(50% - (var(--radar-small) + 8px + var(--label-max)) / 2);
+  width: var(--radar-small);
+  height: var(--radar-small);
+}
+
+.popup-state-action.is-adaptive.is-compact .popup-state-label {
+  top: calc((var(--pill-height) - 18px) / 2);
+  left: calc(50% + (var(--radar-small) + 8px - var(--label-max)) / 2);
+}
+
+/* A measuring copy of the other wording: it adds no width to the label and is never seen. */
+.popup-state-label-reserve {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The pill is the control: the radar inside it neither lifts nor grows, and the Pause or Play glyph is too small to
+   read on 24px, so only the label and the pill colour answer to the pointer. */
+.popup-state-action.is-adaptive.is-compact:hover .popup-state-circle,
+.popup-state-action.is-adaptive.is-compact:active .popup-state-circle {
+  transform: none;
+}
+
+.popup-state-action.is-adaptive.is-compact .popup-state-overlay,
+.popup-state-action.is-adaptive.is-compact .popup-state-circle::after {
+  display: none;
+}
+
+.popup-state-action.is-adaptive.is-compact:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.popup-state-action.is-adaptive.is-compact:focus-visible .popup-state-circle {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devtools-info,
+  .devtools-info.is-collapsed,
+  .popup-state-stack-tokens,
+  .popup-state-action.is-adaptive,
+  .popup-state-action.is-adaptive .popup-state-circle,
+  .popup-state-action.is-adaptive .popup-state-label {
+    transition: none;
+  }
 }

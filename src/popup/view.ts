@@ -34,10 +34,10 @@ export interface TokenRowModel {
   title: string
   /** Fingerprint and sources, or only the sources when the title is a key name. */
   secondary: string
-  /** The identifier shown on the card: the key name when there is one, otherwise the short fingerprint. */
-  identifier: string
-  /** The short fingerprint, shown beside a key name as the secondary identifier. Undefined when it is the identifier. */
-  fingerprintHint: string | undefined
+  /** The key or cookie name the token was found under. Undefined when it has none, for example in a header. */
+  keyName: string | undefined
+  /** The short fingerprint: the first 8 hex characters of the SHA-256 hash of the whole token. */
+  short: string
   expiry: ExpiryView
   /** The exp claim in epoch milliseconds, when the token has one. */
   expiresAtMs: number | undefined
@@ -175,9 +175,27 @@ async function tokenRow(item: TokenListItem, nowMs: number): Promise<TokenRowMod
     fingerprint,
     title,
     secondary,
-    identifier: keyName ?? short,
-    fingerprintHint: keyName === undefined ? undefined : short,
+    keyName,
+    short,
     expiry: describeExpiry(item.token, nowMs),
     expiresAtMs: expiresAtMs(item.token),
   }
+}
+
+/**
+ * The fingerprints of the cards whose name is shared with another visible card. A card with a name nobody else shows
+ * needs no suffix. The short fingerprint is only a display aid, so the full fingerprint stays the card's identity.
+ */
+export function ambiguousFingerprints(rows: TokenRowModel[]): Set<string> {
+  const counts = new Map<string, number>()
+
+  for (const row of rows) {
+    if (row.keyName !== undefined) {
+      counts.set(row.keyName, (counts.get(row.keyName) ?? 0) + 1)
+    }
+  }
+
+  return new Set(
+    rows.filter((row) => row.keyName !== undefined && (counts.get(row.keyName) ?? 0) > 1).map((row) => row.fingerprint)
+  )
 }

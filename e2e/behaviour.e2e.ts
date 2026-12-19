@@ -1,5 +1,6 @@
 import { expect, openPanel, openPopup, test } from './fixtures.ts'
 import { badgeOf, setPrefs, visitSite } from './helpers.ts'
+import { compactProbe } from './popup-layout.ts'
 
 test.describe('with the test site allowed', () => {
   test('the toolbar badge counts the active tokens, not the expired ones', async ({ extension, site }) => {
@@ -227,6 +228,216 @@ test.describe('with the test site allowed', () => {
     expect(after?.y).toBe(before?.y)
     expect(panelBoxes).toEqual({ sidebarScrolls: false, listScrolls: true, manualInside: true })
     await panel.close()
+    await popup.close()
+  })
+
+  test('every card is three single-line rows of the same height, whatever its source, name or expiry', async ({
+    extension,
+    site,
+  }) => {
+    const url = `http://localhost:${site.port}/`
+    const page = await visitSite(extension, url, '3')
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+    const jwt = (claims: object) => `${encode({ alg: 'none' })}.${encode(claims)}.c2ln`
+    const exp = Math.floor(Date.now() / 1000) + 3600
+
+    await page.evaluate(
+      ({ shared, noExp, longName, longKey }) => {
+        // The same name in two storages, a name that is far too long, and a token without an exp claim.
+        sessionStorage.setItem('access_token', shared)
+        localStorage.setItem(longKey, longName)
+        localStorage.setItem('no_exp', noExp)
+      },
+      {
+        shared: jwt({ sub: 'shared', exp: exp + 5 }),
+        noExp: jwt({ sub: 'no-exp' }),
+        longName: jwt({ sub: 'long', exp: exp + 9 }),
+        longKey: `very-long-storage-key-${'x'.repeat(120)}`,
+      }
+    )
+    await page.reload()
+    await expect.poll(() => badgeOf(extension, url)).toBe('6')
+
+    const popup = await openPopup(extension, page)
+
+    await popup.setViewportSize({ width: 320, height: 900 })
+    await expect(popup.locator('.token-row')).toHaveCount(6)
+
+    const cards = await popup.evaluate(() =>
+      [...document.querySelectorAll('.token-row')].map((card) => {
+        const box = (element: Element | null) => {
+          const rect = element?.getBoundingClientRect()
+
+          return rect === undefined ? null : [rect.x, rect.y, rect.width, rect.height].map(Math.round)
+        }
+        const lines = [...card.querySelectorAll('.token-main > *')]
+        const identifier = card.querySelector('.token-id')
+
+        return {
+          height: Math.round(card.getBoundingClientRect().height),
+          actions: box(card.querySelector('.token-actions'))?.slice(2),
+          lineCount: lines.length,
+          lineHeights: lines.map((line) => Math.round(line.getBoundingClientRect().height)),
+          iconX: lines.map((line) => Math.round(line.querySelector('svg')?.getBoundingClientRect().x ?? -1)),
+          textX: lines.map((line) =>
+            Math.round(line.querySelector('svg')?.nextElementSibling?.getBoundingClientRect().x ?? -1)
+          ),
+          wraps: identifier !== null && identifier.scrollHeight > identifier.clientHeight,
+          named: card.querySelector('.token-id-fingerprint') === null,
+          hint: card.querySelector('.token-id-hint')?.textContent ?? null,
+          title: identifier?.getAttribute('title') ?? null,
+          expiryIcon: card.querySelector('.expiry svg')?.innerHTML ?? '',
+          expiryText: card.querySelector('.expiry [aria-hidden]')?.textContent ?? '',
+        }
+      })
+    )
+
+    expect(new Set(cards.map((card) => card.height)).size).toBe(1)
+    expect(new Set(cards.map((card) => JSON.stringify(card.actions))).size).toBe(1)
+    for (const card of cards) {
+      expect(card.lineCount).toBe(3)
+      expect(card.lineHeights).toEqual([16, 16, 16])
+      expect(new Set(card.iconX).size).toBe(1)
+      expect(new Set(card.textX).size).toBe(1)
+      expect(card.wraps).toBe(false)
+    }
+    expect(cards.filter((card) => card.hint !== null)).toHaveLength(2)
+    expect(cards.filter((card) => !card.named)).toHaveLength(1)
+    expect(cards.find((card) => card.title?.startsWith('very-long-storage-key'))?.title).toContain('x'.repeat(120))
+
+    const clock = cards.find((card) => card.expiryText.startsWith('Expires in'))?.expiryIcon
+    const noExpiry = cards.find((card) => card.expiryText === 'No expiry')
+
+    expect(noExpiry?.expiryIcon).toBe(clock)
+    await popup.locator('.token-row').nth(0).scrollIntoViewIfNeeded()
+    await popup.screenshot({ path: 'e2e/screenshots/popup-token-cards.png' })
+    await popup.close()
+  })
+
+  test('the compact layout gives the freed space to the list and moves nothing below it', async ({
+    extension,
+    site,
+  }) => {
+    const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
+    const popup = await openPopup(extension, page, { reducedMotion: 'no-preference' })
+
+    await popup.setViewportSize({ width: 320, height: 900 })
+    // One active token and two expired ones: a short popup, so a layout that shrinks would show.
+    for (let removed = 0; removed < 2; removed += 1) {
+      await popup.locator('.token-row').first().hover()
+      await popup.locator('.token-remove-action').first().click()
+      await expect(popup.locator('.token-row')).toHaveCount(2 - removed)
+    }
+    await popup.waitForTimeout(400)
+
+    const normal = await compactProbe(popup)
+
+    expect(normal.devtools[3]).toBe(32)
+    expect(normal.circle[2]).toBe(60)
+    expect(normal.action[3]).toBe(94)
+    expect(normal.label[1]).toBeGreaterThan(normal.circle[1] + normal.circle[3])
+    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-1-normal-light.png' })
+
+    // The radar keeps its identity and its animation clocks through the whole change.
+    await popup.evaluate(() => {
+      const radar = document.querySelector('.token-radar') as Element & { kept?: boolean }
+
+      radar.kept = true
+      ;(window as unknown as { starts: unknown }).starts = document.getAnimations().map((a) => a.startTime)
+      ;(window as unknown as { frames: unknown[] }).frames = []
+
+      const sample = () => {
+        const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
+
+        ;(window as unknown as { frames: unknown[] }).frames.push({
+          site: box('.site-status')?.y,
+          footer: box('.footer')?.y,
+          app: box('#app')?.height,
+        })
+        requestAnimationFrame(sample)
+      }
+
+      requestAnimationFrame(sample)
+    })
+    await popup.getByRole('button', { name: 'Show 2 expired tokens' }).click()
+    await popup.waitForTimeout(500)
+
+    const expanded = await compactProbe(popup)
+    const frames = await popup.evaluate(
+      () => (window as unknown as { frames: { site: number; footer: number; app: number }[] }).frames
+    )
+
+    expect(frames.length).toBeGreaterThan(5)
+    for (const frame of frames) {
+      expect(frame).toEqual({ site: normal.site[1], footer: normal.footer[1], app: normal.app[3] })
+    }
+    expect(expanded.devtools[3]).toBe(0)
+    expect(expanded.list[3]).toBeGreaterThan(normal.list[3] + 90)
+    expect(expanded.action[3]).toBe(36)
+    expect(expanded.action[2]).toBe(expanded.site[2])
+    expect(expanded.circle.slice(2)).toEqual([24, 24])
+    expect(expanded.label[0]).toBeGreaterThan(expanded.circle[0] + 24)
+    expect(await popup.evaluate(() => (document.querySelector('.token-radar') as { kept?: boolean }).kept)).toBe(true)
+    expect(await popup.evaluate(() => document.getAnimations().map((a) => a.startTime))).toEqual(
+      await popup.evaluate(() => (window as unknown as { starts: unknown }).starts)
+    )
+    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-2-expanded-light.png' })
+
+    // Hide again, then click fast: whatever the click count, the layout settles and the popup is free again.
+    await popup.getByRole('button', { name: 'Hide expired tokens' }).click()
+    await popup.waitForTimeout(500)
+    expect(await compactProbe(popup)).toEqual(normal)
+
+    for (let click = 0; click < 7; click += 1) {
+      await popup.locator('.expired-toggle').click()
+    }
+    await popup.waitForTimeout(600)
+
+    const afterRapid = await compactProbe(popup)
+
+    expect(afterRapid.devtools[3]).toBe(0)
+    expect(afterRapid.site[1]).toBe(normal.site[1])
+    expect(afterRapid.footer[1]).toBe(normal.footer[1])
+    await popup.locator('.expired-toggle').click()
+    await popup.waitForTimeout(600)
+    expect(await compactProbe(popup)).toEqual(normal)
+    expect(await popup.evaluate(() => document.body.style.height)).toBe('')
+    await popup.close()
+  })
+
+  test('the compact pill works paused, in the dark theme and with reduced motion', async ({ extension, site }) => {
+    const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
+    const popup = await openPopup(extension, page, { colorScheme: 'dark', reducedMotion: 'reduce' })
+
+    await popup.setViewportSize({ width: 320, height: 900 })
+    await popup.waitForTimeout(300)
+
+    const normal = await compactProbe(popup)
+
+    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-3-normal-dark.png' })
+    await popup.getByRole('button', { name: /^Show \d+ expired tokens$/ }).click()
+
+    // Reduced motion: the layout has changed at once, with no wait.
+    const expandedProbe = await compactProbe(popup)
+
+    expect(expandedProbe.action[3]).toBe(36)
+
+    await popup.getByRole('button', { name: /^Pause scanning/ }).click()
+    await expect(popup.getByRole('button', { name: /^Resume scanning/ })).toBeVisible()
+    await expect(popup.locator('.token-radar')).toHaveAttribute('data-animated', 'false')
+
+    const paused = await compactProbe(popup)
+
+    expect(paused.action.slice(2)).toEqual([296, 36])
+    // Resume scanning is longer than Pause scanning, and the radar still does not move.
+    expect(paused.circle).toEqual(expandedProbe.circle)
+    expect(paused.site[1]).toBe(normal.site[1])
+    expect(paused.footer[1]).toBe(normal.footer[1])
+    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-4-expanded-paused-dark.png' })
+    await popup.getByRole('button', { name: 'Hide expired tokens' }).click()
+    await popup.getByRole('button', { name: /^Resume scanning/ }).click()
+    await popup.waitForTimeout(100)
+    expect(await compactProbe(popup)).toEqual(normal)
     await popup.close()
   })
 })

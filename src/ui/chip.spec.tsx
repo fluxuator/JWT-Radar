@@ -56,7 +56,7 @@ describe(ExpiryChip, () => {
     it.each([
       ['expiring', '5 min'],
       ['expired', 'Expired'],
-      ['none', 'Never expires'],
+      ['none', 'No expiry'],
     ] as const)('keeps the %s status class for the colour', (status, short) => {
       render(<ExpiryChip view={{ ...VALID, status, short, detail: `${short} detail` }} plain />)
 

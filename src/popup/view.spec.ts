@@ -1,4 +1,4 @@
-import { radarTokens, statusOf, TokenRowModel } from './view'
+import { ambiguousFingerprints, radarTokens, statusOf, TokenRowModel } from './view'
 
 const ALLOWED = {
   authorized: true,
@@ -52,5 +52,25 @@ describe(radarTokens, () => {
     const rows = [row('old', { exp: 1 }), row('new', { exp: 9_999_999_999 }), row('none', {})]
 
     expect(radarTokens(rows, 5_000_000).map((token) => token.inactive)).toEqual([true, false, false])
+  })
+})
+
+describe(ambiguousFingerprints, () => {
+  const named = (fingerprint: string, keyName: string | undefined) => ({ fingerprint, keyName }) as TokenRowModel
+
+  it('marks only the cards that share a name with another visible card', () => {
+    const rows = [named('a', 'access_token'), named('b', 'access_token'), named('c', 'session'), named('d', undefined)]
+
+    expect([...ambiguousFingerprints(rows)]).toEqual(['a', 'b'])
+  })
+
+  it('marks nothing when every name is different, and never an unnamed card', () => {
+    expect(
+      ambiguousFingerprints([named('a', 'x'), named('b', 'y'), named('c', undefined), named('d', undefined)]).size
+    ).toBe(0)
+  })
+
+  it('counts only the cards it is given, so a name that appears once among the visible ones needs no suffix', () => {
+    expect(ambiguousFingerprints([named('a', 'x')]).size).toBe(0)
   })
 })

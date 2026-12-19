@@ -453,6 +453,37 @@ radar, the site row and the footer keep their size. The popup page itself never 
 reach outside the list box (`.token-list` is the containing block of its absolute children, so they are clipped with the
 cards). With 10 tokens the list shows its own scrollbar and the page has none.
 
+### Compact layout (token list first)
+
+The normal layout is the one above. The popup takes the **compact layout** when the user shows the expired tokens
+("Show N expired tokens"), and when the list has more than three cards (`COMPACT_MIN_ROWS` in
+`src/popup/list-layout.ts`). Only these counts decide: no measured height, so the layout cannot flip back and forth.
+"Hide expired tokens" gives the normal layout back when three cards or fewer remain. There is no visible switch for
+the layout, and the expired-token preference and filter do not change.
+
+In the compact layout:
+
+- The "Detailed inspection in DevTools" block is hidden completely, with its margins and spacing. It stays in the
+  markup with `aria-hidden`, and it is not replaced by an icon, a link or a placeholder.
+- The large radar becomes a full-width pill: 36px high, the existing secondary surface (`--surface`) and subtle border
+  (`--border`), fully rounded. A 24px radar and the label ("Pause scanning" or "Resume scanning") sit together,
+  centred, 8px apart. The whole pill is the button. The radar is the same component with the same animation and
+  markers. When scanning is paused it stops, as in the normal layout. Hover and pressed change the pill colour only:
+  the radar does not lift, and the Pause or Play glyph is not drawn, because 24px is too small for it. Keyboard focus
+  puts the ring round the pill.
+- The large radar in the normal layout stays a standalone circle: no pill, card, surface or visible border. The pill
+  surface and border exist only in the compact layout.
+- The change is one animation of `--duration-layout` (250ms, `--ease-interact`). The radar circle shrinks from 60px to
+  24px while the label moves from under it to its right, the pill surface and border fade in, the DevTools block
+  collapses and fades out, and the list grows. It is the same elements moving, so the radar is not restarted, the
+  markers keep their places, and scanning does not stop. With `prefers-reduced-motion` the change is immediate.
+- **The popup keeps its height.** Before the change, `holdPopupHeight()` freezes the current height of the popup. The
+  list takes every pixel the radar and the DevTools block free, and cards that appear scroll inside it. The header,
+  the heading, the website row, the footer separator, the footer and the outer edges do not move at any frame of the
+  change. After "Hide expired tokens" the hold ends when the animation has ended, and the popup sizes itself again.
+  A popup that is already 600px high needs no hold. Outside the compact layout nothing is held and the popup keeps
+  its natural height. Only the list scrolls.
+
 Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--space-lg` 16):
 
 - Token list to DevTools block: 12px. The block is a compact one-line information row on the neutral `--surface`
@@ -472,19 +503,35 @@ Vertical rhythm (CSS tokens `--space-xs` 4, `--space-sm` 8, `--space-md` 12, `--
   repository in a new tab and is labelled "View source on GitHub" for screen readers. It is the same in the popup
   and the DevTools panel.
 
-Token card (`TokenCard` in `src/popup/token-card.tsx`), three short lines on the left and one action area on the right:
+Token card (`TokenCard` in `src/popup/token-card.tsx`), exactly three single-line rows on the left and one action area
+on the right. Each row is 16px high with a 12px icon and 4px before its text, so the three icons share one column and
+the three texts start at the same x. Rows are 2px apart. A long text is cut with an ellipsis and never wraps, so every
+card is the same height whatever its source, name or expiry, and the action pill never moves or shrinks.
 
-- Line 1, the source, as an icon and a label with no background (`SourcePill`, 20px high, 11px, weight 500, a 12px
-  icon). The sources are: Authorization header (key), Local storage (database), Session storage (layers), Cookies (cookie). The label
-  is `--muted` (4.5:1 on `--panel`). Only the icon is coloured, with the `--source-*-fg` tokens (teal, violet, blue,
+- Row 1, the source, as an icon and a label with no background (`SourcePill`, 11px, weight 500). The sources are:
+  Authorization header (key), Local storage (database), Session storage (layers), Cookies (cookie). The label is
+  `--muted` (4.5:1 on `--panel`). Only the icon is coloured, with the `--source-*-fg` tokens (teal, violet, blue,
   amber), checked for 3:1 against `--panel` in both themes. There is no fill, border, shadow, accent strip or card
-  background. The source icon, the fingerprint and the expiry icon start on the same left edge.
-  A token found in several places shows one label per source.
-- Line 2, the identifier: the short fingerprint (8 characters, monospace, 12px, weight 500). A storage key name takes
-  its place when there is one, with the fingerprint after it in muted type. The raw token is never shown.
-- Line 3, the expiry, 11px and muted, with its icon (see below). Its tooltip is the exact expiry with seconds, the
+  background. A token found in several places shows one label per source, on the same line.
+- Row 2, the identifier, with a neutral (`--muted`) icon.
+  - A token with a key or cookie name (the real name from the detected metadata, never one made up from the source)
+    shows that name with the Tag icon, in the UI font, 12px, `--fg`. The fingerprint is not shown beside it. Its
+    tooltip is the complete name.
+  - A token without a name (an Authorization header) shows its short fingerprint with the Fingerprint icon, in
+    monospace, 11px, `--muted`. There is no "Fingerprint", "Authorization header" or "Bearer token" word on the row.
+    Its tooltip is: "First 8 characters of the token's SHA-256 hash. Helps distinguish tokens without displaying their
+    contents." This describes `fingerprintOf` in `src/lib/clipboard-cleanup.ts` (SHA-256 of the whole token, hex), and
+    the card shows the first 8 characters. It is a display aid, not a unique id: the full fingerprint stays the
+    identity of the card.
+  - Cards that show the same name as another visible card also show their short fingerprint after the name
+    (`ambiguousFingerprints` in `src/popup/view.ts`), in muted monospace, and the tooltip reads "name (fingerprint)".
+    Only these cards get it. The name is cut first, the suffix keeps its size.
+  - The raw token is never shown, and DevTools keeps the full source and fingerprint.
+- Row 3, the expiry, 11px and muted, with the Clock icon (see below). Its tooltip is the exact expiry with seconds, the
   time zone name and its UTC offset, for example "Expires 2026-12-15 12:00:00 (Europe/Berlin, UTC+01:00)". Expired
-  tokens keep the red status, tokens without an exp claim say "Never expires" (an infinity sign, drawn as one continuous figure eight).
+  tokens keep the red status. A token without an exp claim says "No expiry" in neutral text with the same Clock icon,
+  and its tooltip is "No expiration claim (exp)". An exp claim that cannot be read keeps its own error state and is not
+  called "No expiry". Nothing says that a token without exp stays valid for ever.
 - The card is not a button. Copy and Remove are two real buttons, in that Tab order.
 
 Token actions (`.token-actions`): one segmented pill, 88px wide and 32px high, centred vertically in the card. It has a
@@ -536,8 +583,8 @@ Copy feedback:
 
 Expiry on a popup token card is metadata, not a control. It is an icon followed by a short text, 11px, with no
 border and no background. The icon is at the left edge of the card text. A valid token reads "Expires in" with one unit:
-"Expires in 4 days", "Expires in 2 h", "Expires in 33 min", "Expires in 42 s". Otherwise "Expired", and "Never expires" with
-the infinity icon. A token that is not yet valid reads "Not yet valid". The
+"Expires in 4 days", "Expires in 2 h", "Expires in 33 min", "Expires in 42 s". Otherwise "Expired", and "No expiry" with
+the same Clock icon. A token that is not yet valid reads "Not yet valid". The
 icons and colours are unchanged: neutral for valid, amber for expiring soon (under 5 minutes, the triangle icon), red
 for expired. The tooltip, also read by screen readers, has the full wording and the exact local time. For example,
 "Expires in 2 h (2026-12-13 14:00)" or "Expired 15 min ago (2026-12-13 11:45)". The thresholds and the card size do not
@@ -547,7 +594,7 @@ Status badges (`StatusBadge` in `src/ui/chip.tsx`) are the one badge style for i
 with its text colour, no border and no shadow. It is 22px high with 8px side padding. It has 11px medium text and a
 12px icon 4px before the text. There are 6px between badges. Badges have no hover effect and no pointer cursor. Tones
 and their colours come from the `--badge-*` tokens in `theme.css`, never from a component. The tones are: neutral
-(clock, help, infinity), success (check) and warning (triangle for expiring, shield-alert for an unverified signature).
+(clock, help), success (check) and warning (triangle for expiring, shield-alert for an unverified signature).
 The last tone is error (circle-x for expired or a failed decode).
 A success badge only says the token decoded. It never says the signature was checked. Counters, buttons, navigation
 labels and plain metadata (the popup token card expiry) are not badges.
@@ -663,6 +710,7 @@ Tokens in `src/ui/theme.css`, defined once and used everywhere:
 | ------------------------------ | ------------------------------------------ | --------------------------------------- |
 | `--duration-standard`          | 150ms                                      | Colour, border and selection changes    |
 | `--duration-action`            | 180ms                                      | The circular Popup actions only         |
+| `--duration-layout`            | 250ms                                      | The compact token list layout (below)   |
 | `--ease-interact`              | ease-out                                   | Every interaction transition            |
 | `--action-lift`                | -2px                                       | Circular action, hover                  |
 | `--action-scale-hover`         | 1.07                                       | Circular action, hover                  |

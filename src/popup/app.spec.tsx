@@ -143,6 +143,44 @@ describe(App, () => {
     expect(screen.getAllByRole('button', { name: /^Token / })).toHaveLength(2)
   })
 
+  it('takes the compact layout while expired tokens are shown and gives the normal one back when they are hidden', async () => {
+    data = allowed({ tokens: [entry(FUTURE), entry(EXPIRED)] })
+
+    const { container } = renderApp()
+    const compact = () => container.querySelector('.stack.is-compact') !== null
+
+    expect(await screen.findAllByRole('button', { name: /^Token / })).toHaveLength(1)
+    expect(compact()).toBe(false)
+    expect(container.querySelector('.devtools-info')?.getAttribute('aria-hidden')).toBeNull()
+
+    const radar = container.querySelector('.token-radar')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Show 1 expired token' }))
+
+    expect(compact()).toBe(true)
+    expect(container.querySelector('.devtools-info')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.popup-state-action.is-adaptive.is-compact')).not.toBeNull()
+    expect(document.body.classList.contains('is-held')).toBe(true)
+    // The same radar element keeps running: it is resized, not replaced.
+    expect(container.querySelector('.token-radar')).toBe(radar)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Hide expired tokens' }))
+
+    expect(compact()).toBe(false)
+    expect(container.querySelector('.devtools-info')?.getAttribute('aria-hidden')).toBeNull()
+    expect(container.querySelector('.token-radar')).toBe(radar)
+  })
+
+  it('takes the compact layout for a long list of active tokens, without any toggle', async () => {
+    data = allowed({ tokens: [1, 2, 3, 4].map((n) => entry(jwtWith({ sub: `user-${n}`, exp: 9_999_999_999 }))) })
+
+    const { container } = renderApp()
+
+    expect(await screen.findAllByRole('button', { name: /^Token / })).toHaveLength(4)
+    expect(container.querySelector('.stack.is-compact')).not.toBeNull()
+    expect(screen.getByRole('button', { name: /^Pause scanning/ })).toBeTruthy()
+  })
+
   it('keeps the hidden expired tokens on the radar as grey markers, beside the coloured active ones', async () => {
     data = allowed({ tokens: [entry(FUTURE), entry(EXPIRED), entry(NO_EXP)] })
 
