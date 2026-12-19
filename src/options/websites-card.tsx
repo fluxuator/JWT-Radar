@@ -181,7 +181,7 @@ function SiteItem({
           <div className="site-pattern">{site}</div>
           <div className="site-state">
             <span className={paused ? 'state-dot paused' : 'state-dot on'} />
-            <span>{paused ? 'Paused' : 'Monitoring'}</span>
+            <span>{paused ? 'Scanning off' : 'Scanning on'}</span>
           </div>
           <div className="related-heading">
             <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -192,7 +192,7 @@ function SiteItem({
             <RelatedHelp id={`related-help-${slug(site)}`} />
           </div>
         </div>
-        <Toggle label={`Monitor ${site}`} checked={!paused} onChange={(on) => void setMonitoring(on)} />
+        <Toggle label={`Scan ${site}`} checked={!paused} onChange={(on) => void setMonitoring(on)} />
         <button
           type="button"
           className="icon-button remove-site"
@@ -647,10 +647,10 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
       </p>
       {/* Always in the page, so the screen reader hears it when it is filled. It takes no room while empty. */}
       <p className="add-notice" role="status">
-        {added && <SuccessStatus>Website added. Reload its open tabs to start monitoring.</SuccessStatus>}
+        {added && <SuccessStatus>Website added. Reload its open tabs to start scanning.</SuccessStatus>}
       </p>
-      <p className="hint">Supports Chrome match patterns.</p>
-      <p className="hint">Only explicitly allowed websites are monitored.</p>
+      <p className="hint">You can use Chrome match patterns.</p>
+      <p className="hint">JWT Radar scans only the websites you allow.</p>
       <div className="hint range-hint">
         <span>
           Port range shortcut: <code>localhost:8000-8005</code>

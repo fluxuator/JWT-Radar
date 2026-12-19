@@ -17,7 +17,7 @@ const HOST_FIELD = `Related host for ${SITE}`
 const HOST = 'api.staging.example.test'
 const HOST_ORIGIN = `https://${HOST}`
 
-const NOTICE = 'Website added. Reload its open tabs to start monitoring.'
+const NOTICE = 'Website added. Reload its open tabs to start scanning.'
 
 let granted: boolean
 
@@ -130,8 +130,8 @@ describe(AddSite, () => {
   it('keeps the helper lines under the field, with the port range note last', () => {
     setup()
 
-    expect(screen.getByText('Supports Chrome match patterns.')).toBeTruthy()
-    expect(screen.getByText('Only explicitly allowed websites are monitored.')).toBeTruthy()
+    expect(screen.getByText('You can use Chrome match patterns.')).toBeTruthy()
+    expect(screen.getByText('JWT Radar scans only the websites you allow.')).toBeTruthy()
     expect(screen.getByText(/Port range shortcut:/)).toBeTruthy()
     expect(screen.queryByText(/After adding a website/)).toBeNull()
   })

@@ -209,7 +209,7 @@ next step without opening the popup:
 - The hint reloads nothing and sends no notification. It needs no extra permission.
 - The same message is written out where the user looks next. One place is the popup's Waiting text ("One more step left: reload
   this page so JWT Radar can read its requests."). The other is a confirmation under the Add field in Settings, shown
-  only after a website was added ("Website added. Reload its open tabs to start monitoring."). No system notification is used:
+  only after a website was added ("Website added. Reload its open tabs to start scanning."). No system notification is used:
   it would need the `notifications` permission.
 
 `chrome.action.openPopup` is used to bring back a popup that Chrome closed: after the restart that follows the first
@@ -247,8 +247,8 @@ it:
 - A typed one is replaced when the field loses focus. The field is never rewritten while the user types.
 - A line under the field says "JWT Radar removed the path. A permission covers the whole website." It goes away on the next
   keystroke. An address without a path, or with only `/` or `/*`, is left as typed.
-- Under the field there are three helper lines, in the muted text style and close together. They are "Supports Chrome match
-  patterns.", "Only explicitly allowed websites are monitored." and the port range note. The port range note has a
+- Under the field there are three helper lines, in the muted text style and close together. They are "You can use Chrome match
+  patterns.", "JWT Radar scans only the websites you allow." and the port range note. The port range note has a
   12px help icon before its text (the same icon as the help trigger) and only the example `localhost:8000-8005`.
   The scheme default (localhost is HTTP, other hosts HTTPS) is shown in the preview and in the help popover, not
   under the field.
@@ -259,7 +259,7 @@ it:
   so Chrome shows one prompt for all of them. Ports that
   are already allowed are left out of the request and named in the preview.
 - After a website is added, a confirmation with a check mark in the success colour appears under the field: "Website
-  added. Reload its open tabs to start monitoring." It is the same status component as "Report copied", it reserves
+  added. Reload its open tabs to start scanning." It is the same status component as "Report copied", it reserves
   no room while empty, and it goes away when the user starts typing again. After the one-time restart that follows
   the first site added here, Settings opens with `#site-added` so the confirmation is shown again, and the hash is
   removed.
