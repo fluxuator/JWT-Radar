@@ -173,7 +173,7 @@ describe(drawToolbarIcon, () => {
     expect(restingBeamAngle()).toBeGreaterThan(-70)
   })
 
-  it('keeps the sleep marks away from the paused radar when it scans: no amber without a pause', () => {
+  it('keeps amber away from the radar when it scans: no amber without a pause', () => {
     for (const state of ['waiting', 'active', 'inactive', 'unsupported'] as const) {
       expect(solidPixels(drawToolbarIcon(state, 'dark', 32).data, TOOLBAR_PALETTES.dark.amber)).toBe(0)
     }
@@ -247,35 +247,24 @@ describe(drawToolbarIcon, () => {
     }
   })
 
-  it('draws the pause bars at 16 px and the sleep marks from 24 px, and either one on request', () => {
-    const at = (size: 16 | 24 | 32, pausedMark?: 'sleep' | 'pause') =>
-      drawToolbarIcon('paused', 'light', size, { pausedMark }).data
+  it.each(TOOLBAR_ICON_SIZES)('%ipx: paused draws two separate white pause bars in the disc', (size) => {
+    const { data } = drawToolbarIcon('paused', 'light', size)
+    const columns = new Set<number>()
 
-    expect(at(16)).toEqual(at(16, 'pause'))
-    expect(at(24)).toEqual(at(24, 'sleep'))
-    expect(at(32)).toEqual(at(32, 'sleep'))
-    expect(at(32, 'pause')).not.toEqual(at(32, 'sleep'))
-  })
-
-  it('keeps the two sleep Zs apart from each other inside the disc', () => {
-    const { data } = drawToolbarIcon('paused', 'light', 32, { pausedMark: 'sleep' })
-    const white = (x: number, y: number) => alphaAt(data, 32, x, y) === 255 && data[(y * 32 + x) * 4 + 2] > 215
-
-    // The big Z is lower left in the disc and the small one upper right, with a transparent diagonal between them.
-    let big = 0
-    let small = 0
-
-    for (let y = 0; y < 32; y += 1) {
-      for (let x = 0; x < 32; x += 1) {
-        if (white(x, y)) {
-          big += x + 0.5 < 22 && y + 0.5 > 11 ? 1 : 0
-          small += x + 0.5 > 23 && y + 0.5 < 8.5 ? 1 : 0
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        if (alphaAt(data, size, x, y) === 255 && data[(y * size + x) * 4 + 2] > 215) {
+          columns.add(x)
         }
       }
     }
 
-    expect(big).toBeGreaterThan(small)
-    expect(small).toBeGreaterThan(0)
+    // Two bars leave a gap of non-white columns between them.
+    const xs = [...columns].sort((a, b) => a - b)
+    const gaps = xs.filter((x, i) => i > 0 && x - xs[i - 1] > 1)
+
+    expect(xs.length).toBeGreaterThan(0)
+    expect(gaps).toHaveLength(1)
   })
 })
 

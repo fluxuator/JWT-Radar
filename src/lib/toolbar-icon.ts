@@ -134,30 +134,9 @@ export function restingBeamAngle(): number {
 const SECTOR_SPAN_DEG = 45
 
 /**
- * The symbol of each overlay, as lines and dots around the overlay centre (32 unit scale). The big Z and the small Z
- * do not touch each other, and both stay inside the disc.
+ * The symbol of each overlay, as lines and dots around the overlay centre (32 unit scale).
  */
 const SYMBOLS = {
-  sleep: [
-    {
-      points: [
-        [-5.5, -1],
-        [0.5, -1],
-        [-5.5, 5],
-        [0.5, 5],
-      ],
-      width: 1.9,
-    },
-    {
-      points: [
-        [1.8, -5.5],
-        [5.2, -5.5],
-        [1.8, -2.5],
-        [5.2, -2.5],
-      ],
-      width: 1.5,
-    },
-  ],
   pause: [
     {
       points: [
@@ -286,10 +265,7 @@ function layersFor(
     case 'unsupported':
       return [...radar(palette.muted), ...overlay(palette.slate, 'cross')]
     case 'paused':
-      return [
-        ...radar(palette.muted),
-        ...overlay(palette.amber, options.pausedMark ?? (size === 16 ? 'pause' : 'sleep')),
-      ]
+      return [...radar(palette.muted), ...overlay(palette.amber, 'pause')]
     case 'copied':
       return [...radar(palette.ring), ...overlay(palette.green, 'check')]
     case 'expired':
@@ -430,8 +406,6 @@ function rasterize(layers: readonly Layer[], size: ToolbarIconSize): Uint8Clampe
 export interface ToolbarIconOptions {
   /** Angle of the beam in degrees clockwise from the right. Waiting and active states only. */
   beamAngle?: number
-  /** The symbol of the paused overlay: two sleep Zs, or two pause bars. By default 16 px draws the bars: two Zs do not read at that size. */
-  pausedMark?: 'sleep' | 'pause'
 }
 
 /** One toolbar icon of a state, in one icon set and size. Transparent everywhere the drawing does not paint. */

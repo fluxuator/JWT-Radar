@@ -168,20 +168,19 @@ set that does not match Chrome's own toolbar theme still reads.
 - Markers (tokens detected): pink at (8, 8), violet at (7, 21) and cyan at (22, 7), radius 2.75 (1.7 at 16px). They
   stay in the upper and left part, away from the badge. The resting beam points at the cyan marker.
 
-| State                        | Radar                | Mark                                                       |
-| ---------------------------- | -------------------- | ---------------------------------------------------------- |
-| Website not allowed          | grey rings           | strong diagonal prohibition stroke, with a transparent gap |
-| Waiting for tokens, no token | slate rings          | cyan beam and a faint sector, no markers, no overlay       |
-| Tokens detected              | slate rings          | beam, sector and the pink, violet and cyan token markers   |
-| Scanning off                 | grey rings, no beam  | amber disc (`#B7791F`) with two white Z strokes, see below |
-| Token copied                 | slate rings, no beam | green disc (`#15803D`) with a bold white check             |
-| Expired tokens               | slate rings, no beam | amber disc with a bold white exclamation mark              |
-| Unsupported page             | grey rings, no beam  | grey disc with a bold white X, no diagonal stroke          |
+| State                        | Radar                | Mark                                                        |
+| ---------------------------- | -------------------- | ----------------------------------------------------------- |
+| Website not allowed          | grey rings           | strong diagonal prohibition stroke, with a transparent gap  |
+| Waiting for tokens, no token | slate rings          | cyan beam and a faint sector, no markers, no overlay        |
+| Tokens detected              | slate rings          | beam, sector and the pink, violet and cyan token markers    |
+| Scanning off                 | grey rings, no beam  | amber disc (`#B7791F`) with two white pause bars, see below |
+| Token copied                 | slate rings, no beam | green disc (`#15803D`) with a bold white check              |
+| Expired tokens               | slate rings, no beam | amber disc with a bold white exclamation mark               |
+| Unsupported page             | grey rings, no beam  | grey disc with a bold white X, no diagonal stroke           |
 
-Scanning off draws two white Z strokes (a big one in the lower left of the disc and a small one in the upper right, not
-touching) at 24px and 32px. At 16px two Zs do not read, so the disc shows two white pause bars there. This is
-`pausedMark` in `drawToolbarIcon`. The icon is never a lock, because a lock would suggest a missing permission. The sleep
-icon in the popup's website status block is unchanged.
+Scanning off draws two bold white pause bars in the amber disc at every size. This is the only paused symbol: there
+is no sleep icon, crescent moon or lock (a lock would suggest a missing permission). The popup's website status block
+shows the same two pause bars in amber, with no circle behind them.
 
 Copying a token shows the copied icon for 2 seconds, then the icon of the real state comes back: a paused site goes
 back to Scanning off. The radar sweep (24 frames, 40 ms each, started when tokens are found) is the Tokens detected
@@ -330,7 +329,7 @@ Rules:
 - The site row (`SiteStatusBar`) is one full-width row of information, not a control. The globe icon and the hostname
   are on the left. The status with its own icon is on the right. It has no dropdown arrow and no action. The status
   says the current state in a short phrase. The phrases are: "Not allowed" (amber, ban icon), "Reload required" (amber,
-  refresh icon), "Scanning on" (cyan, small radar icon) or "Scanning off" (amber, static sleep icon of three diagonal Z strokes). The hostname is 12px and takes every pixel the
+  refresh icon), "Scanning on" (cyan, small radar icon) or "Scanning off" (amber, static pause icon of two bars). The hostname is 12px and takes every pixel the
   status leaves. It is cut with an ellipsis only when it must be, and its tooltip is the full name. The status
   (11px, 13px icon) never shrinks or wraps. The longest expected host, `krokodil-uat.train-dev.flix.tech`, fits next
   to "Scanning on". Next to "Reload required" it is cut, which is the intended trade.
@@ -778,15 +777,15 @@ the radar (`TokenRadar`). The popup states that use it:
     cleanup run as before.
   - The radar action changes in place: the beam and the marker pulses stop, the markers stay where they are, the
     label becomes "Resume scanning" and the glyph on hover or focus becomes Play (white). The radar face is slightly
-    less luminous and has no sleep icon. Resuming starts the beam again.
-  - The website status changes from "Scanning on" to "Scanning off" (amber, sleep icon). It is the same row.
+    less luminous and shows no extra symbol. Resuming starts the beam again.
+  - The website status changes from "Scanning on" to "Scanning off" (amber, pause icon). It is the same row.
   - A site without tokens keeps its screen too. The radar stops, and the label, the action and the description
     change to "Scanning off", "Resume scanning" and the paused text. The related hosts hint stays.
   - The radar, the website row and the footer keep their positions. There is no placeholder and no extra height.
     A label of another width may move the radar by a fraction of a pixel (centring), which is not visible.
   - A paused site never shows "Reload required": it is not read, so a reload would not help.
-  - The toolbar icon shows the sleeping radar (two amber Z strokes) and Quick Copy still follows the rule for sites
-    that are not monitored.
+  - The toolbar icon shows the paused radar (amber disc with two white pause bars) and Quick Copy still follows the
+    rule for sites that are not monitored.
 - Every circle is 60px (`--state-circle-size`), the radar included. There is no compact variant. The circle is fully
   rounded and uses the graphite `--primary` colour (the radar brings its own navy).
 - The circle and the label are one button, so one Tab stop covers both. The label is centred under the circle at 13px
