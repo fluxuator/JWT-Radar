@@ -3,6 +3,12 @@
 All notable changes to JWT Radar are listed here, grouped by release series. New releases are added at the top
 automatically.
 
+## [1.13.6](https://github.com/fluxuator/JWT-Radar/compare/1.13.5...1.13.6) (2026-12-19)
+
+### Bug Fixes
+
+* refine the popup token list and the DevTools inspector layout ([#57](https://github.com/fluxuator/JWT-Radar/issues/57)) ([c0ae01e](https://github.com/fluxuator/JWT-Radar/commit/c0ae01ee04c1514957c68270073267cdffa6d10d))
+
 ## 1.13 (2026-12-19)
 
 ### Features
