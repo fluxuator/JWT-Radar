@@ -90,6 +90,22 @@ describe(PanelApp, () => {
     expect(tokenList().getByText('guest.token')).toBeTruthy()
   })
 
+  it('filters by what the row shows: the key name, the short hash and the source', async () => {
+    data = allowed([item(ADMIN, 'demo:token:1'), item(GUEST, 'demo:token:2')])
+    render(<PanelApp version="1.2.3" tabId={TAB_ID} />)
+    await tokenList().findByText('demo:token:1')
+
+    const filter = screen.getByRole('searchbox', { name: 'Filter tokens' })
+
+    await userEvent.type(filter, 'token:2')
+    expect(tokenList().queryByText('demo:token:1')).toBeNull()
+    expect(tokenList().getByText('demo:token:2')).toBeTruthy()
+
+    await userEvent.clear(filter)
+    await userEvent.type(filter, 'local storage')
+    expect(tokenList().getByText('demo:token:1')).toBeTruthy()
+  })
+
   it('picks up new tokens on the next poll', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     render(<PanelApp version="1.2.3" tabId={TAB_ID} />)

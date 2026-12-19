@@ -26,13 +26,15 @@ const EMPTY: TabTokensResponse = {
   tokens: [],
 }
 
-function matches(item: TokenListItem, query: string): boolean {
+function matches(item: TokenListItem, presentation: TokenPresentation, query: string): boolean {
   if (query === '') {
     return true
   }
 
   const parsed = parseJwt(item.token)
-  const haystack = `${JSON.stringify(parsed?.header ?? {})} ${JSON.stringify(parsed?.payload ?? {})} ${item.sources.join(' ')}`
+  // What the row shows (name, short hash, sources) is searchable, next to the claims and raw source ids.
+  const shown = `${presentation.title} ${presentation.secondary} ${item.names.join(' ')}`
+  const haystack = `${shown} ${JSON.stringify(parsed?.header ?? {})} ${JSON.stringify(parsed?.payload ?? {})} ${item.sources.join(' ')}`
 
   return haystack.toLowerCase().includes(query)
 }
@@ -152,7 +154,7 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
                   placeholder="Filter tokens"
                   aria-label="Filter tokens"
                   value={query}
-                  onChange={(event) => setQuery(event.currentTarget.value.trim().toLowerCase())}
+                  onChange={(event) => setQuery(event.currentTarget.value)}
                 />
               </div>
               <button
@@ -170,7 +172,8 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
           <h2 className="sidebar-heading">{`Detected tokens (${data.tokens.length})`}</h2>
           <ul id="list" className="panel-token-list">
             {data.tokens.map((token) =>
-              matches(token, query) && names.has(token.token) ? (
+              names.has(token.token) &&
+              matches(token, names.get(token.token) as TokenPresentation, query.trim().toLowerCase()) ? (
                 <TokenListRow
                   key={token.token}
                   item={token}
