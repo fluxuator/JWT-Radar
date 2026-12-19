@@ -17,7 +17,7 @@ const HOST_FIELD = `Related host for ${SITE}`
 const HOST = 'api.staging.example.test'
 const HOST_ORIGIN = `https://${HOST}`
 
-const NOTICE = 'Website added. Reload its open tabs to start monitoring.'
+const NOTICE = 'Website added. Reload its open tabs to start scanning.'
 
 let granted: boolean
 
@@ -50,7 +50,7 @@ describe(AddSite, () => {
     await userEvent.paste('https://hub.example.com/br')
 
     expect(field.value).toBe('https://hub.example.com/*')
-    expect(screen.getByText('Removed the path: a permission covers the whole website.')).toBeTruthy()
+    expect(screen.getByText('JWT Radar removed the path. A permission covers the whole website.')).toBeTruthy()
   })
 
   it('cuts the path when the field is left, but not while typing', async () => {
@@ -130,8 +130,8 @@ describe(AddSite, () => {
   it('keeps the helper lines under the field, with the port range note last', () => {
     setup()
 
-    expect(screen.getByText('Supports Chrome match patterns.')).toBeTruthy()
-    expect(screen.getByText('Only explicitly allowed websites are monitored.')).toBeTruthy()
+    expect(screen.getByText('You can use Chrome match patterns.')).toBeTruthy()
+    expect(screen.getByText('JWT Radar scans only the websites you allow.')).toBeTruthy()
     expect(screen.getByText(/Port range shortcut:/)).toBeTruthy()
     expect(screen.queryByText(/After adding a website/)).toBeNull()
   })

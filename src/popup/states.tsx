@@ -150,13 +150,13 @@ export function IdleView({
 function idleDescription(paused: boolean, cleared: boolean): string {
   if (paused) {
     return cleared
-      ? 'Tokens were cleared. Resume scanning to detect new ones on this website.'
+      ? 'You cleared the tokens. Resume scanning to detect new tokens on this website.'
       : 'Resume scanning to detect new tokens on this website.'
   }
 
   return cleared
-    ? 'Tokens were cleared. If the site sends them only when it loads, reload the page.'
-    : 'Tokens will appear here as soon as they are detected.'
+    ? 'You cleared the tokens. If the website sends tokens only when it loads, reload the page.'
+    : 'Tokens appear here when JWT Radar detects them.'
 }
 
 /** Four DevTools steps to find where an authenticated request goes. DevTools labels are set in medium weight. */
@@ -231,7 +231,7 @@ export function DisabledView({
       description="JWT Radar detects tokens only on websites you allow. All processing stays in your browser."
       actions={
         <>
-          <ActionButton tone="enable" icon="shieldPlus" label="Enable for this site" onClick={onEnable} />
+          <ActionButton tone="enable" icon="shieldPlus" label="Allow this website" onClick={onEnable} />
           <ActionButton tone="secondary" icon="gear" label="Manage allowed websites" onClick={onManageWebsites} />
         </>
       }
@@ -248,7 +248,7 @@ export function UnsupportedView() {
         <PopupStateAction
           visual={<Icon name="globe" className="popup-state-icon" />}
           label="Unsupported page"
-          description="Open an HTTP or HTTPS website to get started."
+          description="Open an HTTP or HTTPS website."
           passive
         />
       </div>

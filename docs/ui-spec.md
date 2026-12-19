@@ -176,7 +176,7 @@ The row for "Allowed, no token" covers both of its cases: a page that still need
 the start. Both draw the waiting radar.
 
 The tooltips use the popup's words: "Website not allowed", "Scanning on, waiting for JWT tokens", "Scanning off",
-"Unsupported page", "Reload the page to find tokens", "Click to copy JWT" (or "n tokens detected"), "Token expired"
+"Unsupported page", "Reload the page to find tokens", "Click to copy token" (or "n tokens detected"), "Token expired"
 and "JWT copied to clipboard". The unsupported icon appears only where Chrome shows the tab's URL and it is not http or
 https, such as an extension page. Without the `tabs` permission Chrome hides the URL of other pages, so a chrome://
 page shows the Website not allowed icon in the toolbar. The popup still says "Unsupported page" there.
@@ -209,7 +209,7 @@ next step without opening the popup:
 - The hint reloads nothing and sends no notification. It needs no extra permission.
 - The same message is written out where the user looks next. One place is the popup's Waiting text ("One more step left: reload
   this page so JWT Radar can read its requests."). The other is a confirmation under the Add field in Settings, shown
-  only after a website was added ("Website added. Reload its open tabs to start monitoring."). No system notification is used:
+  only after a website was added ("Website added. Reload its open tabs to start scanning."). No system notification is used:
   it would need the `notifications` permission.
 
 `chrome.action.openPopup` is used to bring back a popup that Chrome closed: after the restart that follows the first
@@ -224,7 +224,7 @@ popup sets decides both. Everywhere else the per-tab `setPopup` covers the need.
 - After a press, the result shows on the same line as the button for 3 seconds. It shows in a status region that
   screen readers announce, so the row height never changes. The result is one of these:
   - "Detected tokens cleared" or "Clipboard cleared" (success colour with a check).
-  - "Clipboard had changed. Left as is." when the clipboard no longer held the copied token.
+  - "The clipboard content changed. JWT Radar did not clear it." when the clipboard no longer held the copied token.
   - "Nothing to clear" (muted).
   - "Could not clear. Try again." (error colour).
 - The background accepts Clear copied
@@ -245,10 +245,10 @@ it:
 - A pasted address with a path is replaced at once by the host pattern (`https://example.com/app` becomes
   `https://example.com/*`).
 - A typed one is replaced when the field loses focus. The field is never rewritten while the user types.
-- A line under the field says "Removed the path: a permission covers the whole website." It goes away on the next
+- A line under the field says "JWT Radar removed the path. A permission covers the whole website." It goes away on the next
   keystroke. An address without a path, or with only `/` or `/*`, is left as typed.
-- Under the field there are three helper lines, in the muted text style and close together. They are "Supports Chrome match
-  patterns.", "Only explicitly allowed websites are monitored." and the port range note. The port range note has a
+- Under the field there are three helper lines, in the muted text style and close together. They are "You can use Chrome match
+  patterns.", "JWT Radar scans only the websites you allow." and the port range note. The port range note has a
   12px help icon before its text (the same icon as the help trigger) and only the example `localhost:8000-8005`.
   The scheme default (localhost is HTTP, other hosts HTTPS) is shown in the preview and in the help popover, not
   under the field.
@@ -259,7 +259,7 @@ it:
   so Chrome shows one prompt for all of them. Ports that
   are already allowed are left out of the request and named in the preview.
 - After a website is added, a confirmation with a check mark in the success colour appears under the field: "Website
-  added. Reload its open tabs to start monitoring." It is the same status component as "Report copied", it reserves
+  added. Reload its open tabs to start scanning." It is the same status component as "Report copied", it reserves
   no room while empty, and it goes away when the user starts typing again. After the one-time restart that follows
   the first site added here, Settings opens with `#site-added` so the confirmation is shown again, and the hash is
   removed.
@@ -292,7 +292,7 @@ card, card, ...          description              description              Websi
 DevTools block           related hosts hint       related hosts hint       why it is needed
 radar                    site row                 site row                 site row
 Pause scanning
-site row                 footer                   footer                   [ Enable for this site ]
+site row                 footer                   footer                   [ Allow this website ]
 footer                                                                     [ Manage allowed websites ]
                                                                            footer
 
@@ -304,7 +304,7 @@ Reload required                              Unsupported
 header                                       header
 Website allowed > (2) Reload page            globe circle
 reload circle, "Almost ready"                Unsupported page
-Reload the page to start detecting tokens.   Open an HTTP or HTTPS website to get started.
+Reload the page to start detecting tokens.   Open an HTTP or HTTPS website.
 related hosts hint                           (no site row, no actions)
 site row                                     footer
 [ Reload page ]
@@ -377,7 +377,7 @@ Rules:
   keeps asking for a reload that already happened. A token list does not close.
   Reload reloads only the tab the popup belongs to and runs only on click. Enabling a site does not reload it,
   because the page's Authorization header is read only for requests sent after the permission is granted. The
-  reason: the user needs a visible step after "Enable for this site". Reload needs no extra permission.
+  reason: the user needs a visible step after "Allow this website". Reload needs no extra permission.
 - Disabled ("not allowed") keeps explicit consent: enabling is a direct click that asks Chrome for the host permission.
   The header status is an amber "Not allowed" label with a ban icon. The same two-step line is shown with step 1 "Allow
   website" current (amber, 1) and step 2 "Reload page" waiting (muted grey, 2). The icon is a shield-plus in a passive
@@ -399,7 +399,7 @@ Rules:
   link, not a button: no card, no tinted background. It is shown once (`clipboardHintSeen` in local storage records
   that) and never while auto-clear is on. It does not switch auto-clear on.
 - DevTools panel empty states use the popup's headings, icons and badges. The states are: "Enable JWT detection"
-  (amber shield), "Monitoring paused" and "Reload required" (amber refresh, only for a marked page). The last state is
+  (amber shield), "Scanning off" and "Reload required" (amber refresh, only for a marked page). The last state is
   "Waiting for JWT tokens" (cyan activity). The panel has no actions. Its descriptions point to the popup.
 - Related hosts (Settings, Allowed websites): the panel is nested under its website, 16px in, with a thin line at its
   left and 12px of padding. It has no Close button (the chevron opens and closes it) and no divider between the
@@ -571,8 +571,8 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   token data until a decode succeeds. The tabs stay in place in both modes. Claims is disabled until a decode succeeds.
 - Raw JWT is the first section of Decoded in both modes. Its header toolbar holds, from left to right, these items.
   In manual mode: Clear (ghost, trash icon) and Decode (primary). When a token exists: the clipboard countdown and
-  Copy JWT (primary).
-  Buttons are 28px high. Copying works with the section collapsed and does not toggle it. Copy JWT is not in the
+  Copy token (primary).
+  Buttons are 28px high. Copying works with the section collapsed and does not toggle it. Copy token is not in the
   inspector header.
 - The Raw JWT field has the shared textarea border. Keyboard focus turns the border violet. The input is trimmed before
   it is checked, and whitespace-only input counts as empty. Decode is disabled while the input is empty. Clear is
@@ -629,7 +629,7 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
 ### Interaction
 
 One interaction language for the whole design system. Expressive motion is reserved for the four prominent circular
-Popup actions (Enable for this site, Reload page, Pause scanning, Resume scanning). Everything else stays calm.
+Popup actions (Allow this website, Reload page, Pause scanning, Resume scanning). Everything else stays calm.
 
 Tokens in `src/ui/theme.css`, defined once and used everywhere:
 
@@ -888,18 +888,18 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
 ### Toolbar actions, feedback and countdown
 
 - Compact toolbar button: `.button.compact`, 28px high, 10px side padding, 12px medium text, 4px between icon and
-  label, 14px icon, a pill (`--radius-control`), one 1px border. Clear, Decode and Copy JWT use it in both inspector modes. It is the
+  label, 14px icon, a pill (`--radius-control`), one 1px border. Clear, Decode and Copy token use it in both inspector modes. It is the
   only compact size. Standalone buttons keep their own size.
-- Variants only change the look. Decode is primary and Clear is ghost. Copy JWT is primary in detected mode (no Decode
+- Variants only change the look. Decode is primary and Clear is ghost. Copy token is primary in detected mode (no Decode
   there) and secondary in Manual decoder.
-- The Raw JWT header is two groups: editing (Clear, Decode) and clipboard (Auto-clear, countdown, Copy JWT). A 1px
+- The Raw JWT header is two groups: editing (Clear, Decode) and clipboard (Auto-clear, countdown, Copy token). A 1px
   divider sits between them. It shows only when both groups are present.
-- A label that changes (Copy JWT, Copied, Copy failed) keeps one width. Every label is laid out in one cell, sized by
+- A label that changes (Copy token, Copied, Copy failed) keeps one width. Every label is laid out in one cell, sized by
   the longest. Only the current one is visible. The button never moves its neighbours.
 - Feedback belongs to its token. "Copied" and "Copy failed" show only for the text that was copied, and disappear when
   the text changes. Pasting, decoding and switching never show a confirmation.
 - Countdown: a 28px ring in the toolbar (32px in the popup card), with a clipboard icon and "Auto-clear" in muted text
-  beside it. Its tooltip says the time left is the time before the copied JWT is cleared from the clipboard. Times are
+  beside it. Its tooltip says the time left is the time before the copied token is cleared from the clipboard. Times are
   shown as 59s, 1:00, 9:59 (never 10:00 or more, the formatter caps at 9:59). Values of a minute or more are set smaller so they stay inside the ring. The number
   is never truncated and the toolbar height does not change while it counts down.
 - Focus clearance: the section header has 6px above and below the buttons. The 2px focus ring with its 2px offset
@@ -910,18 +910,18 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
 - The clipboard cleanup is one global operation in the background: one pending record (fingerprint, deadline, origin,
   copy identity), one timer. Switching views, pasting, decoding, editing or clearing Manual decoder never starts,
   restarts or cancels it. Hiding a countdown is a presentation decision only.
-- A copy is identified by its copy identity, created by the Copy JWT action. Feedback is shown only to the view that
+- A copy is identified by its copy identity, created by the Copy token action. Feedback is shown only to the view that
   owns that copy. Detected tokens own copies made from the detected list. Manual decoder owns only its own explicit
-  Copy JWT in the current workflow. Matching a token's fingerprint alone is never enough.
+  Copy token in the current workflow. Matching a token's fingerprint alone is never enough.
 - Manual decoder drops its identity when its input changes, on Clear, and when the view is left. Coming back shows no
   countdown or confirmation from the last visit.
-- Toolbar states, right-aligned. First, the active countdown ("Auto-clear", ring, Copy JWT). Then, once the clipboard was
+- Toolbar states, right-aligned. First, the active countdown ("Auto-clear", ring, Copy token). Then, once the clipboard was
   actually cleared (the write succeeded), the toolbar shows "Clipboard cleared". It has a 14px check-circle in the
-  success colour and shows for 2 seconds in place of the countdown group. Then the default, Copy JWT alone.
+  success colour and shows for 2 seconds in place of the countdown group. Then the default, Copy token alone.
   Reaching zero is not enough: the confirmation waits for the cleared result. Skipped or failed cleanups show nothing.
 - The cleared result holds the fingerprint and the copy identity, never the token. It is written only after the write
   succeeded.
-- Copy JWT stays on the right edge in every state, so its position never changes. The countdown text is centred on its
+- Copy token stays on the right edge in every state, so its position never changes. The countdown text is centred on its
   glyphs (cap height and baseline), not on the line box.
 
 ## Options page

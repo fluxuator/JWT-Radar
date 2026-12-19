@@ -31,7 +31,7 @@ export interface ClipboardFeedback {
 
 /**
  * Which copy a view may show feedback for. Detected tokens show the copies made from the detected list. Manual decoder
- * shows only the copy its own explicit Copy JWT made in the current workflow, and no copy is owned until that happens.
+ * shows only the copy its own explicit Copy token made in the current workflow, and no copy is owned until that happens.
  */
 export type FeedbackOwner = { mode: 'detected' } | { mode: 'manual'; copyId: string | null }
 

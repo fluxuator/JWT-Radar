@@ -62,7 +62,7 @@ export function tooltipFor(state: IconState, tokenCount: number): string {
     case 'expired':
       return 'JWT Radar - Token expired'
     case 'active':
-      return tokenCount > 1 ? `JWT Radar - ${tokenCount} tokens detected` : 'JWT Radar - Click to copy JWT'
+      return tokenCount > 1 ? `JWT Radar - ${tokenCount} tokens detected` : 'JWT Radar - Click to copy token'
   }
 }
 

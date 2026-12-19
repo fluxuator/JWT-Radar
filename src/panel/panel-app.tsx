@@ -41,7 +41,7 @@ interface ManualState {
   input: string
   decoded: string | null
   failed: boolean
-  /** Identity of the Copy JWT made in this workflow, or null. Input changes, Clear and leaving the view drop it. */
+  /** Identity of the Copy token made in this workflow, or null. Input changes, Clear and leaving the view drop it. */
   copyId: string | null
 }
 

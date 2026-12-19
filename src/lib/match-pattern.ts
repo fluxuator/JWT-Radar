@@ -142,7 +142,7 @@ export function parseSitePattern(input: string): PatternResult {
   }
 
   if (hostPart === '*') {
-    return reject('All websites cannot be allowed at once. Add the sites you use one at a time.')
+    return reject('You cannot allow all websites at once. Add the websites you use one at a time.')
   }
 
   let host = hostPart.toLowerCase()
@@ -171,15 +171,15 @@ export function parseSitePattern(input: string): PatternResult {
     return reject(`"${hostPart}" is not a valid hostname.`)
   }
   if (hostname.converted) {
-    notes.push(`Converted to ${hostname.hostname} for matching.`)
+    notes.push(`JWT Radar uses ${hostname.hostname} for matching.`)
   }
 
   if (scheme === undefined) {
     scheme = defaultSchemeFor(hostname.hostname)
     notes.push(
       scheme === 'http'
-        ? 'No scheme given, so HTTP for localhost. Write https:// for HTTPS.'
-        : 'No scheme given, so HTTPS only. Write *:// to include HTTP.'
+        ? 'You gave no scheme, so JWT Radar uses HTTP for localhost. Write https:// for HTTPS.'
+        : 'You gave no scheme, so JWT Radar uses HTTPS only. Write *:// to include HTTP.'
     )
   }
 

@@ -12,7 +12,7 @@ describe('IdleView', () => {
     render(<IdleView onTogglePause={onTogglePause} onManageRelatedHosts={vi.fn()} />)
 
     expect(screen.getByText('Waiting for JWT tokens')).toBeTruthy()
-    expect(screen.getByText('Tokens will appear here as soon as they are detected.')).toBeTruthy()
+    expect(screen.getByText('Tokens appear here when JWT Radar detects them.')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
     expect(screen.queryByText('Reload required')).toBeNull()
 
@@ -24,9 +24,9 @@ describe('IdleView', () => {
     render(<IdleView cleared onTogglePause={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
     expect(
-      screen.getByText('Tokens were cleared. If the site sends them only when it loads, reload the page.')
+      screen.getByText('You cleared the tokens. If the website sends tokens only when it loads, reload the page.')
     ).toBeTruthy()
-    expect(screen.queryByText('Tokens will appear here as soon as they are detected.')).toBeNull()
+    expect(screen.queryByText('Tokens appear here when JWT Radar detects them.')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Reload page' })).toBeNull()
   })
 
@@ -199,7 +199,7 @@ describe('DisabledView', () => {
     expect(
       screen.getByText('JWT Radar detects tokens only on websites you allow. All processing stays in your browser.')
     ).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Enable for this site' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Allow this website' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Manage allowed websites' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
   })
@@ -207,7 +207,7 @@ describe('DisabledView', () => {
   it('puts both actions in the shared bottom action area, below the description', () => {
     render(<DisabledView onEnable={vi.fn()} onManageWebsites={vi.fn()} />)
 
-    const enable = screen.getByRole('button', { name: 'Enable for this site' })
+    const enable = screen.getByRole('button', { name: 'Allow this website' })
     const manage = screen.getByRole('button', { name: 'Manage allowed websites' })
     const description = screen.getByText(/detects tokens only on websites you allow/)
 
@@ -236,11 +236,11 @@ describe('DisabledView', () => {
     expect(within(progress).getByText('2')).toBeTruthy()
   })
 
-  it('calls onEnable from the Enable for this site button', async () => {
+  it('calls onEnable from the Allow this website button', async () => {
     const onEnable = vi.fn()
 
     render(<DisabledView onEnable={onEnable} onManageWebsites={vi.fn()} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Enable for this site' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Allow this website' }))
 
     expect(onEnable).toHaveBeenCalledTimes(1)
   })
@@ -251,7 +251,7 @@ describe('UnsupportedView', () => {
     render(<UnsupportedView />)
 
     expect(screen.getByText('Unsupported page')).toBeTruthy()
-    expect(screen.getByText('Open an HTTP or HTTPS website to get started.')).toBeTruthy()
+    expect(screen.getByText('Open an HTTP or HTTPS website.')).toBeTruthy()
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('list', { name: 'Setup progress' })).toBeNull()
   })

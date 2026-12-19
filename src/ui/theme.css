@@ -381,7 +381,7 @@ html:has(body.popup) {
   background: var(--ghost-pressed);
 }
 
-/* Compact toolbar button, the one DevTools size: Clear, Decode and Copy JWT share it. Only the variant changes the
+/* Compact toolbar button, the one DevTools size: Clear, Decode and Copy token share it. Only the variant changes the
    look (ghost, primary, secondary). Icon and label spacing, weight, corners and border are the same in every variant. */
 .button.compact {
   box-sizing: border-box;
@@ -400,7 +400,7 @@ html:has(body.popup) {
   height: 14px;
 }
 
-/* A label that changes (Copy JWT, Copied, Copy failed) is laid out in one cell sized by the longest label, so the
+/* A label that changes (Copy token, Copied, Copy failed) is laid out in one cell sized by the longest label, so the
    button never grows or shrinks. Only the visible label takes part in the accessible name. */
 .stable-label {
   display: inline-grid;

@@ -113,7 +113,7 @@ for (const mode of MODES) {
       const popup = await openPopup(extension, blank, { colorScheme, reducedMotion })
 
       await expect(popup.getByText('Unsupported page')).toBeVisible()
-      await expect(popup.getByText('Open an HTTP or HTTPS website to get started.')).toBeVisible()
+      await expect(popup.getByText('Open an HTTP or HTTPS website.')).toBeVisible()
       await shot(popup, mode.name, '10b-unsupported')
       await popup.close()
     })

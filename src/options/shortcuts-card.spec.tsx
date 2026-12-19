@@ -88,7 +88,7 @@ describe(ShortcutsCard, () => {
 
   it.each([
     [{ ok: true, outcome: 'cleared' }, 'Clipboard cleared'],
-    [{ ok: true, outcome: 'unchanged' }, 'Clipboard had changed. Left as is.'],
+    [{ ok: true, outcome: 'unchanged' }, 'The clipboard content changed. JWT Radar did not clear it.'],
     [{ ok: true, outcome: 'none' }, 'Nothing to clear'],
     [{ ok: false }, 'Could not clear. Try again.'],
   ])('reports the copied token cleanup %j as "%s"', async (response, text) => {

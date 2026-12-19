@@ -14,7 +14,7 @@ const SHORTCUT_COMMANDS = [
   {
     name: 'clear-copied-token',
     title: 'Clear copied token',
-    hint: 'Clear the clipboard if the copied token is still present.',
+    hint: 'Clear the clipboard if the copied token is still on it.',
   },
 ] as const
 
@@ -71,7 +71,7 @@ export function copiedResult(response: ClearCopiedResponse | undefined): ClearRe
     return { tone: 'success', text: 'Clipboard cleared' }
   }
   if (response.outcome === 'unchanged') {
-    return { tone: 'neutral', text: 'Clipboard had changed. Left as is.' }
+    return { tone: 'neutral', text: 'The clipboard content changed. JWT Radar did not clear it.' }
   }
 
   return { tone: 'neutral', text: 'Nothing to clear' }

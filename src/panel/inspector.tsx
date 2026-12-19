@@ -55,9 +55,9 @@ export interface ManualDecoder {
   decoded: string | null
   /** True after a failed Decode of the current input. */
   failed: boolean
-  /** Identity of this workflow's Copy JWT, or null. Only that copy's countdown and confirmation are shown. */
+  /** Identity of this workflow's Copy token, or null. Only that copy's countdown and confirmation are shown. */
   copyId: string | null
-  /** Called with the identity of a successful Copy JWT made here. */
+  /** Called with the identity of a successful Copy token made here. */
   onCopied: (copyId: string) => void
   onInput: (value: string) => void
   onDecode: () => void
@@ -128,7 +128,7 @@ export function TokenInspector(props: InspectorProps) {
   }
 
   // The clipboard group, right-aligned: the countdown of this view's copy, or the cleared confirmation that replaces
-  // it, then Copy JWT. Copy JWT is the primary action only in detected mode, where Decode is absent.
+  // it, then Copy token. Copy token is the primary action only in detected mode, where Decode is absent.
   const clipboard =
     countdown || cleared || parsed ? (
       <div className="raw-group raw-group-clipboard" role="group" aria-label="Clipboard actions">
@@ -142,7 +142,7 @@ export function TokenInspector(props: InspectorProps) {
               remainingMs={countdown.remainingMs}
               totalMs={countdown.totalMs}
               size="compact"
-              description="Time left before the copied JWT is cleared from the clipboard"
+              description="Time left before the copied token is cleared from the clipboard"
             />
           </>
         )}
@@ -154,7 +154,7 @@ export function TokenInspector(props: InspectorProps) {
         )}
         {parsed && (
           <CopyButton
-            label="Copy JWT"
+            label="Copy token"
             text={token}
             tokenForCleanup={token}
             primary={props.mode === 'detected'}

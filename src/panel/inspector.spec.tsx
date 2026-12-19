@@ -369,7 +369,7 @@ describe('TokenInspector in manual mode', () => {
     expect(screen.getByRole('textbox', { name: 'Raw JWT' }).hasAttribute('readonly')).toBe(false)
     expect(screen.getByRole('tab', { name: 'Claims' }).hasAttribute('disabled')).toBe(true)
     expect(screen.queryByText('Decoded successfully')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Copy JWT' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Copy token' })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Header/ })).toBeNull()
   })
 
@@ -389,12 +389,12 @@ describe('TokenInspector in manual mode', () => {
     expect(screen.queryByRole('img')).toBeNull()
   })
 
-  it('puts Copy JWT in the Raw JWT toolbar, and copying leaves the collapsed section collapsed', async () => {
+  it('puts Copy token in the Raw JWT toolbar, and copying leaves the collapsed section collapsed', async () => {
     await renderInspector()
 
-    expect(screen.getAllByRole('button', { name: 'Copy JWT' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Copy token' })).toHaveLength(1)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
 
     expect(screen.getByRole('button', { name: 'Raw JWT' }).getAttribute('aria-expanded')).toBe('false')
   })
@@ -558,7 +558,7 @@ describe('TokenInspector toolbar and tabs', () => {
       expect(screen.getByText('Auto-clear')).toBeTruthy()
       expect(screen.getByText('24s')).toBeTruthy()
       expect(
-        screen.getByRole('img', { name: 'Time left before the copied JWT is cleared from the clipboard' })
+        screen.getByRole('img', { name: 'Time left before the copied token is cleared from the clipboard' })
       ).toBeTruthy()
     } finally {
       vi.mocked(useClipboardFeedback).mockReturnValue(IDLE)
@@ -591,13 +591,13 @@ describe('clipboard feedback stays with its token', () => {
     )
 
     await expand('Raw JWT')
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
 
     rerender(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
 
     expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Copy JWT' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy token' })).toBeTruthy()
   })
 })
 
@@ -606,7 +606,7 @@ describe('clipboard feedback in Manual decoder', () => {
     const OTHER = [HEADER, base64Url({ sub: 'someone-else' }), 'c2ln'].join('.')
     const { rerender } = render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
 
-    await userEvent.click(screen.getByRole('button', { name: 'Copy JWT' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
 
     rerender(<TokenInspector mode="manual" manual={manualProps({ input: OTHER, decoded: OTHER })} />)
@@ -616,18 +616,18 @@ describe('clipboard feedback in Manual decoder', () => {
 })
 
 describe('Raw JWT toolbar', () => {
-  it('makes Copy JWT primary in detected mode, where there is no Decode', async () => {
+  it('makes Copy token primary in detected mode, where there is no Decode', async () => {
     await renderInspector()
 
-    expect(screen.getByRole('button', { name: 'Copy JWT' }).className).toContain('primary')
+    expect(screen.getByRole('button', { name: 'Copy token' }).className).toContain('primary')
   })
 
-  it('keeps Decode primary and Copy JWT secondary in Manual decoder, all in the compact size', () => {
+  it('keeps Decode primary and Copy token secondary in Manual decoder, all in the compact size', () => {
     render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, decoded: TOKEN })} />)
 
     expect(screen.getByRole('button', { name: 'Decode' }).className).toContain('primary')
-    expect(screen.getByRole('button', { name: 'Copy JWT' }).className).not.toContain('primary')
-    for (const name of ['Clear', 'Decode', 'Copy JWT']) {
+    expect(screen.getByRole('button', { name: 'Copy token' }).className).not.toContain('primary')
+    for (const name of ['Clear', 'Decode', 'Copy token']) {
       expect(screen.getByRole('button', { name }).className).toContain('compact')
     }
   })
@@ -646,7 +646,7 @@ describe('Raw JWT toolbar', () => {
 })
 
 describe('Clipboard cleared confirmation in the toolbar', () => {
-  it('replaces the countdown group with the confirmation, and keeps Copy JWT in place', async () => {
+  it('replaces the countdown group with the confirmation, and keeps Copy token in place', async () => {
     vi.mocked(useClipboardFeedback).mockReturnValue({ countdown: null, cleared: true })
 
     try {
@@ -654,7 +654,7 @@ describe('Clipboard cleared confirmation in the toolbar', () => {
 
       expect(screen.getByText('Clipboard cleared')).toBeTruthy()
       expect(screen.queryByText('Auto-clear')).toBeNull()
-      expect(screen.getByRole('button', { name: 'Copy JWT' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Copy token' })).toBeTruthy()
     } finally {
       vi.mocked(useClipboardFeedback).mockReturnValue(IDLE)
     }

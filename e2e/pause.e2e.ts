@@ -199,7 +199,7 @@ test.describe('with monitoring paused', () => {
     const panel = await openPanel(extension, page)
 
     await expect(panel.getByRole('heading', { name: /Detected tokens \(5\)/ })).toBeVisible()
-    await expect(panel.getByText('Monitoring paused')).toHaveCount(0)
+    await expect(panel.getByText('Scanning off')).toHaveCount(0)
     await panel.close()
     await popup.close()
   })

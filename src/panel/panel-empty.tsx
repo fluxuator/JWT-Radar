@@ -22,8 +22,8 @@ export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onRelo
       <EmptyState
         icon="pauseCircle"
         tone="paused"
-        title="Monitoring paused"
-        description="Resume monitoring in the JWT Radar popup to detect new tokens on this website."
+        title="Scanning off"
+        description="Resume scanning in the JWT Radar popup. Then JWT Radar detects new tokens on this website."
       />
     )
   }
@@ -34,7 +34,7 @@ export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onRelo
         icon="refresh"
         tone="attention"
         title="Reload required"
-        description="Reload this page to start monitoring requests."
+        description="Reload this page. Then JWT Radar can read its requests."
       />
     )
   }
@@ -44,9 +44,9 @@ export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onRelo
       icon="activity"
       tone="active"
       title="Waiting for JWT tokens"
-      description="Tokens will appear here as soon as they are detected."
+      description="Tokens appear here when JWT Radar detects them."
       actions={<ActionButton tone="secondary" icon="refresh" label="Reload page" onClick={onReload} />}
-      hint="Reload the page or perform an action that sends an authenticated request."
+      hint="Reload the page, or do an action that sends an authenticated request."
     />
   )
 }

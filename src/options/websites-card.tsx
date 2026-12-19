@@ -181,7 +181,7 @@ function SiteItem({
           <div className="site-pattern">{site}</div>
           <div className="site-state">
             <span className={paused ? 'state-dot paused' : 'state-dot on'} />
-            <span>{paused ? 'Paused' : 'Monitoring'}</span>
+            <span>{paused ? 'Scanning off' : 'Scanning on'}</span>
           </div>
           <div className="related-heading">
             <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -192,7 +192,7 @@ function SiteItem({
             <RelatedHelp id={`related-help-${slug(site)}`} />
           </div>
         </div>
-        <Toggle label={`Monitor ${site}`} checked={!paused} onChange={(on) => void setMonitoring(on)} />
+        <Toggle label={`Scan ${site}`} checked={!paused} onChange={(on) => void setMonitoring(on)} />
         <button
           type="button"
           className="icon-button remove-site"
@@ -290,8 +290,8 @@ export function RelatedPanel({
   return (
     <div className="related-panel">
       <p className="hint">
-        Related hosts are other servers this site calls, such as an API on another host or port. JWT Radar reads their
-        requests only after they are allowed here.
+        Related hosts are other servers that this website calls, such as an API on another host or port. JWT Radar reads
+        their requests only after you allow them here.
       </p>
       {singles.length + ranges.length > 0 && (
         <ul>
@@ -376,8 +376,8 @@ function RelatedHelp({ id }: { id: string }) {
       triggerContent={<HelpIcon size="inline" />}
     >
       <p>
-        Allow additional servers that this website sends requests to, such as APIs on another domain or port. JWT Radar
-        only monitors explicitly allowed destinations.
+        Allow more servers that this website sends requests to, such as APIs on another domain or port. JWT Radar reads
+        requests only to servers you allow here.
       </p>
     </HelpPopover>
   )
@@ -400,8 +400,8 @@ function HelpControl() {
       triggerContent={<HelpIcon size="section" />}
     >
       <p>
-        Add websites where JWT Radar is allowed to detect tokens. Supports Chrome match patterns, including wildcard
-        subdomains. Only explicitly allowed websites are monitored.
+        Add the websites where JWT Radar can detect tokens. You can use Chrome match patterns, including wildcard
+        subdomains. JWT Radar scans only the websites you allow.
       </p>
       <ul className="help-examples">
         <Example pattern="https://example.com/*" meaning="HTTPS only" />
@@ -557,7 +557,7 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
     }
     setValue(cut)
     setTouched(true)
-    setStatus('Removed the path: a permission covers the whole website.')
+    setStatus('JWT Radar removed the path. A permission covers the whole website.')
 
     return true
   }
@@ -647,10 +647,10 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
       </p>
       {/* Always in the page, so the screen reader hears it when it is filled. It takes no room while empty. */}
       <p className="add-notice" role="status">
-        {added && <SuccessStatus>Website added. Reload its open tabs to start monitoring.</SuccessStatus>}
+        {added && <SuccessStatus>Website added. Reload its open tabs to start scanning.</SuccessStatus>}
       </p>
-      <p className="hint">Supports Chrome match patterns.</p>
-      <p className="hint">Only explicitly allowed websites are monitored.</p>
+      <p className="hint">You can use Chrome match patterns.</p>
+      <p className="hint">JWT Radar scans only the websites you allow.</p>
       <div className="hint range-hint">
         <span>
           Port range shortcut: <code>localhost:8000-8005</code>

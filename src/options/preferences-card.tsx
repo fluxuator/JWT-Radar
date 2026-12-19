@@ -13,7 +13,7 @@ export function PreferencesCard({ prefs }: { prefs: Prefs }) {
       </div>
       <PrefItem
         title="Quick Copy feedback"
-        hint="Show an on-page confirmation after copying via a keyboard shortcut."
+        hint="Show a message on the page after a keyboard shortcut copies a token."
         control={
           <Toggle
             label="Quick Copy feedback"
@@ -24,7 +24,7 @@ export function PreferencesCard({ prefs }: { prefs: Prefs }) {
       />
       <PrefItem
         title="Radar animation"
-        hint="One sweep on first token detection. Off when the system asks for reduced motion."
+        hint="One sweep when JWT Radar detects the first token. Off when your system asks for reduced motion."
         control={
           <Toggle
             label="Radar animation"
@@ -35,7 +35,7 @@ export function PreferencesCard({ prefs }: { prefs: Prefs }) {
       />
       <PrefItem
         title="Show token count"
-        hint="Display a badge on the toolbar icon."
+        hint="Show the token count on the toolbar icon."
         control={
           <Toggle
             label="Show token count"
@@ -46,7 +46,7 @@ export function PreferencesCard({ prefs }: { prefs: Prefs }) {
       />
       <PrefItem
         title="Hide expired tokens"
-        hint="Hide expired tokens in the popup while keeping them available in DevTools."
+        hint="Hide expired tokens in the popup. DevTools still shows them."
         control={
           <Toggle
             label="Hide expired tokens"
