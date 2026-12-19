@@ -321,6 +321,9 @@ test.describe('with the test site allowed', () => {
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const panel = await openPanel(extension, page)
 
+    // The panel polls, so the inspector appears after the first answer. Measure only once it is there.
+    await panel.locator('.inspector-body').waitFor()
+
     // A short panel, so the content must scroll.
     await panel.setViewportSize({ width: 900, height: 360 })
     for (
