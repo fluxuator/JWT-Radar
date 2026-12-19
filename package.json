@@ -1,6 +1,6 @@
 {
   "name": "jwt-radar",
-  "version": "1.13.3",
+  "version": "1.13.4",
   "private": true,
   "type": "module",
   "description": "Chrome extension: copy and decode JWT tokens used by the current site",

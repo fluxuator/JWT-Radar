@@ -1,3 +1,9 @@
+## [1.13.4](https://github.com/fluxuator/JWT-Radar/compare/1.13.3...1.13.4) (2026-12-19)
+
+### Bug Fixes
+
+* larger toolbar radar with status overlays for paused, copied, expired and unsupported ([#53](https://github.com/fluxuator/JWT-Radar/issues/53)) ([8e4cfb5](https://github.com/fluxuator/JWT-Radar/commit/8e4cfb5bdb59bfca02558b39447e443e4899b420))
+
 ## [1.13.3](https://github.com/fluxuator/JWT-Radar/compare/1.13.2...1.13.3) (2026-12-19)
 
 ### Bug Fixes
