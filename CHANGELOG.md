@@ -1,3 +1,9 @@
+## [1.13.5](https://github.com/fluxuator/JWT-Radar/compare/1.13.4...1.13.5) (2026-12-19)
+
+### Bug Fixes
+
+* show only the pause symbol for paused scanning ([#54](https://github.com/fluxuator/JWT-Radar/issues/54)) ([421ba49](https://github.com/fluxuator/JWT-Radar/commit/421ba49f790c26f288046515bbe9137490430666))
+
 ## [1.13.4](https://github.com/fluxuator/JWT-Radar/compare/1.13.3...1.13.4) (2026-12-19)
 
 ### Bug Fixes
