@@ -1,3 +1,9 @@
+## [1.13.2](https://github.com/fluxuator/JWT-Radar/compare/1.13.1...1.13.2) (2026-12-19)
+
+### Bug Fixes
+
+* keep the section focus ring whole and put Timestamps beside History ([#51](https://github.com/fluxuator/JWT-Radar/issues/51)) ([5c12b98](https://github.com/fluxuator/JWT-Radar/commit/5c12b98a263a1852b90ef33193568fed9ec55031))
+
 ## [1.13.1](https://github.com/fluxuator/JWT-Radar/compare/1.13.0...1.13.1) (2026-12-19)
 
 ### Bug Fixes
