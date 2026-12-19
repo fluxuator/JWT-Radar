@@ -1247,6 +1247,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
    in a 6px gutter, with 4px between it and the cards and 2px to the popup edge. scrollbar-gutter keeps the width the same whether or not the list
    scrolls. scroll-padding keeps a card that keyboard focus scrolls into view clear of the fade zone. */
 .token-list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;

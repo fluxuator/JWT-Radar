@@ -141,6 +141,68 @@ test.describe('with the test site allowed', () => {
     expect(ring.left).toBeGreaterThanOrEqual(0)
     expect(ring.right).toBeLessThanOrEqual(ring.width)
   })
+
+  test('with ten tokens only the token list scrolls, in the popup and in the DevTools panel', async ({
+    extension,
+    site,
+  }) => {
+    const url = `http://localhost:${site.port}/`
+    const page = await visitSite(extension, url, '3')
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    const tokens = Array.from(
+      { length: 7 },
+      (_, index) => `${encode({ alg: 'none' })}.${encode({ sub: `user-${index}`, exp: exp + index })}.c2ln`
+    )
+
+    await page.evaluate((list) => list.forEach((token, index) => localStorage.setItem(`extra_${index}`, token)), tokens)
+    await page.reload()
+    await expect.poll(() => badgeOf(extension, url)).toBe('10')
+
+    const popup = await openPopup(extension, page)
+
+    await popup.setViewportSize({ width: 320, height: 600 })
+    await expect(popup.locator('.token-row')).toHaveCount(10)
+
+    const popupBoxes = await popup.evaluate(() => {
+      const list = document.querySelector('.token-list') as HTMLElement
+
+      return {
+        pageScrolls: document.documentElement.scrollHeight > document.documentElement.clientHeight,
+        listScrolls: list.scrollHeight > list.clientHeight,
+      }
+    })
+
+    expect(popupBoxes).toEqual({ pageScrolls: false, listScrolls: true })
+
+    const panel = await openPanel(extension, page)
+
+    await panel.setViewportSize({ width: 900, height: 600 })
+    // The panel also lists the two expired tokens of the test site.
+    await expect(panel.locator('.panel-token-list > li')).toHaveCount(12)
+
+    const before = await panel.locator('.sidebar-search').boundingBox()
+
+    await panel.locator('.panel-token-list').evaluate((list) => list.scrollTo(0, list.scrollHeight))
+
+    const after = await panel.locator('.sidebar-search').boundingBox()
+    const panelBoxes = await panel.evaluate(() => {
+      const sidebar = document.querySelector('.sidebar') as HTMLElement
+      const list = document.querySelector('.panel-token-list') as HTMLElement
+      const manual = document.querySelector('.manual-nav')?.getBoundingClientRect()
+
+      return {
+        sidebarScrolls: sidebar.scrollHeight > sidebar.clientHeight,
+        listScrolls: list.scrollHeight > list.clientHeight,
+        manualInside: manual !== undefined && manual.bottom <= sidebar.getBoundingClientRect().bottom,
+      }
+    })
+
+    expect(after?.y).toBe(before?.y)
+    expect(panelBoxes).toEqual({ sidebarScrolls: false, listScrolls: true, manualInside: true })
+    await panel.close()
+    await popup.close()
+  })
 })
 
 test('a site the extension has no access to is reported as not allowed', async ({ extension, otherSite }) => {
