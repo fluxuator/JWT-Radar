@@ -1,3 +1,9 @@
+## [1.13.3](https://github.com/fluxuator/JWT-Radar/compare/1.13.2...1.13.3) (2026-12-19)
+
+### Bug Fixes
+
+* show the website row below the setup actions, directly above the footer ([#52](https://github.com/fluxuator/JWT-Radar/issues/52)) ([aedf7ea](https://github.com/fluxuator/JWT-Radar/commit/aedf7ea7361f4a3b25c934156983d1607fc9fff7))
+
 ## [1.13.2](https://github.com/fluxuator/JWT-Radar/compare/1.13.1...1.13.2) (2026-12-19)
 
 ### Bug Fixes
