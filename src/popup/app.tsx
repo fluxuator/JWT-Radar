@@ -303,7 +303,7 @@ export function App({ version }: { version: string }) {
         />
       )}
       {view.mode === 'tokens' && clipboardTip && <ClipboardTip onOpenSecurity={openSecurity} />}
-      {/* Onboarding states place the website row before their own action area. Every other state ends with it. */}
+      {/* Onboarding states place the website row after their own action area. Every state ends with it, above the footer. */}
       {view.mode !== 'permission' && view.mode !== 'waiting' && siteBar}
       <Footer version={version} />
     </>

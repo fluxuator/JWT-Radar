@@ -120,7 +120,23 @@ describe('WaitingView', () => {
     expect(screen.queryByRole('button', { name: /Almost ready/ })).toBeNull()
   })
 
-  it('puts the website row before the action area and the action area last', () => {
+  it('puts the website row below the Allow actions too, directly above the footer', () => {
+    render(
+      <DisabledView
+        onEnable={vi.fn()}
+        onManageWebsites={vi.fn()}
+        siteBar={<div data-testid="site-bar">example.com</div>}
+      />
+    )
+
+    const bar = screen.getByTestId('site-bar')
+    const allow = screen.getByRole('button', { name: 'Allow this website' })
+
+    expect(bar.previousElementSibling).toBe(allow.closest('.popup-actions'))
+    expect(bar.nextElementSibling ?? null).toBeNull()
+  })
+
+  it('puts the action area first and the website row last, directly above the footer', () => {
     render(
       <WaitingView
         onReload={vi.fn()}
@@ -132,8 +148,9 @@ describe('WaitingView', () => {
     const bar = screen.getByTestId('site-bar')
     const action = screen.getByRole('button', { name: 'Reload page' })
 
-    expect(bar.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(action.closest('.popup-actions')?.nextElementSibling ?? null).toBeNull()
+    expect(action.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(bar.previousElementSibling).toBe(action.closest('.popup-actions'))
+    expect(bar.nextElementSibling ?? null).toBeNull()
   })
 
   it('puts the setup progress above the description and the description above the reload action', () => {

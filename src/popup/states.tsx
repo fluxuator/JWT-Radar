@@ -47,8 +47,8 @@ function OnboardingStep({
         </div>
         {hint !== undefined && <div className="empty-hint">{hint}</div>}
       </div>
-      {siteBar}
       <BottomActions>{actions}</BottomActions>
+      {siteBar}
     </>
   )
 }
