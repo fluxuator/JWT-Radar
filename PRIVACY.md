@@ -48,7 +48,7 @@ detection. The popup and DevTools never show an entry past its retention, even i
 
 ## Copying and inspecting tokens
 
-- Copying a token is always an explicit action. It is a press of the Quick Copy keyboard shortcut or a press of the Copy button
+- Copying a token is always an explicit action. It is a press of the Quick Copy keyboard shortcut or a press of the copy button
   on a token card in the popup. A click on the toolbar icon only opens the popup and never copies. JWT Radar never copies a token
   on its own.
 - Quick Copy feedback (on by default, switch in settings): after a shortcut copies a token, a short message appears
@@ -121,9 +121,12 @@ port does not cover another port.
 
 ## Your choices
 
-- Revoke a site in JWT Radar settings or in Chrome's site settings. Its tokens are removed.
-- Pause a site to stop reading it without revoking the permission.
-- Clear cached tokens in settings to remove all session token state. A pending clipboard cleanup is kept.
+- Revoke a site with the trash button in "Allowed websites" in JWT Radar settings, or in Chrome's site settings. Its
+  tokens are removed.
+- Pause a site to stop reading it without revoking the permission. Press the radar in the popup ("Pause scanning"),
+  or turn off the site's switch in "Allowed websites".
+- Press "Clear now" under "Clear detected tokens" in the "Keyboard shortcuts" card of settings to remove all session
+  token state. A pending clipboard cleanup is kept.
 - Choose how long a token is kept after it was last seen (token retention), or auto-clear the clipboard (off by
   default).
 - Uninstalling the extension removes its stored data.

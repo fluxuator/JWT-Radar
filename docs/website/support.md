@@ -10,7 +10,7 @@ in a DevTools panel. It is free. Everything happens in your browser.
    reload mark until the first token is found. The first site you allow also restarts the extension once, and the
    popup opens again by itself (Chrome 127 or newer).
 3. Use the site as usual. Detected tokens appear in the popup.
-4. Press Copy on a token to copy it. Open DevTools and choose the "JWT Radar" panel to decode it.
+4. Press the copy button (tooltip "Copy token") on a token card to copy it. Open DevTools and choose the "JWT Radar" panel to decode it.
 
 A public demo with synthetic tokens is at https://www.shkodiak.com/jwt-radar/demo/.
 
@@ -23,10 +23,10 @@ A public demo with synthetic tokens is at https://www.shkodiak.com/jwt-radar/dem
 
 ## Common questions
 
-**No token is detected.** The site must be allowed (popup shows "Scanning on") and not paused, and a page that was
-open when you allowed it must be reloaded once. JWT Radar reads the
-Authorization header of requests, localStorage, sessionStorage and cookies that JavaScript can read. HttpOnly cookies
-cannot be read.
+**No token is detected.** The website must be allowed and the popup must show "Scanning on". If it shows "Scanning off",
+press the radar in the popup ("Resume scanning"). A page that was open when you allowed it must be reloaded once. JWT
+Radar reads the Authorization header of requests, localStorage, sessionStorage and cookies that JavaScript can read.
+HttpOnly cookies cannot be read.
 
 **Does decoding mean the token is valid?** No. JWT Radar never verifies signatures.
 
@@ -35,8 +35,11 @@ the delay you choose, but only if it is still on the clipboard. Clipboard histor
 
 **Where are tokens stored?** In browser memory only (`chrome.storage.session`), never on disk and never sent anywhere.
 
-**How do I remove everything?** Settings, Keyboard shortcuts, "Clear now" under "Clear detected tokens". Revoke a site in Settings or in Chrome to stop
-monitoring it. Uninstalling removes all stored data.
+**How do I open Settings?** Press the gear button in the popup (tooltip "Settings").
+
+**How do I remove everything?** Open Settings, go to "Keyboard shortcuts" and press "Clear now" under "Clear detected
+tokens". To stop scanning a website, turn off its switch in "Allowed websites". To revoke it, press the trash button
+("Remove website") in the same card. You can also revoke it in Chrome. Uninstalling removes all stored data.
 
 ## Diagnostics
 
