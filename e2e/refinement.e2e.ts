@@ -292,6 +292,10 @@ test.describe('the radar action', () => {
         }
         await popup.keyboard.press('Tab')
       }
+      // The radar can already hold focus (after the click that paused), so the loop above pressed no Tab and the
+      // pointer modality would still hide the focus state. Leave the radar and come back with the keyboard.
+      await popup.keyboard.press('Tab')
+      await popup.keyboard.press('Shift+Tab')
       await expect(radar).toBeFocused()
       await expect(popup.locator('.popup-state-overlay')).toHaveCSS('opacity', '1')
       await expect(radar.locator('.popup-state-label-text')).toBeVisible()

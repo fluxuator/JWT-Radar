@@ -81,6 +81,15 @@ const OVERLAY_GLYPHS: Record<OverlayGlyph, { viewBox: string; node: ReactNode }>
   },
 }
 
+/** True when the browser would draw the keyboard focus ring on the element. Where it cannot tell, focus counts. */
+function showsFocusRing(element: HTMLElement): boolean {
+  try {
+    return element.matches(':focus-visible')
+  } catch {
+    return true
+  }
+}
+
 export function PopupStateAction({
   visual,
   label,
@@ -110,7 +119,11 @@ export function PopupStateAction({
   passive?: boolean
   onClick?: () => void
 }) {
-  const [engaged, setEngaged] = useState(false)
+  // Hover and keyboard focus show the action. A mouse click leaves focus on the button without a ring, and that
+  // alone must not keep the action on show after the pointer leaves.
+  const [hovered, setHovered] = useState(false)
+  const [keyboardFocus, setKeyboardFocus] = useState(false)
+  const engaged = hovered || keyboardFocus
   const name = actionLabel === undefined ? label : `${label}: ${actionLabel}`
   const swaps = swapLabel && actionLabel !== undefined
 
@@ -130,10 +143,11 @@ export function PopupStateAction({
       className={`popup-state-action${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}${swaps ? ' swap-label' : ''}`}
       aria-label={name}
       onClick={onClick}
-      onPointerEnter={() => setEngaged(true)}
-      onPointerLeave={() => setEngaged(false)}
-      onFocus={() => setEngaged(true)}
-      onBlur={() => setEngaged(false)}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => setKeyboardFocus(showsFocusRing(event.currentTarget))}
+      onBlur={() => setKeyboardFocus(false)}
+      onKeyDown={() => setKeyboardFocus(true)}
     >
       <StateCircle>
         {visual}
