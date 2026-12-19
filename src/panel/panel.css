@@ -180,11 +180,39 @@ body {
 .detail {
   flex: 1;
   min-width: 0;
-  overflow: auto;
+  min-height: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+/* The inspector is two parts. The top (heading, status badges and tabs) keeps its size and never scrolls. The body
+   below the tabs is the only part with a scrollbar, and it sits at the edge of the panel. */
+.inspector-top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
   gap: 12px;
+  padding: 12px 12px 0;
+}
+
+.inspector-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.detail-empty {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: auto;
   padding: 12px;
 }
 

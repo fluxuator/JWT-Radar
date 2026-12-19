@@ -314,6 +314,108 @@ test.describe('with the test site allowed', () => {
     await popup.close()
   })
 
+  test('the inspector header and tabs stay put while only the content below them scrolls', async ({
+    extension,
+    site,
+  }) => {
+    const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
+    const panel = await openPanel(extension, page)
+
+    // A short panel, so the content must scroll.
+    await panel.setViewportSize({ width: 900, height: 360 })
+    for (
+      let opened = 0;
+      opened < 6 && (await panel.getByRole('button', { expanded: false }).count()) > 0;
+      opened += 1
+    ) {
+      await panel.getByRole('button', { expanded: false }).first().click()
+    }
+
+    const parts = () =>
+      panel.evaluate(() => {
+        const box = (selector: string) => {
+          const rect = document.querySelector(selector)?.getBoundingClientRect()
+
+          return rect === undefined ? null : [rect.x, rect.y, rect.width, rect.height].map(Math.round)
+        }
+        const body = document.querySelector('.inspector-body') as HTMLElement
+        const detail = document.querySelector('.detail') as HTMLElement
+
+        return {
+          title: box('.inspector-title'),
+          meta: box('.inspector-meta'),
+          badges: box('.inspector-badges'),
+          tabs: box('.inspector-tabs'),
+          sidebar: box('.sidebar'),
+          search: box('.sidebar-search'),
+          footer: box('.footer'),
+          bodyBox: box('.inspector-body'),
+          detailScrolls: detail.scrollHeight > detail.clientHeight,
+          bodyScrolls: body.scrollHeight > body.clientHeight,
+          scrollTop: Math.round(body.scrollTop),
+        }
+      })
+    const scrollBody = async (to: 'bottom' | 'top') =>
+      panel
+        .locator('.inspector-body')
+        .evaluate((body, where) => body.scrollTo(0, where === 'top' ? 0 : body.scrollHeight), to)
+    const fixed = (state: Awaited<ReturnType<typeof parts>>) => ({ ...state, scrollTop: 0 })
+
+    const start = await parts()
+
+    expect(start.bodyScrolls).toBe(true)
+    expect(start.detailScrolls).toBe(false)
+    // The header leaves the content room even in a short panel.
+    expect(start.bodyBox?.[3]).toBeGreaterThan(150)
+
+    await scrollBody('bottom')
+
+    const scrolled = await parts()
+
+    expect(scrolled.scrollTop).toBeGreaterThan(0)
+    expect(fixed(scrolled)).toEqual(fixed(start))
+    await panel.screenshot({ path: 'e2e/screenshots/panel-fixed-header-decoded.png' })
+
+    // The Claims tab keeps the same header, and its own content scrolls.
+    await panel.getByRole('tab', { name: 'Claims' }).click()
+    await scrollBody('bottom')
+    expect(fixed(await parts()).tabs).toEqual(start.tabs)
+    expect(fixed(await parts()).title).toEqual(start.title)
+    await panel.getByRole('tab', { name: 'Decoded' }).click()
+
+    // Another token: its own header, in the same place.
+    await panel.locator('.panel-token-list > li').nth(1).getByRole('button').first().click()
+    await scrollBody('bottom')
+    expect((await parts()).tabs).toEqual(start.tabs)
+    expect((await parts()).sidebar).toEqual(start.sidebar)
+    expect((await parts()).footer).toEqual(start.footer)
+
+    // The Manual decoder uses the same layout: a long payload scrolls below its heading and tabs.
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url')
+    const claims = Object.fromEntries(Array.from({ length: 40 }, (_, index) => [`claim_${index}`, `value-${index}`]))
+
+    await panel.getByRole('button', { name: 'Manual decoder' }).click()
+    await panel
+      .locator('textarea')
+      .first()
+      .fill(`${encode({ alg: 'none' })}.${encode(claims)}.c2ln`)
+    await panel.getByRole('button', { name: 'Decode', exact: true }).click()
+    await panel.getByRole('tab', { name: 'Claims' }).click()
+    await expect(panel.locator('.inspector-body')).toContainText('claim_39')
+
+    const manualStart = await parts()
+
+    await scrollBody('bottom')
+
+    const manual = await parts()
+
+    expect(manual.scrollTop).toBeGreaterThan(0)
+    expect(fixed(manual)).toEqual(fixed(manualStart))
+    expect(manual.detailScrolls).toBe(false)
+    await panel.screenshot({ path: 'e2e/screenshots/panel-fixed-header-manual.png' })
+    await panel.close()
+  })
+
   test('the compact layout gives the freed space to the list and moves nothing below it', async ({
     extension,
     site,

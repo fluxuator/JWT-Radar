@@ -203,7 +203,9 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
               presentations={names}
             />
           ) : (
-            <PanelEmpty data={data} onReload={() => void chrome.tabs.reload(tabId)} />
+            <div className="detail-empty">
+              <PanelEmpty data={data} onReload={() => void chrome.tabs.reload(tabId)} />
+            </div>
           )}
         </main>
       </div>

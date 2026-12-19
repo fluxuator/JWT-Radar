@@ -172,53 +172,56 @@ export function TokenInspector(props: InspectorProps) {
       <RawJwtSection mode="manual" manual={props.manual} trailing={clipboard} />
     )
 
+  // The heading, its status badges and the tabs never scroll: the body below them is the only part that does.
   return (
     <>
-      <header className="inspector-header">
-        <div className="inspector-heading">
-          <h2 className="inspector-title" title={presentation.title}>
-            {presentation.title}
-          </h2>
-          <p className="inspector-meta">
-            {props.mode === 'detected' ? `${presentation.secondary} · ${alg}` : presentation.secondary}
-          </p>
-        </div>
-        {/* Status badges sit on the right. They wrap below the title when the panel is narrow. Nothing is reserved
-            when there is no status, so the header stays one row. */}
-        {expiry && (
-          <div className="inspector-badges">
-            <ExpiryChip view={expiry} />
-            <InfoChip text="Decoded successfully" tone="success" />
-            <InfoChip text="Signature not verified" tone="warning" />
+      <div className="inspector-top">
+        <header className="inspector-header">
+          <div className="inspector-heading">
+            <h2 className="inspector-title" title={presentation.title}>
+              {presentation.title}
+            </h2>
+            <p className="inspector-meta">
+              {props.mode === 'detected' ? `${presentation.secondary} · ${alg}` : presentation.secondary}
+            </p>
           </div>
-        )}
-      </header>
-      <div role="tablist" aria-label="Token views" className="inspector-tabs">
-        {TABS.map((candidate) => {
-          const disabled = candidate.id === 'claims' && !claimsEnabled
+          {/* Status badges sit on the right. They wrap below the title when the panel is narrow. Nothing is reserved
+            when there is no status, so the header stays one row. */}
+          {expiry && (
+            <div className="inspector-badges">
+              <ExpiryChip view={expiry} />
+              <InfoChip text="Decoded successfully" tone="success" />
+              <InfoChip text="Signature not verified" tone="warning" />
+            </div>
+          )}
+        </header>
+        <div role="tablist" aria-label="Token views" className="inspector-tabs">
+          {TABS.map((candidate) => {
+            const disabled = candidate.id === 'claims' && !claimsEnabled
 
-          return (
-            <button
-              key={candidate.id}
-              ref={(element) => {
-                tabRef.current[candidate.id] = element
-              }}
-              type="button"
-              role="tab"
-              id={`tab-${candidate.id}`}
-              aria-selected={activeTab === candidate.id}
-              aria-controls={`panel-${candidate.id}`}
-              aria-disabled={disabled || undefined}
-              disabled={disabled}
-              tabIndex={activeTab === candidate.id ? 0 : -1}
-              className="inspector-tab"
-              onClick={() => setTab(candidate.id)}
-              onKeyDown={onTabKeyDown}
-            >
-              {candidate.label}
-            </button>
-          )
-        })}
+            return (
+              <button
+                key={candidate.id}
+                ref={(element) => {
+                  tabRef.current[candidate.id] = element
+                }}
+                type="button"
+                role="tab"
+                id={`tab-${candidate.id}`}
+                aria-selected={activeTab === candidate.id}
+                aria-controls={`panel-${candidate.id}`}
+                aria-disabled={disabled || undefined}
+                disabled={disabled}
+                tabIndex={activeTab === candidate.id ? 0 : -1}
+                className="inspector-tab"
+                onClick={() => setTab(candidate.id)}
+                onKeyDown={onTabKeyDown}
+              >
+                {candidate.label}
+              </button>
+            )
+          })}
+        </div>
       </div>
       <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="inspector-body">
         {activeTab === 'decoded' && (

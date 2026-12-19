@@ -629,6 +629,12 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
   default and collapsed again whenever the selected token changes. The token is not in the DOM while it is collapsed.
 - Sidebar items have a 16px icon in a left column (key for a detected token, code for Manual decoder). They have an 8px gap and
   the text in the right column, aligned with the first line. Manual decoder has only its title.
+- The inspector has two parts. The top (`.inspector-top`: the token heading and metadata, the status badges and the
+  Decoded and Claims tabs, with the divider under them) never scrolls and keeps its size and look. The body below the
+  tabs (`.inspector-body`) is the only part of the inspector with a scrollbar, for both tabs and for the Manual
+  decoder, which uses the same component. It is a flex column with `min-height: 0`, with no `position: sticky` and no
+  fixed heights. The sidebar and the footer are independent of it and stay in place. The empty states keep their own
+  padding and scroll on their own (`.detail-empty`).
 - Only the token list of the sidebar scrolls. The search field, the "Detected tokens" heading and Manual decoder keep
   their place, and Manual decoder stays pinned to the bottom edge. The sidebar itself has no scrollbar.
 - Manual decoder is the last sidebar item, selected like a token row. It opens in the main area and uses the same
