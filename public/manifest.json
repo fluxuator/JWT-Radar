@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JWT Radar",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "Detect, copy and inspect JWT tokens on websites you allow. Local processing, no tracking, no telemetry.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "webRequest", "scripting", "alarms", "offscreen", "activeTab"],

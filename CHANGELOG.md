@@ -1,3 +1,9 @@
+## [1.13.1](https://github.com/fluxuator/JWT-Radar/compare/1.13.0...1.13.1) (2026-12-19)
+
+### Bug Fixes
+
+* reopen the popup after every permission grant, not only the first ([#48](https://github.com/fluxuator/JWT-Radar/issues/48)) ([9a11128](https://github.com/fluxuator/JWT-Radar/commit/9a11128f0fb22a8283b0b1c6bd37acfa74bbf086))
+
 ## [1.13.0](https://github.com/fluxuator/JWT-Radar/compare/1.12.0...1.13.0) (2026-12-19)
 
 ### Features
