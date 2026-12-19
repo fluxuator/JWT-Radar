@@ -290,11 +290,10 @@ Detected tokens (n) +    radar (animated)         radar (static)           (1) A
 copy feedback            Waiting for JWT tokens   Scanning off             shield circle
 card, card, ...          description              description              Website not allowed
 DevTools block           related hosts hint       related hosts hint       why it is needed
-radar                    site row                 site row                 site row
-Pause scanning
-site row                 footer                   footer                   [ Allow this website ]
-footer                                                                     [ Manage allowed websites ]
-                                                                           footer
+radar                    site row                 site row                 [ Allow this website ]
+Pause scanning                                                             [ Manage allowed websites ]
+site row                 footer                   footer                   site row
+footer                                                                     footer
 
 A paused site with tokens is the first column: same list, heading, counter, hint, radar, site row and footer, with the
 radar still and "Resume scanning" as its label. A paused site without tokens is the second column with the paused
@@ -382,8 +381,9 @@ Rules:
   The header status is an amber "Not allowed" label with a ban icon. The same two-step line is shown with step 1 "Allow
   website" current (amber, 1) and step 2 "Reload page" waiting (muted grey, 2). The icon is a shield-plus in a passive
   60px circle. The title is "Website not allowed" and the description "JWT Radar detects tokens only on websites you
-  allow. All processing stays in your browser.". The site row follows, then the bottom action area: "Enable for this
-  site" (graphite primary) and below it "Manage allowed websites" (secondary, gear icon). Amber stays on the status, the progress step, and the icon. After the grant the state becomes Waiting,
+  allow. All processing stays in your browser.". The bottom action area follows: "Allow this website" (graphite primary)
+  and below it "Manage allowed websites" (secondary, gear icon). The site row comes last, directly above the footer, as
+  in every other state. Amber stays on the status, the progress step, and the icon. After the grant the state becomes Waiting,
   where step 1 is complete.
 - Unsupported ("Unsupported page") is the state for a tab JWT Radar cannot read, such as chrome:// or the new tab page.
   It uses the same passive 60px circle as the setup states, in neutral grey (`--surface` background,
