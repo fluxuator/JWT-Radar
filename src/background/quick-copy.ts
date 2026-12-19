@@ -20,9 +20,6 @@ import { getTab } from './session'
  * Otherwise it opens the popup, where the user chooses. The toolbar click always opens the popup and never copies.
  */
 
-/** Fixed id: a new notification replaces the previous one instead of stacking. */
-export const QUICK_COPY_NOTIFICATION_ID = 'jwt-radar-quick-copy'
-
 const now = (): number => Temporal.Now.instant().epochMilliseconds
 
 export async function runQuickCopy(): Promise<void> {

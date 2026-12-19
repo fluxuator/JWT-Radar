@@ -265,15 +265,44 @@ describe(TokenInspector, () => {
       setTimeout(resolve, 0)
     })
 
-  it('shows the history as a table with one row for the token', async () => {
+  it('shows the history as three labelled rows, so it fits beside the timestamps', async () => {
     render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
     await expand('History')
     await act(flush)
 
-    expect(screen.getByRole('columnheader', { name: 'Source' })).toBeTruthy()
-    expect(screen.getByRole('columnheader', { name: 'First seen' })).toBeTruthy()
-    expect(screen.getByRole('columnheader', { name: 'Last seen' })).toBeTruthy()
+    expect(screen.getByRole('rowheader', { name: 'Source' })).toBeTruthy()
+    expect(screen.getByRole('rowheader', { name: 'First seen' })).toBeTruthy()
+    expect(screen.getByRole('rowheader', { name: 'Last seen' })).toBeTruthy()
     expect(screen.getByRole('cell', { name: 'Local storage' })).toBeTruthy()
+    expect(screen.queryByRole('columnheader', { name: 'First seen' })).toBeNull()
+  })
+
+  it('shows the raw timestamp of each time claim in its own column, and no copy button', async () => {
+    render(<TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />)
+    await act(flush)
+
+    const row = screen.getByRole('row', { name: /Expires at/ })
+
+    expect(within(row).getByRole('cell', { name: '4102444800' })).toBeTruthy()
+    expect(within(row).queryByRole('button')).toBeNull()
+    expect(screen.getByRole('columnheader', { name: 'Raw value' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Copy exp' })).toBeNull()
+  })
+
+  it('puts Timestamps and History in one shared row of the layout', async () => {
+    const { container } = render(
+      <TokenInspector mode="detected" item={ITEM} presentation={PRESENTATION} tokens={[ITEM]} />
+    )
+
+    await act(flush)
+
+    /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the layout wrapper has no role */
+    const pair = container.querySelector('.inspector-pair')
+
+    expect(pair?.querySelectorAll(':scope > .inspector-section')).toHaveLength(2)
+    /* eslint-enable testing-library/no-container, testing-library/no-node-access */
+    expect(within(pair as HTMLElement).getByRole('button', { name: /^Timestamps/ })).toBeTruthy()
+    expect(within(pair as HTMLElement).getByRole('button', { name: /^History/ })).toBeTruthy()
   })
 
   it('lists only the other tokens as candidates, and counts the changes in the section header', async () => {

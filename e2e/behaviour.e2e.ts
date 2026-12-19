@@ -1,4 +1,4 @@
-import { expect, openPopup, test } from './fixtures.ts'
+import { expect, openPanel, openPopup, test } from './fixtures.ts'
 import { badgeOf, setPrefs, visitSite } from './helpers.ts'
 
 test.describe('with the test site allowed', () => {
@@ -25,6 +25,46 @@ test.describe('with the test site allowed', () => {
     await toggle.click()
     await expect(popup.locator('.token-row')).toHaveCount(5)
     await expect(popup.getByRole('button', { name: 'Hide expired tokens' })).toBeVisible()
+  })
+
+  test('the DevTools panel puts Timestamps and History side by side and keeps the section focus ring whole', async ({
+    extension,
+    site,
+  }) => {
+    const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
+    const panel = await openPanel(extension, page)
+
+    await panel.setViewportSize({ width: 1400, height: 800 })
+    await panel.getByRole('button', { name: /^History/ }).click()
+
+    const timestamps = await panel.locator('.inspector-section', { hasText: 'Timestamps' }).boundingBox()
+    const history = await panel.locator('.inspector-section', { hasText: 'History' }).boundingBox()
+
+    expect(Math.abs((timestamps?.y ?? 0) - (history?.y ?? 99))).toBeLessThan(1)
+    expect(history?.x ?? 0).toBeGreaterThan((timestamps?.x ?? 0) + (timestamps?.width ?? 0) - 1)
+
+    await panel.getByRole('button', { name: /^History/ }).focus()
+    await panel.keyboard.press('Shift+Tab')
+    await panel.keyboard.press('Tab')
+
+    const toggle = panel.getByRole('button', { name: /^History/ })
+    const ring = await toggle.evaluate((el) => {
+      const style = getComputedStyle(el)
+      const section = el.closest('.inspector-section') as HTMLElement
+      const box = el.getBoundingClientRect()
+      const clip = section.getBoundingClientRect()
+      const grow = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+
+      return {
+        visible: style.outlineStyle !== 'none',
+        insideLeft: box.left - grow >= clip.left + section.clientLeft,
+        insideRight: box.right + grow <= clip.right - section.clientLeft,
+      }
+    })
+
+    expect(ring).toEqual({ visible: true, insideLeft: true, insideRight: true })
+    await panel.locator('.inspector-pair').screenshot({ path: 'e2e/screenshots/panel-pair-focus.png' })
+    await panel.close()
   })
 
   test('shows every source: header, local storage, session storage and cookie', async ({ extension, site }) => {
