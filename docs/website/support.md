@@ -7,8 +7,8 @@ in a DevTools panel. It is free. Everything happens in your browser.
 
 1. Click the JWT Radar toolbar icon on a website and choose "Allow this website". Chrome asks for permission.
 2. Reload the page. A page that was already open is read only from its next requests on, so the toolbar icon shows a
-   reload mark until the first token is found. The first site you allow also restarts the extension once, and the
-   popup opens again by itself (Chrome 127 or newer).
+   reload mark until the first token is found. The first site you allow also restarts the extension once. After every
+   site you allow, the popup opens again by itself (Chrome 127 or newer).
 3. Use the site as usual. Detected tokens appear in the popup.
 4. Press the copy button (tooltip "Copy token") on a token card to copy it. Open DevTools and choose the "JWT Radar" panel to decode it.
 

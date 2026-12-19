@@ -38,7 +38,7 @@ Paused sites are not read until you resume them.
 | Last copied token, as a SHA-256 fingerprint, with its cleanup deadline if auto-clear is on                               | `chrome.storage.session`                  | Until the cleanup runs, a newer copy replaces it, or the browser closes                                  |
 | The result of the last cleanup: fingerprint, copy source and time (no token), so the popup can say "Clipboard cleared"   | `chrome.storage.session`                  | Until a newer cleanup replaces it, or the browser closes                                                 |
 | A note for the one-time restart after the first allowed site: where Settings was open, or a flag to open the popup again | `chrome.storage.local`                    | Removed when the extension starts again                                                                  |
-| The time the popup last asked for a site permission, so the restart knows to open the popup again                        | `chrome.storage.session`                  | Removed when the restart reads it. Counts as expired after two minutes, and gone when the browser closes |
+| The time the popup last asked for a site permission, so the popup opens again after the permission prompt                | `chrome.storage.session`                  | Removed when the grant is handled. Counts as expired after two minutes, and gone when the browser closes |
 
 Raw JWTs are never written to disk or to `chrome.storage.local`. They are not written to the console either.
 Browsers can keep session storage in memory and may discard it earlier than you expect.
