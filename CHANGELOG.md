@@ -3,6 +3,12 @@
 All notable changes to JWT Radar are listed here, grouped by release series. New releases are added at the top
 automatically.
 
+## [1.13.7](https://github.com/fluxuator/JWT-Radar/compare/1.13.6...1.13.7) (2026-12-20)
+
+### Bug Fixes
+
+* one empty state layout for the DevTools panel, the unsupported page state and a better filter ([#60](https://github.com/fluxuator/JWT-Radar/issues/60)) ([11a28ae](https://github.com/fluxuator/JWT-Radar/commit/11a28ae8f84893768e18ca7e9e378b03676eed58))
+
 ## [1.13.6](https://github.com/fluxuator/JWT-Radar/compare/1.13.5...1.13.6) (2026-12-19)
 
 ### Bug Fixes
