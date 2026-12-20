@@ -404,6 +404,28 @@ Rules:
   `--muted` globe icon, no amber). Below it are the heading "Unsupported page" and the description "Open an HTTP or
   HTTPS website to get started.", centred. It shows no website status bar, no setup steps and no actions. The popup is as
   tall as its content, with the usual header and footer.
+- Unsupported page (DevTools panel): the panel uses the popup's rule: a tab without an HTTP or HTTPS origin is
+  unsupported (`TabTokensResponse.unsupported`, set by the service worker from `originOf`). It never shows "Enable
+  JWT detection" there, because no allow action can help. The DevTools tab stays: `src/devtools/devtools.ts` creates
+  the panel for every page, and Chrome cannot remove a created panel, so this state is the fallback on pages the
+  extension cannot read. It uses the shared panel empty state below, with an 80px neutral circle (`--surface`,
+  `--muted`) and a 48px globe, the heading "Unsupported page", the description "Automatic JWT detection is only
+  available on supported HTTP and HTTPS websites." (at most 340px wide) and a secondary pill button "Open manual
+  decoder" with the code icon. The button opens the Manual decoder view. Nothing opens it by itself, and a manual
+  session in progress stays as it is. The sidebar hides the filter input and Refresh and keeps the "Detected tokens
+  (0)" heading, the Manual decoder entry, its size and the footer. The panel polls, so it follows the inspected tab
+  between supported and unsupported pages without reopening. Cached tokens are not deleted.
+- DevTools empty states (`EmptyState variant="panel"`, used for Waiting, Website not allowed, Scanning off, Reload
+  required and Unsupported page): one layout for all of them. The visual is 80px: a circle (existing tone colour, or
+  `--surface` for neutral) with a 48px icon, or for Waiting the bare animated radar (`TokenRadar`, no markers, no
+  circle behind it, no hover, no pointer cursor, no Pause or Resume; the sweep stops with reduced motion). The
+  heading follows 20px below the visual, then the description (at most 340px, balanced), the action (16px above) and
+  the helper text (12px above, 12px / 16px muted). The group is centred horizontally and vertically in the detail
+  area with auto margins inside a scrolling flex column, with at least 32px above and below. A short panel scrolls
+  and never clips. No card, border or shadow is added. Waiting reads: "Tokens will appear here as soon as they are
+  detected.", the secondary pill "Reload page" (refresh icon, reloads the inspected page) and "You can also perform
+  an action that sends an authenticated request.". The scanning radar is never drawn while scanning is off. The filter
+  has no empty state: with no match the list is empty and the inspector keeps the selected token.
 - Clipboard tip (popup): after the first successful copy, while auto-clear is off, a compact hint appears under the
   radar action. A 1px divider is above it. Then there is a neutral 14px lightbulb at the left (1px down, level
   with the first line). Then there are two left-aligned lines in 12px / 16px muted text. The first line is
@@ -412,7 +434,7 @@ Rules:
   tab on the Auto-clear clipboard switch (`#security`: the page scrolls to it, focuses it and drops the hash). It is a
   link, not a button: no card, no tinted background. It is shown once (`clipboardHintSeen` in local storage records
   that) and never while auto-clear is on. It does not switch auto-clear on.
-- DevTools panel empty states use the popup's headings, icons and badges. The states are: "Enable JWT detection"
+- DevTools panel empty states use the popup's headings, icons and tones, in the panel layout described below. The states are: "Enable JWT detection"
   (amber shield), "Scanning off" and "Reload required" (amber refresh, only for a marked page). The last state is
   "Waiting for JWT tokens" (cyan activity). The panel has no actions. Its descriptions point to the popup.
 - Related hosts (Settings, Allowed websites): the panel is nested under its website, 16px in, with a thin line at its
@@ -481,6 +503,8 @@ In the compact layout:
   list takes every pixel the radar and the DevTools block free, and cards that appear scroll inside it. The header,
   the heading, the website row, the footer separator, the footer and the outer edges do not move at any frame of the
   change. After "Hide expired tokens" the hold ends when the animation has ended, and the popup sizes itself again.
+  The list keeps growing while the hold lasts, so the way back is the same motion in reverse: the radar grows out of
+  the pill and the list gives up the space, with no jump of the radar block or the website row at any frame.
   A popup that is already 600px high needs no hold. Outside the compact layout nothing is held and the popup keeps
   its natural height. Only the list scrolls.
 

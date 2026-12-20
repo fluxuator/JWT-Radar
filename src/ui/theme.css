@@ -819,6 +819,72 @@ html[data-input='pointer'] :focus-visible * {
   background: var(--surface);
 }
 
+/* DevTools panel variant of the empty state. One 80px visual (a circle with a 48px icon, or the bare radar), 20px
+   below it the heading, then compact text. The state centres itself with auto margins inside the scrolling detail
+   area (flex), so a short panel scrolls and keeps its padding instead of clipping. */
+.empty-state.is-panel {
+  margin: auto;
+  padding: 0;
+}
+
+.empty-visual {
+  --visual-color: var(--color-expiring);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--visual-color) 16%, transparent);
+  color: var(--visual-color);
+}
+
+.empty-visual-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.empty-visual-neutral,
+.empty-visual-inactive {
+  --visual-color: var(--muted);
+  background: var(--surface);
+}
+
+.empty-visual-active {
+  --visual-color: var(--color-active);
+}
+
+.empty-visual-paused,
+.empty-visual-attention {
+  --visual-color: var(--color-expiring);
+}
+
+/* The radar is informational here: no circle behind it, no hover, no cursor. It keeps the popup radar's rim. */
+.empty-visual.is-radar {
+  background: none;
+  border-radius: 50%;
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+.is-panel .empty-description {
+  max-width: 340px;
+  text-wrap: balance;
+}
+
+.is-panel .empty-actions {
+  margin-top: 16px;
+}
+
+.is-panel .empty-hint {
+  max-width: 340px;
+  margin-top: 12px;
+  text-wrap: balance;
+}
+
 /* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
 .setup-progress {
   display: flex;
@@ -2521,14 +2587,18 @@ body.popup > #app {
    two layouts: the large circle with its label below, and a full-width pill with a 24px radar and the label beside
    it. Circle and label are absolutely placed, so each moves and resizes on its own, and the radar keeps running. The
    height of the whole popup is held while the layout changes (see list-layout.ts): the list takes the freed space,
-   and the website row and the footer stay where they are. */
+   and the website row and the footer stay where they are. The list keeps growing while the height is held, so going
+   back to the large layout is the same motion in reverse: the radar grows into the space the list gives up. */
 body.popup.is-held > #app {
   flex-grow: 1;
 }
 
 body.popup > #app > .stack.is-compact:has(> .token-list-frame),
 .stack.is-compact > .token-list-frame,
-.stack.is-compact .token-list {
+.stack.is-compact .token-list,
+body.is-held > #app > .stack:has(> .token-list-frame),
+body.is-held .stack > .token-list-frame,
+body.is-held .stack .token-list {
   flex-grow: 1;
 }
 

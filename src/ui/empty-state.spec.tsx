@@ -30,4 +30,19 @@ describe('EmptyState', () => {
 
     expect(within(screen.getByTestId('empty-state')).getByRole('button', { name: 'Go' })).toBeTruthy()
   })
+
+  it('renders the panel variant, and shows a given visual in place of the icon', () => {
+    render(
+      <EmptyState
+        variant="panel"
+        icon="globe"
+        title="Title"
+        description="Description"
+        visual={<svg data-testid="custom" />}
+      />
+    )
+
+    expect(screen.getByTestId('empty-state').classList.contains('is-panel')).toBe(true)
+    expect(screen.getByTestId('custom')).toBeTruthy()
+  })
 })

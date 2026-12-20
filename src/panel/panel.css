@@ -213,7 +213,8 @@ body {
   min-height: 0;
   flex-direction: column;
   overflow: auto;
-  padding: 12px;
+  /* At least 32px above and below the state. The state centres itself in what is left, and the area scrolls. */
+  padding: 32px 24px;
 }
 
 .stack-lg {

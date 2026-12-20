@@ -1,15 +1,37 @@
 import { TabTokensResponse } from '../lib/messages'
 import { ActionButton } from '../ui/buttons'
 import { EmptyState } from '../ui/empty-state'
+import { TokenRadar } from '../ui/token-radar'
 
 /**
  * Same headings, icons and badges as the popup, so the same situation reads the same on both surfaces. The only action
  * is the waiting state's Reload page, which reloads the inspected page. The other states point to the popup instead.
  */
-export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onReload: () => void }) {
+export function PanelEmpty({
+  data,
+  onReload,
+  onOpenManual,
+}: {
+  data: TabTokensResponse
+  onReload: () => void
+  onOpenManual: () => void
+}) {
+  if (data.unsupported) {
+    return (
+      <EmptyState
+        variant="panel"
+        icon="globe"
+        tone="inactive"
+        title="Unsupported page"
+        description="Automatic JWT detection is only available on supported HTTP and HTTPS websites."
+        actions={<ActionButton tone="secondary" icon="code" label="Open manual decoder" onClick={onOpenManual} />}
+      />
+    )
+  }
   if (!data.authorized) {
     return (
       <EmptyState
+        variant="panel"
         icon="shieldPlus"
         tone="attention"
         title="Enable JWT detection"
@@ -20,6 +42,7 @@ export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onRelo
   if (data.paused) {
     return (
       <EmptyState
+        variant="panel"
         icon="pauseCircle"
         tone="paused"
         title="Scanning off"
@@ -31,6 +54,7 @@ export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onRelo
   if (data.needsReload) {
     return (
       <EmptyState
+        variant="panel"
         icon="refresh"
         tone="attention"
         title="Reload required"
@@ -41,12 +65,13 @@ export function PanelEmpty({ data, onReload }: { data: TabTokensResponse; onRelo
 
   return (
     <EmptyState
+      variant="panel"
       icon="activity"
-      tone="active"
+      visual={<TokenRadar tokens={[]} animated />}
       title="Waiting for JWT tokens"
-      description="Tokens appear here when JWT Radar detects them."
+      description="Tokens will appear here as soon as they are detected."
       actions={<ActionButton tone="secondary" icon="refresh" label="Reload page" onClick={onReload} />}
-      hint="Reload the page, or do an action that sends an authenticated request."
+      hint="You can also perform an action that sends an authenticated request."
     />
   )
 }

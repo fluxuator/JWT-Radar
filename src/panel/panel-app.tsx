@@ -20,18 +20,21 @@ const EMPTY: TabTokensResponse = {
   authorized: false,
   paused: false,
   origin: null,
+  unsupported: false,
   needsReload: false,
   cleared: false,
   tokens: [],
 }
 
-function matches(item: TokenListItem, query: string): boolean {
+function matches(item: TokenListItem, presentation: TokenPresentation, query: string): boolean {
   if (query === '') {
     return true
   }
 
   const parsed = parseJwt(item.token)
-  const haystack = `${JSON.stringify(parsed?.header ?? {})} ${JSON.stringify(parsed?.payload ?? {})} ${item.sources.join(' ')}`
+  // What the row shows (name, short hash, sources) is searchable, next to the claims and raw source ids.
+  const shown = `${presentation.title} ${presentation.secondary} ${item.names.join(' ')}`
+  const haystack = `${shown} ${JSON.stringify(parsed?.header ?? {})} ${JSON.stringify(parsed?.payload ?? {})} ${item.sources.join(' ')}`
 
   return haystack.toLowerCase().includes(query)
 }
@@ -141,33 +144,36 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
     <div className="panel-shell">
       <div className="panel-layout">
         <aside className="sidebar" aria-label="Detected tokens">
-          <div className="sidebar-search">
-            <div className="search-field">
-              <Icon name="search" className="search-icon" />
-              <input
-                id="search"
-                type="search"
-                placeholder="Filter tokens"
-                aria-label="Filter tokens"
-                value={query}
-                onChange={(event) => setQuery(event.currentTarget.value.trim().toLowerCase())}
-              />
+          {!data.unsupported && (
+            <div className="sidebar-search">
+              <div className="search-field">
+                <Icon name="search" className="search-icon" />
+                <input
+                  id="search"
+                  type="search"
+                  placeholder="Filter tokens"
+                  aria-label="Filter tokens"
+                  value={query}
+                  onChange={(event) => setQuery(event.currentTarget.value)}
+                />
+              </div>
+              <button
+                id="refresh"
+                type="button"
+                className="icon-button"
+                aria-label="Refresh tokens"
+                title="Refresh tokens"
+                onClick={() => void load()}
+              >
+                <Icon name="refresh" className="button-icon" />
+              </button>
             </div>
-            <button
-              id="refresh"
-              type="button"
-              className="icon-button"
-              aria-label="Refresh tokens"
-              title="Refresh tokens"
-              onClick={() => void load()}
-            >
-              <Icon name="refresh" className="button-icon" />
-            </button>
-          </div>
+          )}
           <h2 className="sidebar-heading">{`Detected tokens (${data.tokens.length})`}</h2>
           <ul id="list" className="panel-token-list">
             {data.tokens.map((token) =>
-              matches(token, query) && names.has(token.token) ? (
+              names.has(token.token) &&
+              matches(token, names.get(token.token) as TokenPresentation, query.trim().toLowerCase()) ? (
                 <TokenListRow
                   key={token.token}
                   item={token}
@@ -204,7 +210,11 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
             />
           ) : (
             <div className="detail-empty">
-              <PanelEmpty data={data} onReload={() => void chrome.tabs.reload(tabId)} />
+              <PanelEmpty
+                data={data}
+                onOpenManual={() => setView('manual')}
+                onReload={() => void chrome.tabs.reload(tabId)}
+              />
             </div>
           )}
         </main>
