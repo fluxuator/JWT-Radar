@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   store:
@@ -20,6 +21,9 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The whole history and every tag, so the "what's new" text can list the changes since the live version.
+          fetch-depth: 0
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -51,6 +55,29 @@ jobs:
             echo "ZIP manifest says $zip_version, expected $VERSION" >&2
             exit 1
           fi
+
+      - name: What's new text for the listing
+        # Never blocks the upload: the text is a help for the hand-written listing, not part of the ZIP.
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          live="$(node scripts/store-version.ts)"
+          echo "Live in the store: $live. Changes up to $VERSION." | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/store-whats-new.ts "$live" 1500 "$VERSION" > whats-new.txt
+          {
+            echo '### Text for the store listing'
+            echo '```'
+            cat whats-new.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the text
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: whats-new
+          path: whats-new.txt
+          if-no-files-found: ignore
 
       - name: Upload
         env:
