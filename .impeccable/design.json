@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T00:00:00Z",
+  "title": "Design System: JWT Radar",
+  "extensions": {
+    "colorMeta": {
+      "graphite": {
+        "role": "primary",
+        "displayName": "Graphite",
+        "canonical": "#1e293b",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#18181b",
+        "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#71717a", "#a1a1aa", "#e4e4e7", "#f4f4f5"]
+      },
+      "active-cyan": {
+        "role": "accent",
+        "displayName": "Active Cyan",
+        "canonical": "#0e7490",
+        "tonalRamp": ["#083344", "#164e63", "#0e7490", "#0891b2", "#06b6d4", "#22d3ee", "#a5f3fc", "#ecfeff"]
+      },
+      "inspect-violet": {
+        "role": "accent",
+        "displayName": "Inspect Violet",
+        "canonical": "#7c3aed",
+        "tonalRamp": ["#2e1065", "#4c1d95", "#6d28d9", "#7c3aed", "#8b5cf6", "#a78bfa", "#ddd6fe", "#f5f3ff"]
+      },
+      "consent-green": {
+        "role": "status",
+        "displayName": "Consent Green",
+        "canonical": "#15803d",
+        "tonalRamp": ["#052e16", "#14532d", "#166534", "#15803d", "#16a34a", "#4ade80", "#bbf7d0", "#f0fdf4"]
+      },
+      "caution-amber": {
+        "role": "status",
+        "displayName": "Caution Amber",
+        "canonical": "#b45309",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#fbbf24", "#fde68a", "#fffbeb"]
+      },
+      "error-red": {
+        "role": "status",
+        "displayName": "Error Red",
+        "canonical": "#b91c1c",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#f87171", "#fecaca", "#fef2f2"]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Popup state titles and the header title." },
+      "heading": { "displayName": "Heading", "purpose": "Section headings and state labels." },
+      "body": { "displayName": "Body", "purpose": "Descriptions and row text." },
+      "secondary": { "displayName": "Secondary", "purpose": "Hints, hostnames and helper text." },
+      "label": { "displayName": "Label", "purpose": "Badges, source labels, expiry and keycaps." },
+      "mono": { "displayName": "Mono", "purpose": "Raw JWT, JSON tree, fingerprints and claim values." }
+    },
+    "shadows": [
+      {
+        "name": "elevation-action",
+        "value": "0 2px 6px rgba(0, 0, 0, 0.16)",
+        "purpose": "Circular popup action at rest (dark: 0.3)."
+      },
+      {
+        "name": "elevation-action-hover",
+        "value": "0 7px 16px rgba(0, 0, 0, 0.22), 0 2px 4px rgba(0, 0, 0, 0.08)",
+        "purpose": "Circular popup action on hover or focus."
+      },
+      {
+        "name": "elevation-action-pressed",
+        "value": "0 1px 3px rgba(0, 0, 0, 0.15)",
+        "purpose": "Circular popup action pressed."
+      },
+      { "name": "shadow", "value": "0 1px 3px rgba(0, 0, 0, 0.06)", "purpose": "Minimal ambient lift, used sparingly." }
+    ],
+    "motion": [
+      { "name": "duration-standard", "value": "150ms", "purpose": "Colour, border and selection changes." },
+      { "name": "duration-action", "value": "180ms", "purpose": "The four circular popup actions only." },
+      { "name": "duration-expand", "value": "200ms", "purpose": "Copy segment growing into the countdown pill." },
+      { "name": "duration-layout", "value": "250ms", "purpose": "Compact token list layout change." },
+      { "name": "duration-feedback", "value": "2000ms", "purpose": "How long clipboard feedback stays." },
+      { "name": "ease-interact", "value": "ease-out", "purpose": "Every interaction transition." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next step in a flow, such as Allow this website or Reload page.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Reload page</button>",
+      "css": ".ds-btn{font:inherit;font-size:13px;min-height:32px;padding:0 16px;border-radius:9999px;border:1px solid #1e293b;cursor:pointer;transition:background-color 150ms ease-out,border-color 150ms ease-out}.ds-btn-primary{background:#1e293b;color:#fff}.ds-btn-primary:hover{background:#334155;border-color:#334155}.ds-btn:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action, such as Manage allowed websites.",
+      "html": "<button class=\"ds-btn2\">Manage allowed websites</button>",
+      "css": ".ds-btn2{font:inherit;font-size:13px;min-height:32px;padding:0 16px;border-radius:9999px;border:1px solid #e4e4e7;background:#f4f4f5;color:#18181b;cursor:pointer;transition:background-color 150ms ease-out,border-color 150ms ease-out}.ds-btn2:hover{border-color:#a1a1aa;background:color-mix(in srgb,#f4f4f5 92%,#18181b)}.ds-btn2:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Single-line pill input. Focus turns the border violet.",
+      "html": "<input class=\"ds-input\" placeholder=\"Filter tokens\">",
+      "css": ".ds-input{font:inherit;font-size:13px;height:32px;padding:0 14px;border-radius:9999px;border:1px solid #e4e4e7;background:#f7f7f8;color:#18181b;width:220px}.ds-input:hover{border-color:#a1a1aa}.ds-input:focus{outline:none;border-color:#7c3aed}"
+    },
+    {
+      "name": "Token Card",
+      "kind": "card",
+      "refersTo": "token-card",
+      "description": "One detected token: source, identifier, expiry and a Copy and Remove pill.",
+      "html": "<div class=\"ds-token\"><div><div class=\"ds-r\">Authorization header</div><div class=\"ds-r ds-m\">bf47411c</div><div class=\"ds-r ds-m\">Expires in 2 days</div></div><div class=\"ds-pill\"><span>Copy</span><span class=\"ds-div\"></span><span>Remove</span></div></div>",
+      "css": ".ds-token{display:flex;justify-content:space-between;align-items:center;width:296px;padding:8px 12px;border:1px solid #e4e4e7;border-radius:12px;background:#fff;font:11px system-ui,sans-serif;color:#18181b}.ds-r{height:16px;line-height:16px;margin:1px 0}.ds-m{color:#62626c}.ds-pill{display:flex;align-items:center;width:88px;height:32px;border:1px solid #e4e4e7;border-radius:9999px;background:#f4f4f5;font-size:10px;justify-content:space-around}.ds-div{width:1px;height:16px;background:#e4e4e7}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Informational status with a soft tint, such as Signature not verified.",
+      "html": "<span class=\"ds-badge ds-warn\">Signature not verified</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:9999px;font:500 11px system-ui,sans-serif}.ds-warn{background:#fbf0df;color:#9a570d}"
+    },
+    {
+      "name": "Circular State Action",
+      "kind": "custom",
+      "refersTo": "state-circle",
+      "description": "The one lifted, expressive control of the popup: Pause scanning, Resume scanning, Allow, Reload.",
+      "html": "<button class=\"ds-circle\" aria-label=\"Pause scanning\"></button>",
+      "css": ".ds-circle{width:60px;height:60px;border-radius:50%;border:0;background:#141c28;box-shadow:0 2px 6px rgba(0,0,0,.16);cursor:pointer;transition:transform 180ms ease-out,box-shadow 180ms ease-out}.ds-circle:hover{transform:translateY(-2px) scale(1.07);box-shadow:0 7px 16px rgba(0,0,0,.22),0 2px 4px rgba(0,0,0,.08)}.ds-circle:active{transform:scale(.97);box-shadow:0 1px 3px rgba(0,0,0,.15)}.ds-circle:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Instrument",
+    "overview": "JWT Radar is a small measuring instrument that lives next to the site being tested. Its surfaces are neutral and flat, its forms are soft pills, and its single expressive object is the navy radar. Two supporting ideas sit under that North Star. First, a consent ledger: every status carries an icon and a word, and nothing is hidden or implied. Second, a pocket radar: the cyan beam and the pink, violet and cyan markers are the brand's only playful voice, and they appear only where tokens are found.",
+    "keyCharacteristics": [
+      "Neutral graphite and zinc surfaces; accents each have one job.",
+      "Pills for single-line controls, circles for icon buttons, soft rectangles for content.",
+      "Flat with 1px borders; shadow only on the four circular popup actions and the radar rim.",
+      "Interaction is colour-only, except the four circular popup actions, which lift and scale.",
+      "Light and dark themes share one layout and one semantic token set."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Rule",
+        "body": "Each accent has one meaning (cyan active, amber paused or pending, green success, red error, violet focus and inspection). Never reuse an accent for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Alone Rule",
+        "body": "Colour never carries meaning alone. Every status has an icon and a text label, and the palette is checked for colour-blind separation.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Token Rule",
+        "body": "Components use the --color-* roles from src/ui/theme.css, never a raw palette value.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Webfont Rule",
+        "body": "The extension ships no font files; the system stack is the brand.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lifted Object Rule",
+        "body": "Only the four circular popup actions and the radar rim carry elevation. Cards, buttons and inputs stay flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the --radius-*, --space-*, --duration-* and --color-* tokens from src/ui/theme.css.",
+      "Do keep pills for single-line controls (9999px) and circles for icon buttons (50%).",
+      "Do pair every status colour with an icon and a text label.",
+      "Do keep ordinary controls colour-only on hover, with 150ms and ease-out.",
+      "Do use the shared violet focus ring (2px, 2px offset).",
+      "Do reuse shared components and check light and dark.",
+      "Do keep card and action sizes fixed, and reserve space for feedback."
+    ],
+    "donts": [
+      "Don't add shadows, scale or lift to anything except the four circular popup actions and the radar.",
+      "Don't write a literal px radius or a literal duration in a component.",
+      "Don't use native Date, em dashes or en dashes.",
+      "Don't use accent colours for decoration, or violet for anything but focus and inspection.",
+      "Don't show a raw token in markup beyond the opened Raw JWT section, and never imply a signature was verified.",
+      "Don't fix a shared component with a page-level override.",
+      "Don't reintroduce removed elements."
+    ]
+  }
+}
