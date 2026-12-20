@@ -28,6 +28,7 @@ Load `dist/` as an unpacked extension from `chrome://extensions` (Developer mode
 
 - Branch from `main` and open the pull request into `main`.
 - Keep a pull request to one change. Add or update the spec next to the code (`*.spec.ts`, `*.spec.tsx`).
+- Every behaviour change needs a test that fails without the change. A pull request without one is not merged.
 - Run lint, types, tests and the format check before you push. CI runs the same.
 - The pull request title is a Conventional Commit, for example `fix: ...` or `feat: ...`. It becomes the line in
   the changelog, so write it for users.
