@@ -213,7 +213,8 @@ body {
   min-height: 0;
   flex-direction: column;
   overflow: auto;
-  padding: 12px;
+  /* At least 32px above and below the state. The state centres itself in what is left, and the area scrolls. */
+  padding: 32px 24px;
 }
 
 .stack-lg {
@@ -962,39 +963,4 @@ details[open] > summary > .json-chevron {
   height: 32px;
   padding: 0 12px;
   font-size: 13px;
-}
-
-/* Unsupported page: centred in the detail area. An 80px neutral circle holds a 48px globe. The explicit size beats
-   any shared icon rule. */
-.unsupported-state {
-  /* margin: auto centres it and, unlike justify-content, never clips the top when the area is too short. */
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  text-align: center;
-}
-
-.unsupported-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  margin-bottom: 16px;
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.unsupported-badge .unsupported-icon {
-  width: 48px;
-  height: 48px;
-  flex: none;
-}
-
-.unsupported-description {
-  max-width: 340px;
-  margin-bottom: 16px;
 }

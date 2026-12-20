@@ -143,3 +143,23 @@ export async function openPanelForTab(extension: Extension, tabId: number | unde
 
   return panel
 }
+
+/**
+ * The panel with a fixed answer to the token list request, to look at one empty state in any viewport. Everything
+ * else is the real panel: its code, its CSS and its messages to the service worker.
+ */
+export async function openPanelShowing(extension: Extension, answer: Record<string, unknown>): Promise<Page> {
+  const panel = await extension.context.newPage()
+
+  await panel.setViewportSize({ width: 900, height: 600 })
+  await panel.addInitScript((fixed) => {
+    const runtime = chrome.runtime as unknown as { sendMessage: (message: { type: string }) => Promise<unknown> }
+    const original = runtime.sendMessage.bind(runtime)
+
+    ;(chrome as unknown as { devtools: unknown }).devtools = { inspectedWindow: { tabId: 1 } }
+    runtime.sendMessage = (message) => (message.type === 'list-tokens' ? Promise.resolve(fixed) : original(message))
+  }, answer)
+  await panel.goto(`chrome-extension://${extension.id}/panel/panel.html`)
+
+  return panel
+}

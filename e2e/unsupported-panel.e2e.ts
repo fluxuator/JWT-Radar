@@ -42,13 +42,13 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
         }
 
         return {
-          circle: box('.unsupported-badge'),
-          globe: box('.unsupported-icon'),
+          circle: box('.empty-visual'),
+          globe: box('.empty-visual-icon'),
           detail: box('.detail'),
-          state: box('.unsupported-state'),
+          state: box('.empty-state'),
           page: { scroll: document.documentElement.scrollHeight, view: window.innerHeight },
-          button: box('.unsupported-state .button'),
-          description: box('.unsupported-description'),
+          button: box('.empty-state .button'),
+          description: box('.empty-description'),
         }
       })
 

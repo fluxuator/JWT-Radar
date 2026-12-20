@@ -819,6 +819,72 @@ html[data-input='pointer'] :focus-visible * {
   background: var(--surface);
 }
 
+/* DevTools panel variant of the empty state. One 80px visual (a circle with a 48px icon, or the bare radar), 20px
+   below it the heading, then compact text. The state centres itself with auto margins inside the scrolling detail
+   area (flex), so a short panel scrolls and keeps its padding instead of clipping. */
+.empty-state.is-panel {
+  margin: auto;
+  padding: 0;
+}
+
+.empty-visual {
+  --visual-color: var(--color-expiring);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--visual-color) 16%, transparent);
+  color: var(--visual-color);
+}
+
+.empty-visual-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.empty-visual-neutral,
+.empty-visual-inactive {
+  --visual-color: var(--muted);
+  background: var(--surface);
+}
+
+.empty-visual-active {
+  --visual-color: var(--color-active);
+}
+
+.empty-visual-paused,
+.empty-visual-attention {
+  --visual-color: var(--color-expiring);
+}
+
+/* The radar is informational here: no circle behind it, no hover, no cursor. It keeps the popup radar's rim. */
+.empty-visual.is-radar {
+  background: none;
+  border-radius: 50%;
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+.is-panel .empty-description {
+  max-width: 340px;
+  text-wrap: balance;
+}
+
+.is-panel .empty-actions {
+  margin-top: 16px;
+}
+
+.is-panel .empty-hint {
+  max-width: 340px;
+  margin-top: 12px;
+  text-wrap: balance;
+}
+
 /* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
 .setup-progress {
   display: flex;
