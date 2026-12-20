@@ -1,4 +1,12 @@
-import { Change, CHANGELOG_PAGE, formatWhatsNew, latestRelease, parseSubject, plain } from './store-whats-new'
+import {
+  Change,
+  CHANGELOG_PAGE,
+  formatWhatsNew,
+  latestRelease,
+  parseStoreNotes,
+  parseSubject,
+  plain,
+} from './store-whats-new'
 
 const URL = CHANGELOG_PAGE
 
@@ -79,5 +87,64 @@ describe(latestRelease, () => {
 
   it('returns undefined when there is no release tag', () => {
     expect(latestRelease([])).toBeUndefined()
+  })
+})
+
+describe(parseStoreNotes, () => {
+  it('reads the bullet lines under the Store notes heading, up to the next heading', () => {
+    const body = [
+      '## Why',
+      'x',
+      '## Store notes',
+      '- First line',
+      '* Second line',
+      '',
+      '## Checks',
+      '- `pnpm test`',
+    ].join('\n')
+
+    expect(parseStoreNotes(body)).toEqual(['First line', 'Second line'])
+  })
+
+  it('returns undefined when the pull request has no Store notes section', () => {
+    expect(parseStoreNotes('## Why\n- something')).toBeUndefined()
+    expect(parseStoreNotes(undefined)).toBeUndefined()
+  })
+
+  it('returns an empty list when the section says none, and ignores the template comment', () => {
+    expect(parseStoreNotes('## Store notes\n<!-- one line per change -->\nnone\n')).toEqual([])
+    expect(parseStoreNotes('## Store notes\n- None\n')).toEqual([])
+  })
+
+  it('takes plain lines when the author wrote no bullets', () => {
+    expect(parseStoreNotes('## Store notes\nExpired tokens stay on the radar.\n')).toEqual([
+      'Expired tokens stay on the radar.',
+    ])
+  })
+})
+
+describe('formatWhatsNew with store notes', () => {
+  it('uses the notes instead of the title, takes notes from any type, and drops a change that says none', () => {
+    const changes: Change[] = [
+      {
+        type: 'fix',
+        title: 'one empty state layout for the DevTools panel',
+        notes: ['Clear states in the DevTools panel'],
+      },
+      { type: 'feat', title: 'internal rework', notes: [] },
+      { type: 'chore', title: 'tidy', notes: ['Smaller extension download'] },
+      { type: 'fix', title: 'no notes here' },
+    ]
+
+    expect(formatWhatsNew(changes, 1500, URL)).toBe(
+      [
+        'Fixed:',
+        '- Clear states in the DevTools panel',
+        '- Smaller extension download',
+        '- No notes here',
+        '',
+        `Full list: ${URL}`,
+      ].join('\n')
+    )
   })
 })
