@@ -4,6 +4,7 @@
 [![codecov](https://codecov.io/github/fluxuator/JWT-Radar/graph/badge.svg?token=QTMZUJ2LSL)](https://codecov.io/github/fluxuator/JWT-Radar)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/fluxuator/JWT-Radar/badge)](https://securityscorecards.dev/viewer/?uri=github.com/fluxuator/JWT-Radar)
 [![Chrome Web Store version](https://img.shields.io/chrome-web-store/v/nkebohofkgdaknjhkodhepccomfbhima)](https://chromewebstore.google.com/detail/nkebohofkgdaknjhkodhepccomfbhima)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18422/badge)](https://www.bestpractices.dev/projects/18422)
 
 Detect, copy and inspect JWT tokens used by the websites you allow.
 
