@@ -715,7 +715,7 @@ These rules apply to every UI change in the popup, Settings and DevTools, not on
 - Before a UI change, read this section and the "Popup and DevTools UI" section. Reuse shared components
   (`EmptyState`, the popup buttons in `src/ui/buttons.tsx`, `CopyButton`, `Footer`, `Icon`, `Logo`, `Chip`) and the tokens in `src/ui/theme.css`.
   Do not create a second implementation of a component that already exists.
-- Spacing and type come from the shared values. Use header 12px vertical padding, 12px between major sections,
+- Spacing and type come from the shared values. Use header 8px vertical padding, 12px between major sections,
   12px before the footer divider, 13px body text, 12px secondary text and 13px semibold section headings.
 - Colours are semantic tokens, in light and dark themes. They are active cyan, paused amber, disabled grey, error red,
   privacy and copy success green, JWT header cyan, payload violet and signature pink. Colour never carries
@@ -819,7 +819,7 @@ no border or permanent background. Hover adds a `--surface` background, and focu
 
 `HelpPopover` (`src/ui/help-popover.tsx`) is the one contextual popover:
 
-- 320px wide, 10px radius (`--radius-popover`), 12px padding, 13px body text at a 1.5 line height. The heading is
+- 320px wide, 12px radius (`--radius-popover`), 12px padding, 13px body text at a 1.5 line height. The heading is
   13px semibold and has a Close button.
 - Opens on click, not on hover. Escape and a click outside close it, and focus moves to Close when it has a heading.
 - In Settings it is fixed to the viewport. Its right edge stays on the trigger's right edge, it is kept 8px inside

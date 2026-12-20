@@ -35,6 +35,7 @@ CLAUDE.local.md
 
 # AI & Agents
 .claude/*.local.*
+.impeccable/config.local.json
 .claude/worktrees
 .superpowers
 docs/superpowers
