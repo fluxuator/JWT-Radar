@@ -2587,14 +2587,18 @@ body.popup > #app {
    two layouts: the large circle with its label below, and a full-width pill with a 24px radar and the label beside
    it. Circle and label are absolutely placed, so each moves and resizes on its own, and the radar keeps running. The
    height of the whole popup is held while the layout changes (see list-layout.ts): the list takes the freed space,
-   and the website row and the footer stay where they are. */
+   and the website row and the footer stay where they are. The list keeps growing while the height is held, so going
+   back to the large layout is the same motion in reverse: the radar grows into the space the list gives up. */
 body.popup.is-held > #app {
   flex-grow: 1;
 }
 
 body.popup > #app > .stack.is-compact:has(> .token-list-frame),
 .stack.is-compact > .token-list-frame,
-.stack.is-compact .token-list {
+.stack.is-compact .token-list,
+body.is-held > #app > .stack:has(> .token-list-frame),
+body.is-held .stack > .token-list-frame,
+body.is-held .stack .token-list {
   flex-grow: 1;
 }
 

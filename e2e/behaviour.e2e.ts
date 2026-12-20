@@ -419,6 +419,59 @@ test.describe('with the test site allowed', () => {
     await panel.close()
   })
 
+  test('hiding the expired tokens grows the radar back as smoothly as showing them shrinks it', async ({
+    extension,
+    site,
+  }) => {
+    const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
+    const popup = await openPopup(extension, page, { reducedMotion: 'no-preference' })
+
+    await popup.setViewportSize({ width: 320, height: 900 })
+    for (let removed = 0; removed < 2; removed += 1) {
+      await popup.locator('.token-row').first().hover()
+      await popup.locator('.token-remove-action').first().click()
+      await expect(popup.locator('.token-row')).toHaveCount(2 - removed)
+    }
+    await popup.getByRole('button', { name: 'Show 2 expired tokens' }).click()
+    await popup.waitForTimeout(600)
+    await popup.mouse.move(2, 2)
+    await popup.evaluate(() => {
+      const frames: { action: number; actionHeight: number; site: number }[] = []
+
+      ;(window as unknown as { frames: typeof frames }).frames = frames
+
+      const sample = () => {
+        const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
+
+        frames.push({
+          action: box('.popup-state-action')?.y ?? -1,
+          actionHeight: box('.popup-state-action')?.height ?? -1,
+          site: box('.site-status')?.y ?? -1,
+        })
+        requestAnimationFrame(sample)
+      }
+
+      requestAnimationFrame(sample)
+    })
+    await popup.getByRole('button', { name: 'Hide expired tokens' }).click()
+    await popup.waitForTimeout(600)
+
+    const frames = await popup.evaluate(
+      () => (window as unknown as { frames: { action: number; actionHeight: number; site: number }[] }).frames
+    )
+    const heights = frames.map((frame) => frame.actionHeight)
+
+    expect(heights[0]).toBe(36)
+    expect(heights.at(-1)).toBe(94)
+    // The website row never moves, and neither the radar block nor the list jumps: a frame moves it a few pixels.
+    expect(new Set(frames.map((frame) => frame.site)).size).toBe(1)
+    for (let index = 1; index < frames.length; index += 1) {
+      expect(Math.abs(frames[index].action - frames[index - 1].action)).toBeLessThan(12)
+      expect(heights[index] - heights[index - 1]).toBeGreaterThanOrEqual(0)
+      expect(heights[index] - heights[index - 1]).toBeLessThan(12)
+    }
+  })
+
   test('the compact layout gives the freed space to the list and moves nothing below it', async ({
     extension,
     site,

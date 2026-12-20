@@ -503,6 +503,8 @@ In the compact layout:
   list takes every pixel the radar and the DevTools block free, and cards that appear scroll inside it. The header,
   the heading, the website row, the footer separator, the footer and the outer edges do not move at any frame of the
   change. After "Hide expired tokens" the hold ends when the animation has ended, and the popup sizes itself again.
+  The list keeps growing while the hold lasts, so the way back is the same motion in reverse: the radar grows out of
+  the pill and the list gives up the space, with no jump of the radar block or the website row at any frame.
   A popup that is already 600px high needs no hold. Outside the compact layout nothing is held and the popup keeps
   its natural height. Only the list scrolls.
 
