@@ -212,22 +212,22 @@ importers:
         version: 5.30.9(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       '@semantic-release/changelog':
         specifier: 8.0.0
-        version: 8.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))
+        version: 8.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))
       '@semantic-release/commit-analyzer':
-        specifier: 13.0.1
-        version: 13.0.1(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
+        specifier: 14.0.0
+        version: 14.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
       '@semantic-release/exec':
         specifier: 7.1.0
         version: 7.1.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
       '@semantic-release/git':
         specifier: 12.0.0
-        version: 12.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 12.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
       '@semantic-release/github':
         specifier: 13.0.0
-        version: 13.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 13.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
       '@semantic-release/release-notes-generator':
         specifier: 15.0.1
-        version: 15.0.1(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 15.0.1(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -867,17 +867,11 @@ packages:
     peerDependencies:
       '@semantic-release/core': '>=1.0.0'
 
-  '@semantic-release/commit-analyzer@13.0.1':
-    resolution: {integrity: sha512-wdnBPHKkr9HhNhXOhZD5a2LNl91+hs8CC2vsAVYxtZH3y0dV3wKn+uZSN61rdJQZ8EGxzWB3inWocBHV9+u/CQ==}
-    engines: {node: '>=20.8.1'}
-    peerDependencies:
-      semantic-release: '>=20.1.0'
-
-  '@semantic-release/commit-analyzer@14.0.0-beta.5':
-    resolution: {integrity: sha512-fnmPi9LP8e1Ai0OhaF4ZdfNLlq2xJfxxKKvap/7GjRaPBGNmeTEC+1S3Q722DN+vO4yjSWUyaxmNJzRiiS21gw==}
+  '@semantic-release/commit-analyzer@14.0.0':
+    resolution: {integrity: sha512-AkO8OFLLCb3rYReJF0w7YP2h7KaIWk42dMsGQx8DM+iqYVRYst/CBfhprDFmAWiZYHfTbvdDYNI3M00o/7dcCQ==}
     engines: {node: '>=26.13'}
     peerDependencies:
-      semantic-release: '>=20.1.0'
+      '@semantic-release/core': '>=1.0.0'
 
   '@semantic-release/core@1.0.0':
     resolution: {integrity: sha512-tHXmIcTO62N3Xed8dcNCdyIpirDnZAR/Y0sFXFR4+sSdegv7Ma/+tFMip2YwZ0T40Ng1rQ9CR/5GpxbQZ3/cYg==}
@@ -926,10 +920,6 @@ packages:
   '@simple-libs/child-process-utils@2.0.0':
     resolution: {integrity: sha512-dvNoRKLijXnD0XoJAz94pbNuB5GQgDr55UhpSPhffDkTT0Cmcqh9jSCOtwfT2d4H6MI9E7c4SgtMuJXZ6F3c6A==}
     engines: {node: '>=22'}
-
-  '@simple-libs/stream-utils@1.2.0':
-    resolution: {integrity: sha512-KxXvfapcixpz6rVEB6HPjOUZT22yN6v0vI0urQSk1L8MlEWPDFCZkhw2xmkyoTGYeFw7tWTZd7e3lVzRZRN/EA==}
-    engines: {node: '>=18'}
 
   '@simple-libs/stream-utils@2.0.0':
     resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
@@ -1546,10 +1536,6 @@ packages:
     resolution: {integrity: sha512-GW4qUsfFo59d0HbUibDlWv5wPz+vAAcaTWbKIuKCf0JkC7wWkSyf8f13IpXn5JkeMlB2P8iTSSIjwXljorg2vA==}
     engines: {node: '>=22'}
 
-  conventional-changelog-angular@8.3.1:
-    resolution: {integrity: sha512-6gfI3otXK5Ph5DfCOI1dblr+kN3FAm5a97hYoQkqNZxOaYa5WKfXH+AnpsmS+iUH2mgVC2Cg2Qw9m5OKcmNrIg==}
-    engines: {node: '>=18'}
-
   conventional-changelog-angular@9.4.0:
     resolution: {integrity: sha512-HdxRxuS8bBXVIuo4V82gvSwAXT0vYQUizrjs/izmPg5JdDstr8v8I5hduGL3iQbG+o310dUDxC4+LetuS5hu9w==}
     engines: {node: '>=22'}
@@ -1558,28 +1544,14 @@ packages:
     resolution: {integrity: sha512-dTYtpIacRpcZgrvBYvBfArMmK2xvIpv2TaxM0/ZI5CBtNUzvF2x0t15HsbRABWprS6UPmvj+PzHVjSx4qAVKyw==}
     engines: {node: '>=18'}
 
-  conventional-changelog-writer@8.4.0:
-    resolution: {integrity: sha512-HHBFkk1EECxxmCi4CTu091iuDpQv5/OavuCUAuZmrkWpmYfyD816nom1CvtfXJ/uYfAAjavgHvXHX291tSLK8g==}
-    engines: {node: '>=18'}
-    hasBin: true
-
   conventional-changelog-writer@9.3.0:
     resolution: {integrity: sha512-lxiECDlvy880e7JIYAtAhxg0wD/CGCVbZCdeua5aOlQVFTEd39zAeOzwK22i/FO4xnEOURK1gbUTETNEYW7zxQ==}
     engines: {node: '>=22'}
     hasBin: true
 
-  conventional-commits-filter@5.0.0:
-    resolution: {integrity: sha512-tQMagCOC59EVgNZcC5zl7XqO30Wki9i9J3acbUvkaosCT6JX3EeFwJD7Qqp4MCikRnzS18WXV3BLIQ66ytu6+Q==}
-    engines: {node: '>=18'}
-
   conventional-commits-filter@6.0.1:
     resolution: {integrity: sha512-cs+LadpH7Kpw0M3k8wurk+sOVVDAENA0iK4OBOrkL94j5lEVYRJ4j3zd2bhY9qgzyrPqthdcYT3axzRN7AliMg==}
     engines: {node: '>=22'}
-
-  conventional-commits-parser@6.4.0:
-    resolution: {integrity: sha512-tvRg7FIBNlyPzjdG8wWRlPHQJJHI7DylhtRGeU9Lq+JuoPh5BKpPRX83ZdLrvXuOSu5Eo/e7SzOQhU4Hd2Miuw==}
-    engines: {node: '>=18'}
-    hasBin: true
 
   conventional-commits-parser@7.1.4:
     resolution: {integrity: sha512-TW3PZHi6hwF4cyu7KKc4kNqD1cgg8AkkK5ge9+zsEfpjaSXOeeIQyNWBr7kx5hR2wFuKVmr0be37RzcpmACQIA==}
@@ -2105,11 +2077,6 @@ packages:
   graceful-fs@4.2.12:
     resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
-  handlebars@4.7.10:
-    resolution: {integrity: sha512-P5VJMVM7qgBn6vjXMw8WG9uVI+ncf2pi72j4de4yz5ZULLj2RGqLYaKOYGsgyrViQ0tePOVlN1tDCCXXtFqXKg==}
-    engines: {node: '>=0.4.7'}
-    hasBin: true
-
   has-flag@3.0.0:
     resolution: {integrity: sha512-sKJf1+ceQBr4SMkvQnBDNDtf4TXpVhVGateu0t918bl30FnbE2m4vNLX+VWe/dpjlb+HugGYzW7uQXH98HPEYw==}
     engines: {node: '>=4'}
@@ -2531,10 +2498,6 @@ packages:
     engines: {node: '>= 18'}
     hasBin: true
 
-  meow@13.2.0:
-    resolution: {integrity: sha512-pxQJQzB6djGPXh08dacEloMFopsOqGVRKFPYvPOt9XDZ1HasbgDZA74CJGreSU4G3Ak7EFJGoiH2auq+yXISgA==}
-    engines: {node: '>=18'}
-
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
 
@@ -2594,9 +2557,6 @@ packages:
 
   natural-compare@1.4.0:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
-
-  neo-async@2.6.2:
-    resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
 
   nerf-dart@1.0.0:
     resolution: {integrity: sha512-EZSPZB70jiVsivaBLYDCyntd5eH8NTSMOn3rB+HxwdmKThGELLdYv8qVIMWvZEFy9w8ZZpW9h9OB32l1rGtj7g==}
@@ -3013,10 +2973,6 @@ packages:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
-  source-map@0.6.1:
-    resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
-    engines: {node: '>=0.10.0'}
-
   spawn-error-forwarder@1.0.0:
     resolution: {integrity: sha512-gRjMgK5uFjbCvdibeGJuy3I5OYz6VLoVdsOJdA6wV0WlfQVLFueoqMxwwYD9RODdgb6oUIvlRlsyFSiQkMKu0g==}
 
@@ -3230,11 +3186,6 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
-  uglify-js@3.19.3:
-    resolution: {integrity: sha512-v3Xu+yuwBXisp6QYTcH4UbH+xYJXqnq2m/LtQVWKWzYc1iehYnLixoQDN9FH6/j9/oybfd6W9Ghwkl8+UMKTKQ==}
-    engines: {node: '>=0.8.0'}
-    hasBin: true
-
   undici-types@8.9.0:
     resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
@@ -3420,9 +3371,6 @@ packages:
   word-wrap@1.2.5:
     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
     engines: {node: '>=0.10.0'}
-
-  wordwrap@1.0.0:
-    resolution: {integrity: sha512-gvVzJFlPycKc5dZN4yPkP8w7Dc37BtP1yczEneOb4uq34pXZcvrtRTmWV8W+Ume+XCxKgbjM+nevkyFPMybd4Q==}
 
   wrap-ansi@7.0.0:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
@@ -4078,29 +4026,16 @@ snapshots:
 
   '@sec-ant/readable-stream@0.4.1': {}
 
-  '@semantic-release/changelog@8.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))':
+  '@semantic-release/changelog@8.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))':
     dependencies:
-      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/core': 1.0.0(supports-color@7.2.0)
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0
       lodash-es: 4.18.1
 
-  '@semantic-release/commit-analyzer@13.0.1(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@semantic-release/commit-analyzer@14.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
-      conventional-changelog-angular: 8.3.1
-      conventional-changelog-writer: 8.4.0
-      conventional-commits-filter: 5.0.0
-      conventional-commits-parser: 6.4.0
-      debug: 4.4.3(supports-color@7.2.0)
-      import-from-esm: 2.0.0(supports-color@7.2.0)
-      lodash-es: 4.18.1
-      micromatch: 4.0.8
-      semantic-release: 26.0.2(supports-color@7.2.0)
-    transitivePeerDependencies:
-      - supports-color
-
-  '@semantic-release/commit-analyzer@14.0.0-beta.5(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)':
-    dependencies:
+      '@semantic-release/core': 1.0.0(supports-color@7.2.0)
       conventional-changelog-angular: 9.4.0
       conventional-changelog-conventionalcommits: 9.3.1
       conventional-commits-filter: 6.0.1
@@ -4109,13 +4044,12 @@ snapshots:
       import-from-esm: 2.0.0(supports-color@7.2.0)
       lodash-es: 4.18.1
       micromatch: 4.0.8
-      semantic-release: 26.0.2(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
 
-  '@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@semantic-release/core@1.0.0(supports-color@7.2.0)':
     dependencies:
-      '@semantic-release/commit-analyzer': 14.0.0-beta.5(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/commit-analyzer': 14.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0
       cosmiconfig: 10.0.1
@@ -4137,7 +4071,6 @@ snapshots:
       semver: 7.8.6
       signale: 1.4.0
     transitivePeerDependencies:
-      - semantic-release
       - supports-color
 
   '@semantic-release/error@4.0.0': {}
@@ -4154,9 +4087,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@semantic-release/git@12.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@semantic-release/git@12.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
-      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/core': 1.0.0(supports-color@7.2.0)
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0
       debug: 4.4.3(supports-color@7.2.0)
@@ -4192,13 +4125,13 @@ snapshots:
       - kerberos
       - supports-color
 
-  '@semantic-release/github@13.0.0(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@semantic-release/github@13.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
       '@octokit/core': 7.0.8
       '@octokit/plugin-paginate-rest': 15.0.0(@octokit/core@7.0.8)
       '@octokit/plugin-retry': 8.1.1(@octokit/core@7.0.8)
       '@octokit/plugin-throttling': 11.0.5(@octokit/core@7.0.8)
-      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/core': 1.0.0(supports-color@7.2.0)
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0
       debug: 4.4.3(supports-color@7.2.0)
@@ -4235,9 +4168,9 @@ snapshots:
       semver: 7.8.6
       tempy: 3.2.0
 
-  '@semantic-release/release-notes-generator@15.0.1(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@semantic-release/release-notes-generator@15.0.1(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
-      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/core': 1.0.0(supports-color@7.2.0)
       conventional-changelog-angular: 9.4.0
       conventional-changelog-conventionalcommits: 9.3.1
       conventional-changelog-writer: 9.3.0
@@ -4253,8 +4186,6 @@ snapshots:
   '@simple-libs/child-process-utils@2.0.0':
     dependencies:
       '@simple-libs/stream-utils': 2.0.0
-
-  '@simple-libs/stream-utils@1.2.0': {}
 
   '@simple-libs/stream-utils@2.0.0': {}
 
@@ -4859,10 +4790,6 @@ snapshots:
 
   content-type@3.1.1: {}
 
-  conventional-changelog-angular@8.3.1:
-    dependencies:
-      compare-func: 2.0.0
-
   conventional-changelog-angular@9.4.0:
     dependencies:
       '@conventional-changelog/template': 1.4.1
@@ -4870,14 +4797,6 @@ snapshots:
   conventional-changelog-conventionalcommits@9.3.1:
     dependencies:
       compare-func: 2.0.0
-
-  conventional-changelog-writer@8.4.0:
-    dependencies:
-      '@simple-libs/stream-utils': 1.2.0
-      conventional-commits-filter: 5.0.0
-      handlebars: 4.7.10
-      meow: 13.2.0
-      semver: 7.8.6
 
   conventional-changelog-writer@9.3.0:
     dependencies:
@@ -4887,14 +4806,7 @@ snapshots:
       conventional-commits-filter: 6.0.1
       verkit: 0.5.0
 
-  conventional-commits-filter@5.0.0: {}
-
   conventional-commits-filter@6.0.1: {}
-
-  conventional-commits-parser@6.4.0:
-    dependencies:
-      '@simple-libs/stream-utils': 1.2.0
-      meow: 13.2.0
 
   conventional-commits-parser@7.1.4:
     dependencies:
@@ -5467,15 +5379,6 @@ snapshots:
 
   graceful-fs@4.2.12: {}
 
-  handlebars@4.7.10:
-    dependencies:
-      minimist: 1.2.8
-      neo-async: 2.6.2
-      source-map: 0.6.1
-      wordwrap: 1.0.0
-    optionalDependencies:
-      uglify-js: 3.19.3
-
   has-flag@3.0.0: {}
 
   has-flag@4.0.0: {}
@@ -5837,8 +5740,6 @@ snapshots:
 
   marked@15.0.12: {}
 
-  meow@13.2.0: {}
-
   merge-stream@2.0.0: {}
 
   micromatch@4.0.8:
@@ -5900,8 +5801,6 @@ snapshots:
     optional: true
 
   natural-compare@1.4.0: {}
-
-  neo-async@2.6.2: {}
 
   nerf-dart@1.0.0: {}
 
@@ -6181,11 +6080,11 @@ snapshots:
 
   semantic-release@26.0.2(supports-color@7.2.0):
     dependencies:
-      '@semantic-release/commit-analyzer': 14.0.0-beta.5(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
-      '@semantic-release/core': 1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/commit-analyzer': 14.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/core': 1.0.0(supports-color@7.2.0)
       '@semantic-release/github': 12.0.11(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0)
       '@semantic-release/npm': 14.0.0-beta.3(semantic-release@26.0.2(supports-color@7.2.0))
-      '@semantic-release/release-notes-generator': 15.0.1(@semantic-release/core@1.0.0(semantic-release@26.0.2(supports-color@7.2.0))(supports-color@7.2.0))(supports-color@7.2.0)
+      '@semantic-release/release-notes-generator': 15.0.1(@semantic-release/core@1.0.0(supports-color@7.2.0))(supports-color@7.2.0)
       debug: 4.4.3(supports-color@7.2.0)
       execa: 10.2.1
       find-versions: 6.0.0
@@ -6229,8 +6128,6 @@ snapshots:
       unicode-emoji-modifier-base: 1.0.0
 
   source-map-js@1.3.0: {}
-
-  source-map@0.6.1: {}
 
   spawn-error-forwarder@1.0.0: {}
 
@@ -6430,9 +6327,6 @@ snapshots:
 
   typescript@6.0.3: {}
 
-  uglify-js@3.19.3:
-    optional: true
-
   undici-types@8.9.0: {}
 
   undici@6.29.2: {}
@@ -6567,8 +6461,6 @@ snapshots:
   why-is-node-running@3.2.1: {}
 
   word-wrap@1.2.5: {}
-
-  wordwrap@1.0.0: {}
 
   wrap-ansi@7.0.0:
     dependencies:
