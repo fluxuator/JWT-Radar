@@ -35,6 +35,10 @@ updates:
       timezone: Etc/UTC
     cooldown:
       default-days: 7
+    # Workflow actions never ship in the extension. `ci` does not trigger a release, while the default
+    # chore(deps) would cut a patch release.
+    commit-message:
+      prefix: ci
     groups:
       actions:
         update-types: [minor, patch]
