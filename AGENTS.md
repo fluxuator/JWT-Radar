@@ -89,8 +89,9 @@ typography, spacing and state definitions.
   and attaches the zip. Only `feat`, `fix`, `perf`, `refactor`, `style` and `chore(deps)` trigger a release.
 - Every pull request fills the "Store notes" section of the template: one plain bullet per change a user can see, or
   `none`. The Store publish workflow turns these lines into the "what's new" text for the store listing.
-- Dependency updates come from Dependabot, grouped weekly. The maintainer reviews and merges them by hand, never automatically: a compromised dependency must not reach the extension without a human looking at it.
-  Major updates and behaviour changes wait for manual review.
+- Dependency updates come from Dependabot, grouped weekly. Only patch updates of dev dependencies merge on their own, after CI passes
+  (`.github/workflows/dependabot-auto-merge.yml`). The maintainer reviews and merges every other update by hand: a
+  compromised dependency must not reach the extension without a human looking at it. Major updates and behaviour changes wait for manual review.
 - Do not commit `.env` files, credentials, `.claude/settings.local.json` or `dev-assets/`.
 
 ## Security

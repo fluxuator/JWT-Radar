@@ -79,7 +79,8 @@ To pick a number yourself, run `EXTENSION_VERSION=1.2.1.9 pnpm build`.
 
 Commits follow Conventional Commits, checked by commitlint. Pushing to `main` runs CI and, when a release is due,
 semantic-release tags the version, updates `CHANGELOG.md` and the manifest, and attaches the zip to a GitHub release.
-Dependency updates from Dependabot are grouped weekly and merged by hand after review.
+Dependency updates from Dependabot are grouped weekly. Patch updates of dev dependencies merge on their own once CI
+passes. All other updates are merged by hand after review.
 
 ### Releasing a version
 
