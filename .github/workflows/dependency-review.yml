@@ -2,7 +2,7 @@ name: Dependency review
 
 # Fails a pull request that adds or updates a dependency with a known vulnerability of moderate severity or worse.
 # It reads GitHub's dependency graph and advisory database through the API: nothing leaves the repository and no
-# token beyond the read-only default is used. A person still reads and merges every dependency update by hand.
+# token beyond the read-only default is used. A person merges every dependency update by hand, except dev patch updates (dependabot-auto-merge.yml).
 on:
   pull_request:
 
