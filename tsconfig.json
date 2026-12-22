@@ -18,7 +18,7 @@
     "noUncheckedSideEffectImports": true,
     "useDefineForClassFields": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "react",
+    "jsxImportSource": "preact",
     "types": ["chrome", "node", "vitest/globals"]
   },
   "include": [

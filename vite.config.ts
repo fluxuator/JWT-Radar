@@ -76,8 +76,8 @@ const copyLicense: Plugin = {
 export default defineConfig({
   publicDir: 'public',
   plugins: [liftHtmlEntries, copyLicense, versionOverride],
-  // React components in .tsx files. The automatic runtime imports from 'react/jsx-runtime', so no import is needed.
-  oxc: { jsx: { runtime: 'automatic', importSource: 'react' } },
+  // Preact components in .tsx files. The automatic runtime imports from 'preact/jsx-runtime', so no import is needed.
+  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

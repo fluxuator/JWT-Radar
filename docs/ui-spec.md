@@ -1079,7 +1079,7 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
 
 ## Testing
 
-- Vitest specs next to the code (`*.spec.ts`, UI specs `*.spec.tsx` with React Testing Library): `lib/jwt.spec.ts` covers detection (valid, invalid,
+- Vitest specs next to the code (`*.spec.ts`, UI specs `*.spec.tsx` with Preact Testing Library): `lib/jwt.spec.ts` covers detection (valid, invalid,
   `eyJ` false positives), base64url edge cases, claim dates, and expiry. Dates in
   tests come from Temporal, not `Date`.
 - Permission-state logic (per-tab state table above) is a pure function with a spec.
@@ -1092,7 +1092,7 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
 
 ## Decisions made by me (change any of these)
 
-- TypeScript, pnpm, Vitest. React 19 for the popup, Settings and DevTools panel pages (the
+- TypeScript, pnpm, Vitest. Preact 11 for the popup, Settings and DevTools panel pages (the
   service worker, content scripts, offscreen document and `lib/` stay framework-free). No
   bundler beyond what the build needs.
 - `temporal-polyfill` is the one runtime dependency, for dates (team rule).

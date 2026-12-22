@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ComponentChildren } from 'preact'
 
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
 import { ActionButton, BottomActions, PopupStateAction } from '../ui/buttons'
@@ -29,9 +29,9 @@ function OnboardingStep({
   icon: IconName
   label: string
   description: string
-  actions: ReactNode
-  hint?: ReactNode
-  siteBar?: ReactNode
+  actions: ComponentChildren
+  hint?: ComponentChildren
+  siteBar?: ComponentChildren
 }) {
   return (
     <>
@@ -64,7 +64,7 @@ export function WaitingView({
 }: {
   onReload: () => void
   onManageRelatedHosts: () => void
-  siteBar?: ReactNode
+  siteBar?: ComponentChildren
 }) {
   return (
     <OnboardingStep
@@ -221,7 +221,7 @@ export function DisabledView({
 }: {
   onEnable: () => void
   onManageWebsites: () => void
-  siteBar?: ReactNode
+  siteBar?: ComponentChildren
 }) {
   return (
     <OnboardingStep

@@ -1,6 +1,6 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the checks read the boxes the browser
    drew, which no Testing Library query exposes. Sections are still opened through roles and clicks. */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/preact'
 
 import { TokenListItem } from '../lib/messages'
 import { TokenInspector } from '../panel/inspector'
@@ -42,7 +42,7 @@ beforeEach(() => {
 
 async function renderOpen(width = 640, item = ITEM) {
   const view = render(
-    <div style={{ width, padding: 16 }}>
+    <div style={{ width: `${width}px`, padding: '16px' }}>
       <TokenInspector mode="detected" item={item} presentation={PRESENTATION} tokens={[item]} />
     </div>
   )
@@ -79,7 +79,7 @@ describe('Token inspector in the DevTools panel', () => {
 })
 
 describe('Timestamps and History', () => {
-  const boxOf = (container: HTMLElement, title: string): DOMRect => {
+  const boxOf = (container: Element, title: string): DOMRect => {
     const section = [...container.querySelectorAll<HTMLElement>('.inspector-section')].find((node) =>
       node.querySelector('.section-title-text')!.textContent.startsWith(title)
     )

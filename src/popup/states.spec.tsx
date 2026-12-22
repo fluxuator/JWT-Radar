@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG with no role or name */
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { ClipboardTip, DisabledView, IdleView, UnsupportedView, WaitingView } from './states'

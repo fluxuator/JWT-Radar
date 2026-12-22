@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the action area is checked by its state class */
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { TimedCleanup } from '../lib/clipboard-cleanup'

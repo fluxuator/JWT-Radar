@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 
 import { parseJwt } from '../lib/jwt'
 import { TabTokensResponse, TokenListItem } from '../lib/messages'
@@ -154,7 +154,7 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
                   placeholder="Filter tokens"
                   aria-label="Filter tokens"
                   value={query}
-                  onChange={(event) => setQuery(event.currentTarget.value)}
+                  onInput={(event) => setQuery(event.currentTarget.value)}
                 />
               </div>
               <button

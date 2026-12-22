@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
@@ -120,11 +120,12 @@ describe(ShortcutsCard, () => {
     expect(screen.queryByRole('button', { name: /Open popup now/ })).toBeNull()
   })
 
-  it('removes its storage listener when it closes', () => {
+  it('removes its storage listener when it closes', async () => {
     const { unmount } = render(<ShortcutsCard />)
 
+    await waitFor(() => expect(fake.spies.storage.onChanged.listeners.size).toBe(1))
     unmount()
 
-    expect(fake.spies.storage.onChanged.listeners.size).toBe(0)
+    await waitFor(() => expect(fake.spies.storage.onChanged.listeners.size).toBe(0))
   })
 })

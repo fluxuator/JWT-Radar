@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, renderHook } from '@testing-library/react'
+import { cleanup, renderHook, waitFor } from '@testing-library/preact'
 
 import { useCloseOnReload } from './use-close-on-reload'
 
@@ -57,11 +57,12 @@ describe(useCloseOnReload, () => {
     expect(listeners.size).toBe(0)
   })
 
-  it('stops listening when the popup unmounts', () => {
+  it('stops listening when the popup unmounts', async () => {
     const { unmount } = renderHook(() => useCloseOnReload(5, true, vi.fn()))
 
+    await waitFor(() => expect(listeners.size).toBe(1))
     unmount()
 
-    expect(listeners.size).toBe(0)
+    await waitFor(() => expect(listeners.size).toBe(0))
   })
 })

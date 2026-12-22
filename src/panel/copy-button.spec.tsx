@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { copyText } from '../ui/copy-text'
@@ -31,7 +31,9 @@ describe(CopyButton, () => {
     await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
 
-    await act(() => vi.advanceTimersByTimeAsync(1600))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600)
+    })
     expect(screen.getByRole('button', { name: 'Copy token' })).toBeTruthy()
   })
 

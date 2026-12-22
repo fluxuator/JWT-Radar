@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'preact/hooks'
 
 import { CopyOrigin } from '../lib/clipboard-cleanup'
 import { Message } from '../lib/messages'

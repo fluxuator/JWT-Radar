@@ -17,9 +17,9 @@ export function Icon({ name, className = 'icon', strokeWidth = 2 }: IconProps) {
       focusable="false"
       fill="none"
       stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      stroke-width={strokeWidth}
+      stroke-linecap="round"
+      stroke-linejoin="round"
     >
       {SHAPES[name].map((shape) => (
         <ShapeNode key={JSON.stringify(shape)} shape={shape} />

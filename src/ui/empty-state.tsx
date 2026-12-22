@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ComponentChildren } from 'preact'
 
 import { Icon } from './icon'
 import { IconName } from './icons'
@@ -24,14 +24,14 @@ export function EmptyState({
   title: string
   description: string
   /** Optional content above the icon, for example a setup progress line. */
-  lead?: ReactNode
-  actions?: ReactNode
+  lead?: ComponentChildren
+  actions?: ComponentChildren
   /** Optional secondary text under the actions: plain text, or text with one inline link. */
-  hint?: ReactNode
+  hint?: ComponentChildren
   /** The DevTools panel layout: an 80px visual, centred in the available area. The popup keeps its own sizes. */
   variant?: EmptyVariant
   /** Panel only: a ready visual, such as the radar, instead of the icon in a circle. */
-  visual?: ReactNode
+  visual?: ComponentChildren
 }) {
   if (variant === 'panel') {
     return (

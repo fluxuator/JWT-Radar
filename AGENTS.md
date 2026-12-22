@@ -64,12 +64,13 @@ typography, spacing and state definitions.
   run by CI). Names that other tools or conventions require are exempt and not linted: `README.md`, `AGENTS.md`,
   `CLAUDE.md`, `CHANGELOG.md`, `LICENSE`, `PRIVACY.md`, `SECURITY.md`, `.claude/skills/*/SKILL.md` and dotfiles.
 - Dates through `temporal-polyfill`, never native `Date`.
-- Runtime dependencies are `temporal-polyfill` and React (`react`, `react-dom`), the latter only for the popup,
-  Settings and DevTools panel pages. The service worker, content scripts, offscreen document and `lib/` stay
-  framework-free and import no React. No remote code, no analytics, no network calls for tokens.
+- Runtime dependencies are `temporal-polyfill` and Preact (`preact`), the latter only for the popup, Settings and
+  DevTools panel pages. Import hooks from `preact/hooks` and keep to Preact core: do not add `preact/compat`. The
+  service worker, content scripts, offscreen document and `lib/` stay framework-free and import no Preact. No remote
+  code, no analytics, no network calls for tokens.
 - Tokens live only in `chrome.storage.session`. Never write them to disk, logs or the network.
 - Tests use synthetic JWTs only. Never put real tokens or production credentials in tests or fixtures.
-- Specs sit next to the code (`*.spec.ts`, `*.spec.tsx` for React). Shared test helpers go in `src/testing/`.
+- Specs sit next to the code (`*.spec.ts`, `*.spec.tsx` for Preact). Shared test helpers go in `src/testing/`.
 - Tests are a must-have. Every behaviour change ships with a test that fails without the change.
 - A gap found later is code that no spec reaches, for example the wiring inside `src/background/index.ts`. Close
   the gap with a test before a release. Do not only note it.

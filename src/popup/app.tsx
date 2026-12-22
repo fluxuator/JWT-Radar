@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
 import { CLEANUP_RESULT_KEY, CLEARED_CONFIRM_MS, COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'

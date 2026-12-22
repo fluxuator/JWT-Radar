@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'preact/hooks'
 
 import { CLIPBOARD_PERMISSIONS, CLIPBOARD_TIMEOUT_OPTIONS_MS, ClipboardTimeoutMs } from '../lib/clipboard-cleanup'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'

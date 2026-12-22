@@ -1,4 +1,5 @@
-import { CSSProperties, ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { ComponentChildren } from 'preact'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 
 import { Icon } from './icon'
 import { IconName } from './icons'
@@ -36,7 +37,7 @@ export function ActionButton({
  * The shared bottom action area of the popup: the primary action a state needs (and at most one secondary action),
  * directly above the footer. Buttons fill the width. It sits outside any scrolling content and has no fixed height.
  */
-export function BottomActions({ children }: { children: ReactNode }) {
+export function BottomActions({ children }: { children: ComponentChildren }) {
   return <div className="popup-actions">{children}</div>
 }
 
@@ -44,7 +45,7 @@ export function BottomActions({ children }: { children: ReactNode }) {
  * A circular popup state visual: the radar or an icon in one circle. Interactive states are buttons around it. Passive
  * states (Unsupported, Not allowed, Reload) use the same circle without elevation or hover.
  */
-export function StateCircle({ children, passive = false }: { children: ReactNode; passive?: boolean }) {
+export function StateCircle({ children, passive = false }: { children: ComponentChildren; passive?: boolean }) {
   return <span className={`popup-state-circle${passive ? ' popup-state-passive' : ''}`}>{children}</span>
 }
 
@@ -63,7 +64,7 @@ export function StateCircle({ children, passive = false }: { children: ReactNode
  */
 export type OverlayGlyph = 'pause' | 'play'
 
-const OVERLAY_GLYPHS: Record<OverlayGlyph, { viewBox: string; node: ReactNode }> = {
+const OVERLAY_GLYPHS: Record<OverlayGlyph, { viewBox: string; node: ComponentChildren }> = {
   pause: {
     viewBox: '0 0 11 16',
     node: (
@@ -76,7 +77,13 @@ const OVERLAY_GLYPHS: Record<OverlayGlyph, { viewBox: string; node: ReactNode }>
   play: {
     viewBox: '0 0 13.5 16',
     node: (
-      <path d="M1.5 1L12 8L1.5 15Z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path
+        d="M1.5 1L12 8L1.5 15Z"
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linejoin="round"
+      />
     ),
   },
 }
@@ -103,7 +110,7 @@ export function PopupStateAction({
   reserveLabel,
   onClick,
 }: {
-  visual: ReactNode
+  visual: ComponentChildren
   label: string
   /** Optional second line. Only used by passive informational states (Unsupported page). */
   description?: string
@@ -167,7 +174,7 @@ export function PopupStateAction({
       className={`popup-state-action${engaged ? ' is-engaged' : ''}${overlay === undefined ? '' : ' has-overlay'}${swaps ? ' swap-label' : ''}${adaptive ? ' is-adaptive' : ''}${compact ? ' is-compact' : ''}`}
       style={
         adaptive && labelWidths
-          ? ({ '--label-w': `${labelWidths.own}px`, '--label-max': `${labelWidths.max}px` } as CSSProperties)
+          ? { '--label-w': `${labelWidths.own}px`, '--label-max': `${labelWidths.max}px` }
           : undefined
       }
       aria-label={name}

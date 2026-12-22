@@ -33,7 +33,7 @@ the extension. Distributed through the Chrome Web Store; releases by semantic-re
 ## Capabilities and Constraints
 
 - Detects per allowed site; sites can be paused or revoked. Tokens are per tab and cleared on tab close or revoke.
-- Runtime dependencies: `temporal-polyfill` and React (React only for popup, Settings and DevTools panel). Service
+- Runtime dependencies: `temporal-polyfill` and Preact (Preact only for popup, Settings and DevTools panel). Service
   worker, content scripts, offscreen document and `lib/` stay framework-free.
 - Never write tokens to disk, logs or the network. Tests use synthetic JWTs only.
 - Permissions stay minimal and documented in `README.md`; `PRIVACY.md` must match the code.

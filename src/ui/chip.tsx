@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ComponentChildren } from 'preact'
 
 import { ExpiryStatus, ExpiryView } from '../lib/token-view'
 
@@ -30,7 +30,15 @@ const EXPIRY_TONE: Record<ExpiryStatus, BadgeTone> = {
  * theme.css, so every badge in the app has the same look. It is informational, not a control: no border, no shadow,
  * no hover or pointer cursor.
  */
-export function StatusBadge({ tone, icon, children }: { tone: BadgeTone; icon: IconName; children: ReactNode }) {
+export function StatusBadge({
+  tone,
+  icon,
+  children,
+}: {
+  tone: BadgeTone
+  icon: IconName
+  children: ComponentChildren
+}) {
   return (
     <span className={`chip tone-${tone}`}>
       <Icon name={icon} className="chip-icon" />

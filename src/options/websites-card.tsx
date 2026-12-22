@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 
 import {
   coveringGrant,
@@ -341,9 +341,9 @@ export function RelatedPanel({
           placeholder="api.example.com"
           aria-label={`Related host for ${site}`}
           autoComplete="off"
-          spellCheck={false}
+          spellcheck={false}
           value={value}
-          onChange={(event) => setValue(event.currentTarget.value)}
+          onInput={(event) => setValue(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && canAdd) {
               event.preventDefault()
@@ -603,16 +603,16 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
           aria-label="Website or match pattern"
           aria-describedby="add-scope add-error"
           autoComplete="off"
-          spellCheck={false}
+          spellcheck={false}
           value={value}
-          onChange={(event) => {
+          onInput={(event) => {
             setValue(event.currentTarget.value)
             setTouched(true)
             setStatus('')
             setAdded(false)
           }}
           onPaste={(event) => {
-            if (cutPath(event.clipboardData.getData('text').trim())) {
+            if (cutPath((event.clipboardData?.getData('text') ?? '').trim())) {
               event.preventDefault()
             }
           }}

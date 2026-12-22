@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'preact/hooks'
 
 import { ClearAvailability, clearAvailability, touchesClearAvailability } from '../lib/clear-availability'
 import { ClearCopiedResponse, Message } from '../lib/messages'

@@ -1,5 +1,5 @@
-import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { ComponentChildren, createPortal } from 'preact'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 
 import { Icon } from './icon'
 
@@ -18,7 +18,7 @@ export interface HelpPopoverProps {
   triggerClassName: string
   /** Accessible name of the trigger, when its content is only an icon. */
   triggerLabel?: string
-  triggerContent: ReactNode
+  triggerContent: ComponentChildren
   /**
    * A visible heading with a Close button. With it the popover also moves focus to Close when it opens, and gives
    * focus back to the trigger when it is dismissed with Escape or Close.
@@ -26,7 +26,7 @@ export interface HelpPopoverProps {
   heading?: string
   /** Fills the popup width and sits at its top (popup). Without it the popover opens below its trigger (Settings). */
   sheet?: boolean
-  children: ReactNode
+  children: ComponentChildren
 }
 
 /**
@@ -141,7 +141,9 @@ export function HelpPopover({
       ref={popoverRef}
       className={sheet ? 'help-popover help-popover-sheet' : 'help-popover'}
       style={
-        sheet || anchor === null ? undefined : { position: 'fixed', top: anchor.top, left: anchor.left, right: 'auto' }
+        sheet || anchor === null
+          ? undefined
+          : { position: 'fixed', top: `${anchor.top}px`, left: `${anchor.left}px`, right: 'auto' }
       }
       id={id}
       role="dialog"

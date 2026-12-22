@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client'
+import { render } from 'preact'
 
 import { trackInputModality } from '../ui/input-modality'
 import { followThemePreference, mirrorSystemTheme } from '../ui/theme'
@@ -12,5 +12,5 @@ trackInputModality()
 followThemePreference()
 
 if (app) {
-  createRoot(app).render(<App version={chrome.runtime.getManifest().version} />)
+  render(<App version={chrome.runtime.getManifest().version} />, app)
 }

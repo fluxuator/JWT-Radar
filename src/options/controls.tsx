@@ -1,4 +1,4 @@
-import { ReactNode, Ref } from 'react'
+import { ComponentChildren, Ref } from 'preact'
 
 /** Compact on/off switch. The label is announced to assistive technology. */
 export function Toggle({
@@ -27,7 +27,15 @@ export function Toggle({
 }
 
 /** One preference row: title and hint on the left, the control on the right. */
-export function PrefItem({ title, hint, control }: { title: ReactNode; hint: string; control: ReactNode }) {
+export function PrefItem({
+  title,
+  hint,
+  control,
+}: {
+  title: ComponentChildren
+  hint: string
+  control: ComponentChildren
+}) {
   return (
     <div className="pref-item">
       <div>

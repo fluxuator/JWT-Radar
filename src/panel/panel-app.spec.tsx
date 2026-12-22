@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { TabTokensResponse, TokenListItem } from '../lib/messages'
@@ -112,7 +112,9 @@ describe(PanelApp, () => {
     await screen.findByText('Detected tokens (0)')
 
     data = allowed([item(ADMIN, 'admin.token')])
-    await act(() => vi.advanceTimersByTimeAsync(2000))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000)
+    })
 
     expect(await screen.findByText('Detected tokens (1)')).toBeTruthy()
   })
@@ -277,12 +279,16 @@ describe(PanelApp, () => {
       await userEvent.type(await screen.findByRole('textbox'), 'abc')
 
       data = unsupported()
-      await act(() => vi.advanceTimersByTimeAsync(2000))
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000)
+      })
       await waitFor(() => expect(screen.queryByRole('searchbox', { name: 'Filter tokens' })).toBeNull())
       expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('abc')
 
       data = allowed()
-      await act(() => vi.advanceTimersByTimeAsync(2000))
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000)
+      })
       expect(await screen.findByRole('searchbox', { name: 'Filter tokens' })).toBeTruthy()
     })
   })

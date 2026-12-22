@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/preact'
 
 import { CLEANUP_RESULT_KEY, CleanupResult, fingerprintOf, PENDING_KEY, PendingCleanup } from '../lib/clipboard-cleanup'
 
@@ -55,8 +55,7 @@ describe(useClipboardFeedback, () => {
 
     const { rerender } = render(<Probe token={COPIED} owner={{ mode: 'detected' }} />)
 
-    await flush()
-    expect(screen.getByText('counting quiet')).toBeTruthy()
+    expect(await screen.findByText('counting quiet')).toBeTruthy()
 
     rerender(<Probe token={OTHER} owner={{ mode: 'detected' }} />)
     expect(screen.getByText('idle quiet')).toBeTruthy()

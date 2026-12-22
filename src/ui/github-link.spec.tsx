@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/preact'
 
 import { LINKS } from '../lib/links'
 import { FooterLinks, PageHeader } from '../options/page-chrome'

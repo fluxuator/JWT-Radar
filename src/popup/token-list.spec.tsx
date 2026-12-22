@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG with no role or name */
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { TokenList } from './token-list'
@@ -147,7 +147,7 @@ describe('TokenList', () => {
   })
 
   describe('while monitoring is paused', () => {
-    const radarOf = (container: HTMLElement) => container.querySelector('.token-radar')
+    const radarOf = (container: Element) => container.querySelector<HTMLElement>('.token-radar')
 
     it('keeps the list, its heading and the counter, and stops only the radar', () => {
       const { container } = render(<TokenList {...props} paused />)
@@ -213,7 +213,9 @@ describe('TokenList', () => {
         rerender(<TokenList {...props} paused={paused} />)
         expect(parts.map((selector) => container.querySelector(selector))).toEqual(before)
         parts.forEach((selector, index) => expect(container.querySelector(selector)).toBe(before[index]))
-        expect(container.querySelector('.token-radar')?.getAttribute('data-animated')).toBe(paused ? 'false' : 'true')
+        expect(container.querySelector<HTMLElement>('.token-radar')?.getAttribute('data-animated')).toBe(
+          paused ? 'false' : 'true'
+        )
       }
     })
   })

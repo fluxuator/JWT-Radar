@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/preact'
 
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
 
@@ -32,7 +32,7 @@ describe(OptionsPage, () => {
     render(<OptionsPage version="1.2.3" />)
     await screen.findByText(SITE)
 
-    expect(document.documentElement.dataset.theme).toBe('dark')
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'))
   })
 
   it('reloads when a site is granted in Chrome', async () => {
@@ -40,7 +40,7 @@ describe(OptionsPage, () => {
     await screen.findByText(SITE)
 
     fake.grants.push('https://other.example.test/*')
-    act(() => fake.spies.permissions.onAdded.fire({ origins: ['https://other.example.test/*'] }))
+    await act(() => fake.spies.permissions.onAdded.fire({ origins: ['https://other.example.test/*'] }))
 
     expect(await screen.findByText('https://other.example.test/*')).toBeTruthy()
   })
@@ -51,17 +51,17 @@ describe(OptionsPage, () => {
 
     await act(() => fake.chrome.storage.local.set({ theme: 'dark' }))
 
-    expect(document.documentElement.dataset.theme).toBe('dark')
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('dark'))
   })
 
   it('removes its Chrome listeners when it closes', async () => {
     const { unmount } = render(<OptionsPage version="1.2.3" />)
 
     await screen.findByText(SITE)
-
+    await waitFor(() => expect(fake.spies.permissions.onAdded.listeners.size).toBe(1))
     unmount()
 
-    expect(fake.spies.permissions.onAdded.listeners.size).toBe(0)
+    await waitFor(() => expect(fake.spies.permissions.onAdded.listeners.size).toBe(0))
     expect(fake.spies.permissions.onRemoved.listeners.size).toBe(0)
   })
 })

@@ -1,4 +1,5 @@
-import { Fragment, KeyboardEvent, ReactNode, useId, useMemo, useRef, useState } from 'react'
+import { ComponentChildren, Fragment, TargetedKeyboardEvent } from 'preact'
+import { useId, useMemo, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
 import { ClaimChange, diffClaims } from '../lib/claims-diff'
@@ -109,7 +110,7 @@ export function TokenInspector(props: InspectorProps) {
   const expiry = parsed ? describeExpiry(token, nowMs()) : undefined
 
   // Arrow keys move between tabs and select them (WAI-ARIA tabs pattern). Tab leaves the tablist as usual.
-  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+  const onTabKeyDown = (event: TargetedKeyboardEvent<HTMLButtonElement>): void => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
 
     if (step === 0) {
@@ -245,12 +246,12 @@ function InspectorSection({
 }: {
   title: string
   part?: string
-  meta?: ReactNode
-  copy?: ReactNode
+  meta?: ComponentChildren
+  copy?: ComponentChildren
   defaultOpen?: boolean
   /** Renders the body only while the section is open, so collapsed content is not in the DOM at all. */
   lazy?: boolean
-  children: ReactNode
+  children: ComponentChildren
 }) {
   const [open, setOpen] = useState(defaultOpen)
   const bodyId = useId()
@@ -288,7 +289,7 @@ function DecodedView({
 }: {
   parsed: ParsedJwt | null
   zone: string
-  raw: ReactNode
+  raw: ComponentChildren
   detected: DetectedProps | null
 }) {
   return (
@@ -383,7 +384,7 @@ function DecodedSections({
  * collapsed again for each token. The manual decoder shows an editable field, open, with Clear and Decode in the header.
  */
 type RawJwtProps = ({ mode: 'detected'; token: string } | { mode: 'manual'; manual: ManualDecoder }) & {
-  trailing: ReactNode
+  trailing: ComponentChildren
 }
 
 function RawJwtSection(props: RawJwtProps) {
@@ -487,10 +488,10 @@ function RawTokenField({
         aria-invalid={invalid || undefined}
         aria-describedby={errorId}
         placeholder={onChange ? 'Paste a JWT' : undefined}
-        spellCheck={false}
+        spellcheck={false}
         value={value}
         readOnly={onChange === undefined}
-        onChange={(event) => onChange?.(event.currentTarget.value)}
+        onInput={(event) => onChange?.(event.currentTarget.value)}
         onScroll={(event) => {
           if (highlightRef.current) {
             highlightRef.current.scrollTop = event.currentTarget.scrollTop

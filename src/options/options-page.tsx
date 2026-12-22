@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'preact/hooks'
 
 import { getPrefs, Prefs } from '../lib/prefs'
 import { applyTheme } from '../ui/theme'

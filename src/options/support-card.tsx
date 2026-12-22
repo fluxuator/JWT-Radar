@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState } from 'preact/hooks'
 
 import { buildDiagnostics } from '../lib/diagnostics'
 import { contactHref, LINKS } from '../lib/links'
@@ -93,7 +93,7 @@ export function SupportCard() {
             id={previewId}
             readOnly
             rows={12}
-            spellCheck={false}
+            spellcheck={false}
             aria-labelledby={`${previewId}-label`}
             value={report}
           />

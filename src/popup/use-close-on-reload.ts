@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect } from 'preact/hooks'
 
 /**
  * Closes the popup when its tab starts loading. The popup stays open when the page is reloaded with the keyboard,

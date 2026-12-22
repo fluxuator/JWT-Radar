@@ -52,4 +52,10 @@ export default [
       'check-file/folder-naming-convention': ['error', { '{src,scripts}/**/': 'KEBAB_CASE' }],
     },
   },
+  {
+    // Preact sets SVG presentation attributes only under their kebab-case names (stroke-width), not camelCase, and it
+    // also expects spellcheck in lowercase. The React rule expects the camelCase names, so it is off for the source.
+    files: ['src/**/*.tsx'],
+    rules: { 'react/dom-no-unknown-property': 'off' },
+  },
 ]
