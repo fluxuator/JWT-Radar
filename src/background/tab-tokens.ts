@@ -51,11 +51,13 @@ export async function clearEverything(): Promise<void> {
   const tabs = await chrome.tabs.query({})
 
   // Tabs that held tokens get the cleared note, so the popup can say so after the list is empty.
-  for (const tab of tabs) {
-    if (tab.id !== undefined && ((await getTab(tab.id))?.tokens.length ?? 0) > 0) {
-      await markCleared(tab.id)
-    }
-  }
+  await Promise.all(
+    tabs.map(async (tab) => {
+      if (tab.id !== undefined && ((await getTab(tab.id))?.tokens.length ?? 0) > 0) {
+        await markCleared(tab.id)
+      }
+    })
+  )
   await clearAllTabs()
 
   // Runtime state is dropped at once, then each tab's icon is redrawn in parallel.

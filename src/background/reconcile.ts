@@ -47,43 +47,50 @@ export async function reconcile(changedPatterns: string[] = []): Promise<void> {
     pausedOrigins: prefs.pausedOrigins.filter((entry) => grants.some((grant) => isWithinPattern(entry, grant))),
   })
 
-  const added = changedPatterns.filter((pattern) => grants.includes(pattern))
+  const granted = new Set(grants)
+  const added = changedPatterns.filter((pattern) => granted.has(pattern))
 
-  for (const tab of await chrome.tabs.query({})) {
-    if (tab.id === undefined) {
-      continue
-    }
+  // Each tab has its own storage key and toolbar icon, so the tabs are handled side by side.
+  await Promise.all(
+    (await chrome.tabs.query({})).map(async (tab) => {
+      if (tab.id === undefined) {
+        return
+      }
 
-    const origin = originOf(tab.url)
+      const origin = originOf(tab.url)
 
-    if (origin && added.some((pattern) => isWithinPattern(origin, pattern))) {
-      // Content scripts registered now run on the next navigation, so inject into the open page too. Requests the
-      // page made before are lost, so the tab is marked until it loads again.
-      await markNeedsReload(tab.id)
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] }).catch(() => undefined)
-    }
+      if (origin && added.some((pattern) => isWithinPattern(origin, pattern))) {
+        // Content scripts registered now run on the next navigation, so inject into the open page too. Requests the
+        // page made before are lost, so the tab is marked until it loads again.
+        await markNeedsReload(tab.id)
+        await chrome.scripting
+          .executeScript({ target: { tabId: tab.id }, files: ['content.js'] })
+          .catch(() => undefined)
+      }
 
-    const state = await getTab(tab.id)
+      const state = await getTab(tab.id)
 
-    // Tokens go only when no grant covers the tab any more. An overlapping grant keeps monitoring alive.
-    if (state && !(await isAllowedOrigin(state.origin))) {
-      await serialize(() => removeTab(tab.id as number))
-      clearTabRuntime(tab.id)
-    }
-    await renderTab(tab.id)
-  }
+      // Tokens go only when no grant covers the tab any more. An overlapping grant keeps monitoring alive.
+      if (state && !(await isAllowedOrigin(state.origin))) {
+        await serialize(() => removeTab(tab.id as number))
+        clearTabRuntime(tab.id)
+      }
+      await renderTab(tab.id)
+    })
+  )
 }
 
 /** Drops related-host entries whose site or host is no longer granted. */
 export function pruneRelated(prefs: Pick<Prefs, 'relatedOrigins'>, grants: string[]): Record<string, string[]> {
   const pruned: Record<string, string[]> = {}
+  const granted = new Set(grants)
 
   for (const [site, related] of Object.entries(prefs.relatedOrigins)) {
-    if (!grants.includes(site)) {
+    if (!granted.has(site)) {
       continue
     }
 
-    const kept = related.filter((origin) => grants.includes(originPattern(origin)))
+    const kept = related.filter((origin) => granted.has(originPattern(origin)))
 
     if (kept.length > 0) {
       pruned[site] = kept
@@ -99,13 +106,14 @@ export function pruneRelated(prefs: Pick<Prefs, 'relatedOrigins'>, grants: strin
  */
 export function pruneRanges(ranges: RelatedRangeMap, grants: string[]): RelatedRangeMap {
   const pruned: RelatedRangeMap = {}
+  const granted = new Set(grants)
 
   for (const [site, entries] of Object.entries(ranges)) {
-    if (!grants.includes(site)) {
+    if (!granted.has(site)) {
       continue
     }
 
-    const kept = entries.filter((range) => rangeOrigins(range).some((origin) => grants.includes(originPattern(origin))))
+    const kept = entries.filter((range) => rangeOrigins(range).some((origin) => granted.has(originPattern(origin))))
 
     if (kept.length > 0) {
       pruned[site] = kept
@@ -117,12 +125,14 @@ export function pruneRanges(ranges: RelatedRangeMap, grants: string[]): RelatedR
 
 /** Marks the open tabs of the given site patterns as needing a reload, and redraws their toolbar icon. */
 export async function markOpenTabs(sites: string[]): Promise<void> {
-  for (const tab of await chrome.tabs.query({})) {
-    const origin = originOf(tab.url)
+  await Promise.all(
+    (await chrome.tabs.query({})).map(async (tab) => {
+      const origin = originOf(tab.url)
 
-    if (tab.id !== undefined && origin && sites.some((site) => isWithinPattern(origin, site))) {
-      await markNeedsReload(tab.id)
-      await renderTab(tab.id)
-    }
-  }
+      if (tab.id !== undefined && origin && sites.some((site) => isWithinPattern(origin, site))) {
+        await markNeedsReload(tab.id)
+        await renderTab(tab.id)
+      }
+    })
+  )
 }

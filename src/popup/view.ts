@@ -78,8 +78,13 @@ export async function loadPopupView(): Promise<PopupView> {
     return unsupported(nowMs, prefs.clipboardTimeoutMs)
   }
 
-  const data: TabTokensResponse = await chrome.runtime.sendMessage({ type: 'list-tokens', tabId: tab.id })
-  const cleanupResult = await lastCleanupResult()
+  const [data, cleanupResult] = await Promise.all([
+    chrome.runtime.sendMessage<{ type: 'list-tokens'; tabId: number }, TabTokensResponse>({
+      type: 'list-tokens',
+      tabId: tab.id,
+    }),
+    lastCleanupResult(),
+  ])
   const base = {
     cleanupResult,
     tabId: tab.id,

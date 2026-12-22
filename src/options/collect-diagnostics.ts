@@ -64,7 +64,18 @@ async function askWorker(): Promise<DiagnosticsResponse | null> {
 
 /** Reads every allowed field. Site names and permission patterns are counted here and never leave this function. */
 export async function collectDiagnostics(): Promise<DiagnosticsInput> {
-  const [manifest, prefs, permissions, clipboardRead, clipboardWrite, worker, architecture] = await Promise.all([
+  const [
+    manifest,
+    prefs,
+    permissions,
+    clipboardRead,
+    clipboardWrite,
+    worker,
+    architecture,
+    userAgent,
+    uaPlatform,
+    platform,
+  ] = await Promise.all([
     attempt(() => chrome.runtime.getManifest()),
     attempt(() => getPrefs()),
     attempt(() => chrome.permissions.getAll()),
@@ -79,14 +90,13 @@ export async function collectDiagnostics(): Promise<DiagnosticsInput> {
           ])
         )?.architecture ?? null
     ),
+    attempt(() => navigator.userAgent),
+    attempt(() => (navigator as Navigator & { userAgentData?: UserAgentData }).userAgentData?.platform),
+    attempt(() => navigator.platform),
   ])
-  const userAgent = await attempt(() => navigator.userAgent)
   const chromeVersion = /Chrome\/(\d+(?:\.\d+){0,3})/.exec(userAgent ?? '')?.[1]
   const grants = permissions?.origins
-  const uaPlatform = await attempt(
-    () => (navigator as Navigator & { userAgentData?: UserAgentData }).userAgentData?.platform
-  )
-  const operatingSystem = firstText(uaPlatform, await attempt(() => navigator.platform))
+  const operatingSystem = firstText(uaPlatform, platform)
 
   return {
     extensionVersion: manifest?.version ?? null,

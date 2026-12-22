@@ -1,14 +1,5 @@
-import {
-  coveringGrant,
-  includedGrants,
-  isPausedFor,
-  isSamePattern,
-  isWithinPattern,
-  parseSitePattern,
-  parseSitePatterns,
-  within,
-  withoutPath,
-} from './match-pattern'
+import { coveringGrant, includedGrants, isPausedFor, isSamePattern, isWithinPattern, within } from './match-pattern'
+import { parseSitePattern, parseSitePatterns, withoutPath } from './site-pattern'
 
 function pattern(input: string): string {
   const result = parseSitePattern(input)

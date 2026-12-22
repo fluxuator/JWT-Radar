@@ -4,7 +4,10 @@ import userEvent from '@testing-library/user-event'
 
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 
-import { AddSite, evaluatePattern, freshPatterns, RelatedPanel, WebsitesCard } from './websites-card'
+import { AddSite } from './add-site'
+import { evaluatePattern, freshPatterns } from './add-site-rules'
+import { RelatedPanel } from './related-panel'
+import { WebsitesCard } from './websites-card'
 
 vi.mock('../lib/prefs', () => ({
   getPrefs: vi.fn(() => Promise.resolve({ relatedOrigins: {} })),
