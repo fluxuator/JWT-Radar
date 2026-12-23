@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
  * Text needs 4.5:1 on every surface it can sit on. Icons, focus rings and other meaningful graphics need 3:1.
  */
 
-const read = (url: string): string => readFileSync(fileURLToPath(url), 'utf8')
+const read = (url: string | URL): string => readFileSync(fileURLToPath(url), 'utf8')
 const css = [
   read(import.meta.resolve('@fluxuator/plugwright/theme.css')),
   read(new URL('./product.css', import.meta.url)),
@@ -19,16 +19,9 @@ const componentCss = [
 function block(selector: string): string {
   const needle = `${selector} {`
   const blocks: string[] = []
-  let from = 0
 
-  while (true) {
-    const start = css.indexOf(needle, from)
-
-    if (start < 0) {
-      break
-    }
+  for (let start = css.indexOf(needle); start >= 0; start = css.indexOf(needle, start + needle.length)) {
     blocks.push(css.slice(start + needle.length, css.indexOf('}', start)))
-    from = start + needle.length
   }
   if (blocks.length === 0) {
     throw new Error(`selector not found: ${selector}`)

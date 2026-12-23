@@ -129,6 +129,8 @@ test.describe('DevTools empty states', () => {
     await expect(panel.getByText('Tokens will appear here as soon as they are detected.')).toBeVisible()
     await expect(panel.getByText('You can also perform an action that sends an authenticated request.')).toBeVisible()
     await expect(panel.getByRole('button', { name: 'Reload page' })).toBeVisible()
-    expect(await panel.locator('.empty-visual.is-radar').evaluate((node) => getComputedStyle(node).cursor)).toBe('auto')
+    expect(await panel.locator('.empty-visual.is-custom').evaluate((node) => getComputedStyle(node).cursor)).toBe(
+      'auto'
+    )
   })
 })

@@ -1,4 +1,4 @@
-import { fakeChrome as baseFakeChrome, type FakeChromeInit } from '@fluxuator/plugwright/testing'
+import { fakeChrome as baseFakeChrome, FakeChromeInit } from '@fluxuator/plugwright/testing'
 
 import { isWithinPattern } from '../lib/match-pattern'
 

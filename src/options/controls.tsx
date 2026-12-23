@@ -1,6 +1,1 @@
-export {
-  PrefItem,
-  SelectField,
-  Toggle,
-  type SelectOption,
-} from '@fluxuator/plugwright/settings'
+export { PrefItem, SelectField, Toggle, type SelectOption } from '@fluxuator/plugwright/settings'
