@@ -1,1 +1,1 @@
-export { SHAPES, type IconName, type Shape } from '@fluxuator/plugwright/ui'
+export { ICONS, type IconName } from '@fluxuator/plugwright/ui'
