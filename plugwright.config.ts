@@ -1,10 +1,10 @@
-import { defineExtension } from '@fluxuator/plugwright/wxt'
+import { defineExtension } from '@fluxuator/plugwright/bundler'
 
 import { manifest } from './src/manifest.ts'
 
 export default defineExtension({
   manifest,
-  wxt: {
+  bundler: {
     // Chrome is the only target, so the build goes straight into dist/.
     outDirTemplate: '',
     // Source maps let the end-to-end coverage report point to src/.
