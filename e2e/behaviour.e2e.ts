@@ -461,8 +461,8 @@ test.describe('with the test site allowed', () => {
         const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
 
         frames.push({
-          action: box('.popup-state-action')?.y ?? -1,
-          actionHeight: box('.popup-state-action')?.height ?? -1,
+          action: box('[data-pw=popup-state-action]')?.y ?? -1,
+          actionHeight: box('[data-pw=popup-state-action]')?.height ?? -1,
           site: box('.site-status')?.y ?? -1,
         })
         requestAnimationFrame(sample)

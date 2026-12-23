@@ -42,7 +42,7 @@ describe('EmptyState', () => {
       />
     )
 
-    expect(screen.getByTestId('empty-state').classList.contains('is-panel')).toBe(true)
+    expect(screen.getByTestId('empty-state').className).toContain('is-panel')
     expect(screen.getByTestId('custom')).toBeTruthy()
   })
 })

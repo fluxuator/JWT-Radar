@@ -115,10 +115,10 @@ test.describe('DevTools empty states', () => {
 
             const top = rect(document.querySelector('.empty-state'))
             const area = rect(detail)
-            const visual = rect(document.querySelector('.empty-visual'))
-            const title = rect(document.querySelector('.empty-title'))
+            const visual = rect(document.querySelector('[data-pw=empty-visual]'))
+            const title = rect(document.querySelector('[data-pw=empty-title]'))
             const radar = rect(document.querySelector('.token-radar'))
-            const icon = rect(document.querySelector('.empty-visual-icon'))
+            const icon = rect(document.querySelector('[data-pw=empty-visual] svg'))
             const fits = detail.scrollHeight <= detail.clientHeight
             const topGap = top!.y - area!.y
 
@@ -186,8 +186,8 @@ test.describe('DevTools empty states', () => {
     await expect(panel.getByText('Tokens will appear here as soon as they are detected.')).toBeVisible()
     await expect(panel.getByText('You can also perform an action that sends an authenticated request.')).toBeVisible()
     await expect(panel.getByRole('button', { name: 'Reload page' })).toBeVisible()
-    expect(await panel.locator('.empty-visual.is-custom').evaluate((node) => getComputedStyle(node).cursor)).toBe(
-      'auto'
-    )
+    expect(
+      await panel.locator('[data-pw=empty-visual].is-custom').evaluate((node) => getComputedStyle(node).cursor)
+    ).toBe('auto')
   })
 })

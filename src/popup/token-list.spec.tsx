@@ -224,7 +224,7 @@ describe('TokenList', () => {
         '.token-row',
         '.list-footnote',
         '.token-radar',
-        '.popup-state-action',
+        '[data-pw=popup-state-action]',
       ]
       const before = parts.map((selector) => container.querySelector(selector))
 

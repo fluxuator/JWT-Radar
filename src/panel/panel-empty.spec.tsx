@@ -114,7 +114,7 @@ describe(PanelEmpty, () => {
   ])('uses the shared panel layout for the %s state', (_name, data, title) => {
     render(<PanelEmpty data={data} onReload={vi.fn()} onOpenManual={vi.fn()} />)
 
-    expect(screen.getByTestId('empty-state').classList.contains('is-panel')).toBe(true)
+    expect(screen.getByTestId('empty-state').className).toContain('is-panel')
     expect(screen.getByText(title)).toBeTruthy()
   })
 

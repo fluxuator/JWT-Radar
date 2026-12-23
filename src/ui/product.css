@@ -275,7 +275,7 @@
   text-underline-offset: 3px;
 }
 
-.empty-actions {
+[data-pw='empty-actions'] {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1008,11 +1008,11 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 /* The radar sits slightly in its surface: a thin recessed rim outside, soft inset shadows and a faint highlight just
    inside, and a small soft shadow below. The inset layer is a pseudo-element, because inset shadows of the circle
    itself would be painted under the radar. Hover still lifts the circle like every other circular action. */
-.popup-state-circle:has(> .token-radar) {
+[data-pw='popup-state-circle']:has(> .token-radar) {
   box-shadow: var(--radar-rim), var(--radar-drop);
 }
 
-.popup-state-circle:has(> .token-radar)::before {
+[data-pw='popup-state-circle']:has(> .token-radar)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -1022,16 +1022,16 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   pointer-events: none;
 }
 
-.popup-state-action .popup-state-circle:has(> .token-radar) {
+[data-pw='popup-state-action'] [data-pw='popup-state-circle']:has(> .token-radar) {
   box-shadow: var(--radar-rim), var(--radar-drop);
 }
 
-.popup-state-action:hover .popup-state-circle:has(> .token-radar),
-.popup-state-action.is-engaged .popup-state-circle:has(> .token-radar) {
+[data-pw='popup-state-action']:hover [data-pw='popup-state-circle']:has(> .token-radar),
+[data-pw='popup-state-action'][data-pw-engaged] [data-pw='popup-state-circle']:has(> .token-radar) {
   box-shadow: var(--radar-rim), var(--elevation-action-hover);
 }
 
-.popup-state-action:active .popup-state-circle:has(> .token-radar) {
+[data-pw='popup-state-action']:active [data-pw='popup-state-circle']:has(> .token-radar) {
   box-shadow: var(--radar-rim), var(--elevation-action-pressed);
 }
 
@@ -1048,7 +1048,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   transition: fill 150ms ease;
 }
 
-.popup-state-action.is-engaged .token-radar-bg {
+[data-pw='popup-state-action'][data-pw-engaged] .token-radar-bg {
   fill: var(--radar-bg-engaged);
 }
 
@@ -1120,7 +1120,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   fill: color-mix(in srgb, var(--radar-bg) 80%, black);
 }
 
-.popup-state-action.is-engaged .token-radar[data-animated='false'] .token-radar-bg {
+[data-pw='popup-state-action'][data-pw-engaged] .token-radar[data-animated='false'] .token-radar-bg {
   fill: color-mix(in srgb, var(--radar-bg-engaged) 80%, black);
 }
 
@@ -1268,7 +1268,7 @@ body.is-held .stack .token-list {
 
 /* Large layout: the box is as wide as the label and as tall as circle, 16px gap and label. The pill border is an inset
    shadow, so it never changes the size of the box. */
-.popup-state-action.is-adaptive {
+[data-pw='popup-state-action'].is-adaptive {
   --pill-height: 36px;
   --radar-small: 24px;
   --label-w: 110px;
@@ -1286,7 +1286,7 @@ body.is-held .stack .token-list {
     box-shadow var(--duration-standard) var(--ease-interact);
 }
 
-.popup-state-action.is-adaptive .popup-state-circle {
+[data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-circle'] {
   position: absolute;
   top: 0;
   left: calc(50% - var(--state-circle-size) / 2);
@@ -1299,7 +1299,7 @@ body.is-held .stack .token-list {
     left var(--duration-layout) var(--ease-interact);
 }
 
-.popup-state-action.is-adaptive .popup-state-label {
+[data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-label'] {
   position: absolute;
   top: calc(var(--state-circle-size) + 16px);
   left: calc(50% - var(--label-w) / 2);
@@ -1312,7 +1312,7 @@ body.is-held .stack .token-list {
 
 /* Compact layout: a full-width pill. The radar and the label sit together, centred, 8px apart. The group is as wide as
    the longer of Pause scanning and Resume scanning (--label-max), so the radar does not move when the label changes. */
-.popup-state-action.is-adaptive.is-compact {
+[data-pw='popup-state-action'].is-adaptive.is-compact {
   width: 100%;
   height: var(--pill-height);
   border-radius: var(--radius-control);
@@ -1320,23 +1320,23 @@ body.is-held .stack .token-list {
   box-shadow: inset 0 0 0 1px var(--border);
 }
 
-.popup-state-action.is-adaptive.is-compact:hover {
+[data-pw='popup-state-action'].is-adaptive.is-compact:hover {
   background-color: var(--surface-hover);
   box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
-.popup-state-action.is-adaptive.is-compact:active {
+[data-pw='popup-state-action'].is-adaptive.is-compact:active {
   background-color: var(--surface-pressed);
 }
 
-.popup-state-action.is-adaptive.is-compact .popup-state-circle {
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-circle'] {
   top: calc((var(--pill-height) - var(--radar-small)) / 2);
   left: calc(50% - (var(--radar-small) + 8px + var(--label-max)) / 2);
   width: var(--radar-small);
   height: var(--radar-small);
 }
 
-.popup-state-action.is-adaptive.is-compact .popup-state-label {
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-label'] {
   top: calc((var(--pill-height) - 18px) / 2);
   left: calc(50% + (var(--radar-small) + 8px - var(--label-max)) / 2);
 }
@@ -1351,22 +1351,22 @@ body.is-held .stack .token-list {
 
 /* The pill is the control: the radar inside it neither lifts nor grows, and the Pause or Play glyph is too small to
    read on 24px, so only the label and the pill colour answer to the pointer. */
-.popup-state-action.is-adaptive.is-compact:hover .popup-state-circle,
-.popup-state-action.is-adaptive.is-compact:active .popup-state-circle {
+[data-pw='popup-state-action'].is-adaptive.is-compact:hover [data-pw='popup-state-circle'],
+[data-pw='popup-state-action'].is-adaptive.is-compact:active [data-pw='popup-state-circle'] {
   transform: none;
 }
 
-.popup-state-action.is-adaptive.is-compact .popup-state-overlay,
-.popup-state-action.is-adaptive.is-compact .popup-state-circle::after {
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-overlay'],
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-circle']::after {
   display: none;
 }
 
-.popup-state-action.is-adaptive.is-compact:focus-visible {
+[data-pw='popup-state-action'].is-adaptive.is-compact:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.popup-state-action.is-adaptive.is-compact:focus-visible .popup-state-circle {
+[data-pw='popup-state-action'].is-adaptive.is-compact:focus-visible [data-pw='popup-state-circle'] {
   outline: none;
 }
 
@@ -1374,9 +1374,9 @@ body.is-held .stack .token-list {
   .devtools-info,
   .devtools-info.is-collapsed,
   .popup-state-stack-tokens,
-  .popup-state-action.is-adaptive,
-  .popup-state-action.is-adaptive .popup-state-circle,
-  .popup-state-action.is-adaptive .popup-state-label {
+  [data-pw='popup-state-action'].is-adaptive,
+  [data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-circle'],
+  [data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-label'] {
     transition: none;
   }
 }
@@ -1409,7 +1409,7 @@ body.is-held .stack .token-list {
 }
 
 /* Custom panel visual: no background circle, keeping the radar rim and drop. */
-.empty-visual.is-custom {
+[data-pw='empty-visual'].is-custom {
   background: none;
   border-radius: 50%;
   box-shadow: var(--radar-rim), var(--radar-drop);

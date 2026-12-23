@@ -49,8 +49,8 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
         }
 
         return {
-          circle: box('.empty-visual'),
-          globe: box('.empty-visual-icon'),
+          circle: box('[data-pw=empty-visual]'),
+          globe: box('[data-pw=empty-visual] svg'),
           detail: box('.detail'),
           state: box('.empty-state'),
           page: {

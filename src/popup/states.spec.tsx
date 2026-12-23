@@ -132,7 +132,7 @@ describe('WaitingView', () => {
     const bar = screen.getByTestId('site-bar')
     const allow = screen.getByRole('button', { name: 'Allow this website' })
 
-    expect(bar.previousElementSibling).toBe(allow.closest('.popup-actions'))
+    expect(bar.previousElementSibling).toBe(allow.closest('[data-pw=popup-actions]'))
     expect(bar.nextElementSibling ?? null).toBeNull()
   })
 
@@ -149,7 +149,7 @@ describe('WaitingView', () => {
     const action = screen.getByRole('button', { name: 'Reload page' })
 
     expect(action.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(bar.previousElementSibling).toBe(action.closest('.popup-actions'))
+    expect(bar.previousElementSibling).toBe(action.closest('[data-pw=popup-actions]'))
     expect(bar.nextElementSibling ?? null).toBeNull()
   })
 
@@ -194,7 +194,7 @@ describe('IdleView while paused', () => {
     const { container, rerender } = render(idle(false))
     const view = container.querySelector('[data-testid="empty-state"]')
     const radar = container.querySelector('.token-radar')
-    const button = container.querySelector('.popup-state-action')
+    const button = container.querySelector('[data-pw=popup-state-action]')
     const hint = container.querySelector('.empty-hint')
 
     for (const paused of [true, false, true]) {
@@ -202,7 +202,7 @@ describe('IdleView while paused', () => {
 
       expect(container.querySelector('[data-testid="empty-state"]')).toBe(view)
       expect(container.querySelector('.token-radar')).toBe(radar)
-      expect(container.querySelector('.popup-state-action')).toBe(button)
+      expect(container.querySelector('[data-pw=popup-state-action]')).toBe(button)
       expect(container.querySelector('.empty-hint')).toBe(hint)
       expect(radar?.getAttribute('data-animated')).toBe(paused ? 'false' : 'true')
     }
@@ -228,7 +228,7 @@ describe('DisabledView', () => {
     const manage = screen.getByRole('button', { name: 'Manage allowed websites' })
     const description = screen.getByText(/detects tokens only on websites you allow/)
 
-    expect(enable.closest('.popup-actions')).toBe(manage.closest('.popup-actions'))
+    expect(enable.closest('[data-pw=popup-actions]')).toBe(manage.closest('[data-pw=popup-actions]'))
     expect(description.compareDocumentPosition(enable) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(enable.compareDocumentPosition(manage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })

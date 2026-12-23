@@ -174,7 +174,7 @@ describe(App, () => {
 
     expect(compact()).toBe(true)
     expect(container.querySelector('.devtools-info')?.getAttribute('aria-hidden')).toBe('true')
-    expect(container.querySelector('.popup-state-action.is-adaptive.is-compact')).not.toBeNull()
+    expect(container.querySelector('[data-pw=popup-state-action].is-adaptive.is-compact')).not.toBeNull()
     expect(document.body.classList.contains('is-held')).toBe(true)
     // The same radar element keeps running: it is resized, not replaced.
     expect(container.querySelector('.token-radar')).toBe(radar)
