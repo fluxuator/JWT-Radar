@@ -5,6 +5,7 @@ minimumReleaseAge: 10080 # 7 days
 # Owner-maintained package, exempt from the release-age wait by decision of its maintainer.
 minimumReleaseAgeExclude:
   - "@fluxuator/eslint-config"
+  - "@fluxuator/plugwright"
 # Grandfather only the existing locked versions when adopting the 7-day policy.
 
 # These packages never run install scripts. The build passes without them (verified with --ignore-scripts).
