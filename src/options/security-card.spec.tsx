@@ -8,8 +8,16 @@ import { SecurityCard } from './security-card'
 
 beforeEach(() => {
   vi.stubGlobal('chrome', {
-    permissions: { contains: vi.fn(() => Promise.resolve(true)), request: vi.fn(() => Promise.resolve(true)) },
-    storage: { local: { get: vi.fn(() => Promise.resolve({})), set: vi.fn(() => Promise.resolve()) } },
+    permissions: {
+      contains: vi.fn(() => Promise.resolve(true)),
+      request: vi.fn(() => Promise.resolve(true)),
+    },
+    storage: {
+      local: {
+        get: vi.fn(() => Promise.resolve({})),
+        set: vi.fn(() => Promise.resolve()),
+      },
+    },
   })
 })
 

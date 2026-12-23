@@ -43,7 +43,15 @@ export async function listTokens(tabId: number): Promise<TabTokensResponse> {
         }))
       : []
 
-  return { authorized, paused, origin, unsupported: origin === null, needsReload: reloadNeeded, cleared, tokens }
+  return {
+    authorized,
+    paused,
+    origin,
+    unsupported: origin === null,
+    needsReload: reloadNeeded,
+    cleared,
+    tokens,
+  }
 }
 
 /** Clear detected tokens: every tab's list goes, and each toolbar icon is redrawn. A pending clipboard copy stays. */

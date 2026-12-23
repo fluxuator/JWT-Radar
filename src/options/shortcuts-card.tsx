@@ -8,9 +8,21 @@ import { Icon } from '../ui/icon'
 import { IconName } from '../ui/icons'
 
 const SHORTCUT_COMMANDS = [
-  { name: 'quick-copy', title: 'Quick Copy', hint: 'Copy the detected token, or open the popup to choose.' },
-  { name: '_execute_action', title: 'Open popup', hint: 'Open the JWT Radar popup.' },
-  { name: 'clear-detected-tokens', title: 'Clear detected tokens', hint: 'Remove detected tokens from memory.' },
+  {
+    name: 'quick-copy',
+    title: 'Quick Copy',
+    hint: 'Copy the detected token, or open the popup to choose.',
+  },
+  {
+    name: '_execute_action',
+    title: 'Open popup',
+    hint: 'Open the JWT Radar popup.',
+  },
+  {
+    name: 'clear-detected-tokens',
+    title: 'Clear detected tokens',
+    hint: 'Remove detected tokens from memory.',
+  },
   {
     name: 'clear-copied-token',
     title: 'Clear copied token',
@@ -46,7 +58,9 @@ interface ClearAction {
 
 const CLEAR_ACTIONS: Partial<Record<string, ClearAction>> = {
   'clear-detected-tokens': {
-    message: { type: 'clear-tokens' },
+    message: {
+      type: 'clear-tokens',
+    },
     report: (response) =>
       (response as { ok?: boolean } | undefined)?.ok ? { tone: 'success', text: 'Detected tokens cleared' } : FAILED,
     icon: 'trash2',
@@ -54,7 +68,9 @@ const CLEAR_ACTIONS: Partial<Record<string, ClearAction>> = {
     idle: 'No detected tokens to clear',
   },
   'clear-copied-token': {
-    message: { type: 'clear-copied-token' },
+    message: {
+      type: 'clear-copied-token',
+    },
     report: (response) => copiedResult(response as ClearCopiedResponse | undefined),
     icon: 'clipboardX',
     clears: 'copied',

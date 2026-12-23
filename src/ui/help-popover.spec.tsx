@@ -90,6 +90,7 @@ describe(HelpPopover, () => {
 })
 
 describe('Settings popover placement', () => {
+  // eslint-disable-next-line fluxuator/expand-objects -- Prettier collapses it again; fixed after eslint-config-fluxuator 5.2.0
   const trigger = (rect: { top: number; bottom: number; right: number }) =>
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       ...rect,
@@ -109,7 +110,11 @@ describe('Settings popover placement', () => {
   it('keeps the popover inside the right edge of a narrow window', async () => {
     vi.stubGlobal('innerWidth', 360)
     vi.stubGlobal('innerHeight', 800)
-    trigger({ top: 100, bottom: 120, right: 355 })
+    trigger({
+      top: 100,
+      bottom: 120,
+      right: 355,
+    })
 
     render(
       <HelpPopover id="help" dialogLabel="Help" triggerClassName="link" triggerContent="Open help">
@@ -125,7 +130,11 @@ describe('Settings popover placement', () => {
   it('opens above the trigger when the space below is too short', async () => {
     vi.stubGlobal('innerWidth', 800)
     vi.stubGlobal('innerHeight', 300)
-    trigger({ top: 260, bottom: 280, right: 700 })
+    trigger({
+      top: 260,
+      bottom: 280,
+      right: 700,
+    })
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200)
 
     render(

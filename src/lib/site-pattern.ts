@@ -189,16 +189,32 @@ export function parseSitePattern(input: string): PatternResult {
     port = undefined
   }
 
-  const site: SitePattern = { scheme, host: hostname.hostname, wildcard, ...(port === undefined ? {} : { port }) }
+  const site: SitePattern = {
+    scheme,
+    host: hostname.hostname,
+    wildcard,
+    ...(port === undefined ? {} : { port }),
+  }
 
-  return { ok: true, pattern: formatPattern(site), site, notes }
+  return {
+    ok: true,
+    pattern: formatPattern(site),
+    site,
+    notes,
+  }
 }
 
 /**
  * Parses the Add field: one pattern, or a port range such as "localhost:8002-8005" that gives one pattern per port.
  * Each port goes through parseSitePattern, so every rule of a single pattern applies to every port.
  */
-export function parseSitePatterns(input: string): { ok: true; patterns: string[]; notes: string[] } | RejectedPattern {
+export function parseSitePatterns(input: string):
+  | {
+      ok: true
+      patterns: string[]
+      notes: string[]
+    }
+  | RejectedPattern {
   const parsed = parsePortRange(input)
 
   if (parsed.kind === 'error') {
@@ -207,7 +223,13 @@ export function parseSitePatterns(input: string): { ok: true; patterns: string[]
   if (parsed.kind === 'none') {
     const single = parseSitePattern(input)
 
-    return single.ok ? { ok: true, patterns: [single.pattern], notes: single.notes } : single
+    return single.ok
+      ? {
+          ok: true,
+          patterns: [single.pattern],
+          notes: single.notes,
+        }
+      : single
   }
 
   const patterns: string[] = []
@@ -227,7 +249,11 @@ export function parseSitePatterns(input: string): { ok: true; patterns: string[]
     result.notes.forEach((note) => notes.add(note))
   }
 
-  return { ok: true, patterns, notes: [...notes] }
+  return {
+    ok: true,
+    patterns,
+    notes: [...notes],
+  }
 }
 
 /**

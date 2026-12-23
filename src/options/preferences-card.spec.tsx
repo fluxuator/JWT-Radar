@@ -24,7 +24,11 @@ const renderCard = (prefs: Partial<Prefs> = {}) => render(<PreferencesCard prefs
 
 describe(PreferencesCard, () => {
   it('shows the stored toggles', () => {
-    renderCard({ quickCopyFeedback: false, animateOnDetection: true, showTokenCount: false })
+    renderCard({
+      quickCopyFeedback: false,
+      animateOnDetection: true,
+      showTokenCount: false,
+    })
 
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Quick Copy feedback' }).checked).toBe(false)
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Radar animation' }).checked).toBe(true)

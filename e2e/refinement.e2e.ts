@@ -109,7 +109,14 @@ test.describe('clipboard feedback in the heading row', () => {
     // itself, and this checks what the popup shows when the result arrives.
     await extension.worker.evaluate(
       ([key, value]) => chrome.storage.session.set({ [key as string]: value }),
-      [CLEANUP_RESULT_KEY, { fingerprint, origin: 'detected', clearedAt: Date.now() }]
+      [
+        CLEANUP_RESULT_KEY,
+        {
+          fingerprint,
+          origin: 'detected',
+          clearedAt: Date.now(),
+        },
+      ]
     )
     await expect(feedbackOf(popup)).toHaveText('Clipboard cleared')
     await expectLayout(popup, before, 'Clipboard cleared appears')

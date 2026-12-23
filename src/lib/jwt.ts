@@ -79,7 +79,12 @@ export function parseJwt(candidate: string): ParsedJwt | null {
     return null
   }
 
-  return { raw: candidate, header, payload, signature }
+  return {
+    raw: candidate,
+    header,
+    payload,
+    signature,
+  }
 }
 
 function toInstant(value: unknown): Temporal.Instant | undefined {

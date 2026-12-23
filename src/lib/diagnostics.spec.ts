@@ -13,9 +13,23 @@ const full: DiagnosticsInput = {
   apis,
   clipboardRead: true,
   clipboardWrite: false,
-  sites: { allowed: 4, active: 3, paused: 1 },
-  prefs: { ...DEFAULT_PREFS, autoClearClipboard: true, clipboardTimeoutMs: 30_000 },
-  errors: [{ component: 'toolbar-icon', code: 'ICON_UPDATE_FAILED', count: 2 }],
+  sites: {
+    allowed: 4,
+    active: 3,
+    paused: 1,
+  },
+  prefs: {
+    ...DEFAULT_PREFS,
+    autoClearClipboard: true,
+    clipboardTimeoutMs: 30_000,
+  },
+  errors: [
+    {
+      component: 'toolbar-icon',
+      code: 'ICON_UPDATE_FAILED',
+      count: 2,
+    },
+  ],
 }
 
 const empty: DiagnosticsInput = {
@@ -73,7 +87,15 @@ describe('buildDiagnostics', () => {
   })
 
   it('reports an API the browser lacks as missing', () => {
-    expect(buildDiagnostics({ ...full, apis: { ...apis, offscreen: false } })).toContain('offscreen: missing')
+    expect(
+      buildDiagnostics({
+        ...full,
+        apis: {
+          ...apis,
+          offscreen: false,
+        },
+      })
+    ).toContain('offscreen: missing')
   })
 
   it('keeps JWTs, URLs, cookies and credentials out of every free text field', () => {

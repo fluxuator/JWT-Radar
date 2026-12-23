@@ -88,5 +88,11 @@ export function rangeEntry(input: string): RelatedRange | null {
 
   const origin = normalizeRelatedHost(parsed.range.host)
 
-  return origin === null ? null : { origin, start: parsed.range.start, end: parsed.range.end }
+  return origin === null
+    ? null
+    : {
+        origin,
+        start: parsed.range.start,
+        end: parsed.range.end,
+      }
 }

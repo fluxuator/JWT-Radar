@@ -44,7 +44,11 @@ export interface DiagnosticsInput {
   clipboardRead: boolean | null
   clipboardWrite: boolean | null
   /** Counts only. Never the sites themselves. */
-  sites: { allowed: number; active: number; paused: number } | null
+  sites: {
+    allowed: number
+    active: number
+    paused: number
+  } | null
   prefs: DiagnosticPrefs | null
   /** null: unavailable because the service worker did not answer. */
   errors: DiagnosticError[] | null

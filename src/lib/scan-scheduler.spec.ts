@@ -5,9 +5,20 @@ function makeDeps() {
   const done = vi.fn<(tabId: number) => void>()
   const schedule = vi.fn((callback: () => void, ms: number) => setTimeout(callback, ms))
   const cancelSchedule = vi.fn((handle: unknown) => clearTimeout(handle as ReturnType<typeof setTimeout>))
-  const deps: ScanDeps = { render, done, schedule, cancelSchedule }
+  const deps: ScanDeps = {
+    render,
+    done,
+    schedule,
+    cancelSchedule,
+  }
 
-  return { deps, render, done, schedule, cancelSchedule }
+  return {
+    deps,
+    render,
+    done,
+    schedule,
+    cancelSchedule,
+  }
 }
 
 describe('ScanScheduler', () => {

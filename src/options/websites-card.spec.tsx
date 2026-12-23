@@ -27,12 +27,17 @@ let granted: boolean
 beforeEach(() => {
   granted = true
   window.history.replaceState(null, '', '/')
-  vi.stubGlobal('chrome', { permissions: { request: vi.fn(() => Promise.resolve(granted)) } })
+  vi.stubGlobal('chrome', {
+    permissions: { request: vi.fn(() => Promise.resolve(granted)) },
+  })
 })
 
 /** Prefs for one site's related hosts. The fields not under test are left empty. */
 function panelPrefs(related: string[] = []): Prefs {
-  return { relatedOrigins: { [SITE]: related }, relatedRanges: {} } as unknown as Prefs
+  return {
+    relatedOrigins: { [SITE]: related },
+    relatedRanges: {},
+  } as unknown as Prefs
 }
 
 afterEach(() => {
@@ -223,7 +228,11 @@ describe(WebsitesCard, () => {
 
     window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
 
-    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
+    const prefs = {
+      relatedOrigins: {},
+      relatedRanges: {},
+      pausedOrigins: [],
+    } as unknown as Prefs
 
     render(<WebsitesCard prefs={prefs} grants={[wildcard]} reload={() => Promise.resolve()} />)
 
@@ -233,7 +242,11 @@ describe(WebsitesCard, () => {
   it('opens the related hosts panel of the site named in the hash, then removes the hash from the URL', () => {
     window.history.replaceState(null, '', `/#related=${encodeURIComponent(SITE)}`)
 
-    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
+    const prefs = {
+      relatedOrigins: {},
+      relatedRanges: {},
+      pausedOrigins: [],
+    } as unknown as Prefs
 
     render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
 
@@ -242,7 +255,11 @@ describe(WebsitesCard, () => {
   })
 
   it('keeps every related hosts panel closed without the hash', () => {
-    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
+    const prefs = {
+      relatedOrigins: {},
+      relatedRanges: {},
+      pausedOrigins: [],
+    } as unknown as Prefs
 
     render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
 
@@ -330,37 +347,67 @@ describe('related hosts saved from the panel', () => {
   }
 
   it('saves a port range as one related entry', async () => {
-    renderPanel({ relatedOrigins: { [SITE]: [] }, relatedRanges: {} } as unknown as Prefs)
+    renderPanel({
+      relatedOrigins: { [SITE]: [] },
+      relatedRanges: {},
+    } as unknown as Prefs)
 
     await userEvent.type(screen.getByRole('textbox', { name: HOST_FIELD }), 'localhost:8002-8005')
     await userEvent.click(screen.getByRole('button', { name: '+ Add related host' }))
 
     await waitFor(() =>
       expect(setPrefs).toHaveBeenCalledWith({
-        relatedRanges: { [SITE]: [{ origin: 'http://localhost', start: 8002, end: 8005 }] },
+        relatedRanges: {
+          [SITE]: [
+            {
+              origin: 'http://localhost',
+              start: 8002,
+              end: 8005,
+            },
+          ],
+        },
       })
     )
   })
 
   it('removes one related host and gives its origin back to Chrome', async () => {
-    renderPanel({ relatedOrigins: { [SITE]: [HOST_ORIGIN] }, relatedRanges: {} } as unknown as Prefs)
+    renderPanel({
+      relatedOrigins: { [SITE]: [HOST_ORIGIN] },
+      relatedRanges: {},
+    } as unknown as Prefs)
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
 
-    await waitFor(() => expect(setPrefs).toHaveBeenCalledWith({ relatedOrigins: { [SITE]: [] }, relatedRanges: {} }))
+    await waitFor(() =>
+      expect(setPrefs).toHaveBeenCalledWith({
+        relatedOrigins: { [SITE]: [] },
+        relatedRanges: {},
+      })
+    )
     expect(chrome.permissions.remove).toHaveBeenCalledWith({ origins: [`${HOST_ORIGIN}/*`] })
   })
 
   it('removes a whole port range from its row', async () => {
     renderPanel({
       relatedOrigins: { [SITE]: [] },
-      relatedRanges: { [SITE]: [{ origin: 'http://localhost', start: 8002, end: 8003 }] },
+      relatedRanges: {
+        [SITE]: [
+          {
+            origin: 'http://localhost',
+            start: 8002,
+            end: 8003,
+          },
+        ],
+      },
     } as unknown as Prefs)
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
 
     await waitFor(() =>
-      expect(setPrefs).toHaveBeenCalledWith({ relatedOrigins: { [SITE]: [] }, relatedRanges: { [SITE]: [] } })
+      expect(setPrefs).toHaveBeenCalledWith({
+        relatedOrigins: { [SITE]: [] },
+        relatedRanges: { [SITE]: [] },
+      })
     )
     expect(chrome.permissions.remove).toHaveBeenCalled()
   })
@@ -373,7 +420,13 @@ describe('related hosts saved from the panel', () => {
 
     render(
       <WebsitesCard
-        prefs={{ relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs}
+        prefs={
+          {
+            relatedOrigins: {},
+            relatedRanges: {},
+            pausedOrigins: [],
+          } as unknown as Prefs
+        }
         grants={[SITE]}
         reload={reload}
       />
@@ -390,7 +443,11 @@ describe('related hosts saved from the panel', () => {
 
 describe('related hosts disclosure and fresh patterns', () => {
   it('opens and closes the related hosts panel from its chevron', async () => {
-    const prefs = { relatedOrigins: {}, relatedRanges: {}, pausedOrigins: [] } as unknown as Prefs
+    const prefs = {
+      relatedOrigins: {},
+      relatedRanges: {},
+      pausedOrigins: [],
+    } as unknown as Prefs
 
     render(<WebsitesCard prefs={prefs} grants={[SITE]} reload={() => Promise.resolve()} />)
 

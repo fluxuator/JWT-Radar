@@ -24,7 +24,12 @@ const EXPIRED_JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjEwMDAwMDAwMDB9.c2lnbmF0dXJl'
 const record = (
   token: string,
   lastSeen = NOW
-): { token: string; sources: []; firstSeen: number; lastSeen: number } => ({
+): {
+  token: string
+  sources: []
+  firstSeen: number
+  lastSeen: number
+} => ({
   token,
   sources: [],
   firstSeen: lastSeen,

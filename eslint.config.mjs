@@ -1,4 +1,5 @@
 import a11yConfig from 'eslint-config-fluxuator/a11y'
+import { allSupportedFiles } from 'eslint-config-fluxuator/config'
 import reactConfig from 'eslint-config-fluxuator/react'
 import reactTypedConfig from 'eslint-config-fluxuator/react/typed'
 import reactTestingLibraryConfig from 'eslint-config-fluxuator/react-testing-library'
@@ -57,5 +58,9 @@ export default [
     // also expects spellcheck in lowercase. The React rule expects the camelCase names, so it is off for the source.
     files: ['src/**/*.tsx'],
     rules: { 'react/dom-no-unknown-property': 'off' },
+  },
+  {
+    files: allSupportedFiles,
+    rules: { 'fluxuator/expand-objects': 'warn' },
   },
 ]

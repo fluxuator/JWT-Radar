@@ -20,7 +20,12 @@ function base64Url(value: unknown): string {
 }
 
 const HEADER = base64Url({ alg: 'HS256', typ: 'JWT' })
-const PAYLOAD = { iss: 'https://demo.example.invalid', sub: 'demo-user', exp: 4102444800, role: 'admin' }
+const PAYLOAD = {
+  iss: 'https://demo.example.invalid',
+  sub: 'demo-user',
+  exp: 4102444800,
+  role: 'admin',
+}
 const TOKEN = [HEADER, base64Url(PAYLOAD), 'c2ln'].join('.')
 
 const ITEM = {
@@ -42,12 +47,23 @@ beforeEach(() => {
   // The countdown hook reads the pending cleanup and the clipboard timeout from extension storage.
   globalThis.chrome = {
     storage: {
-      session: { get: () => Promise.resolve({}) },
-      local: { get: () => Promise.resolve({}) },
-      onChanged: { addListener: () => undefined, removeListener: () => undefined },
+      session: {
+        get: () => Promise.resolve({}),
+      },
+      local: {
+        get: () => Promise.resolve({}),
+      },
+      onChanged: {
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      },
     },
     runtime: { sendMessage: () => Promise.resolve() },
-    devtools: { inspectedWindow: { tabId: 1 } },
+    devtools: {
+      inspectedWindow: {
+        tabId: 1,
+      },
+    },
   } as unknown as typeof chrome
 })
 
@@ -87,7 +103,13 @@ describe('ClaimsTable', () => {
   })
 
   it('shows claims that are present with a falsy value, and does not list them as unset', () => {
-    const payload = { iss: '', sub: null, aud: 0, jti: false, custom: [] }
+    const payload = {
+      iss: '',
+      sub: null,
+      aud: 0,
+      jti: false,
+      custom: [],
+    }
 
     render(<ClaimsTable payload={payload} zone={ZONE} />)
 
@@ -127,7 +149,15 @@ describe('ClaimsTable', () => {
   })
 
   it('has no hidden control when every registered claim is set', () => {
-    const all = { iss: 'a', sub: 'b', aud: 'c', exp: 1, iat: 1, nbf: 1, jti: 'd' }
+    const all = {
+      iss: 'a',
+      sub: 'b',
+      aud: 'c',
+      exp: 1,
+      iat: 1,
+      nbf: 1,
+      jti: 'd',
+    }
 
     render(<ClaimsTable payload={all} zone={ZONE} />)
 
@@ -218,7 +248,15 @@ describe('TokenInspector', () => {
 
 describe(TokenInspector, () => {
   // Synthetic token with the same claims except sub and role, and one with the same claims and another signature.
-  const OTHER_TOKEN = [HEADER, base64Url({ ...PAYLOAD, sub: 'other-user', role: 'viewer' }), 'c2ln'].join('.')
+  const OTHER_TOKEN = [
+    HEADER,
+    base64Url({
+      ...PAYLOAD,
+      sub: 'other-user',
+      role: 'viewer',
+    }),
+    'c2ln',
+  ].join('.')
   const SAME_CLAIMS_TOKEN = [HEADER, base64Url(PAYLOAD), 'c2lh'].join('.')
   const other = { ...ITEM, token: OTHER_TOKEN }
   const same = { ...ITEM, token: SAME_CLAIMS_TOKEN }
@@ -258,7 +296,15 @@ describe(TokenInspector, () => {
 })
 
 describe(TokenInspector, () => {
-  const OTHER_TOKEN = [HEADER, base64Url({ ...PAYLOAD, sub: 'other-user', role: 'viewer' }), 'c2ln'].join('.')
+  const OTHER_TOKEN = [
+    HEADER,
+    base64Url({
+      ...PAYLOAD,
+      sub: 'other-user',
+      role: 'viewer',
+    }),
+    'c2ln',
+  ].join('.')
   const other = { ...ITEM, token: OTHER_TOKEN }
   const flush = (): Promise<void> =>
     new Promise((resolve) => {
@@ -323,7 +369,12 @@ describe(TokenInspector, () => {
   it('marks an added and a removed claim with their own symbols and counts', async () => {
     const scoped = [
       HEADER,
-      base64Url({ iss: PAYLOAD.iss, sub: PAYLOAD.sub, exp: PAYLOAD.exp, scope: 'read' }),
+      base64Url({
+        iss: PAYLOAD.iss,
+        sub: PAYLOAD.sub,
+        exp: PAYLOAD.exp,
+        scope: 'read',
+      }),
       'c2ln',
     ].join('.')
 
@@ -499,7 +550,17 @@ describe('TokenInspector in manual mode', () => {
     const onDecode = vi.fn()
     const onClear = vi.fn()
 
-    render(<TokenInspector mode="manual" manual={manualProps({ input: TOKEN, onInput, onDecode, onClear })} />)
+    render(
+      <TokenInspector
+        mode="manual"
+        manual={manualProps({
+          input: TOKEN,
+          onInput,
+          onDecode,
+          onClear,
+        })}
+      />
+    )
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Raw JWT' }), 'x')
     await userEvent.click(screen.getByRole('button', { name: 'Decode' }))
@@ -559,7 +620,9 @@ describe('TokenInspector edge cases', () => {
 
     const field = screen.getByRole('textbox', { name: 'Raw JWT' })
 
-    fireEvent.scroll(field, { target: { scrollTop: 12 } })
+    fireEvent.scroll(field, {
+      target: { scrollTop: 12 },
+    })
 
     expect((field as HTMLTextAreaElement).value).toBe(TOKEN)
   })
@@ -577,7 +640,10 @@ describe('TokenInspector toolbar and tabs', () => {
 
   it('shows the clipboard countdown in the Raw JWT toolbar, captioned as auto-clear', async () => {
     vi.mocked(useClipboardFeedback).mockReturnValue({
-      countdown: { remainingMs: 24_000, totalMs: 60_000 },
+      countdown: {
+        remainingMs: 24_000,
+        totalMs: 60_000,
+      },
       cleared: false,
     })
 

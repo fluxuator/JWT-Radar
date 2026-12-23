@@ -8,7 +8,13 @@ import { TokenRowModel } from './view'
 
 describe('TokenList', () => {
   const row = {
-    item: { token: 'a.b.c', sources: ['header'], names: [], firstSeen: 1, lastSeen: 2 },
+    item: {
+      token: 'a.b.c',
+      sources: ['header'],
+      names: [],
+      firstSeen: 1,
+      lastSeen: 2,
+    },
     fingerprint: 'abc123',
     title: 'Token abc123',
     secondary: 'Authorization header',
@@ -137,7 +143,16 @@ describe('TokenList', () => {
   })
 
   it('pins the expired tokens toggle outside the scrolling list, so it is reachable without scrolling', () => {
-    render(<TokenList {...props} expiredToggle={{ count: 2, expanded: false, onToggle: vi.fn() }} />)
+    render(
+      <TokenList
+        {...props}
+        expiredToggle={{
+          count: 2,
+          expanded: false,
+          onToggle: vi.fn(),
+        }}
+      />
+    )
 
     const toggle = screen.getByRole('button', { name: 'Show 2 expired tokens' })
     const list = screen.getByRole('button', { name: 'Token abc123. Copy token' }).closest('.token-list')
@@ -160,7 +175,11 @@ describe('TokenList', () => {
     })
 
     it('keeps one radar marker per token', () => {
-      const second = { ...row, fingerprint: 'def456', title: 'Token def456' }
+      const second = {
+        ...row,
+        fingerprint: 'def456',
+        title: 'Token def456',
+      }
       const { container } = render(<TokenList {...props} rows={[row, second]} paused />)
 
       expect(container.querySelectorAll('.token-radar-marker')).toHaveLength(2)

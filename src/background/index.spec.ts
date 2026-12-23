@@ -110,7 +110,16 @@ describe('service worker wiring', () => {
   it.each([
     ['list-tokens', { type: 'list-tokens', tabId: 2 }, mocks.listTokens, { tokens: [] }],
     ['clear-tokens', { type: 'clear-tokens' }, mocks.clearEverything, { ok: true }],
-    ['remove-token', { type: 'remove-token', tabId: 2, token: 'a.b.c' }, mocks.removeToken, { ok: true }],
+    [
+      'remove-token',
+      {
+        type: 'remove-token',
+        tabId: 2,
+        token: 'a.b.c',
+      },
+      mocks.removeToken,
+      { ok: true },
+    ],
     ['clear-copied-token', { type: 'clear-copied-token' }, mocks.clearCopiedFromSettings, { ok: true }],
     ['reader-status', { type: 'reader-status' }, mocks.readerStatus, { reading: true }],
   ])('answers %s asynchronously', async (_name, message, handler, response) => {
@@ -128,8 +137,15 @@ describe('service worker wiring', () => {
   it('passes page candidates on without keeping the channel open', async () => {
     await start()
 
-    const message = { type: 'candidates', source: 'cookie', values: [], names: [] }
-    const sender = { tab: { id: 1 } }
+    const message = {
+      type: 'candidates',
+      source: 'cookie',
+      values: [],
+      names: [],
+    }
+    const sender = {
+      tab: { id: 1 },
+    }
 
     expect(only(fake.spies.runtime.onMessage)(message, sender, vi.fn())).toBe(false)
     expect(mocks.handleCandidates).toHaveBeenCalledWith(message, sender)
@@ -147,7 +163,15 @@ describe('service worker wiring', () => {
   it('schedules the clipboard cleanup for a copied token and redraws its tab', async () => {
     await start()
 
-    only(fake.spies.runtime.onMessage)({ type: 'copied-token', token: 'a.b.c', tabId: 6 }, {}, vi.fn())
+    only(fake.spies.runtime.onMessage)(
+      {
+        type: 'copied-token',
+        token: 'a.b.c',
+        tabId: 6,
+      },
+      {},
+      vi.fn()
+    )
     await settle()
 
     expect(mocks.scheduleCleanup).toHaveBeenCalledWith('a.b.c', 6, { origin: undefined, copyId: undefined })
@@ -201,7 +225,9 @@ describe('service worker wiring', () => {
     await start()
     fake.local.relatedOrigins = { 'https://app.example.test/*': ['https://api.example.test'] }
 
-    await fake.chrome.storage.local.set({ relatedOrigins: { 'https://app.example.test/*': [] } })
+    await fake.chrome.storage.local.set({
+      relatedOrigins: { 'https://app.example.test/*': [] },
+    })
 
     expect(mocks.markOpenTabs).not.toHaveBeenCalled()
   })

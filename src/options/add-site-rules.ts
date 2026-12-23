@@ -39,15 +39,30 @@ function requestSummary(value: string, fresh: string[]): string {
 }
 
 /** Pure validation of the add form. Returns the message, whether the patterns can be requested, and the preview. */
-export function evaluatePattern(value: string, grants: string[]): { message: string; valid: boolean; preview: string } {
+export function evaluatePattern(
+  value: string,
+  grants: string[]
+): {
+  message: string
+  valid: boolean
+  preview: string
+} {
   if (value.trim() === '') {
-    return { message: '', valid: false, preview: '' }
+    return {
+      message: '',
+      valid: false,
+      preview: '',
+    }
   }
 
   const result = parseSitePatterns(value)
 
   if (!result.ok) {
-    return { message: result.error, valid: false, preview: '' }
+    return {
+      message: result.error,
+      valid: false,
+      preview: '',
+    }
   }
 
   const fresh = freshPatterns(value, grants)
@@ -61,7 +76,11 @@ export function evaluatePattern(value: string, grants: string[]): { message: str
           : `Already allowed through ${coveringGrant(first, grants)}.`
         : 'Every port in this range is already allowed.'
 
-    return { message, valid: false, preview: '' }
+    return {
+      message,
+      valid: false,
+      preview: '',
+    }
   }
 
   const skipped = result.patterns.length - fresh.length
@@ -73,5 +92,9 @@ export function evaluatePattern(value: string, grants: string[]): { message: str
     ...(inside.length > 0 ? [`Already includes: ${inside.join(', ')}`] : []),
   ].join(' ')
 
-  return { message: '', valid: true, preview }
+  return {
+    message: '',
+    valid: true,
+    preview,
+  }
 }

@@ -93,7 +93,11 @@ export function fullyVisible(el: Element): Problem[] {
   const problems: Problem[] = []
 
   if (!insideBox(rect, viewport)) {
-    problems.push({ element: describeElement(el), rule: 'fully-visible', detail: 'outside the viewport' })
+    problems.push({
+      element: describeElement(el),
+      rule: 'fully-visible',
+      detail: 'outside the viewport',
+    })
   }
   for (const { element, box } of clippingAncestors(el)) {
     if (!insideBox(rect, box)) {

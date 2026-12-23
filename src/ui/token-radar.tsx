@@ -128,7 +128,12 @@ export function radarLayout(ids: string[]): RadarMarker[] {
 
     placed.push(spot)
 
-    return { id, x: spot.x, y: spot.y, color }
+    return {
+      id,
+      x: spot.x,
+      y: spot.y,
+      color,
+    }
   })
 }
 

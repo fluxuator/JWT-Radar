@@ -20,7 +20,11 @@ import { useClipboardFeedback } from './use-clipboard-feedback'
 
 const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
 const TIME_CLAIMS = ['iat', 'nbf', 'exp'] as const
-const TIME_LABELS = { iat: 'Issued at', nbf: 'Not before', exp: 'Expires at' } as const
+const TIME_LABELS = {
+  iat: 'Issued at',
+  nbf: 'Not before',
+  exp: 'Expires at',
+} as const
 
 export const nowMs = (): number => Temporal.Now.instant().epochMilliseconds
 
@@ -749,8 +753,16 @@ function TokenComparison({
   )
 }
 
-const KIND_LABEL: Record<ClaimChange['kind'], string> = { changed: 'changed', added: 'added', removed: 'removed' }
-const KIND_MARK: Record<ClaimChange['kind'], string> = { changed: '~', added: '+', removed: '-' }
+const KIND_LABEL: Record<ClaimChange['kind'], string> = {
+  changed: 'changed',
+  added: 'added',
+  removed: 'removed',
+}
+const KIND_MARK: Record<ClaimChange['kind'], string> = {
+  changed: '~',
+  added: '+',
+  removed: '-',
+}
 
 /** A symbol plus its accessible label, so the kind is not carried by colour alone. */
 function DiffMark({ kind }: { kind: ClaimChange['kind'] }) {

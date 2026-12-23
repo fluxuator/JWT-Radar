@@ -72,7 +72,13 @@ export async function resumeAfterRestart(): Promise<RestartOutcome | null> {
     // Settings in a new tab instead.
     const active = note.popup !== true
 
-    await chrome.tabs.create({ url, ...note.settings, active }).catch(() => chrome.tabs.create({ url, active }))
+    await chrome.tabs
+      .create({
+        url,
+        ...note.settings,
+        active,
+      })
+      .catch(() => chrome.tabs.create({ url, active }))
   }
 
   return { openPopup: note.popup === true }

@@ -44,7 +44,10 @@ async function upload(token: string, itemName: string): Promise<void> {
   // Simple media upload: the raw ZIP is the request body, the item is named by publisher and item id.
   const response = await fetch(`${API}/upload/v2/${itemName}:upload`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/zip' },
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/zip',
+    },
     body: new Blob([readFileSync(zipPath)]),
   })
   const body = (await response.json()) as { uploadState?: string; crxVersion?: string }

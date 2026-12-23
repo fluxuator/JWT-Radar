@@ -9,7 +9,11 @@ export function toImageData(icons: Record<ToolbarIconSize, ToolbarIconPixels>): 
   const image = ({ size, data }: ToolbarIconPixels): ImageData =>
     new ImageData(data as Uint8ClampedArray<ArrayBuffer>, size, size)
 
-  return { 16: image(icons[16]), 24: image(icons[24]), 32: image(icons[32]) }
+  return {
+    16: image(icons[16]),
+    24: image(icons[24]),
+    32: image(icons[32]),
+  }
 }
 
 export function drawToolbarImages(state: IconState, theme: IconTheme, options?: ToolbarIconOptions): ToolbarImageData {

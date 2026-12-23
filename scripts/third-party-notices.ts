@@ -12,7 +12,12 @@ const NOT_IN_BUNDLE = new Set(['temporal-spec'])
 // Icon shapes copied by hand into src/ui/icons.ts. They are not dependencies, so their license texts are kept in
 // scripts/licenses, copied unchanged from the npm packages named here.
 const COPIED_ASSETS = [
-  { name: 'Octicons', license: 'MIT', what: 'the GitHub mark', file: 'scripts/licenses/octicons.txt' },
+  {
+    name: 'Octicons',
+    license: 'MIT',
+    what: 'the GitHub mark',
+    file: 'scripts/licenses/octicons.txt',
+  },
   {
     name: 'Lucide',
     license: 'ISC, and MIT for the icons derived from Feather',

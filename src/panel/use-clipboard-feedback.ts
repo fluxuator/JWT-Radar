@@ -120,6 +120,7 @@ export function useClipboardFeedback(token: string, owner: FeedbackOwner): Clipb
   }, [clearedAt])
 
   const fingerprint = hashed?.token === token ? hashed.fingerprint : undefined
+  // eslint-disable-next-line fluxuator/expand-objects -- Prettier collapses it again; fixed after eslint-config-fluxuator 5.2.0
   const owns = (record: { fingerprint: string; origin?: CopyOrigin; copyId?: string }): boolean =>
     detected
       ? record.origin !== 'manual' && fingerprint !== undefined && record.fingerprint === fingerprint

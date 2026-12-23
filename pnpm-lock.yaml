@@ -262,8 +262,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       eslint-config-fluxuator:
-        specifier: 5.1.4
-        version: 5.1.4(5c470c8ceac7b5e7b72a214edeaedb40)
+        specifier: 5.2.0
+        version: 5.2.0(5c470c8ceac7b5e7b72a214edeaedb40)
       eslint-config-prettier:
         specifier: 10.2.0
         version: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
@@ -1776,8 +1776,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-config-fluxuator@5.1.4:
-    resolution: {integrity: sha512-rVqCqmMAHE941+oAXnCu7foGIM4Wrvkjzfi3PpffQ8HG78CtM3rmlXMWNNOQljWgRibW72Lp4yhtlG081ic4Og==}
+  eslint-config-fluxuator@5.2.0:
+    resolution: {integrity: sha512-o9clFjcmWyStqUE3+ura1Fg/Qqn+DqHCmQoD7V6QBnqoKMCfAh/HOGBzDGXjhAHtWK6Me/w7ti/GcNsoB0/JvA==}
     engines: {node: '>=24'}
     peerDependencies:
       '@eslint-react/eslint-plugin': ^5
@@ -5277,7 +5277,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-config-fluxuator@5.1.4(5c470c8ceac7b5e7b72a214edeaedb40):
+  eslint-config-fluxuator@5.2.0(5c470c8ceac7b5e7b72a214edeaedb40):
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       '@stylistic/eslint-plugin': 6.1.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))

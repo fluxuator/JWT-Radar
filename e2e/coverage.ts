@@ -126,7 +126,14 @@ export async function coverServiceWorker(profile: string): Promise<() => Promise
       const id = ++nextId
 
       pending.push({ id, resolve })
-      socket.send(JSON.stringify({ id, method, params, sessionId }))
+      socket.send(
+        JSON.stringify({
+          id,
+          method,
+          params,
+          sessionId,
+        })
+      )
     })
 
   socket.addEventListener('message', (event) => {
@@ -134,7 +141,11 @@ export async function coverServiceWorker(profile: string): Promise<() => Promise
       id?: number
       result?: Record<string, unknown>
       method?: string
-      params?: { sessionId: string; targetInfo: { type: string; url: string }; waitingForDebugger: boolean }
+      params?: {
+        sessionId: string
+        targetInfo: { type: string; url: string }
+        waitingForDebugger: boolean
+      }
     }
 
     if (typeof message.id === 'number') {
@@ -164,7 +175,11 @@ export async function coverServiceWorker(profile: string): Promise<() => Promise
     }
   })
 
-  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true })
+  await send('Target.setAutoAttach', {
+    autoAttach: true,
+    waitForDebuggerOnStart: false,
+    flatten: true,
+  })
   await ready
 
   return async () => {

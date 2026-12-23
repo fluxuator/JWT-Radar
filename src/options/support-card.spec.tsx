@@ -20,14 +20,21 @@ vi.mock('./collect-diagnostics', () => ({
       apis: {},
       clipboardRead: false,
       clipboardWrite: false,
-      sites: { allowed: 1, active: 1, paused: 0 },
+      sites: {
+        allowed: 1,
+        active: 1,
+        paused: 0,
+      },
       prefs: null,
       errors: [],
     }),
 }))
 
 function stubClipboard(writeText: () => Promise<void>): void {
-  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText },
+    configurable: true,
+  })
 }
 
 const SUPPORT_EMAIL = LINKS.supportEmail

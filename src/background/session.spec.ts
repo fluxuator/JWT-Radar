@@ -70,7 +70,11 @@ describe(clearAllTabs, () => {
   it('removes every tab entry and leaves other session keys alone', async () => {
     await setTab(1, { origin: 'https://a.example.com', tokens: [] })
     await setTab(2, { origin: 'https://b.example.com', tokens: [] })
-    session['clipboard:pending'] = { fingerprint: 'abc', deadlineMs: null, tabId: 1 }
+    session['clipboard:pending'] = {
+      fingerprint: 'abc',
+      deadlineMs: null,
+      tabId: 1,
+    }
 
     await clearAllTabs()
 

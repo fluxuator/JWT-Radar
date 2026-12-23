@@ -28,7 +28,16 @@ export function addToken(
   const names = name === undefined ? [] : [name]
 
   if (!existing) {
-    return capTokens([...list, { token, sources: [source], names, firstSeen: nowMs, lastSeen: nowMs }])
+    return capTokens([
+      ...list,
+      {
+        token,
+        sources: [source],
+        names,
+        firstSeen: nowMs,
+        lastSeen: nowMs,
+      },
+    ])
   }
 
   return list.map((record) =>

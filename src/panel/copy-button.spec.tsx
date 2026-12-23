@@ -15,7 +15,11 @@ beforeEach(() => {
   sendMessage.mockClear()
   globalThis.chrome = {
     runtime: { sendMessage },
-    devtools: { inspectedWindow: { tabId: 7 } },
+    devtools: {
+      inspectedWindow: {
+        tabId: 7,
+      },
+    },
   } as unknown as typeof chrome
 })
 
@@ -55,7 +59,12 @@ describe(CopyButton, () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Copy failed' }))
     expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'copied-token', token: TOKEN, tabId: 7, origin: 'detected' })
+      expect.objectContaining({
+        type: 'copied-token',
+        token: TOKEN,
+        tabId: 7,
+        origin: 'detected',
+      })
     )
   })
 

@@ -79,7 +79,12 @@ export async function disarmCleanup(): Promise<void> {
 
   await chrome.alarms.clear(CLEANUP_ALARM)
   if (pending) {
-    await chrome.storage.session.set({ [PENDING_KEY]: { ...pending, deadlineMs: null } })
+    await chrome.storage.session.set({
+      [PENDING_KEY]: {
+        ...pending,
+        deadlineMs: null,
+      },
+    })
   }
 }
 

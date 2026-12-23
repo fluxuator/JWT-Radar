@@ -98,7 +98,11 @@ export function App({ version }: { version: string }) {
   }
   const expiredToggle =
     view?.hideExpiredTokens && expiredCount > 0
-      ? { count: expiredCount, expanded: showExpired, onToggle: toggleExpired }
+      ? {
+          count: expiredCount,
+          expanded: showExpired,
+          onToggle: toggleExpired,
+        }
       : undefined
 
   // The background writes the pending cleanup, its result and the tab's tokens. Reload when any changes, so an open popup
@@ -200,7 +204,11 @@ export function App({ version }: { version: string }) {
   /** Removes one token from this tab's list, in JWT Radar's cache only. The popup reloads on the background's write. */
   const removeRow = async (row: TokenRowModel): Promise<void> => {
     if (view.tabId !== undefined) {
-      await chrome.runtime.sendMessage({ type: 'remove-token', tabId: view.tabId, token: row.item.token })
+      await chrome.runtime.sendMessage({
+        type: 'remove-token',
+        tabId: view.tabId,
+        token: row.item.token,
+      })
     }
     await refresh()
   }
@@ -249,7 +257,11 @@ export function App({ version }: { version: string }) {
 
     if (ok && view.tabId !== undefined) {
       // The background owns the cleanup timer, so it keeps running after the popup closes.
-      void chrome.runtime.sendMessage({ type: 'copied-token', token: row.item.token, tabId: view.tabId })
+      void chrome.runtime.sendMessage({
+        type: 'copied-token',
+        token: row.item.token,
+        tabId: view.tabId,
+      })
     }
     if (ok && (await takeClipboardTip())) {
       setClipboardTip(true)

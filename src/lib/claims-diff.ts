@@ -19,11 +19,24 @@ export function diffClaims(before: JsonObject, after: JsonObject): ClaimChange[]
     const inAfter = Object.hasOwn(after, key)
 
     if (inBefore && !inAfter) {
-      changes.push({ key, kind: 'removed', before: before[key] })
+      changes.push({
+        key,
+        kind: 'removed',
+        before: before[key],
+      })
     } else if (!inBefore && inAfter) {
-      changes.push({ key, kind: 'added', after: after[key] })
+      changes.push({
+        key,
+        kind: 'added',
+        after: after[key],
+      })
     } else if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
-      changes.push({ key, kind: 'changed', before: before[key], after: after[key] })
+      changes.push({
+        key,
+        kind: 'changed',
+        before: before[key],
+        after: after[key],
+      })
     }
   }
 

@@ -50,7 +50,11 @@ export function recordDiagnostic(component: DiagnosticComponent, code: Diagnosti
   if (counts.size >= MAX_DIAGNOSTIC_ENTRIES) {
     return
   }
-  counts.set(key, { component, code, count: 1 })
+  counts.set(key, {
+    component,
+    code,
+    count: 1,
+  })
 }
 
 /** A copy, so the caller cannot change the counters. */

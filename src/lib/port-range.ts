@@ -58,7 +58,14 @@ export function parsePortRange(input: string): PortRangeParse {
     return { kind: 'error', message: RANGE_SIZE_MESSAGE }
   }
 
-  return { kind: 'range', range: { host, start, end } }
+  return {
+    kind: 'range',
+    range: {
+      host,
+      start,
+      end,
+    },
+  }
 }
 
 /** Every port of a range, both ends included. */

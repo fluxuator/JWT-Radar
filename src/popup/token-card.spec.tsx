@@ -11,7 +11,13 @@ import { TokenRowModel } from './view'
 
 const row = (overrides: Partial<TokenRowModel> = {}, sources: TokenSource[] = ['header']): TokenRowModel =>
   ({
-    item: { token: 'a.b.c', sources, names: [], firstSeen: 1, lastSeen: 2 },
+    item: {
+      token: 'a.b.c',
+      sources,
+      names: [],
+      firstSeen: 1,
+      lastSeen: 2,
+    },
     fingerprint: 'bf47411c00000000',
     title: 'Token bf47411c',
     secondary: 'Authorization header',
@@ -27,7 +33,11 @@ const row = (overrides: Partial<TokenRowModel> = {}, sources: TokenSource[] = ['
     ...overrides,
   }) as TokenRowModel
 
-const cleanup: TimedCleanup = { fingerprint: 'bf47411c00000000', deadlineMs: 45_000, tabId: 1 }
+const cleanup: TimedCleanup = {
+  fingerprint: 'bf47411c00000000',
+  deadlineMs: 45_000,
+  tabId: 1,
+}
 
 function renderCard(props: Partial<TokenCardProps> = {}) {
   return render(
@@ -197,7 +207,11 @@ describe(TokenCard, () => {
     const onCopy = vi.fn()
     const onRemove = vi.fn()
 
-    renderCard({ cleanup, onCopy, onRemove })
+    renderCard({
+      cleanup,
+      onCopy,
+      onRemove,
+    })
     await userEvent.click(screen.getByRole('button', { name: /Clipboard cleanup scheduled/ }))
 
     expect(onCopy).toHaveBeenCalledTimes(1)

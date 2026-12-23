@@ -8,8 +8,19 @@ import { ShortcutsCard } from './shortcuts-card'
 
 let fake: FakeChrome
 
-const TOKENS = { 'tokens:3': { origin: 'https://app.example.test', tokens: [{ token: 'a.b.c' }] } }
-const PENDING = { 'clipboard:pending': { fingerprint: '0123456789abcdef', deadline: null, tabId: 3 } }
+const TOKENS = {
+  'tokens:3': {
+    origin: 'https://app.example.test',
+    tokens: [{ token: 'a.b.c' }],
+  },
+}
+const PENDING = {
+  'clipboard:pending': {
+    fingerprint: '0123456789abcdef',
+    deadline: null,
+    tabId: 3,
+  },
+}
 
 const clearTokens = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Clear detected tokens now' })
 const clearCopied = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Clear copied token now' })

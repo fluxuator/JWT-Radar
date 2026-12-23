@@ -8,6 +8,8 @@ export default defineExtension({
     // Chrome is the only target, so the build goes straight into dist/.
     outDirTemplate: '',
     // Source maps let the end-to-end coverage report point to src/.
-    vite: () => ({ build: { sourcemap: process.env.E2E_COVERAGE === '1' } }),
+    vite: () => ({
+      build: { sourcemap: process.env.E2E_COVERAGE === '1' },
+    }),
   },
 })

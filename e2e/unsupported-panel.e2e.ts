@@ -38,7 +38,14 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
         const box = (selector: string) => {
           const rect = document.querySelector(selector)?.getBoundingClientRect()
 
-          return rect === undefined ? null : { x: rect.x, y: rect.y, w: rect.width, h: rect.height }
+          return rect === undefined
+            ? null
+            : {
+                x: rect.x,
+                y: rect.y,
+                w: rect.width,
+                h: rect.height,
+              }
         }
 
         return {
@@ -46,7 +53,10 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
           globe: box('.empty-visual-icon'),
           detail: box('.detail'),
           state: box('.empty-state'),
-          page: { scroll: document.documentElement.scrollHeight, view: window.innerHeight },
+          page: {
+            scroll: document.documentElement.scrollHeight,
+            view: window.innerHeight,
+          },
           button: box('.empty-state .button'),
           description: box('.empty-description'),
         }

@@ -9,7 +9,11 @@ export interface Rgba {
 }
 
 /** Reads an 8-bit, non-interlaced RGBA PNG. Enough for the bundled icons, and for nothing else. */
-export function decodeRgbaPng(file: string): { width: number; height: number; at(x: number, y: number): Rgba } {
+export function decodeRgbaPng(file: string): {
+  width: number
+  height: number
+  at(x: number, y: number): Rgba
+} {
   const buf = readFileSync(file)
   const idat: Buffer[] = []
   let width = 0
@@ -72,7 +76,12 @@ export function decodeRgbaPng(file: string): { width: number; height: number; at
     at: (x, y) => {
       const i = y * stride + x * bpp
 
-      return { r: out[i], g: out[i + 1], b: out[i + 2], a: out[i + 3] }
+      return {
+        r: out[i],
+        g: out[i + 1],
+        b: out[i + 2],
+        a: out[i + 3],
+      }
     },
   }
 }

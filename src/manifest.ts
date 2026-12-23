@@ -23,12 +23,21 @@ export const manifest: UserManifest = {
   },
   content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'" },
   commands: {
-    _execute_action: { description: 'Open the JWT Radar popup' },
+    _execute_action: {
+      description: 'Open the JWT Radar popup',
+    },
     'quick-copy': {
-      suggested_key: { default: 'Alt+Shift+J', mac: 'Alt+Shift+J' },
+      suggested_key: {
+        default: 'Alt+Shift+J',
+        mac: 'Alt+Shift+J',
+      },
       description: 'Copy the detected token or open the popup',
     },
-    'clear-detected-tokens': { description: 'Remove detected tokens from memory' },
-    'clear-copied-token': { description: 'Clear the clipboard if the copied token is still present' },
+    'clear-detected-tokens': {
+      description: 'Remove detected tokens from memory',
+    },
+    'clear-copied-token': {
+      description: 'Clear the clipboard if the copied token is still present',
+    },
   },
 }

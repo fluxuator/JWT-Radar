@@ -92,7 +92,14 @@ describe(pruneRelated, () => {
   })
 
   it('drops a site whose hosts are all gone', () => {
-    expect(pruneRelated({ relatedOrigins: { [SITE]: [API] } }, [SITE])).toEqual({})
+    expect(
+      pruneRelated(
+        {
+          relatedOrigins: { [SITE]: [API] },
+        },
+        [SITE]
+      )
+    ).toEqual({})
   })
 })
 
@@ -106,7 +113,11 @@ describe(markOpenTabs, () => {
 })
 
 describe(pruneRanges, () => {
-  const range = { origin: 'http://localhost', start: 8000, end: 8001 }
+  const range = {
+    origin: 'http://localhost',
+    start: 8000,
+    end: 8001,
+  }
 
   it('keeps a range while at least one of its ports is still granted', () => {
     const grants = [SITE, 'http://localhost:8000/*']

@@ -68,7 +68,12 @@ export function describeExpiry(token: string, nowMs: number, timeZone = Temporal
     case 'not-yet-valid': {
       const text = nbf ? `Not yet valid, starts ${formatRelative(nbf, now)}` : 'Not yet valid'
 
-      return { status: 'pending', text, short: 'Not yet valid', detail: nbf ? `${text} ${at(nbf)}` : text }
+      return {
+        status: 'pending',
+        text,
+        short: 'Not yet valid',
+        detail: nbf ? `${text} ${at(nbf)}` : text,
+      }
     }
     case 'none':
       return {
@@ -104,7 +109,12 @@ export function describeExpiry(token: string, nowMs: number, timeZone = Temporal
 
 /** A status whose short and full wording are the same. */
 function plain(status: ExpiryStatus, text: string): ExpiryView {
-  return { status, text, short: text, detail: text }
+  return {
+    status,
+    text,
+    short: text,
+    detail: text,
+  }
 }
 
 /** Readable name of where a token was found. Shared by the popup and the DevTools panel. */

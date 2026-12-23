@@ -19,7 +19,13 @@ const GUEST = jwt({ sub: 'guest-user', exp: 4102444800 })
 const TAB_ID = 7
 
 const item = (token: string, name: string): TokenListItem =>
-  ({ token, sources: ['local-storage'], names: [name], firstSeen: 1, lastSeen: 2 }) as unknown as TokenListItem
+  ({
+    token,
+    sources: ['local-storage'],
+    names: [name],
+    firstSeen: 1,
+    lastSeen: 2,
+  }) as unknown as TokenListItem
 
 const allowed = (tokens: TokenListItem[] = []): TabTokensResponse => ({
   authorized: true,
@@ -247,7 +253,12 @@ describe(PanelApp, () => {
     expect(screen.queryByText('Paste a token')).toBeNull()
   })
   describe('on a page that is not HTTP or HTTPS', () => {
-    const unsupported = (): TabTokensResponse => ({ ...allowed(), authorized: false, origin: null, unsupported: true })
+    const unsupported = (): TabTokensResponse => ({
+      ...allowed(),
+      authorized: false,
+      origin: null,
+      unsupported: true,
+    })
 
     it('says the page is unsupported, with no filter, Refresh or enable prompt, and keeps the heading and decoder', async () => {
       data = unsupported()

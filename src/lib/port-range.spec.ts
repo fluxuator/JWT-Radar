@@ -4,7 +4,11 @@ describe('parsePortRange', () => {
   it('reads host:start-end with both ends inclusive', () => {
     expect(parsePortRange('localhost:8000-8005')).toEqual({
       kind: 'range',
-      range: { host: 'localhost', start: 8000, end: 8005 },
+      range: {
+        host: 'localhost',
+        start: 8000,
+        end: 8005,
+      },
     })
   })
 

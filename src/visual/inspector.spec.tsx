@@ -14,16 +14,36 @@ const base64Url = (value: unknown): string =>
   btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
 const TOKEN = [
   base64Url({ alg: 'HS256', typ: 'JWT' }),
-  base64Url({ iss: 'https://demo.example.invalid', sub: 'demo-user', iat: 1_700_000_000, exp: 4_102_444_800 }),
+  base64Url({
+    iss: 'https://demo.example.invalid',
+    sub: 'demo-user',
+    iat: 1_700_000_000,
+    exp: 4_102_444_800,
+  }),
   'c2ln',
 ].join('.')
 const WEIRD = [
   base64Url({ alg: 'HS256' }),
-  base64Url({ iat: 1_700_000_000, exp: 'x'.repeat(200), nbf: { a: 1 } }),
+  base64Url({
+    iat: 1_700_000_000,
+    exp: 'x'.repeat(200),
+    nbf: { a: 1 },
+  }),
   'c2ln',
 ].join('.')
-const ITEM = { token: TOKEN, sources: ['header'], names: [], firstSeen: 1, lastSeen: 2 } as unknown as TokenListItem
-const PRESENTATION = { fingerprint: '0123456789abcdef', title: 'Token 01234567', secondary: '', sources: 'Header' }
+const ITEM = {
+  token: TOKEN,
+  sources: ['header'],
+  names: [],
+  firstSeen: 1,
+  lastSeen: 2,
+} as unknown as TokenListItem
+const PRESENTATION = {
+  fingerprint: '0123456789abcdef',
+  title: 'Token 01234567',
+  secondary: '',
+  sources: 'Header',
+}
 
 const messages = (problems: Problem[]): string[] =>
   problems.map((problem) => `${problem.element}: ${problem.rule} (${problem.detail})`)
@@ -31,12 +51,23 @@ const messages = (problems: Problem[]): string[] =>
 beforeEach(() => {
   globalThis.chrome = {
     storage: {
-      session: { get: () => Promise.resolve({}) },
-      local: { get: () => Promise.resolve({}) },
-      onChanged: { addListener: () => undefined, removeListener: () => undefined },
+      session: {
+        get: () => Promise.resolve({}),
+      },
+      local: {
+        get: () => Promise.resolve({}),
+      },
+      onChanged: {
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      },
     },
     runtime: { sendMessage: () => Promise.resolve() },
-    devtools: { inspectedWindow: { tabId: 1 } },
+    devtools: {
+      inspectedWindow: {
+        tabId: 1,
+      },
+    },
   } as unknown as typeof chrome
 })
 

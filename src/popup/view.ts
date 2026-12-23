@@ -98,11 +98,21 @@ export async function loadPopupView(): Promise<PopupView> {
   }
 
   if (!data.authorized) {
-    return { ...base, mode: 'permission', rows: [], pending: undefined }
+    return {
+      ...base,
+      mode: 'permission',
+      rows: [],
+      pending: undefined,
+    }
   }
   if (data.tokens.length === 0) {
     // A paused site is not read, so it never asks for a reload.
-    return { ...base, mode: data.needsReload && !data.paused ? 'waiting' : 'idle', rows: [], pending: undefined }
+    return {
+      ...base,
+      mode: data.needsReload && !data.paused ? 'waiting' : 'idle',
+      rows: [],
+      pending: undefined,
+    }
   }
 
   // The live pending copy and the token rows do not depend on each other.
@@ -111,7 +121,12 @@ export async function loadPopupView(): Promise<PopupView> {
     Promise.all(data.tokens.map((item) => tokenRow(item, nowMs))),
   ])
 
-  return { ...base, mode: 'tokens', rows, pending }
+  return {
+    ...base,
+    mode: 'tokens',
+    rows,
+    pending,
+  }
 }
 
 function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {

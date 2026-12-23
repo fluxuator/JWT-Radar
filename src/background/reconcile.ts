@@ -64,7 +64,10 @@ export async function reconcile(changedPatterns: string[] = []): Promise<void> {
         // page made before are lost, so the tab is marked until it loads again.
         await markNeedsReload(tab.id)
         await chrome.scripting
-          .executeScript({ target: { tabId: tab.id }, files: ['page-reader.js'] })
+          .executeScript({
+            target: { tabId: tab.id },
+            files: ['page-reader.js'],
+          })
           .catch(() => undefined)
       }
 

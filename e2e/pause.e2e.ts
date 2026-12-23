@@ -107,9 +107,21 @@ async function reduceTo(popup: Page, count: number): Promise<void> {
 }
 
 const MODES = [
-  { name: 'light', colorScheme: 'light', reducedMotion: 'no-preference' },
-  { name: 'dark', colorScheme: 'dark', reducedMotion: 'no-preference' },
-  { name: 'light-reduced-motion', colorScheme: 'light', reducedMotion: 'reduce' },
+  {
+    name: 'light',
+    colorScheme: 'light',
+    reducedMotion: 'no-preference',
+  },
+  {
+    name: 'dark',
+    colorScheme: 'dark',
+    reducedMotion: 'no-preference',
+  },
+  {
+    name: 'light-reduced-motion',
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  },
 ] as const
 
 for (const { name, colorScheme, reducedMotion } of MODES) {

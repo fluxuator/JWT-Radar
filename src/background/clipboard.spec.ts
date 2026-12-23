@@ -53,7 +53,9 @@ beforeEach(() => {
       clear: vi.fn((name: string) => Promise.resolve(alarms.delete(name))),
     },
     offscreen: {
-      Reason: { CLIPBOARD: 'CLIPBOARD' },
+      Reason: {
+        CLIPBOARD: 'CLIPBOARD',
+      },
       hasDocument: vi.fn(() => Promise.resolve(offscreenOpen)),
       createDocument: vi.fn(() => {
         offscreenOpen = true
@@ -98,7 +100,11 @@ describe(scheduleCleanup, () => {
   it('records the copy with a deadline and arms the cleanup alarm when auto-clear is on', async () => {
     await scheduleCleanup(TOKEN, TAB_ID)
 
-    const pending = session[PENDING_KEY] as { fingerprint: string; deadlineMs: number; tabId: number }
+    const pending = session[PENDING_KEY] as {
+      fingerprint: string
+      deadlineMs: number
+      tabId: number
+    }
 
     expect(pending.fingerprint).toBe(await fingerprintOf(TOKEN))
     expect(pending.tabId).toBe(TAB_ID)
@@ -150,7 +156,11 @@ describe(runCleanup, () => {
 
     const result = session[CLEANUP_RESULT_KEY] as CleanupResult
 
-    expect(result).toMatchObject({ fingerprint: await fingerprintOf(TOKEN), origin: 'manual', copyId: 'copy-7' })
+    expect(result).toMatchObject({
+      fingerprint: await fingerprintOf(TOKEN),
+      origin: 'manual',
+      copyId: 'copy-7',
+    })
     expect(typeof result.clearedAt).toBe('number')
     expect(JSON.stringify(session[CLEANUP_RESULT_KEY])).not.toContain(TOKEN)
   })

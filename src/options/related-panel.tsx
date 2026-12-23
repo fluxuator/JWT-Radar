@@ -55,11 +55,21 @@ export function RelatedPanel({
       if (entry) {
         const list = current.relatedRanges[site] ?? []
 
-        await setPrefs({ relatedRanges: { ...current.relatedRanges, [site]: [...list, entry] } })
+        await setPrefs({
+          relatedRanges: {
+            ...current.relatedRanges,
+            [site]: [...list, entry],
+          },
+        })
       } else {
         const list = current.relatedOrigins[site] ?? []
 
-        await setPrefs({ relatedOrigins: { ...current.relatedOrigins, [site]: [...new Set([...list, ...fresh])] } })
+        await setPrefs({
+          relatedOrigins: {
+            ...current.relatedOrigins,
+            [site]: [...new Set([...list, ...fresh])],
+          },
+        })
       }
       // Cleared only once the entry is saved. A refused request keeps the typed text so it can be fixed.
       setValue('')
@@ -109,7 +119,10 @@ export function RelatedPanel({
                 className="button"
                 onClick={() =>
                   void release([host], (maps) => ({
-                    origins: { ...maps.origins, [site]: (maps.origins[site] ?? []).filter((item) => item !== host) },
+                    origins: {
+                      ...maps.origins,
+                      [site]: (maps.origins[site] ?? []).filter((item) => item !== host),
+                    },
                     ranges: maps.ranges,
                   }))
                 }

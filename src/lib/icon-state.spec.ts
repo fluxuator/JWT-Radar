@@ -1,6 +1,10 @@
 import { badgeFor, badgeTextFor, deriveIconState, quickCopyAction, TabIconInput, tooltipFor } from './icon-state'
 
-const base: TabIconInput = { authorized: true, tokens: [], copiedActive: false }
+const base: TabIconInput = {
+  authorized: true,
+  tokens: [],
+  copiedActive: false,
+}
 const fresh = { expired: false }
 const old = { expired: true }
 
@@ -8,20 +12,73 @@ describe('deriveIconState', () => {
   it.each<[string, TabIconInput, string]>([
     [
       'an unsupported page beats every other state',
-      { ...base, unsupported: true, authorized: false, tokens: [fresh] },
+      {
+        ...base,
+        unsupported: true,
+        authorized: false,
+        tokens: [fresh],
+      },
       'unsupported',
     ],
-    ['not authorized is inactive even with tokens', { ...base, authorized: false, tokens: [fresh] }, 'inactive'],
+    [
+      'not authorized is inactive even with tokens',
+      {
+        ...base,
+        authorized: false,
+        tokens: [fresh],
+      },
+      'inactive',
+    ],
     ['authorized without tokens is waiting', base, 'waiting'],
     ['a page read from the start without tokens is idle', { ...base, needsReload: false }, 'idle'],
-    ['a token beats idle', { ...base, needsReload: false, tokens: [fresh] }, 'active'],
-    ['a paused site is paused, even with tokens', { ...base, paused: true, tokens: [fresh] }, 'paused'],
-    ['no access beats paused', { ...base, authorized: false, paused: true }, 'inactive'],
+    [
+      'a token beats idle',
+      {
+        ...base,
+        needsReload: false,
+        tokens: [fresh],
+      },
+      'active',
+    ],
+    [
+      'a paused site is paused, even with tokens',
+      {
+        ...base,
+        paused: true,
+        tokens: [fresh],
+      },
+      'paused',
+    ],
+    [
+      'no access beats paused',
+      {
+        ...base,
+        authorized: false,
+        paused: true,
+      },
+      'inactive',
+    ],
     ['a fresh token is active', { ...base, tokens: [fresh] }, 'active'],
     ['all tokens expired is expired', { ...base, tokens: [old, old] }, 'expired'],
     ['one fresh among expired stays active', { ...base, tokens: [old, fresh] }, 'active'],
-    ['copy feedback beats active', { ...base, tokens: [fresh], copiedActive: true }, 'copied'],
-    ['copy feedback beats expired', { ...base, tokens: [old], copiedActive: true }, 'copied'],
+    [
+      'copy feedback beats active',
+      {
+        ...base,
+        tokens: [fresh],
+        copiedActive: true,
+      },
+      'copied',
+    ],
+    [
+      'copy feedback beats expired',
+      {
+        ...base,
+        tokens: [old],
+        copiedActive: true,
+      },
+      'copied',
+    ],
   ])('%s', (_name, input, expected) => {
     expect(deriveIconState(input)).toBe(expected)
   })
@@ -59,20 +116,63 @@ describe('quickCopyAction', () => {
 type BadgeInput = Parameters<typeof badgeTextFor>[0]
 
 describe('badgeTextFor', () => {
-  const input: BadgeInput = { state: 'active', count: 2, showCount: true, failed: false }
+  const input: BadgeInput = {
+    state: 'active',
+    count: 2,
+    showCount: true,
+    failed: false,
+  }
 
   it.each<[string, BadgeInput, string]>([
     ['shows the count', input, '2'],
     ['hides the count when the preference is off', { ...input, showCount: false }, ''],
-    ['shows the reload hint while waiting', { ...input, state: 'waiting', count: 0 }, '\u21bb'],
     [
-      'shows the reload hint while waiting, even with the count preference off',
-      { ...input, state: 'waiting', count: 0, showCount: false },
+      'shows the reload hint while waiting',
+      {
+        ...input,
+        state: 'waiting',
+        count: 0,
+      },
       '\u21bb',
     ],
-    ['shows nothing on a site that is not allowed', { ...input, state: 'inactive', count: 0 }, ''],
-    ['shows nothing on a paused site', { ...input, state: 'paused', count: 0 }, ''],
-    ['lets the failure mark win over the reload hint', { ...input, state: 'waiting', count: 0, failed: true }, '!'],
+    [
+      'shows the reload hint while waiting, even with the count preference off',
+      {
+        ...input,
+        state: 'waiting',
+        count: 0,
+        showCount: false,
+      },
+      '\u21bb',
+    ],
+    [
+      'shows nothing on a site that is not allowed',
+      {
+        ...input,
+        state: 'inactive',
+        count: 0,
+      },
+      '',
+    ],
+    [
+      'shows nothing on a paused site',
+      {
+        ...input,
+        state: 'paused',
+        count: 0,
+      },
+      '',
+    ],
+    [
+      'lets the failure mark win over the reload hint',
+      {
+        ...input,
+        state: 'waiting',
+        count: 0,
+        failed: true,
+      },
+      '!',
+    ],
   ])('%s', (_name, given, expected) => {
     expect(badgeTextFor(given)).toBe(expected)
   })

@@ -137,7 +137,11 @@ describe(TokenRadar, () => {
 })
 
 describe('inactive tokens', () => {
-  const token = (id: string, inactive = false, lastSeen = 1): RadarToken => ({ id, lastSeen, inactive })
+  const token = (id: string, inactive = false, lastSeen = 1): RadarToken => ({
+    id,
+    lastSeen,
+    inactive,
+  })
 
   it('draws an inactive token as a grey marker beside the coloured ones', () => {
     const [active, expired] = ids(2)

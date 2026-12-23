@@ -70,7 +70,11 @@ describe('collectDiagnostics', () => {
     expect(input.browser).toBe('Chrome 131.0.6778.86')
     expect(input.operatingSystem).toBe('MacIntel')
     expect(input.serviceWorker).toEqual({ uptimeMs: 120_000 })
-    expect(input.sites).toEqual({ allowed: 3, active: 1, paused: 2 })
+    expect(input.sites).toEqual({
+      allowed: 3,
+      active: 1,
+      paused: 2,
+    })
     expect(input.prefs).toBeTruthy()
     expect(JSON.stringify(input)).not.toContain('private-host')
     expect(JSON.stringify(input)).not.toContain('other.example')
@@ -130,14 +134,29 @@ describe('collectDiagnostics', () => {
         Promise.resolve({
           uptimeMs: 5000,
           errors: [
-            { component: 'clipboard', code: 'CLIPBOARD_READ_FAILED', count: 1, message: 'eyJabc.def.ghi' },
-            { component: 'tab https://x.example', code: 'ICON_UPDATE_FAILED', count: 1 },
+            {
+              component: 'clipboard',
+              code: 'CLIPBOARD_READ_FAILED',
+              count: 1,
+              message: 'eyJabc.def.ghi',
+            },
+            {
+              component: 'tab https://x.example',
+              code: 'ICON_UPDATE_FAILED',
+              count: 1,
+            },
           ],
         }),
     })
 
     const input = await collectDiagnostics()
 
-    expect(input.errors).toEqual([{ component: 'clipboard', code: 'CLIPBOARD_READ_FAILED', count: 1 }])
+    expect(input.errors).toEqual([
+      {
+        component: 'clipboard',
+        code: 'CLIPBOARD_READ_FAILED',
+        count: 1,
+      },
+    ])
   })
 })

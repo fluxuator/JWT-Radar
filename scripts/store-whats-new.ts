@@ -33,7 +33,11 @@ export function parseSubject(subject: string): Change | null {
 
   const [, type, title, pr] = match
 
-  return { type, title, pr: pr ? Number(pr) : undefined }
+  return {
+    type,
+    title,
+    pr: pr ? Number(pr) : undefined,
+  }
 }
 
 const NO_NOTES = /^(none|n\/a|no|-)\.?$/i

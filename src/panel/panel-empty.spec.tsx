@@ -39,7 +39,15 @@ describe(PanelEmpty, () => {
 
   it('says monitoring is paused before anything else on a paused site', () => {
     render(
-      <PanelEmpty onReload={vi.fn()} onOpenManual={vi.fn()} data={{ ...ALLOWED, paused: true, needsReload: true }} />
+      <PanelEmpty
+        onReload={vi.fn()}
+        onOpenManual={vi.fn()}
+        data={{
+          ...ALLOWED,
+          paused: true,
+          needsReload: true,
+        }}
+      />
     )
 
     expect(screen.getByText('Scanning off')).toBeTruthy()
@@ -70,7 +78,12 @@ describe(PanelEmpty, () => {
 
     render(
       <PanelEmpty
-        data={{ ...ALLOWED, authorized: false, origin: null, unsupported: true }}
+        data={{
+          ...ALLOWED,
+          authorized: false,
+          origin: null,
+          unsupported: true,
+        }}
         onReload={vi.fn()}
         onOpenManual={onOpenManual}
       />
@@ -88,7 +101,16 @@ describe(PanelEmpty, () => {
     ['not allowed', { ...ALLOWED, authorized: false }, 'Enable JWT detection'],
     ['paused', { ...ALLOWED, paused: true }, 'Scanning off'],
     ['reload', { ...ALLOWED, needsReload: true }, 'Reload required'],
-    ['unsupported', { ...ALLOWED, authorized: false, origin: null, unsupported: true }, 'Unsupported page'],
+    [
+      'unsupported',
+      {
+        ...ALLOWED,
+        authorized: false,
+        origin: null,
+        unsupported: true,
+      },
+      'Unsupported page',
+    ],
   ])('uses the shared panel layout for the %s state', (_name, data, title) => {
     render(<PanelEmpty data={data} onReload={vi.fn()} onOpenManual={vi.fn()} />)
 

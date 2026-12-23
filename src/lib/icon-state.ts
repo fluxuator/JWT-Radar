@@ -77,6 +77,7 @@ export function badgeFor(tokenCount: number): string {
 export const RELOAD_HINT_BADGE = '\u21bb'
 
 /** The failure mark beats the reload hint, which beats the token count (shown only if the user wants it). */
+// eslint-disable-next-line fluxuator/expand-objects -- Prettier collapses it again; fixed after eslint-config-fluxuator 5.2.0
 export function badgeTextFor(input: { state: IconState; count: number; showCount: boolean; failed: boolean }): string {
   if (input.failed) {
     return '!'

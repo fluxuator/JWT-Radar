@@ -15,7 +15,11 @@ afterEach(() => {
 describe(clearCopiedFromSettings, () => {
   it('runs the cleanup for the Settings page, which Chrome opens in a tab', async () => {
     const runCleanup = vi.fn(() => Promise.resolve('cleared' as const))
-    const sender = { id: 'test', url: SETTINGS, tab: { id: 3 } as chrome.tabs.Tab }
+    const sender = {
+      id: 'test',
+      url: SETTINGS,
+      tab: { id: 3 } as chrome.tabs.Tab,
+    }
 
     expect(await clearCopiedFromSettings(sender, runCleanup)).toEqual({ ok: true, outcome: 'cleared' })
     expect(runCleanup).toHaveBeenCalledTimes(1)
@@ -32,7 +36,11 @@ describe(clearCopiedFromSettings, () => {
 
   it('refuses a request from a web page and does not touch the clipboard', async () => {
     const runCleanup = vi.fn(() => Promise.resolve('cleared' as const))
-    const sender = { id: 'test', url: 'https://app.example.test/', tab: { id: 7 } as chrome.tabs.Tab }
+    const sender = {
+      id: 'test',
+      url: 'https://app.example.test/',
+      tab: { id: 7 } as chrome.tabs.Tab,
+    }
 
     expect(await clearCopiedFromSettings(sender, runCleanup)).toEqual({ ok: false })
     expect(runCleanup).not.toHaveBeenCalled()

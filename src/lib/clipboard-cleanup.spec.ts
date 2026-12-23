@@ -7,27 +7,61 @@ import {
   PendingCleanup,
 } from './clipboard-cleanup'
 
-const pending: PendingCleanup = { fingerprint: 'abc123', deadlineMs: 60_000, tabId: 7 }
+const pending: PendingCleanup = {
+  fingerprint: 'abc123',
+  deadlineMs: 60_000,
+  tabId: 7,
+}
 
 describe('decideCleanup', () => {
   it('clears when the clipboard still holds the copied token', () => {
-    expect(decideCleanup({ pending, clipboardFingerprint: 'abc123', permissionGranted: true })).toBe('clear')
+    expect(
+      decideCleanup({
+        pending,
+        clipboardFingerprint: 'abc123',
+        permissionGranted: true,
+      })
+    ).toBe('clear')
   })
 
   it('leaves unrelated clipboard content untouched', () => {
-    expect(decideCleanup({ pending, clipboardFingerprint: 'zzz999', permissionGranted: true })).toBe('keep-unrelated')
+    expect(
+      decideCleanup({
+        pending,
+        clipboardFingerprint: 'zzz999',
+        permissionGranted: true,
+      })
+    ).toBe('keep-unrelated')
   })
 
   it('leaves an empty clipboard untouched', () => {
-    expect(decideCleanup({ pending, clipboardFingerprint: null, permissionGranted: true })).toBe('keep-unrelated')
+    expect(
+      decideCleanup({
+        pending,
+        clipboardFingerprint: null,
+        permissionGranted: true,
+      })
+    ).toBe('keep-unrelated')
   })
 
   it('drops the record when the permission was revoked', () => {
-    expect(decideCleanup({ pending, clipboardFingerprint: 'abc123', permissionGranted: false })).toBe('drop')
+    expect(
+      decideCleanup({
+        pending,
+        clipboardFingerprint: 'abc123',
+        permissionGranted: false,
+      })
+    ).toBe('drop')
   })
 
   it('drops the record when nothing is pending anymore', () => {
-    expect(decideCleanup({ pending: undefined, clipboardFingerprint: 'abc123', permissionGranted: true })).toBe('drop')
+    expect(
+      decideCleanup({
+        pending: undefined,
+        clipboardFingerprint: 'abc123',
+        permissionGranted: true,
+      })
+    ).toBe('drop')
   })
 })
 

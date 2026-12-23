@@ -48,7 +48,12 @@ interface ManualState {
   copyId: string | null
 }
 
-const NO_MANUAL: ManualState = { input: '', decoded: null, failed: false, copyId: null }
+const NO_MANUAL: ManualState = {
+  input: '',
+  decoded: null,
+  failed: false,
+  copyId: null,
+}
 
 /** The DevTools panel for one inspected tab. */
 export function PanelApp({ version, tabId }: { version: string; tabId: number }) {
@@ -77,7 +82,11 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
   // Removing the selected token makes load() pick the next one, or none when the list is empty.
   const removeToken = useCallback(
     async (token: string): Promise<void> => {
-      await chrome.runtime.sendMessage({ type: 'remove-token', tabId, token })
+      await chrome.runtime.sendMessage({
+        type: 'remove-token',
+        tabId,
+        token,
+      })
       await load()
     },
     [tabId, load]
@@ -121,13 +130,23 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
     decoded: manual.decoded,
     failed: manual.failed,
     copyId: manual.copyId,
-    onInput: (value) => setManual({ input: value, decoded: null, failed: false, copyId: null }),
+    onInput: (value) =>
+      setManual({
+        input: value,
+        decoded: null,
+        failed: false,
+        copyId: null,
+      }),
     onDecode: () => {
       const token = manual.input.trim()
       const valid = parseJwt(token) !== null
 
       // Decoding does not touch the copy identity: only an explicit copy or a new input changes it.
-      setManual({ ...manual, decoded: valid ? token : null, failed: !valid })
+      setManual({
+        ...manual,
+        decoded: valid ? token : null,
+        failed: !valid,
+      })
     },
     onClear: () => setManual(NO_MANUAL),
     onCopied: (copyId) => setManual((current) => ({ ...current, copyId })),
