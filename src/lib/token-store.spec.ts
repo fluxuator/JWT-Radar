@@ -14,7 +14,11 @@ describe('addToken', () => {
     const second = addToken(first, 'tok-a', 'local-storage', 2000)
 
     expect(second).toHaveLength(1)
-    expect(second[0]).toMatchObject({ firstSeen: 1000, lastSeen: 2000, sources: ['header', 'local-storage'] })
+    expect(second[0]).toMatchObject({
+      firstSeen: 1000,
+      lastSeen: 2000,
+      sources: ['header', 'local-storage'],
+    })
   })
 
   it('does not duplicate a source that is already recorded', () => {
@@ -62,8 +66,18 @@ describe('latestToken', () => {
 describe('sortForDisplay', () => {
   it('orders the newest first seen token first', () => {
     const list = [
-      { token: 'a', sources: ['header'], firstSeen: 1, lastSeen: 1 },
-      { token: 'b', sources: ['header'], firstSeen: 3, lastSeen: 3 },
+      {
+        token: 'a',
+        sources: ['header'],
+        firstSeen: 1,
+        lastSeen: 1,
+      },
+      {
+        token: 'b',
+        sources: ['header'],
+        firstSeen: 3,
+        lastSeen: 3,
+      },
     ] satisfies TokenRecord[]
 
     expect(sortForDisplay(list).map((r) => r.token)).toEqual(['b', 'a'])

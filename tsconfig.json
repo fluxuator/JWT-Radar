@@ -18,13 +18,13 @@
     "noUncheckedSideEffectImports": true,
     "useDefineForClassFields": true,
     "jsx": "react-jsx",
-    "jsxImportSource": "react",
+    "jsxImportSource": "preact",
     "types": ["chrome", "node", "vitest/globals"]
   },
   "include": [
     "src",
     "types",
-    "vite.config.ts",
+    "plugwright.config.ts",
     "vitest.config.ts",
     "vitest.visual.config.ts",
     ".prettierrc.ts",

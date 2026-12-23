@@ -48,7 +48,12 @@ export async function runQuickCopy(): Promise<void> {
     if (!opened && authorized && prefs.quickCopyFeedback) {
       await showToastInTab(
         tab.id,
-        toastView({ tone: 'info', message: 'Open the JWT Radar popup to choose', autoClearSeconds: null, theme })
+        toastView({
+          tone: 'info',
+          message: 'Open the JWT Radar popup to choose',
+          autoClearSeconds: null,
+          theme,
+        })
       )
     }
 

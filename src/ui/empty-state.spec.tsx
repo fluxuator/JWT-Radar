@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/preact'
 
 import { EmptyState } from './empty-state'
 
@@ -42,7 +42,7 @@ describe('EmptyState', () => {
       />
     )
 
-    expect(screen.getByTestId('empty-state').classList.contains('is-panel')).toBe(true)
+    expect(screen.getByTestId('empty-state').className).toContain('is-panel')
     expect(screen.getByTestId('custom')).toBeTruthy()
   })
 })

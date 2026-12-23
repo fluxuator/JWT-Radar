@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect } from 'preact/hooks'
 
 /**
  * Closes the popup when its tab starts loading. The popup stays open when the page is reloaded with the keyboard,
@@ -16,8 +16,11 @@ export function useCloseOnReload(tabId: number | undefined, active: boolean, clo
       }
     }
 
-    chrome.tabs.onUpdated.addListener(listener)
+    // Kept for the cleanup, which can run after a test has removed the chrome global.
+    const tabUpdates = chrome.tabs.onUpdated
 
-    return () => chrome.tabs.onUpdated.removeListener(listener)
+    tabUpdates.addListener(listener)
+
+    return () => tabUpdates.removeListener(listener)
   }, [tabId, active, close])
 }

@@ -91,7 +91,13 @@ function solidSpread(data: Uint8ClampedArray, size: number, color: Rgb) {
     }
   }
 
-  return { count, x: sumX / count / size, y: sumY / count / size, lowest: lowest / size, rightmost: rightmost / size }
+  return {
+    count,
+    x: sumX / count / size,
+    y: sumY / count / size,
+    lowest: lowest / size,
+    rightmost: rightmost / size,
+  }
 }
 
 describe(drawToolbarIcon, () => {
@@ -143,19 +149,58 @@ describe(drawToolbarIcon, () => {
         }
       }
 
-      expect(colours('inactive')).toEqual({ beam: 0, pink: 0, violet: 0, cyan: 0, amber: 0, green: 0, slate: 0 })
-      expect(colours('unsupported')).toMatchObject({ beam: 0, pink: 0, violet: 0, cyan: 0, amber: 0, green: 0 })
+      expect(colours('inactive')).toEqual({
+        beam: 0,
+        pink: 0,
+        violet: 0,
+        cyan: 0,
+        amber: 0,
+        green: 0,
+        slate: 0,
+      })
+      expect(colours('unsupported')).toMatchObject({
+        beam: 0,
+        pink: 0,
+        violet: 0,
+        cyan: 0,
+        amber: 0,
+        green: 0,
+      })
       expect(colours('unsupported').slate).toBeGreaterThan(0)
-      expect(colours('waiting')).toMatchObject({ pink: 0, violet: 0, amber: 0, green: 0, slate: 0 })
+      expect(colours('waiting')).toMatchObject({
+        pink: 0,
+        violet: 0,
+        amber: 0,
+        green: 0,
+        slate: 0,
+      })
       expect(colours('waiting').beam).toBeGreaterThan(0)
       expect(colours('active').pink).toBeGreaterThan(0)
       expect(colours('active').violet).toBeGreaterThan(0)
       expect(colours('active').cyan + colours('active').beam).toBeGreaterThan(0)
-      expect(colours('paused')).toMatchObject({ beam: 0, pink: 0, violet: 0, green: 0, slate: 0 })
+      expect(colours('paused')).toMatchObject({
+        beam: 0,
+        pink: 0,
+        violet: 0,
+        green: 0,
+        slate: 0,
+      })
       expect(colours('paused').amber).toBeGreaterThan(0)
-      expect(colours('copied')).toMatchObject({ beam: 0, pink: 0, violet: 0, amber: 0, slate: 0 })
+      expect(colours('copied')).toMatchObject({
+        beam: 0,
+        pink: 0,
+        violet: 0,
+        amber: 0,
+        slate: 0,
+      })
       expect(colours('copied').green).toBeGreaterThan(0)
-      expect(colours('expired')).toMatchObject({ beam: 0, pink: 0, violet: 0, green: 0, slate: 0 })
+      expect(colours('expired')).toMatchObject({
+        beam: 0,
+        pink: 0,
+        violet: 0,
+        green: 0,
+        slate: 0,
+      })
       expect(colours('expired').amber).toBeGreaterThan(0)
     })
   })
@@ -193,7 +238,12 @@ describe(drawToolbarIcon, () => {
   )
 
   describe.each(['paused', 'copied', 'expired', 'unsupported'] as const)('the %s overlay', (state) => {
-    const fill = { paused: 'amber', copied: 'green', expired: 'amber', unsupported: 'slate' } as const
+    const fill = {
+      paused: 'amber',
+      copied: 'green',
+      expired: 'amber',
+      unsupported: 'slate',
+    } as const
 
     it.each(TOOLBAR_ICON_SIZES)('%ipx: is a coloured disc with a white symbol, in the upper right', (size) => {
       const { data } = drawToolbarIcon(state, 'dark', size)

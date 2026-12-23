@@ -13,3 +13,4 @@ e2e/coverage/
 e2e/coverage-raw/
 junit.xml
 e2e/junit.xml
+.wxt/

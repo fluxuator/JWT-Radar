@@ -2,7 +2,7 @@
 //   node scripts/third-party-notices.ts         regenerates the file (run after a dependency change)
 //   node scripts/third-party-notices.ts check   fails when the committed file is out of date (CI)
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const OUTPUT = 'public/THIRD-PARTY-NOTICES.txt'
@@ -12,7 +12,12 @@ const NOT_IN_BUNDLE = new Set(['temporal-spec'])
 // Icon shapes copied by hand into src/ui/icons.ts. They are not dependencies, so their license texts are kept in
 // scripts/licenses, copied unchanged from the npm packages named here.
 const COPIED_ASSETS = [
-  { name: 'Octicons', license: 'MIT', what: 'the GitHub mark', file: 'scripts/licenses/octicons.txt' },
+  {
+    name: 'Octicons',
+    license: 'MIT',
+    what: 'the GitHub mark',
+    file: 'scripts/licenses/octicons.txt',
+  },
   {
     name: 'Lucide',
     license: 'ISC, and MIT for the icons derived from Feather',
@@ -41,6 +46,13 @@ function collect(node: Listed, found: Map<string, Listed>): void {
   }
 }
 
+// Packages spell the file as LICENSE or license. Linux, unlike macOS, tells them apart.
+function licenseFile(path: string): string {
+  const name = readdirSync(path).find((file) => file.toLowerCase() === 'license')
+
+  return join(path, name ?? 'LICENSE')
+}
+
 function build(): string {
   const raw = execFileSync('pnpm', ['ls', '--prod', '--depth', 'Infinity', '--json'], { encoding: 'utf8' })
   const [root] = JSON.parse(raw) as Listed[]
@@ -51,7 +63,7 @@ function build(): string {
   const packages = [...found.values()].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? ''))
   const sections = packages.map((entry) => {
     const manifest = JSON.parse(readFileSync(join(entry.path, 'package.json'), 'utf8')) as { license: string }
-    const text = readFileSync(join(entry.path, 'LICENSE'), 'utf8').trim()
+    const text = readFileSync(licenseFile(entry.path), 'utf8').trim()
     const shipped = NOT_IN_BUNDLE.has(entry.name ?? '')
       ? 'types only, no code in the extension'
       : 'bundled in the extension'

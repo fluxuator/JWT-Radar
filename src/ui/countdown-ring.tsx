@@ -38,17 +38,17 @@ export function CountdownRing({
         focusable="false"
         fill="none"
         stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        stroke-width={2}
+        stroke-linecap="round"
+        stroke-linejoin="round"
       >
         <circle
           cx={20}
           cy={20}
           r={RING_RADIUS}
           className="countdown-track"
-          strokeDasharray={RING_LENGTH}
-          strokeDashoffset={0}
+          stroke-dasharray={RING_LENGTH}
+          stroke-dashoffset={0}
           transform="rotate(-90 20 20)"
         />
         <circle
@@ -56,8 +56,8 @@ export function CountdownRing({
           cy={20}
           r={RING_RADIUS}
           className="countdown-arc"
-          strokeDasharray={RING_LENGTH}
-          strokeDashoffset={arcOffset}
+          stroke-dasharray={RING_LENGTH}
+          stroke-dashoffset={arcOffset}
           transform="rotate(-90 20 20)"
         />
       </svg>

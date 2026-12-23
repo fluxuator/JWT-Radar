@@ -20,7 +20,14 @@ beforeEach(() => {
     session: {
       [`tokens:${TAB_ID}`]: {
         origin: SITE,
-        tokens: [{ token: JWT, sources: ['header'], firstSeen: NOW, lastSeen: NOW }],
+        tokens: [
+          {
+            token: JWT,
+            sources: ['header'],
+            firstSeen: NOW,
+            lastSeen: NOW,
+          },
+        ],
       },
     },
   })
@@ -37,7 +44,12 @@ describe(listTokens, () => {
   it('lists the tokens of a monitored tab, with names filled in', async () => {
     const data = await listTokens(TAB_ID)
 
-    expect(data).toMatchObject({ authorized: true, paused: false, origin: SITE, needsReload: false })
+    expect(data).toMatchObject({
+      authorized: true,
+      paused: false,
+      origin: SITE,
+      needsReload: false,
+    })
     expect(data.tokens).toEqual([expect.objectContaining({ token: JWT, names: [] })])
   })
 
@@ -52,7 +64,11 @@ describe(listTokens, () => {
 
     const data = await listTokens(TAB_ID)
 
-    expect(data).toMatchObject({ authorized: true, paused: true, origin: SITE })
+    expect(data).toMatchObject({
+      authorized: true,
+      paused: true,
+      origin: SITE,
+    })
     expect(data.tokens).toEqual([expect.objectContaining({ token: JWT })])
   })
 
@@ -61,7 +77,14 @@ describe(listTokens, () => {
     fake.local.tokenRetentionMs = 60_000
     fake.session[`tokens:${TAB_ID}`] = {
       origin: SITE,
-      tokens: [{ token: JWT, sources: ['header'], firstSeen: NOW - 120_000, lastSeen: NOW - 120_000 }],
+      tokens: [
+        {
+          token: JWT,
+          sources: ['header'],
+          firstSeen: NOW - 120_000,
+          lastSeen: NOW - 120_000,
+        },
+      ],
     }
 
     expect(await listTokens(TAB_ID)).toMatchObject({ paused: true, tokens: [] })
@@ -71,7 +94,14 @@ describe(listTokens, () => {
     fake.local.pausedOrigins = [`${SITE}/*`]
     fake.session[`tokens:${TAB_ID}`] = {
       origin: 'https://other.example.test',
-      tokens: [{ token: JWT, sources: ['header'], firstSeen: NOW, lastSeen: NOW }],
+      tokens: [
+        {
+          token: JWT,
+          sources: ['header'],
+          firstSeen: NOW,
+          lastSeen: NOW,
+        },
+      ],
     }
 
     expect(await listTokens(TAB_ID)).toMatchObject({ paused: true, tokens: [] })
@@ -135,8 +165,18 @@ describe(removeToken, () => {
     fake.session[`tokens:${TAB_ID}`] = {
       origin: SITE,
       tokens: [
-        { token: JWT, sources: ['header'], firstSeen: NOW, lastSeen: NOW },
-        { token: OTHER, sources: ['header'], firstSeen: NOW, lastSeen: NOW },
+        {
+          token: JWT,
+          sources: ['header'],
+          firstSeen: NOW,
+          lastSeen: NOW,
+        },
+        {
+          token: OTHER,
+          sources: ['header'],
+          firstSeen: NOW,
+          lastSeen: NOW,
+        },
       ],
     }
 
@@ -149,7 +189,12 @@ describe(removeToken, () => {
   it('keeps the site allowed and monitored after its last token is removed', async () => {
     await removeToken(TAB_ID, JWT)
 
-    expect(await listTokens(TAB_ID)).toMatchObject({ authorized: true, paused: false, origin: SITE, tokens: [] })
+    expect(await listTokens(TAB_ID)).toMatchObject({
+      authorized: true,
+      paused: false,
+      origin: SITE,
+      tokens: [],
+    })
   })
 
   it('does nothing for a token the tab does not hold, but still redraws the tab', async () => {

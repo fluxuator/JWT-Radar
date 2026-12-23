@@ -78,8 +78,13 @@ export async function loadPopupView(): Promise<PopupView> {
     return unsupported(nowMs, prefs.clipboardTimeoutMs)
   }
 
-  const data: TabTokensResponse = await chrome.runtime.sendMessage({ type: 'list-tokens', tabId: tab.id })
-  const cleanupResult = await lastCleanupResult()
+  const [data, cleanupResult] = await Promise.all([
+    chrome.runtime.sendMessage<{ type: 'list-tokens'; tabId: number }, TabTokensResponse>({
+      type: 'list-tokens',
+      tabId: tab.id,
+    }),
+    lastCleanupResult(),
+  ])
   const base = {
     cleanupResult,
     tabId: tab.id,
@@ -93,11 +98,21 @@ export async function loadPopupView(): Promise<PopupView> {
   }
 
   if (!data.authorized) {
-    return { ...base, mode: 'permission', rows: [], pending: undefined }
+    return {
+      ...base,
+      mode: 'permission',
+      rows: [],
+      pending: undefined,
+    }
   }
   if (data.tokens.length === 0) {
     // A paused site is not read, so it never asks for a reload.
-    return { ...base, mode: data.needsReload && !data.paused ? 'waiting' : 'idle', rows: [], pending: undefined }
+    return {
+      ...base,
+      mode: data.needsReload && !data.paused ? 'waiting' : 'idle',
+      rows: [],
+      pending: undefined,
+    }
   }
 
   // The live pending copy and the token rows do not depend on each other.
@@ -106,7 +121,12 @@ export async function loadPopupView(): Promise<PopupView> {
     Promise.all(data.tokens.map((item) => tokenRow(item, nowMs))),
   ])
 
-  return { ...base, mode: 'tokens', rows, pending }
+  return {
+    ...base,
+    mode: 'tokens',
+    rows,
+    pending,
+  }
 }
 
 function unsupported(nowMs: number, clipboardTimeoutMs: number): PopupView {

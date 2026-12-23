@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the icon is aria-hidden, so it has no role or name to query */
-import { render } from '@testing-library/react'
+import { render } from '@testing-library/preact'
 
 import { HelpIcon } from './help-icon'
 

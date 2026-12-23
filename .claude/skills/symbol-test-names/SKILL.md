@@ -13,7 +13,7 @@ Vitest reads its name and a rename in the editor or TypeScript updates the test 
 - Function or class under test: `describe(formatShortcut, () => { ... })`
   - Vitest uses `formatShortcut.name` as the block title.
   - Wrong: `describe('formatShortcut', ...)`. A rename leaves the string behind, and grep is the only way to find it.
-- React component under test: `describe(PopupHeader, () => { ... })`. Same rule.
+- Preact component under test: `describe(PopupHeader, () => { ... })`. Same rule.
 - A method: `describe(JwtStore.prototype.add, ...)`, or pass the class and name the method in `it`.
 - Plain behaviour with no single symbol (a flow, a whole screen): keep a string, such as `describe('settings page', ...)`.
 - `it` titles stay sentences about behaviour. They do not repeat the symbol name as a string.

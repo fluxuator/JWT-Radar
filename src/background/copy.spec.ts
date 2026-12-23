@@ -6,7 +6,9 @@ import { copyTextToTab, showToastInPage, showToastInTab, writeClipboardInPage } 
 type Executor = (...args: unknown[]) => Promise<unknown>
 
 function stubScripting(executeScript: Executor): void {
-  vi.stubGlobal('chrome', { scripting: { executeScript } })
+  vi.stubGlobal('chrome', {
+    scripting: { executeScript },
+  })
 }
 
 describe('copyTextToTab', () => {
@@ -39,7 +41,12 @@ describe('copyTextToTab', () => {
 
     stubScripting(executeScript)
     await copyTextToTab(9, 'abc.def.ghi')
-    expect(executeScript).toHaveBeenCalledWith(expect.objectContaining({ target: { tabId: 9 }, args: ['abc.def.ghi'] }))
+    expect(executeScript).toHaveBeenCalledWith(
+      expect.objectContaining({
+        target: { tabId: 9 },
+        args: ['abc.def.ghi'],
+      })
+    )
   })
 })
 
@@ -51,21 +58,40 @@ describe(showToastInTab, () => {
   it('reports whether the page drew the toast', async () => {
     stubScripting(() => Promise.resolve([{ result: true }]))
     expect(
-      await showToastInTab(3, toastView({ tone: 'success', message: 'Copied', autoClearSeconds: null, theme: 'light' }))
+      await showToastInTab(
+        3,
+        toastView({
+          tone: 'success',
+          message: 'Copied',
+          autoClearSeconds: null,
+          theme: 'light',
+        })
+      )
     ).toBe(true)
   })
 
   it('reports failure when injection throws', async () => {
     stubScripting(() => Promise.reject(new Error('Cannot access contents of the page')))
     expect(
-      await showToastInTab(3, toastView({ tone: 'error', message: 'Failed', autoClearSeconds: null, theme: 'dark' }))
+      await showToastInTab(
+        3,
+        toastView({
+          tone: 'error',
+          message: 'Failed',
+          autoClearSeconds: null,
+          theme: 'dark',
+        })
+      )
     ).toBe(false)
   })
 })
 
 describe(writeClipboardInPage, () => {
   const setClipboard = (writeText: (text: string) => Promise<void>) =>
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
 
   afterEach(() => {
     Reflect.deleteProperty(document, 'execCommand')
@@ -133,7 +159,13 @@ describe(showToastInPage, () => {
   })
 
   const view = (overrides: Partial<Parameters<typeof toastView>[0]> = {}) =>
-    toastView({ tone: 'success', message: 'Token copied', autoClearSeconds: null, theme: 'light', ...overrides })
+    toastView({
+      tone: 'success',
+      message: 'Token copied',
+      autoClearSeconds: null,
+      theme: 'light',
+      ...overrides,
+    })
 
   it('draws the message as a polite status and removes it after its duration', () => {
     expect(showToastInPage(view())).toBe(true)

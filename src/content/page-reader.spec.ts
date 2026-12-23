@@ -14,7 +14,15 @@ let stop: (() => void) | undefined
 
 const candidateMessages = () =>
   fake.spies.runtime.sendMessage.mock.calls
-    .map(([message]) => message as { type: string; source?: string; values?: string[]; names?: string[] })
+    .map(
+      ([message]) =>
+        message as {
+          type: string
+          source?: string
+          values?: string[]
+          names?: string[]
+        }
+    )
     .filter((message) => message.type === 'candidates')
 
 const setVisibility = (state: DocumentVisibilityState) =>
@@ -52,9 +60,24 @@ describe(startPageReader, () => {
     await vi.advanceTimersByTimeAsync(0)
 
     expect(candidateMessages()).toEqual([
-      { type: 'candidates', source: 'local-storage', values: [LOCAL_JWT], names: ['token'] },
-      { type: 'candidates', source: 'session-storage', values: [SESSION_JWT], names: ['id_token'] },
-      { type: 'candidates', source: 'cookie', values: [COOKIE_JWT], names: ['auth'] },
+      {
+        type: 'candidates',
+        source: 'local-storage',
+        values: [LOCAL_JWT],
+        names: ['token'],
+      },
+      {
+        type: 'candidates',
+        source: 'session-storage',
+        values: [SESSION_JWT],
+        names: ['id_token'],
+      },
+      {
+        type: 'candidates',
+        source: 'cookie',
+        values: [COOKIE_JWT],
+        names: ['auth'],
+      },
     ])
   })
 

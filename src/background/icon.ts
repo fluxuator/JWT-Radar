@@ -139,7 +139,12 @@ export async function renderTab(tabId: number): Promise<void> {
   })
   await chrome.action.setBadgeText({
     tabId,
-    text: badgeTextFor({ state: iconState, count, showCount: prefs.showTokenCount, failed }),
+    text: badgeTextFor({
+      state: iconState,
+      count,
+      showCount: prefs.showTokenCount,
+      failed,
+    }),
   })
   await chrome.action.setBadgeBackgroundColor({ tabId, color: failed ? FAILURE_COLOR : BADGE_COLOR })
   await chrome.action.setBadgeTextColor({ tabId, color: BADGE_TEXT_COLOR })

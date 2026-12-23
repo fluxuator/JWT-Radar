@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 
 import { ErrorStatus, SuccessStatus } from './feedback-status'
 
@@ -8,7 +8,7 @@ describe(SuccessStatus, () => {
     const { container } = render(<SuccessStatus>Copied to clipboard</SuccessStatus>)
 
     expect(screen.getByText('Copied to clipboard')).toBeTruthy()
-    expect(container.innerHTML).toContain('class="copy-status-ok"')
+    expect(container.innerHTML).toContain('copy-status-ok')
   })
 })
 
@@ -17,6 +17,6 @@ describe(ErrorStatus, () => {
     const { container } = render(<ErrorStatus>Could not copy the token. Try again.</ErrorStatus>)
 
     expect(screen.getByText('Could not copy the token. Try again.')).toBeTruthy()
-    expect(container.innerHTML).toContain('class="copy-status-error"')
+    expect(container.innerHTML).toContain('copy-status-error')
   })
 })

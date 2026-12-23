@@ -11,23 +11,73 @@ const ALLOWED = {
 }
 
 const STATES = [
-  { name: 'waiting', title: 'Waiting for JWT tokens', answer: ALLOWED, radar: true },
-  { name: 'not-allowed', title: 'Enable JWT detection', answer: { ...ALLOWED, authorized: false }, radar: false },
-  { name: 'paused', title: 'Scanning off', answer: { ...ALLOWED, paused: true }, radar: false },
-  { name: 'reload', title: 'Reload required', answer: { ...ALLOWED, needsReload: true }, radar: false },
+  {
+    name: 'waiting',
+    title: 'Waiting for JWT tokens',
+    answer: ALLOWED,
+    radar: true,
+  },
+  {
+    name: 'not-allowed',
+    title: 'Enable JWT detection',
+    answer: {
+      ...ALLOWED,
+      authorized: false,
+    },
+    radar: false,
+  },
+  {
+    name: 'paused',
+    title: 'Scanning off',
+    answer: {
+      ...ALLOWED,
+      paused: true,
+    },
+    radar: false,
+  },
+  {
+    name: 'reload',
+    title: 'Reload required',
+    answer: {
+      ...ALLOWED,
+      needsReload: true,
+    },
+    radar: false,
+  },
   {
     name: 'unsupported',
     title: 'Unsupported page',
-    answer: { ...ALLOWED, authorized: false, origin: null, unsupported: true },
+    answer: {
+      ...ALLOWED,
+      authorized: false,
+      origin: null,
+      unsupported: true,
+    },
     radar: false,
   },
 ]
 
 const VIEWPORTS = [
-  { label: 'wide', width: 1000, height: 640 },
-  { label: 'docked-right', width: 520, height: 720 },
-  { label: 'docked-bottom', width: 1200, height: 260 },
-  { label: 'narrow-short', width: 420, height: 300 },
+  {
+    label: 'wide',
+    width: 1000,
+    height: 640,
+  },
+  {
+    label: 'docked-right',
+    width: 520,
+    height: 720,
+  },
+  {
+    label: 'docked-bottom',
+    width: 1200,
+    height: 260,
+  },
+  {
+    label: 'narrow-short',
+    width: 420,
+    height: 300,
+  },
 ]
 
 test.describe('DevTools empty states', () => {
@@ -50,7 +100,14 @@ test.describe('DevTools empty states', () => {
             const rect = (element: Element | null) => {
               const box = element?.getBoundingClientRect()
 
-              return box === undefined ? null : { x: box.x, y: box.y, w: box.width, h: box.height }
+              return box === undefined
+                ? null
+                : {
+                    x: box.x,
+                    y: box.y,
+                    w: box.width,
+                    h: box.height,
+                  }
             }
             const detail = document.querySelector('.detail-empty') as HTMLElement
 
@@ -58,10 +115,10 @@ test.describe('DevTools empty states', () => {
 
             const top = rect(document.querySelector('.empty-state'))
             const area = rect(detail)
-            const visual = rect(document.querySelector('.empty-visual'))
-            const title = rect(document.querySelector('.empty-title'))
+            const visual = rect(document.querySelector('[data-pw=empty-visual]'))
+            const title = rect(document.querySelector('[data-pw=empty-title]'))
             const radar = rect(document.querySelector('.token-radar'))
-            const icon = rect(document.querySelector('.empty-visual-icon'))
+            const icon = rect(document.querySelector('[data-pw=empty-visual] svg'))
             const fits = detail.scrollHeight <= detail.clientHeight
             const topGap = top!.y - area!.y
 
@@ -129,6 +186,8 @@ test.describe('DevTools empty states', () => {
     await expect(panel.getByText('Tokens will appear here as soon as they are detected.')).toBeVisible()
     await expect(panel.getByText('You can also perform an action that sends an authenticated request.')).toBeVisible()
     await expect(panel.getByRole('button', { name: 'Reload page' })).toBeVisible()
-    expect(await panel.locator('.empty-visual.is-radar').evaluate((node) => getComputedStyle(node).cursor)).toBe('auto')
+    expect(
+      await panel.locator('[data-pw=empty-visual].is-custom').evaluate((node) => getComputedStyle(node).cursor)
+    ).toBe('auto')
   })
 })

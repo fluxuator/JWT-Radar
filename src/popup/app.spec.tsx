@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG with no role or name */
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { CLEANUP_RESULT_KEY, fingerprintOf, PENDING_KEY } from '../lib/clipboard-cleanup'
@@ -18,7 +18,13 @@ const FUTURE = jwtWith({ sub: 'valid', exp: 9_999_999_999 })
 const EXPIRED = jwtWith({ sub: 'old', exp: 1 })
 const EXPIRED_TWO = jwtWith({ sub: 'older', exp: 2 })
 const NO_EXP = jwtWith({ sub: 'no-exp' })
-const entry = (token: string): TokenListItem => ({ token, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 })
+const entry = (token: string): TokenListItem => ({
+  token,
+  sources: ['header'],
+  names: [],
+  firstSeen: 1,
+  lastSeen: 1,
+})
 
 const SITE = 'https://app.example.test'
 const TAB_ID = 4
@@ -38,7 +44,15 @@ const allowed = (overrides: Partial<TabTokensResponse> = {}): TabTokensResponse 
 })
 
 beforeEach(() => {
-  fake = fakeChrome({ tabs: [{ id: TAB_ID, url: `${SITE}/page`, active: true } as chrome.tabs.Tab] })
+  fake = fakeChrome({
+    tabs: [
+      {
+        id: TAB_ID,
+        url: `${SITE}/page`,
+        active: true,
+      } as chrome.tabs.Tab,
+    ],
+  })
   fake.spies.runtime.sendMessage.mockImplementation((message) =>
     Promise.resolve((message as { type: string }).type === 'list-tokens' ? data : undefined)
   )
@@ -117,7 +131,7 @@ describe(App, () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Manage related hosts' }))
 
     expect(fake.spies.tabs.create).toHaveBeenCalledWith({
-      url: `chrome-extension://test/options/options.html#related=${encodeURIComponent(`${SITE}/*`)}`,
+      url: `chrome-extension://test/options.html#related=${encodeURIComponent(`${SITE}/*`)}`,
     })
   })
 
@@ -160,7 +174,7 @@ describe(App, () => {
 
     expect(compact()).toBe(true)
     expect(container.querySelector('.devtools-info')?.getAttribute('aria-hidden')).toBe('true')
-    expect(container.querySelector('.popup-state-action.is-adaptive.is-compact')).not.toBeNull()
+    expect(container.querySelector('[data-pw=popup-state-action].is-adaptive.is-compact')).not.toBeNull()
     expect(document.body.classList.contains('is-held')).toBe(true)
     // The same radar element keeps running: it is resized, not replaced.
     expect(container.querySelector('.token-radar')).toBe(radar)
@@ -237,14 +251,31 @@ describe(App, () => {
   it('copies a token, reports it to the background and shows the one-time clipboard tip', async () => {
     const writeText = vi.fn(() => Promise.resolve())
 
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    data = allowed({ tokens: [{ token: JWT, sources: ['header'], names: [], firstSeen: 1, lastSeen: 1 }] })
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+    data = allowed({
+      tokens: [
+        {
+          token: JWT,
+          sources: ['header'],
+          names: [],
+          firstSeen: 1,
+          lastSeen: 1,
+        },
+      ],
+    })
     renderApp()
 
     await userEvent.click(await screen.findByRole('button', { name: /Copy token/ }))
 
     expect(writeText).toHaveBeenCalledWith(JWT)
-    expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({ type: 'copied-token', token: JWT, tabId: TAB_ID })
+    expect(fake.spies.runtime.sendMessage).toHaveBeenCalledWith({
+      type: 'copied-token',
+      token: JWT,
+      tabId: TAB_ID,
+    })
     expect(await screen.findByText('Automatically clear copied tokens after a delay.')).toBeTruthy()
     expect(fake.local.clipboardHintSeen).toBe(true)
   })
@@ -290,7 +321,11 @@ describe(App, () => {
     it('turns Copy and Remove into one countdown pill while a cleanup is pending', async () => {
       const deadlineMs = Date.now() + 45_000
 
-      fake.session[PENDING_KEY] = { fingerprint: await fingerprintOf(FUTURE), deadlineMs, tabId: TAB_ID }
+      fake.session[PENDING_KEY] = {
+        fingerprint: await fingerprintOf(FUTURE),
+        deadlineMs,
+        tabId: TAB_ID,
+      }
       data = allowed({ tokens: [entry(FUTURE)] })
       renderApp()
 
@@ -323,9 +358,21 @@ describe(App, () => {
       const fingerprint = await fingerprintOf(FUTURE)
 
       for (const result of [
-        { fingerprint, origin: 'detected', clearedAt: Date.now() - 10_000 },
-        { fingerprint: '0000000000000000', origin: 'detected', clearedAt: Date.now() },
-        { fingerprint, origin: 'manual', clearedAt: Date.now() },
+        {
+          fingerprint,
+          origin: 'detected',
+          clearedAt: Date.now() - 10_000,
+        },
+        {
+          fingerprint: '0000000000000000',
+          origin: 'detected',
+          clearedAt: Date.now(),
+        },
+        {
+          fingerprint,
+          origin: 'manual',
+          clearedAt: Date.now(),
+        },
       ]) {
         fake.session[CLEANUP_RESULT_KEY] = result
         data = allowed({ tokens: [entry(FUTURE)] })

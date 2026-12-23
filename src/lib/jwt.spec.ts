@@ -80,7 +80,11 @@ describe('decodeBase64Url', () => {
 
 describe('claimTimes and expiryState', () => {
   it('maps exp, iat and nbf to instants and ignores non-numeric claims', () => {
-    const times = claimTimes({ exp: inSeconds(60), iat: 'soon', nbf: inSeconds(-60) })
+    const times = claimTimes({
+      exp: inSeconds(60),
+      iat: 'soon',
+      nbf: inSeconds(-60),
+    })
 
     expect(times.exp?.epochMilliseconds).toBe(inSeconds(60) * 1000)
     expect(times.iat).toBeUndefined()

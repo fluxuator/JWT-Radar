@@ -1,7 +1,13 @@
 import { TokenListItem } from './messages'
 import { presentWithFingerprint } from './token-presentation'
 
-const base: TokenListItem = { token: 'a.b.c', sources: ['local-storage'], names: [], firstSeen: 1, lastSeen: 2 }
+const base: TokenListItem = {
+  token: 'a.b.c',
+  sources: ['local-storage'],
+  names: [],
+  firstSeen: 1,
+  lastSeen: 2,
+}
 
 describe('presentWithFingerprint', () => {
   it('names a token by its short fingerprint when it has no key name', () => {
@@ -16,7 +22,11 @@ describe('presentWithFingerprint', () => {
   })
 
   it('uses the storage key as the title and keeps the fingerprint as the secondary line', () => {
-    const named = { ...base, names: ['  auth.token  '], sources: ['local-storage', 'cookie'] } as TokenListItem
+    const named = {
+      ...base,
+      names: ['  auth.token  '],
+      sources: ['local-storage', 'cookie'],
+    } as TokenListItem
 
     expect(presentWithFingerprint(named, '0123456789abcdef')).toMatchObject({
       title: 'auth.token',

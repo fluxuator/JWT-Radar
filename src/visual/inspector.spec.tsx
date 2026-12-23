@@ -1,6 +1,6 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the checks read the boxes the browser
    drew, which no Testing Library query exposes. Sections are still opened through roles and clicks. */
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/preact'
 
 import { TokenListItem } from '../lib/messages'
 import { TokenInspector } from '../panel/inspector'
@@ -14,16 +14,36 @@ const base64Url = (value: unknown): string =>
   btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
 const TOKEN = [
   base64Url({ alg: 'HS256', typ: 'JWT' }),
-  base64Url({ iss: 'https://demo.example.invalid', sub: 'demo-user', iat: 1_700_000_000, exp: 4_102_444_800 }),
+  base64Url({
+    iss: 'https://demo.example.invalid',
+    sub: 'demo-user',
+    iat: 1_700_000_000,
+    exp: 4_102_444_800,
+  }),
   'c2ln',
 ].join('.')
 const WEIRD = [
   base64Url({ alg: 'HS256' }),
-  base64Url({ iat: 1_700_000_000, exp: 'x'.repeat(200), nbf: { a: 1 } }),
+  base64Url({
+    iat: 1_700_000_000,
+    exp: 'x'.repeat(200),
+    nbf: { a: 1 },
+  }),
   'c2ln',
 ].join('.')
-const ITEM = { token: TOKEN, sources: ['header'], names: [], firstSeen: 1, lastSeen: 2 } as unknown as TokenListItem
-const PRESENTATION = { fingerprint: '0123456789abcdef', title: 'Token 01234567', secondary: '', sources: 'Header' }
+const ITEM = {
+  token: TOKEN,
+  sources: ['header'],
+  names: [],
+  firstSeen: 1,
+  lastSeen: 2,
+} as unknown as TokenListItem
+const PRESENTATION = {
+  fingerprint: '0123456789abcdef',
+  title: 'Token 01234567',
+  secondary: '',
+  sources: 'Header',
+}
 
 const messages = (problems: Problem[]): string[] =>
   problems.map((problem) => `${problem.element}: ${problem.rule} (${problem.detail})`)
@@ -31,18 +51,29 @@ const messages = (problems: Problem[]): string[] =>
 beforeEach(() => {
   globalThis.chrome = {
     storage: {
-      session: { get: () => Promise.resolve({}) },
-      local: { get: () => Promise.resolve({}) },
-      onChanged: { addListener: () => undefined, removeListener: () => undefined },
+      session: {
+        get: () => Promise.resolve({}),
+      },
+      local: {
+        get: () => Promise.resolve({}),
+      },
+      onChanged: {
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      },
     },
     runtime: { sendMessage: () => Promise.resolve() },
-    devtools: { inspectedWindow: { tabId: 1 } },
+    devtools: {
+      inspectedWindow: {
+        tabId: 1,
+      },
+    },
   } as unknown as typeof chrome
 })
 
 async function renderOpen(width = 640, item = ITEM) {
   const view = render(
-    <div style={{ width, padding: 16 }}>
+    <div style={{ width: `${width}px`, padding: '16px' }}>
       <TokenInspector mode="detected" item={item} presentation={PRESENTATION} tokens={[item]} />
     </div>
   )
@@ -79,7 +110,7 @@ describe('Token inspector in the DevTools panel', () => {
 })
 
 describe('Timestamps and History', () => {
-  const boxOf = (container: HTMLElement, title: string): DOMRect => {
+  const boxOf = (container: Element, title: string): DOMRect => {
     const section = [...container.querySelectorAll<HTMLElement>('.inspector-section')].find((node) =>
       node.querySelector('.section-title-text')!.textContent.startsWith(title)
     )

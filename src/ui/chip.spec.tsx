@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 
 import { ExpiryView } from '../lib/token-view'
 
@@ -58,7 +58,17 @@ describe(ExpiryChip, () => {
       ['expired', 'Expired'],
       ['none', 'No expiry'],
     ] as const)('keeps the %s status class for the colour', (status, short) => {
-      render(<ExpiryChip view={{ ...VALID, status, short, detail: `${short} detail` }} plain />)
+      render(
+        <ExpiryChip
+          view={{
+            ...VALID,
+            status,
+            short,
+            detail: `${short} detail`,
+          }}
+          plain
+        />
+      )
 
       expect(screen.getByTitle(`${short} detail`).className).toContain(`status-${status}`)
     })

@@ -45,7 +45,12 @@ const OTHER_NAME: Record<string, string> = {
  * Chrome reports macOS shortcuts with symbols ("⌥⇧J") and other platforms with words ("Alt+Shift+J"). Both are
  * turned into the word form first, so one mapping handles them.
  */
-const SYMBOL_NAME: Record<string, string> = { '⌥': 'Alt', '⇧': 'Shift', '⌃': 'Ctrl', '⌘': 'Command' }
+const SYMBOL_NAME: Record<string, string> = {
+  '⌥': 'Alt',
+  '⇧': 'Shift',
+  '⌃': 'Ctrl',
+  '⌘': 'Command',
+}
 
 function partsOf(shortcut: string): string[] {
   if (/[⌥⇧⌃⌘]/u.test(shortcut)) {

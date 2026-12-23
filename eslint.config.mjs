@@ -1,8 +1,9 @@
-import a11yConfig from 'eslint-config-fluxuator/a11y'
-import reactConfig from 'eslint-config-fluxuator/react'
-import reactTypedConfig from 'eslint-config-fluxuator/react/typed'
-import reactTestingLibraryConfig from 'eslint-config-fluxuator/react-testing-library'
-import vitestConfig from 'eslint-config-fluxuator/vitest'
+import a11yConfig from '@fluxuator/eslint-config/a11y'
+import { allSupportedFiles } from '@fluxuator/eslint-config/config'
+import reactConfig from '@fluxuator/eslint-config/react'
+import reactTypedConfig from '@fluxuator/eslint-config/react/typed'
+import reactTestingLibraryConfig from '@fluxuator/eslint-config/react-testing-library'
+import vitestConfig from '@fluxuator/eslint-config/vitest'
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
 import checkFile from 'eslint-plugin-check-file'
 
@@ -51,5 +52,15 @@ export default [
       ],
       'check-file/folder-naming-convention': ['error', { '{src,scripts}/**/': 'KEBAB_CASE' }],
     },
+  },
+  {
+    // Preact sets SVG presentation attributes only under their kebab-case names (stroke-width), not camelCase, and it
+    // also expects spellcheck in lowercase. The React rule expects the camelCase names, so it is off for the source.
+    files: ['src/**/*.tsx'],
+    rules: { 'react/dom-no-unknown-property': 'off' },
+  },
+  {
+    files: allSupportedFiles,
+    rules: { 'fluxuator/expand-objects': 'warn' },
   },
 ]

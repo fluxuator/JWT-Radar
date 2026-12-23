@@ -11,10 +11,6 @@ describe('devtools entry', () => {
     vi.stubGlobal('chrome', fake.chrome)
     await import('./devtools')
 
-    expect(fake.spies.devtools.panels.create).toHaveBeenCalledWith(
-      'JWT Radar',
-      'icons/light/logo-32.png',
-      'panel/panel.html'
-    )
+    expect(fake.spies.devtools.panels.create).toHaveBeenCalledWith('JWT Radar', 'icons/light/logo-32.png', 'panel.html')
   })
 })

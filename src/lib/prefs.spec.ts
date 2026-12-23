@@ -50,7 +50,10 @@ describe('withDefaults', () => {
 
   it('drops related entries that are not lists of strings, keeps the good ones', () => {
     const prefs = withDefaults({
-      relatedOrigins: { 'https://good.test': ['https://api.good.test'], 'https://bad.test': 42 },
+      relatedOrigins: {
+        'https://good.test': ['https://api.good.test'],
+        'https://bad.test': 42,
+      },
     })
 
     expect(prefs.relatedOrigins).toEqual({ 'https://good.test': ['https://api.good.test'] })
@@ -65,15 +68,35 @@ describe('withDefaults', () => {
     const prefs = withDefaults({
       relatedRanges: {
         'https://a.test': [
-          { origin: 'http://localhost', start: 8000, end: 8005 },
-          { origin: 'http://localhost', start: 9000, end: 8000 },
-          { origin: 'http://localhost', start: 0, end: 10 },
+          {
+            origin: 'http://localhost',
+            start: 8000,
+            end: 8005,
+          },
+          {
+            origin: 'http://localhost',
+            start: 9000,
+            end: 8000,
+          },
+          {
+            origin: 'http://localhost',
+            start: 0,
+            end: 10,
+          },
           'not a range',
         ],
       },
     })
 
-    expect(prefs.relatedRanges).toEqual({ 'https://a.test': [{ origin: 'http://localhost', start: 8000, end: 8005 }] })
+    expect(prefs.relatedRanges).toEqual({
+      'https://a.test': [
+        {
+          origin: 'http://localhost',
+          start: 8000,
+          end: 8005,
+        },
+      ],
+    })
   })
 
   it('defaults to no port ranges', () => {

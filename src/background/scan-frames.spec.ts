@@ -20,7 +20,11 @@ describe('sweepAngle', () => {
 
 describe('scanFrameData', () => {
   it('draws the active radar with the beam at the angle of the frame', () => {
-    expect(scanFrameData(6, 'dark')).toEqual({ state: 'active', theme: 'dark', beamAngle: sweepAngle(6) })
+    expect(scanFrameData(6, 'dark')).toEqual({
+      state: 'active',
+      theme: 'dark',
+      beamAngle: sweepAngle(6),
+    })
   })
 
   it('keeps one set of frames per icon set and reuses it', () => {

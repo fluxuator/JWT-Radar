@@ -1,6 +1,6 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the checks read the boxes the browser
    drew, which no Testing Library query exposes. Behaviour is still checked through roles and clicks where possible. */
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/preact'
 
 import { HelpPopover } from '../ui/help-popover'
 import { Icon } from '../ui/icon'
@@ -13,7 +13,7 @@ import '../ui/settings.css'
 /** The Settings card at a narrow width, with a website's Related hosts heading inside its scrolling list. */
 function RelatedHeadingSample() {
   return (
-    <div className="card" style={{ width: 280, padding: 16 }}>
+    <div className="card" style={{ width: '280px', padding: '16px' }}>
       <div className="scroll-list">
         <div className="site-entry">
           <div className="site-info">

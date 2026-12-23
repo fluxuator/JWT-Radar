@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { DEFAULT_PREFS, Prefs } from '../lib/prefs'
@@ -24,7 +24,11 @@ const renderCard = (prefs: Partial<Prefs> = {}) => render(<PreferencesCard prefs
 
 describe(PreferencesCard, () => {
   it('shows the stored toggles', () => {
-    renderCard({ quickCopyFeedback: false, animateOnDetection: true, showTokenCount: false })
+    renderCard({
+      quickCopyFeedback: false,
+      animateOnDetection: true,
+      showTokenCount: false,
+    })
 
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Quick Copy feedback' }).checked).toBe(false)
     expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Radar animation' }).checked).toBe(true)

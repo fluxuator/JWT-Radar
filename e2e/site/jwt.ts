@@ -26,7 +26,12 @@ export interface SiteTokens {
 }
 
 export function siteTokens(nowSeconds = Math.floor(Date.now() / 1000)): SiteTokens {
-  const make = (sub: string, offset: number) => makeJwt({ sub, iat: nowSeconds - DAY, exp: nowSeconds + offset })
+  const make = (sub: string, offset: number) =>
+    makeJwt({
+      sub,
+      iat: nowSeconds - DAY,
+      exp: nowSeconds + offset,
+    })
 
   return {
     header: make('e2e-header', 2 * DAY),

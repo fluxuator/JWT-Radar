@@ -34,7 +34,10 @@ afterAll(() => {
 })
 
 const fromWorker = { id: 'ext-id' } as chrome.runtime.MessageSender
-const fromContentScript = { id: 'ext-id', tab: { id: 7 } } as chrome.runtime.MessageSender
+const fromContentScript = {
+  id: 'ext-id',
+  tab: { id: 7 },
+} as chrome.runtime.MessageSender
 
 describe('offscreen message listener', () => {
   it('does not answer a message that a content script sends', () => {

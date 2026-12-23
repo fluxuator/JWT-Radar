@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
@@ -8,8 +8,19 @@ import { ShortcutsCard } from './shortcuts-card'
 
 let fake: FakeChrome
 
-const TOKENS = { 'tokens:3': { origin: 'https://app.example.test', tokens: [{ token: 'a.b.c' }] } }
-const PENDING = { 'clipboard:pending': { fingerprint: '0123456789abcdef', deadline: null, tabId: 3 } }
+const TOKENS = {
+  'tokens:3': {
+    origin: 'https://app.example.test',
+    tokens: [{ token: 'a.b.c' }],
+  },
+}
+const PENDING = {
+  'clipboard:pending': {
+    fingerprint: '0123456789abcdef',
+    deadline: null,
+    tabId: 3,
+  },
+}
 
 const clearTokens = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Clear detected tokens now' })
 const clearCopied = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Clear copied token now' })
@@ -120,11 +131,12 @@ describe(ShortcutsCard, () => {
     expect(screen.queryByRole('button', { name: /Open popup now/ })).toBeNull()
   })
 
-  it('removes its storage listener when it closes', () => {
+  it('removes its storage listener when it closes', async () => {
     const { unmount } = render(<ShortcutsCard />)
 
+    await waitFor(() => expect(fake.spies.storage.onChanged.listeners.size).toBe(1))
     unmount()
 
-    expect(fake.spies.storage.onChanged.listeners.size).toBe(0)
+    await waitFor(() => expect(fake.spies.storage.onChanged.listeners.size).toBe(0))
   })
 })

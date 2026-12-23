@@ -26,7 +26,7 @@ import { getPrefs } from '../lib/prefs'
 
 export const CLEANUP_ALARM = 'jwt-radar-clipboard-cleanup'
 
-const OFFSCREEN_URL = 'offscreen/offscreen.html'
+const OFFSCREEN_URL = 'offscreen.html'
 
 const now = (): number => Temporal.Now.instant().epochMilliseconds
 
@@ -79,7 +79,12 @@ export async function disarmCleanup(): Promise<void> {
 
   await chrome.alarms.clear(CLEANUP_ALARM)
   if (pending) {
-    await chrome.storage.session.set({ [PENDING_KEY]: { ...pending, deadlineMs: null } })
+    await chrome.storage.session.set({
+      [PENDING_KEY]: {
+        ...pending,
+        deadlineMs: null,
+      },
+    })
   }
 }
 

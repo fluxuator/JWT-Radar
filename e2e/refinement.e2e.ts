@@ -109,7 +109,14 @@ test.describe('clipboard feedback in the heading row', () => {
     // itself, and this checks what the popup shows when the result arrives.
     await extension.worker.evaluate(
       ([key, value]) => chrome.storage.session.set({ [key as string]: value }),
-      [CLEANUP_RESULT_KEY, { fingerprint, origin: 'detected', clearedAt: Date.now() }]
+      [
+        CLEANUP_RESULT_KEY,
+        {
+          fingerprint,
+          origin: 'detected',
+          clearedAt: Date.now(),
+        },
+      ]
     )
     await expect(feedbackOf(popup)).toHaveText('Clipboard cleared')
     await expectLayout(popup, before, 'Clipboard cleared appears')
@@ -265,7 +272,7 @@ test.describe('the radar action', () => {
       const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
       const popup = await openPopup(extension, page)
       const name = paused ? 'Resume scanning' : 'Pause scanning'
-      const glyph = paused ? '.popup-state-overlay-play' : '.popup-state-overlay-pause'
+      const glyph = paused ? '[data-pw=popup-state-overlay-play]' : '[data-pw=popup-state-overlay-pause]'
 
       if (paused) {
         await popup.getByRole('button', { name: 'Pause scanning' }).click()
@@ -276,11 +283,11 @@ test.describe('the radar action', () => {
       await expect(radar).toBeVisible()
       await expect(popup.locator(glyph)).toHaveCount(1)
       await popup.mouse.move(2, 2)
-      await expect(popup.locator('.popup-state-overlay')).toHaveCSS('opacity', '0')
+      await expect(popup.locator('[data-pw=popup-state-overlay]')).toHaveCSS('opacity', '0')
 
       await radar.hover()
-      await expect(popup.locator('.popup-state-overlay')).toHaveCSS('opacity', '1')
-      await expect(radar.locator('.popup-state-label-text')).toBeVisible()
+      await expect(popup.locator('[data-pw=popup-state-overlay]')).toHaveCSS('opacity', '1')
+      await expect(radar.locator('[data-pw=popup-state-label-text]')).toBeVisible()
       await shot(popup, 'radar-states', `${paused ? 'off' : 'on'}-hover`)
 
       await radar.dispatchEvent('pointerdown')
@@ -297,8 +304,8 @@ test.describe('the radar action', () => {
       await popup.keyboard.press('Tab')
       await popup.keyboard.press('Shift+Tab')
       await expect(radar).toBeFocused()
-      await expect(popup.locator('.popup-state-overlay')).toHaveCSS('opacity', '1')
-      await expect(radar.locator('.popup-state-label-text')).toBeVisible()
+      await expect(popup.locator('[data-pw=popup-state-overlay]')).toHaveCSS('opacity', '1')
+      await expect(radar.locator('[data-pw=popup-state-label-text]')).toBeVisible()
       await shot(popup, 'radar-states', `${paused ? 'off' : 'on'}-focus`)
 
       // Enter and Space both work: it is a real button.

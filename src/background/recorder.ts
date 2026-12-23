@@ -127,11 +127,13 @@ async function recordForOpenTabs(origin: string | null, token: string): Promise<
     return
   }
 
-  for (const tab of await chrome.tabs.query({ url: `${origin}/*` })) {
-    if (tab.id !== undefined) {
-      await recordToken(tab.id, origin, token, 'header')
-    }
-  }
+  await Promise.all(
+    (await chrome.tabs.query({ url: `${origin}/*` })).map(async (tab) => {
+      if (tab.id !== undefined) {
+        await recordToken(tab.id, origin, token, 'header')
+      }
+    })
+  )
 }
 
 /** Values the content script found in page storage. Each one is validated again here before it is kept. */
@@ -145,13 +147,15 @@ export async function handleCandidates(
   if (tabId === undefined || !origin || !(await isAllowedOrigin(origin))) {
     return
   }
-  for (const [index, value] of message.values.entries()) {
-    const parsed = parseJwt(value)
+  await Promise.all(
+    message.values.map(async (value, index) => {
+      const parsed = parseJwt(value)
 
-    if (parsed) {
-      await recordToken(tabId, origin, parsed.raw, message.source, message.names?.[index])
-    }
-  }
+      if (parsed) {
+        await recordToken(tabId, origin, parsed.raw, message.source, message.names?.[index])
+      }
+    })
+  )
 }
 
 /** The content script reads page storage only while this is true: allowed and not paused. */

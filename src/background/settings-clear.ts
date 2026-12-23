@@ -9,7 +9,7 @@ import { ClearCopiedResponse } from '../lib/messages'
 export async function clearCopiedFromSettings(
   sender: chrome.runtime.MessageSender,
   runCleanup: () => Promise<CleanupOutcome>,
-  settingsUrl: string = chrome.runtime.getURL('options/options.html')
+  settingsUrl: string = chrome.runtime.getURL('options.html')
 ): Promise<ClearCopiedResponse> {
   const fromSettings = sender.id === chrome.runtime.id && sender.url?.split(/[?#]/)[0] === settingsUrl
 

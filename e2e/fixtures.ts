@@ -35,13 +35,20 @@ export const test = base.extend<Fixtures>({
         `--load-extension=${path}`,
         ...(COVERAGE_ON ? ['--remote-debugging-port=0'] : []),
       ],
-      viewport: { width: 1000, height: 700 },
+      viewport: {
+        width: 1000,
+        height: 700,
+      },
     })
     const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
     const id = new URL(worker.url()).host
     const finishCoverage = COVERAGE_ON ? [await coverServiceWorker(profile), coverPages(context)] : []
 
-    await provide({ context, worker, id })
+    await provide({
+      context,
+      worker,
+      id,
+    })
     await Promise.all(finishCoverage.map((finish) => finish()))
     await context.close()
     rmSync(profile, { recursive: true, force: true })
@@ -109,7 +116,7 @@ export async function openPopup(
       Object.defineProperty(navigator, 'userAgent', { get: () => agent })
     }, options.platform)
   }
-  await popup.goto(`chrome-extension://${extension.id}/popup/popup.html`)
+  await popup.goto(`chrome-extension://${extension.id}/popup.html`)
   if (options.fixedFont === true) {
     await popup.addStyleTag({ content: "* { font-family: Arial, 'Liberation Sans', sans-serif !important }" })
   }
@@ -137,9 +144,11 @@ export async function openPanelForTab(extension: Extension, tabId: number | unde
 
   await panel.setViewportSize({ width: 900, height: 600 })
   await panel.addInitScript((id) => {
-    ;(chrome as unknown as { devtools: unknown }).devtools = { inspectedWindow: { tabId: id } }
+    ;(chrome as unknown as { devtools: unknown }).devtools = {
+      inspectedWindow: { tabId: id },
+    }
   }, tabId)
-  await panel.goto(`chrome-extension://${extension.id}/panel/panel.html`)
+  await panel.goto(`chrome-extension://${extension.id}/panel.html`)
 
   return panel
 }
@@ -156,10 +165,12 @@ export async function openPanelShowing(extension: Extension, answer: Record<stri
     const runtime = chrome.runtime as unknown as { sendMessage: (message: { type: string }) => Promise<unknown> }
     const original = runtime.sendMessage.bind(runtime)
 
-    ;(chrome as unknown as { devtools: unknown }).devtools = { inspectedWindow: { tabId: 1 } }
+    ;(chrome as unknown as { devtools: unknown }).devtools = {
+      inspectedWindow: { tabId: 1 },
+    }
     runtime.sendMessage = (message) => (message.type === 'list-tokens' ? Promise.resolve(fixed) : original(message))
   }, answer)
-  await panel.goto(`chrome-extension://${extension.id}/panel/panel.html`)
+  await panel.goto(`chrome-extension://${extension.id}/panel.html`)
 
   return panel
 }

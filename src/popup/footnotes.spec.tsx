@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the keycap and icons have no role */
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 
 import { ClipboardFeedbackLine, DEVTOOLS_TOOLTIP, DevToolsInfo, devToolsShortcut } from './footnotes'
 

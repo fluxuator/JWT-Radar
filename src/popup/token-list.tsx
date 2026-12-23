@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'preact/hooks'
 
 import { TimedCleanup } from '../lib/clipboard-cleanup'
 import { PopupStateAction } from '../ui/buttons'

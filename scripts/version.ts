@@ -1,9 +1,9 @@
-// One release version, written to package.json and the Chrome manifest.
-//   node scripts/version.ts set 1.2.3   writes the version into both files (release prepare step)
-//   node scripts/version.ts check       fails when the files differ or Chrome would reject the version (CI and release)
+// One release version, written to package.json. The build copies it to the Chrome manifest.
+//   node scripts/version.ts set 1.2.3   writes the version (release prepare step)
+//   node scripts/version.ts check       fails when Chrome would reject the version (CI and release)
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const FILES = ['package.json', 'public/manifest.json']
+const FILES = ['package.json']
 const SEMVER_CORE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 const CHROME_PART_MAX = 65535
 

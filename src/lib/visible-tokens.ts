@@ -1,3 +1,5 @@
+/** Token visibility for all surfaces: popup, DevTools panel, toolbar badge. Filters expired when the user prefers it; otherwise returns every record unchanged. */
+
 import { claimTimes, expiryState, parseJwt } from './jwt'
 
 /** True when the token's exp claim has passed at nowMs. Tokens without an exp claim, or that do not decode, are not. */

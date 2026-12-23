@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/preact'
 
 import { CLEANUP_RESULT_KEY, CleanupResult, fingerprintOf, PENDING_KEY, PendingCleanup } from '../lib/clipboard-cleanup'
 
@@ -34,9 +34,16 @@ function storeRecords(records: { pending?: PendingCleanup; result?: CleanupResul
   }
   globalThis.chrome = {
     storage: {
-      session: { get: () => Promise.resolve(stored) },
-      local: { get: () => Promise.resolve({}) },
-      onChanged: { addListener: () => undefined, removeListener: () => undefined },
+      session: {
+        get: () => Promise.resolve(stored),
+      },
+      local: {
+        get: () => Promise.resolve({}),
+      },
+      onChanged: {
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      },
     },
   } as unknown as typeof chrome
 }
@@ -55,8 +62,7 @@ describe(useClipboardFeedback, () => {
 
     const { rerender } = render(<Probe token={COPIED} owner={{ mode: 'detected' }} />)
 
-    await flush()
-    expect(screen.getByText('counting quiet')).toBeTruthy()
+    expect(await screen.findByText('counting quiet')).toBeTruthy()
 
     rerender(<Probe token={OTHER} owner={{ mode: 'detected' }} />)
     expect(screen.getByText('idle quiet')).toBeTruthy()
@@ -94,7 +100,12 @@ describe(useClipboardFeedback, () => {
 
   it('shows Clipboard cleared for the owning copy, then stops after the confirmation time', async () => {
     storeRecords({
-      result: { fingerprint: await fingerprintOf(COPIED), origin: 'manual', copyId: COPY_ID, clearedAt: Date.now() },
+      result: {
+        fingerprint: await fingerprintOf(COPIED),
+        origin: 'manual',
+        copyId: COPY_ID,
+        clearedAt: Date.now(),
+      },
     })
 
     render(<Probe token={COPIED} owner={{ mode: 'manual', copyId: COPY_ID }} />)
@@ -107,7 +118,12 @@ describe(useClipboardFeedback, () => {
 
   it('does not show a cleared confirmation of an obsolete copy to a newer copy', async () => {
     storeRecords({
-      result: { fingerprint: await fingerprintOf(COPIED), origin: 'manual', copyId: 'old', clearedAt: Date.now() },
+      result: {
+        fingerprint: await fingerprintOf(COPIED),
+        origin: 'manual',
+        copyId: 'old',
+        clearedAt: Date.now(),
+      },
     })
 
     render(<Probe token={COPIED} owner={{ mode: 'manual', copyId: COPY_ID }} />)

@@ -7,10 +7,26 @@ import { setPrefs, shot, visitSite } from './helpers.ts'
  * geometry that must hold in every mode, so a screenshot is never the only evidence.
  */
 const MODES = [
-  { name: 'light', colorScheme: 'light', reducedMotion: 'no-preference' },
-  { name: 'dark', colorScheme: 'dark', reducedMotion: 'no-preference' },
-  { name: 'light-reduced-motion', colorScheme: 'light', reducedMotion: 'reduce' },
-  { name: 'dark-reduced-motion', colorScheme: 'dark', reducedMotion: 'reduce' },
+  {
+    name: 'light',
+    colorScheme: 'light',
+    reducedMotion: 'no-preference',
+  },
+  {
+    name: 'dark',
+    colorScheme: 'dark',
+    reducedMotion: 'no-preference',
+  },
+  {
+    name: 'light-reduced-motion',
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  },
+  {
+    name: 'dark-reduced-motion',
+    colorScheme: 'dark',
+    reducedMotion: 'reduce',
+  },
 ] as const
 
 for (const mode of MODES) {
@@ -123,7 +139,7 @@ for (const mode of MODES) {
 
       await settings.setViewportSize({ width: 900, height: 900 })
       await settings.emulateMedia({ colorScheme, reducedMotion })
-      await settings.goto(`chrome-extension://${extension.id}/options/options.html`)
+      await settings.goto(`chrome-extension://${extension.id}/options.html`)
       await expect(settings.getByRole('heading', { level: 1 })).toBeVisible()
       await shot(settings, mode.name, '11-settings')
     })

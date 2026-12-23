@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { HelpPopover } from './help-popover'
@@ -109,7 +109,11 @@ describe('Settings popover placement', () => {
   it('keeps the popover inside the right edge of a narrow window', async () => {
     vi.stubGlobal('innerWidth', 360)
     vi.stubGlobal('innerHeight', 800)
-    trigger({ top: 100, bottom: 120, right: 355 })
+    trigger({
+      top: 100,
+      bottom: 120,
+      right: 355,
+    })
 
     render(
       <HelpPopover id="help" dialogLabel="Help" triggerClassName="link" triggerContent="Open help">
@@ -125,7 +129,11 @@ describe('Settings popover placement', () => {
   it('opens above the trigger when the space below is too short', async () => {
     vi.stubGlobal('innerWidth', 800)
     vi.stubGlobal('innerHeight', 300)
-    trigger({ top: 260, bottom: 280, right: 700 })
+    trigger({
+      top: 260,
+      bottom: 280,
+      right: 700,
+    })
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200)
 
     render(

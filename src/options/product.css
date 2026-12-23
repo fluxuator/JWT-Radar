@@ -1,0 +1,503 @@
+/* Product specific Settings rules. Shared rules come from @fluxuator/plugwright/settings.css. */
+/* ---- allowed websites ---- */
+
+/* Four sites show at once. More scroll inside the card, with the same thin bar and edge fades as the popup list.
+   The fades take the card colour here, not the popup surface. */
+.card .scroll-frame {
+  --fade-surface: var(--panel);
+}
+
+.scroll-list {
+  /* Room for focus outlines (2px ring plus 2px offset). Both overflow axes clip them, so the list pads 6px inside
+     every edge and pulls the same 6px outside with a negative margin: the layout does not move. */
+  max-height: 344px; /* four rows of 83px (332px) plus the 6px clearance above and below */
+  margin: -6px;
+  padding: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 12px 0;
+  scrollbar-gutter: stable;
+}
+
+.site-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+/* One website with its expanded content. The divider sits under the whole entry, never between the Related hosts
+   heading and its panel. */
+.site-entry {
+  border-bottom: 1px solid var(--border);
+}
+
+.site-info {
+  min-width: 0;
+}
+
+.site-pattern {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.site-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  flex: none;
+}
+
+.state-dot.on {
+  background: var(--color-active);
+  border-color: var(--color-active);
+}
+
+.state-dot.paused {
+  background: var(--color-expiring);
+  border-color: var(--color-expiring);
+}
+
+/* Disclosure for Related hosts: a chevron and the host count, no underline. The count stays visible at zero. */
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 6px 2px 0;
+  border: 0;
+  border-radius: var(--radius-icon);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.disclosure:hover {
+  color: var(--fg);
+}
+
+/* The disclosure and its help trigger share one row. The gap keeps the two focus outlines apart. */
+.related-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.related-heading .disclosure {
+  margin-top: 0;
+  align-self: auto;
+}
+
+.disclosure-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.icon-button.remove-site {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-button.remove-site:not(:disabled):hover {
+  color: var(--color-error);
+  border-color: var(--border);
+}
+
+.remove-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-icon);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  transition:
+    background-color var(--duration-standard) var(--ease-interact),
+    border-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
+  line-height: 1;
+}
+
+/* Icon buttons: transparent until hovered, then a circular tint. Stronger when pressed. No movement. */
+.icon-button:not(:disabled):hover {
+  color: var(--fg);
+  border-color: var(--border);
+  background: var(--ghost-hover);
+}
+
+.icon-button:not(:disabled):active {
+  background: var(--ghost-pressed);
+}
+
+.add-block {
+  margin-top: 16px;
+}
+
+.add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.add-row input,
+.add-row button {
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.add-row input {
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.add-row button {
+  padding: 0 14px;
+}
+
+.add-row button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* "Website added" after a successful add. Empty, it takes no room. */
+.add-notice {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.add-notice:empty {
+  margin: 0;
+}
+
+/* The helper lines under the field sit close together. */
+.add-block .hint + .hint {
+  margin-top: 2px;
+}
+
+/* Port range hint: a 12px help icon before the text, so the line reads as a note to look at. */
+.range-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+.scope {
+  margin: 6px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Nested under the website: 16px in, with a thin line at its left that ties it to the parent. */
+.related-panel {
+  margin: 0 0 14px 16px;
+  padding: 0 0 0 12px;
+  border-left: 1px solid var(--border-strong);
+  font-size: 12px;
+}
+
+.related-panel ul {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.related-panel li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+/* Support and diagnostics: one centred card under the Ko-fi row, as wide as the trust block. */
+.support-card {
+  max-width: 680px;
+  margin: 24px auto 0;
+}
+
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.support-actions .button {
+  text-decoration: none;
+}
+
+/* The three main actions are centred in the card. The title, hints, report and privacy line stay left. */
+.support-actions-main {
+  justify-content: center;
+}
+
+.diagnostics-preview-block {
+  margin-top: 16px;
+}
+
+/* The report as plain monospace text. It wraps, so a long line never needs a horizontal scroll. */
+.diagnostics-preview {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 240px;
+  margin: 8px 0 0;
+  padding: 12px;
+  overflow: auto;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-section);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Action row under the report: the result on the left, the buttons on the right. It wraps on narrow screens. The
+   result is always in the row and is as tall as the buttons, so a message appearing moves nothing. */
+.support-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+
+.support-result {
+  display: flex;
+  align-items: center;
+  flex: 1 1 160px;
+  min-height: 36px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.support-result-error {
+  color: var(--color-error);
+}
+
+.support-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Cancel and Close are the same width, so the label change moves nothing. */
+.support-dismiss {
+  min-width: 80px;
+  justify-content: center;
+}
+
+/* The privacy notice sits below a subtle divider in the border colour. */
+.support-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.support-privacy-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--color-privacy);
+}
+
+/* Ko-fi row: centred, wraps onto two lines on narrow screens. 24px below the privacy statements. */
+.support-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+[data-pw='footer-links'] a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+  border-radius: var(--radius-inline);
+}
+
+[data-pw='footer-links'] a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.external-mark {
+  width: 12px;
+  height: 12px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.support-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.kofi-mark {
+  width: 22px;
+  height: 18px;
+  flex: none;
+}
+
+/* ---- Keyboard shortcuts card ---- */
+
+.keyboard-icon {
+  color: var(--color-inspect);
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.shortcut-row > div {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.keycaps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: none;
+}
+
+.keycap-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-keycap);
+  background: var(--surface);
+  color: var(--fg);
+  font: 500 13px/1 inherit;
+  font-family: inherit;
+}
+
+/* Manual Clear now under a command's description: the shared muted link with a 12px icon, 8px below the text. Its
+   result shows on the same line for 3 seconds, so the row height never changes. */
+.shortcut-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.shortcut-result {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+}
+
+.shortcut-result [data-pw='copy-status-icon'] {
+  width: 12px;
+  height: 12px;
+}
+
+.shortcut-empty {
+  flex: none;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.shortcut-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.shortcut-config {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-inspect);
+  font: inherit;
+  cursor: pointer;
+}
+
+.shortcut-config .external-mark {
+  width: 14px;
+  height: 14px;
+}

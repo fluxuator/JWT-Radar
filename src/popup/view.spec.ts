@@ -23,7 +23,13 @@ describe(statusOf, () => {
   })
 
   it('is paused when monitoring is paused for an allowed site', () => {
-    expect(statusOf({ ...ALLOWED, paused: true, tokens: [TOKEN] })).toBe('paused')
+    expect(
+      statusOf({
+        ...ALLOWED,
+        paused: true,
+        tokens: [TOKEN],
+      })
+    ).toBe('paused')
   })
 
   it('asks for a reload when the page was open before the site was allowed and has no token', () => {
@@ -43,10 +49,23 @@ describe(radarTokens, () => {
   const jwtWith = (payload: Record<string, unknown>) =>
     `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify(payload))}.c2ln`.replaceAll('=', '')
   const row = (fingerprint: string, payload: Record<string, unknown>): TokenRowModel =>
-    ({ fingerprint, item: { ...TOKEN, token: jwtWith(payload), lastSeen: 5 } }) as unknown as TokenRowModel
+    ({
+      fingerprint,
+      item: {
+        ...TOKEN,
+        token: jwtWith(payload),
+        lastSeen: 5,
+      },
+    }) as unknown as TokenRowModel
 
   it('keeps one entry per row with its fingerprint and last detection time', () => {
-    expect(radarTokens([row('aa', {})], 1000)).toEqual([{ id: 'aa', lastSeen: 5, inactive: false }])
+    expect(radarTokens([row('aa', {})], 1000)).toEqual([
+      {
+        id: 'aa',
+        lastSeen: 5,
+        inactive: false,
+      },
+    ])
   })
 
   it('marks a token inactive once its exp has passed, and not before or without exp', () => {

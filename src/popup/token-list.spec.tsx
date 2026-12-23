@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG with no role or name */
-import { render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { TokenList } from './token-list'
@@ -8,7 +8,13 @@ import { TokenRowModel } from './view'
 
 describe('TokenList', () => {
   const row = {
-    item: { token: 'a.b.c', sources: ['header'], names: [], firstSeen: 1, lastSeen: 2 },
+    item: {
+      token: 'a.b.c',
+      sources: ['header'],
+      names: [],
+      firstSeen: 1,
+      lastSeen: 2,
+    },
     fingerprint: 'abc123',
     title: 'Token abc123',
     secondary: 'Authorization header',
@@ -137,7 +143,16 @@ describe('TokenList', () => {
   })
 
   it('pins the expired tokens toggle outside the scrolling list, so it is reachable without scrolling', () => {
-    render(<TokenList {...props} expiredToggle={{ count: 2, expanded: false, onToggle: vi.fn() }} />)
+    render(
+      <TokenList
+        {...props}
+        expiredToggle={{
+          count: 2,
+          expanded: false,
+          onToggle: vi.fn(),
+        }}
+      />
+    )
 
     const toggle = screen.getByRole('button', { name: 'Show 2 expired tokens' })
     const list = screen.getByRole('button', { name: 'Token abc123. Copy token' }).closest('.token-list')
@@ -147,7 +162,7 @@ describe('TokenList', () => {
   })
 
   describe('while monitoring is paused', () => {
-    const radarOf = (container: HTMLElement) => container.querySelector('.token-radar')
+    const radarOf = (container: Element) => container.querySelector<HTMLElement>('.token-radar')
 
     it('keeps the list, its heading and the counter, and stops only the radar', () => {
       const { container } = render(<TokenList {...props} paused />)
@@ -160,7 +175,11 @@ describe('TokenList', () => {
     })
 
     it('keeps one radar marker per token', () => {
-      const second = { ...row, fingerprint: 'def456', title: 'Token def456' }
+      const second = {
+        ...row,
+        fingerprint: 'def456',
+        title: 'Token def456',
+      }
       const { container } = render(<TokenList {...props} rows={[row, second]} paused />)
 
       expect(container.querySelectorAll('.token-radar-marker')).toHaveLength(2)
@@ -205,7 +224,7 @@ describe('TokenList', () => {
         '.token-row',
         '.list-footnote',
         '.token-radar',
-        '.popup-state-action',
+        '[data-pw=popup-state-action]',
       ]
       const before = parts.map((selector) => container.querySelector(selector))
 
@@ -213,7 +232,9 @@ describe('TokenList', () => {
         rerender(<TokenList {...props} paused={paused} />)
         expect(parts.map((selector) => container.querySelector(selector))).toEqual(before)
         parts.forEach((selector, index) => expect(container.querySelector(selector)).toBe(before[index]))
-        expect(container.querySelector('.token-radar')?.getAttribute('data-animated')).toBe(paused ? 'false' : 'true')
+        expect(container.querySelector<HTMLElement>('.token-radar')?.getAttribute('data-animated')).toBe(
+          paused ? 'false' : 'true'
+        )
       }
     })
   })

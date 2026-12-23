@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
 import { CLEANUP_RESULT_KEY, CLEARED_CONFIRM_MS, COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
@@ -98,7 +98,11 @@ export function App({ version }: { version: string }) {
   }
   const expiredToggle =
     view?.hideExpiredTokens && expiredCount > 0
-      ? { count: expiredCount, expanded: showExpired, onToggle: toggleExpired }
+      ? {
+          count: expiredCount,
+          expanded: showExpired,
+          onToggle: toggleExpired,
+        }
       : undefined
 
   // The background writes the pending cleanup, its result and the tab's tokens. Reload when any changes, so an open popup
@@ -110,9 +114,12 @@ export function App({ version }: { version: string }) {
       }
     }
 
-    chrome.storage.onChanged.addListener(listener)
+    // Kept for the cleanup, which can run after a test has removed the chrome global.
+    const storageChanges = chrome.storage.onChanged
 
-    return () => chrome.storage.onChanged.removeListener(listener)
+    storageChanges.addListener(listener)
+
+    return () => storageChanges.removeListener(listener)
   }, [refresh])
 
   // Ticks once a second while a cleanup is pending. At the deadline the view reloads, which removes the ring.
@@ -200,7 +207,11 @@ export function App({ version }: { version: string }) {
   /** Removes one token from this tab's list, in JWT Radar's cache only. The popup reloads on the background's write. */
   const removeRow = async (row: TokenRowModel): Promise<void> => {
     if (view.tabId !== undefined) {
-      await chrome.runtime.sendMessage({ type: 'remove-token', tabId: view.tabId, token: row.item.token })
+      await chrome.runtime.sendMessage({
+        type: 'remove-token',
+        tabId: view.tabId,
+        token: row.item.token,
+      })
     }
     await refresh()
   }
@@ -211,12 +222,12 @@ export function App({ version }: { version: string }) {
       return
     }
 
-    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${relatedHashFor(origin)}`) })
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options.html${relatedHashFor(origin)}`) })
   }
 
   /** Opens Settings on the Auto-clear clipboard switch, in a new tab. */
   const openSecurity = (): void => {
-    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${SECURITY_HASH}`) })
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options.html${SECURITY_HASH}`) })
   }
 
   // The confirmation belongs to the token whose clipboard copy was really cleared, and only for a short while. A copy
@@ -249,7 +260,11 @@ export function App({ version }: { version: string }) {
 
     if (ok && view.tabId !== undefined) {
       // The background owns the cleanup timer, so it keeps running after the popup closes.
-      void chrome.runtime.sendMessage({ type: 'copied-token', token: row.item.token, tabId: view.tabId })
+      void chrome.runtime.sendMessage({
+        type: 'copied-token',
+        token: row.item.token,
+        tabId: view.tabId,
+      })
     }
     if (ok && (await takeClipboardTip())) {
       setClipboardTip(true)

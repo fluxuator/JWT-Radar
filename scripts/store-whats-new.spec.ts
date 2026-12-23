@@ -34,9 +34,21 @@ describe(parseSubject, () => {
 
 describe(formatWhatsNew, () => {
   const changes: Change[] = [
-    { type: 'feat', title: 'show Reload only for pages opened before the site was allowed', pr: 33 },
-    { type: 'fix', title: 'clear the related host field', pr: 28 },
-    { type: 'docs', title: 'add the badge', pr: 24 },
+    {
+      type: 'feat',
+      title: 'show Reload only for pages opened before the site was allowed',
+      pr: 33,
+    },
+    {
+      type: 'fix',
+      title: 'clear the related host field',
+      pr: 28,
+    },
+    {
+      type: 'docs',
+      title: 'add the badge',
+      pr: 24,
+    },
     { type: 'chore', title: 'release 1.6.0' },
   ]
 
@@ -131,8 +143,16 @@ describe('formatWhatsNew with store notes', () => {
         title: 'one empty state layout for the DevTools panel',
         notes: ['Clear states in the DevTools panel'],
       },
-      { type: 'feat', title: 'internal rework', notes: [] },
-      { type: 'chore', title: 'tidy', notes: ['Smaller extension download'] },
+      {
+        type: 'feat',
+        title: 'internal rework',
+        notes: [],
+      },
+      {
+        type: 'chore',
+        title: 'tidy',
+        notes: ['Smaller extension download'],
+      },
       { type: 'fix', title: 'no notes here' },
     ]
 

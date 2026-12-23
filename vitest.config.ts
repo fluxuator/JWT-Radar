@@ -1,9 +1,14 @@
 import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  resolve: { dedupe: ['preact'] },
   test: {
     environment: 'node',
     globals: true,
+    setupFiles: ['src/testing/flush-effects.ts'],
+    sequence: {
+      hooks: 'list',
+    },
     // junit.xml feeds Codecov's test results (slow and flaky tests). Written only in CI, the terminal stays readable.
     reporters: process.env.CI ? ['default', ['junit', { outputFile: 'junit.xml' }]] : ['default'],
     include: ['src/**/*.spec.{ts,tsx}', 'scripts/**/*.spec.ts'],

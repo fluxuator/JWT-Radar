@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
 import {
@@ -88,9 +88,13 @@ export function useClipboardFeedback(token: string, owner: FeedbackOwner): Clipb
     }
 
     void load()
-    chrome.storage.onChanged.addListener(listener)
 
-    return () => chrome.storage.onChanged.removeListener(listener)
+    // Kept for the cleanup, which can run after a test has removed the chrome global.
+    const storageChanges = chrome.storage.onChanged
+
+    storageChanges.addListener(listener)
+
+    return () => storageChanges.removeListener(listener)
   }, [])
 
   const deadline = pending?.deadlineMs

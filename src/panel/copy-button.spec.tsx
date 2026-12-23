@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { copyText } from '../ui/copy-text'
@@ -15,7 +15,11 @@ beforeEach(() => {
   sendMessage.mockClear()
   globalThis.chrome = {
     runtime: { sendMessage },
-    devtools: { inspectedWindow: { tabId: 7 } },
+    devtools: {
+      inspectedWindow: {
+        tabId: 7,
+      },
+    },
   } as unknown as typeof chrome
 })
 
@@ -31,7 +35,9 @@ describe(CopyButton, () => {
     await userEvent.click(screen.getByRole('button', { name: 'Copy token' }))
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy()
 
-    await act(() => vi.advanceTimersByTimeAsync(1600))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600)
+    })
     expect(screen.getByRole('button', { name: 'Copy token' })).toBeTruthy()
   })
 
@@ -53,7 +59,12 @@ describe(CopyButton, () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Copy failed' }))
     expect(sendMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'copied-token', token: TOKEN, tabId: 7, origin: 'detected' })
+      expect.objectContaining({
+        type: 'copied-token',
+        token: TOKEN,
+        tabId: 7,
+        origin: 'detected',
+      })
     )
   })
 

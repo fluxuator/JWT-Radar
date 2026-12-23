@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the radar is aria-hidden SVG, so it has no role or name to query */
-import { render } from '@testing-library/react'
+import { render } from '@testing-library/preact'
 
 import {
   angleAround,
@@ -137,7 +137,11 @@ describe(TokenRadar, () => {
 })
 
 describe('inactive tokens', () => {
-  const token = (id: string, inactive = false, lastSeen = 1): RadarToken => ({ id, lastSeen, inactive })
+  const token = (id: string, inactive = false, lastSeen = 1): RadarToken => ({
+    id,
+    lastSeen,
+    inactive,
+  })
 
   it('draws an inactive token as a grey marker beside the coloured ones', () => {
     const [active, expired] = ids(2)

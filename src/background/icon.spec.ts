@@ -36,7 +36,12 @@ const badge = () => (lastCall(fake.spies.action.setBadgeText) as { text: string 
 const withTokens = (...tokens: string[]) => {
   fake.session[`tokens:${TAB_ID}`] = {
     origin: SITE,
-    tokens: tokens.map((token) => ({ token, sources: ['header'], firstSeen: NOW, lastSeen: NOW })),
+    tokens: tokens.map((token) => ({
+      token,
+      sources: ['header'],
+      firstSeen: NOW,
+      lastSeen: NOW,
+    })),
   }
 }
 

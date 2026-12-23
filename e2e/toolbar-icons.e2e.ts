@@ -10,7 +10,14 @@ import { SCREENSHOTS, visitSite } from './helpers.ts'
 /** What the service worker handed to chrome.action.setIcon for a tab, newest last. Pixels are plain numbers. */
 interface RecordedIcon {
   calls: number
-  sizes: Record<string, { width: number; height: number; data: number[] }>
+  sizes: Record<
+    string,
+    {
+      width: number
+      height: number
+      data: number[]
+    }
+  >
 }
 
 /** Wraps setIcon in the service worker, so the test sees the icons Chrome would draw in the toolbar. */
@@ -30,7 +37,11 @@ async function recordIcons(extension: Extension): Promise<void> {
           sizes: Object.fromEntries(
             Object.entries(images).map(([size, image]) => [
               size,
-              { width: image.width, height: image.height, data: Array.from(image.data) },
+              {
+                width: image.width,
+                height: image.height,
+                data: Array.from(image.data),
+              },
             ])
           ),
         }
@@ -115,7 +126,7 @@ test.describe('the toolbar icon in the service worker', () => {
 
     const own = await extension.context.newPage()
 
-    await own.goto(`chrome-extension://${extension.id}/options/options.html`)
+    await own.goto(`chrome-extension://${extension.id}/options.html`)
 
     const ownId = await tabIdOf(extension, own)
 
@@ -133,13 +144,41 @@ const STATES: { state: ToolbarIconState; label: string }[] = [
   { state: 'unsupported', label: 'Unsupported page' },
 ]
 
-const TOOLBARS: { name: string; background: string; theme: ToolbarIconTheme }[] = [
-  { name: 'Light gray toolbar', background: '#f1f3f4', theme: 'light' },
-  { name: 'White toolbar', background: '#ffffff', theme: 'light' },
-  { name: 'Dark gray toolbar', background: '#35363a', theme: 'dark' },
-  { name: 'Near-black toolbar', background: '#1f1f1f', theme: 'dark' },
-  { name: 'Dark gray, light set', background: '#35363a', theme: 'light' },
-  { name: 'Light gray, dark set', background: '#f1f3f4', theme: 'dark' },
+const TOOLBARS: {
+  name: string
+  background: string
+  theme: ToolbarIconTheme
+}[] = [
+  {
+    name: 'Light gray toolbar',
+    background: '#f1f3f4',
+    theme: 'light',
+  },
+  {
+    name: 'White toolbar',
+    background: '#ffffff',
+    theme: 'light',
+  },
+  {
+    name: 'Dark gray toolbar',
+    background: '#35363a',
+    theme: 'dark',
+  },
+  {
+    name: 'Near-black toolbar',
+    background: '#1f1f1f',
+    theme: 'dark',
+  },
+  {
+    name: 'Dark gray, light set',
+    background: '#35363a',
+    theme: 'light',
+  },
+  {
+    name: 'Light gray, dark set',
+    background: '#f1f3f4',
+    theme: 'dark',
+  },
 ]
 
 /** One canvas per size of one icon, as the page draws it. */

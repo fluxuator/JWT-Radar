@@ -13,7 +13,15 @@ function list(scrollTop: number, clientHeight: number, scrollHeight: number) {
     },
   }
 
-  return { element: { parentElement: frame, scrollTop, clientHeight, scrollHeight } as unknown as HTMLElement, frame }
+  return {
+    element: {
+      parentElement: frame,
+      scrollTop,
+      clientHeight,
+      scrollHeight,
+    } as unknown as HTMLElement,
+    frame,
+  }
 }
 
 describe('syncScrollEdges', () => {

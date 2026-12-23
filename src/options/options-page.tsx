@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'preact/hooks'
 
 import { getPrefs, Prefs } from '../lib/prefs'
 import { applyTheme } from '../ui/theme'
@@ -39,14 +39,20 @@ export function OptionsPage({ version }: { version: string }) {
     }
 
     void readSnapshot().then(setSnapshot)
-    chrome.permissions.onAdded.addListener(onPermissions)
-    chrome.permissions.onRemoved.addListener(onPermissions)
-    chrome.storage.onChanged.addListener(onStorage)
+
+    // Kept for the cleanup, which can run after a test has removed the chrome global.
+    const storageChanges = chrome.storage.onChanged
+    const permissionsAdded = chrome.permissions.onAdded
+    const permissionsRemoved = chrome.permissions.onRemoved
+
+    permissionsAdded.addListener(onPermissions)
+    permissionsRemoved.addListener(onPermissions)
+    storageChanges.addListener(onStorage)
 
     return () => {
-      chrome.permissions.onAdded.removeListener(onPermissions)
-      chrome.permissions.onRemoved.removeListener(onPermissions)
-      chrome.storage.onChanged.removeListener(onStorage)
+      permissionsAdded.removeListener(onPermissions)
+      permissionsRemoved.removeListener(onPermissions)
+      storageChanges.removeListener(onStorage)
     }
   }, [reload])
 

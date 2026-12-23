@@ -5,7 +5,7 @@ import { markPopupGrant, POPUP_GRANT_KEY, POPUP_GRANT_TTL_MS } from '../lib/popu
 
 import { afterGrant, continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
 
-const SETTINGS_PAGE = 'chrome-extension://ext-id/options/options.html'
+const SETTINGS_PAGE = 'chrome-extension://ext-id/options.html'
 // Settings opens again with the hash that makes it show "Website added", which the restart would have closed.
 const SETTINGS_URL = `${SETTINGS_PAGE}#site-added`
 
@@ -25,7 +25,9 @@ beforeEach(() => {
   openPopup = vi.fn(() => Promise.resolve())
   vi.stubGlobal('chrome', {
     runtime: {
-      ContextType: { TAB: 'TAB' },
+      ContextType: {
+        TAB: 'TAB',
+      },
       getURL: (path: string) => `chrome-extension://ext-id/${path}`,
       getContexts: vi.fn(() => Promise.resolve(contexts)),
       reload,
@@ -56,11 +58,22 @@ afterEach(() => {
 
 describe(restartForRequestReader, () => {
   it('remembers where Settings was open, then reloads the extension', async () => {
-    contexts = [{ tabId: 12, windowId: 3, documentUrl: SETTINGS_PAGE }]
+    contexts = [
+      {
+        tabId: 12,
+        windowId: 3,
+        documentUrl: SETTINGS_PAGE,
+      },
+    ]
 
     await restartForRequestReader()
 
-    expect(local[RESTART_KEY]).toEqual({ settings: { windowId: 3, index: 4 } })
+    expect(local[RESTART_KEY]).toEqual({
+      settings: {
+        windowId: 3,
+        index: 4,
+      },
+    })
     expect(reload).toHaveBeenCalledOnce()
   })
 
@@ -73,11 +86,23 @@ describe(restartForRequestReader, () => {
   })
 
   it('asks for the popup back too when the popup asked for the grant while Settings was open', async () => {
-    contexts = [{ tabId: 12, windowId: 3, documentUrl: SETTINGS_PAGE }]
+    contexts = [
+      {
+        tabId: 12,
+        windowId: 3,
+        documentUrl: SETTINGS_PAGE,
+      },
+    ]
     await markPopupGrant()
     await restartForRequestReader()
 
-    expect(local[RESTART_KEY]).toEqual({ settings: { windowId: 3, index: 4 }, popup: true })
+    expect(local[RESTART_KEY]).toEqual({
+      settings: {
+        windowId: 3,
+        index: 4,
+      },
+      popup: true,
+    })
     expect(reload).toHaveBeenCalledOnce()
   })
 
@@ -91,15 +116,30 @@ describe(restartForRequestReader, () => {
 
 describe(resumeAfterRestart, () => {
   it('reopens Settings where it was and forgets the note', async () => {
-    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
+    local[RESTART_KEY] = {
+      settings: {
+        windowId: 3,
+        index: 4,
+      },
+    }
 
     expect(await resumeAfterRestart()).toEqual({ openPopup: false })
-    expect(createTab).toHaveBeenCalledWith({ url: SETTINGS_URL, windowId: 3, index: 4, active: true })
+    expect(createTab).toHaveBeenCalledWith({
+      url: SETTINGS_URL,
+      windowId: 3,
+      index: 4,
+      active: true,
+    })
     expect(local).not.toHaveProperty(RESTART_KEY)
   })
 
   it('opens Settings in a new tab when its window closed with it', async () => {
-    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
+    local[RESTART_KEY] = {
+      settings: {
+        windowId: 3,
+        index: 4,
+      },
+    }
     createTab.mockRejectedValueOnce(new Error('No window with id: 3.'))
 
     expect(await resumeAfterRestart()).toEqual({ openPopup: false })
@@ -107,10 +147,21 @@ describe(resumeAfterRestart, () => {
   })
 
   it('reopens Settings in the background when the popup comes back with it', async () => {
-    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 }, popup: true }
+    local[RESTART_KEY] = {
+      settings: {
+        windowId: 3,
+        index: 4,
+      },
+      popup: true,
+    }
     await resumeAfterRestart()
 
-    expect(createTab).toHaveBeenCalledWith({ url: SETTINGS_URL, windowId: 3, index: 4, active: false })
+    expect(createTab).toHaveBeenCalledWith({
+      url: SETTINGS_URL,
+      windowId: 3,
+      index: 4,
+      active: false,
+    })
   })
 
   it('opens no tab, and asks for the popup, after a restart that had no Settings open', async () => {
@@ -147,14 +198,25 @@ describe(continueAfterRestart, () => {
   })
 
   it('opens the popup after a restart that reopened Settings for a popup grant', async () => {
-    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 }, popup: true }
+    local[RESTART_KEY] = {
+      settings: {
+        windowId: 3,
+        index: 4,
+      },
+      popup: true,
+    }
     await continueAfterRestart(() => Promise.resolve())
 
     expect(openPopup).toHaveBeenCalledOnce()
   })
 
   it('opens no popup after a restart that reopened Settings', async () => {
-    local[RESTART_KEY] = { settings: { windowId: 3, index: 4 } }
+    local[RESTART_KEY] = {
+      settings: {
+        windowId: 3,
+        index: 4,
+      },
+    }
     await continueAfterRestart(() => Promise.resolve())
 
     expect(openPopup).not.toHaveBeenCalled()
@@ -173,7 +235,13 @@ describe(continueAfterRestart, () => {
     resetDiagnostics()
 
     await expect(continueAfterRestart(() => Promise.resolve())).resolves.toBeUndefined()
-    expect(diagnosticSnapshot()).toEqual([{ component: 'popup', code: 'OPEN_FAILED', count: 1 }])
+    expect(diagnosticSnapshot()).toEqual([
+      {
+        component: 'popup',
+        code: 'OPEN_FAILED',
+        count: 1,
+      },
+    ])
   })
 
   it('does not open the popup when reconcile fails, and lets the caller record it', async () => {
@@ -222,7 +290,13 @@ describe(afterGrant, () => {
     resetDiagnostics()
 
     await expect(afterGrant(added, true)).resolves.toBeUndefined()
-    expect(diagnosticSnapshot()).toEqual([{ component: 'popup', code: 'OPEN_FAILED', count: 1 }])
+    expect(diagnosticSnapshot()).toEqual([
+      {
+        component: 'popup',
+        code: 'OPEN_FAILED',
+        count: 1,
+      },
+    ])
   })
 
   it('restarts the extension on the first grant, and leaves the popup to the restart', async () => {

@@ -1,4 +1,5 @@
-import { Fragment, KeyboardEvent, ReactNode, useId, useMemo, useRef, useState } from 'react'
+import { ComponentChildren, Fragment, TargetedKeyboardEvent } from 'preact'
+import { useId, useMemo, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
 import { ClaimChange, diffClaims } from '../lib/claims-diff'
@@ -19,7 +20,11 @@ import { useClipboardFeedback } from './use-clipboard-feedback'
 
 const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
 const TIME_CLAIMS = ['iat', 'nbf', 'exp'] as const
-const TIME_LABELS = { iat: 'Issued at', nbf: 'Not before', exp: 'Expires at' } as const
+const TIME_LABELS = {
+  iat: 'Issued at',
+  nbf: 'Not before',
+  exp: 'Expires at',
+} as const
 
 export const nowMs = (): number => Temporal.Now.instant().epochMilliseconds
 
@@ -109,7 +114,7 @@ export function TokenInspector(props: InspectorProps) {
   const expiry = parsed ? describeExpiry(token, nowMs()) : undefined
 
   // Arrow keys move between tabs and select them (WAI-ARIA tabs pattern). Tab leaves the tablist as usual.
-  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+  const onTabKeyDown = (event: TargetedKeyboardEvent<HTMLButtonElement>): void => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
 
     if (step === 0) {
@@ -245,12 +250,12 @@ function InspectorSection({
 }: {
   title: string
   part?: string
-  meta?: ReactNode
-  copy?: ReactNode
+  meta?: ComponentChildren
+  copy?: ComponentChildren
   defaultOpen?: boolean
   /** Renders the body only while the section is open, so collapsed content is not in the DOM at all. */
   lazy?: boolean
-  children: ReactNode
+  children: ComponentChildren
 }) {
   const [open, setOpen] = useState(defaultOpen)
   const bodyId = useId()
@@ -288,7 +293,7 @@ function DecodedView({
 }: {
   parsed: ParsedJwt | null
   zone: string
-  raw: ReactNode
+  raw: ComponentChildren
   detected: DetectedProps | null
 }) {
   return (
@@ -383,7 +388,7 @@ function DecodedSections({
  * collapsed again for each token. The manual decoder shows an editable field, open, with Clear and Decode in the header.
  */
 type RawJwtProps = ({ mode: 'detected'; token: string } | { mode: 'manual'; manual: ManualDecoder }) & {
-  trailing: ReactNode
+  trailing: ComponentChildren
 }
 
 function RawJwtSection(props: RawJwtProps) {
@@ -487,10 +492,10 @@ function RawTokenField({
         aria-invalid={invalid || undefined}
         aria-describedby={errorId}
         placeholder={onChange ? 'Paste a JWT' : undefined}
-        spellCheck={false}
+        spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
         value={value}
         readOnly={onChange === undefined}
-        onChange={(event) => onChange?.(event.currentTarget.value)}
+        onInput={(event) => onChange?.(event.currentTarget.value)}
         onScroll={(event) => {
           if (highlightRef.current) {
             highlightRef.current.scrollTop = event.currentTarget.scrollTop
@@ -748,8 +753,16 @@ function TokenComparison({
   )
 }
 
-const KIND_LABEL: Record<ClaimChange['kind'], string> = { changed: 'changed', added: 'added', removed: 'removed' }
-const KIND_MARK: Record<ClaimChange['kind'], string> = { changed: '~', added: '+', removed: '-' }
+const KIND_LABEL: Record<ClaimChange['kind'], string> = {
+  changed: 'changed',
+  added: 'added',
+  removed: 'removed',
+}
+const KIND_MARK: Record<ClaimChange['kind'], string> = {
+  changed: '~',
+  added: '+',
+  removed: '-',
+}
 
 /** A symbol plus its accessible label, so the kind is not carried by colour alone. */
 function DiffMark({ kind }: { kind: ClaimChange['kind'] }) {

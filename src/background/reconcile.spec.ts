@@ -39,7 +39,7 @@ describe(reconcile, () => {
     await reconcile()
 
     expect(fake.spies.scripting.registerContentScripts).toHaveBeenCalledWith([
-      expect.objectContaining({ matches: [SITE], js: ['content.js'] }),
+      expect.objectContaining({ matches: [SITE], js: ['page-reader.js'] }),
     ])
     expect(fake.spies.scripting.unregisterContentScripts).toHaveBeenCalled()
   })
@@ -49,7 +49,7 @@ describe(reconcile, () => {
 
     expect(fake.spies.scripting.executeScript).toHaveBeenCalledWith({
       target: { tabId: OPEN_TAB },
-      files: ['content.js'],
+      files: ['page-reader.js'],
     })
     expect(fake.session[`reload:${OPEN_TAB}`]).toBe(true)
     expect(fake.session[`reload:${OTHER_TAB}`]).toBeUndefined()
@@ -92,7 +92,14 @@ describe(pruneRelated, () => {
   })
 
   it('drops a site whose hosts are all gone', () => {
-    expect(pruneRelated({ relatedOrigins: { [SITE]: [API] } }, [SITE])).toEqual({})
+    expect(
+      pruneRelated(
+        {
+          relatedOrigins: { [SITE]: [API] },
+        },
+        [SITE]
+      )
+    ).toEqual({})
   })
 })
 
@@ -106,7 +113,11 @@ describe(markOpenTabs, () => {
 })
 
 describe(pruneRanges, () => {
-  const range = { origin: 'http://localhost', start: 8000, end: 8001 }
+  const range = {
+    origin: 'http://localhost',
+    start: 8000,
+    end: 8001,
+  }
 
   it('keeps a range while at least one of its ports is still granted', () => {
     const grants = [SITE, 'http://localhost:8000/*']

@@ -16,8 +16,16 @@ describe('recordDiagnostic', () => {
     recordDiagnostic('clipboard', 'CLIPBOARD_READ_FAILED')
 
     expect(diagnosticSnapshot()).toEqual([
-      { component: 'toolbar-icon', code: 'ICON_UPDATE_FAILED', count: 2 },
-      { component: 'clipboard', code: 'CLIPBOARD_READ_FAILED', count: 1 },
+      {
+        component: 'toolbar-icon',
+        code: 'ICON_UPDATE_FAILED',
+        count: 2,
+      },
+      {
+        component: 'clipboard',
+        code: 'CLIPBOARD_READ_FAILED',
+        count: 1,
+      },
     ])
   })
 
@@ -58,17 +66,42 @@ describe('recordDiagnostic', () => {
 describe('sanitizeDiagnosticErrors', () => {
   it('keeps allowed entries and drops everything else, including extra fields', () => {
     const reply = [
-      { component: 'clipboard', code: 'CLIPBOARD_READ_FAILED', count: 2, message: 'secret token eyJabc.def.ghi' },
-      { component: 'clipboard', code: 'NOT_A_CODE', count: 1 },
-      { component: 'https://example.com', code: 'ICON_UPDATE_FAILED', count: 1 },
-      { component: 'toolbar-icon', code: 'ICON_UPDATE_FAILED', count: -3 },
-      { component: 'toolbar-icon', code: 'ICON_UPDATE_FAILED', count: 1.5 },
+      {
+        component: 'clipboard',
+        code: 'CLIPBOARD_READ_FAILED',
+        count: 2,
+        message: 'secret token eyJabc.def.ghi',
+      },
+      {
+        component: 'clipboard',
+        code: 'NOT_A_CODE',
+        count: 1,
+      },
+      {
+        component: 'https://example.com',
+        code: 'ICON_UPDATE_FAILED',
+        count: 1,
+      },
+      {
+        component: 'toolbar-icon',
+        code: 'ICON_UPDATE_FAILED',
+        count: -3,
+      },
+      {
+        component: 'toolbar-icon',
+        code: 'ICON_UPDATE_FAILED',
+        count: 1.5,
+      },
       null,
       'text',
     ]
 
     expect(sanitizeDiagnosticErrors(reply)).toEqual([
-      { component: 'clipboard', code: 'CLIPBOARD_READ_FAILED', count: 2 },
+      {
+        component: 'clipboard',
+        code: 'CLIPBOARD_READ_FAILED',
+        count: 2,
+      },
     ])
   })
 

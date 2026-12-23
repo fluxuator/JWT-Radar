@@ -156,18 +156,33 @@ describe(handleRequest, () => {
   it('takes the page origin from a main-frame request itself', async () => {
     fake.tabs[0].url = 'about:blank'
 
-    await handleRequest(request({ type: 'main_frame', url: `${SITE}/`, initiator: undefined }))
+    await handleRequest(
+      request({
+        type: 'main_frame',
+        url: `${SITE}/`,
+        initiator: undefined,
+      })
+    )
 
     expect(stored()?.origin).toBe(SITE)
   })
 })
 
 describe(handleCandidates, () => {
-  const sender = (url: string) => ({ tab: { id: TAB_ID }, url }) as chrome.runtime.MessageSender
+  const sender = (url: string) =>
+    ({
+      tab: { id: TAB_ID },
+      url,
+    }) as chrome.runtime.MessageSender
 
   it('keeps only the values that are JWTs, with their storage key names', async () => {
     await handleCandidates(
-      { type: 'candidates', source: 'local-storage', values: ['eyJnope', JWT], names: ['junk', 'auth'] },
+      {
+        type: 'candidates',
+        source: 'local-storage',
+        values: ['eyJnope', JWT],
+        names: ['junk', 'auth'],
+      },
       sender(`${SITE}/page`)
     )
 
@@ -175,14 +190,24 @@ describe(handleCandidates, () => {
   })
 
   it('ignores a page that is not allowed', async () => {
-    await handleCandidates({ type: 'candidates', source: 'cookie', values: [JWT] }, sender(`${OTHER}/page`))
+    await handleCandidates(
+      {
+        type: 'candidates',
+        source: 'cookie',
+        values: [JWT],
+      },
+      sender(`${OTHER}/page`)
+    )
 
     expect(stored()).toBeUndefined()
   })
 })
 
 describe(readerStatus, () => {
-  const sender = (url?: string) => ({ tab: { url } }) as chrome.runtime.MessageSender
+  const sender = (url?: string) =>
+    ({
+      tab: { url },
+    }) as chrome.runtime.MessageSender
 
   it('lets the content script read an allowed page that is not paused', async () => {
     expect(await readerStatus(sender(`${SITE}/page`))).toEqual({ reading: true })

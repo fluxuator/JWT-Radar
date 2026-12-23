@@ -1,0 +1,1423 @@
+:root {
+  /* Source pill colours and radar palette. Product specific, kept out of the shared tokens. */
+  --source-header-fg: #0f6b63;
+  --source-local-fg: #5b3bb0;
+  --source-session-fg: #1d58a8;
+  --source-cookie-fg: #8a5a12;
+  --part-header: #3f3f46;
+  --part-payload: #52525b;
+  --part-signature: #71717a;
+  --radar-bg: #141c28;
+  --radar-bg-engaged: #0b1019;
+  --radar-inactive: #94a3b8;
+  --radar-chip: #1e293b;
+  --radar-chip-stroke: #64748b;
+  --radar-chip-text: #e2e8f0;
+  --radar-rim: 0 0 0 1px rgba(15, 23, 42, 0.22), 0 1px 0 1px rgba(255, 255, 255, 0.7);
+  --radar-rim-inset:
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  --radar-drop: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --part-header: #e4e4e7;
+    --part-payload: #a1a1aa;
+    --part-signature: #71717a;
+    --radar-rim: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 1px rgba(255, 255, 255, 0.06);
+    --radar-drop: 0 2px 4px rgba(0, 0, 0, 0.4);
+    --source-header-fg: #7fd6cd;
+    --source-local-fg: #bfb0f5;
+    --source-session-fg: #93bbf0;
+    --source-cookie-fg: #e0bf80;
+  }
+}
+
+:root[data-theme='dark'] {
+  --part-header: #e4e4e7;
+  --part-payload: #a1a1aa;
+  --part-signature: #71717a;
+  --radar-rim: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 1px rgba(255, 255, 255, 0.06);
+  --radar-drop: 0 2px 4px rgba(0, 0, 0, 0.4);
+  --source-header-fg: #7fd6cd;
+  --source-local-fg: #bfb0f5;
+  --source-session-fg: #93bbf0;
+  --source-cookie-fg: #e0bf80;
+}
+
+/* ---- brand and logo (popup, settings, DevTools) ---- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.logo {
+  display: inline-flex;
+  flex: none;
+}
+
+.logo img {
+  display: block;
+}
+
+/* Logo variant follows the resolved theme: dark square for light UI, lighter square for dark UI. */
+.logo .logo-dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .logo .logo-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .logo .logo-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .logo .logo-light {
+    display: none;
+  }
+
+  :root:not([data-theme]) .logo .logo-dark {
+    display: block;
+  }
+}
+
+/* ---- Popup header, site status, token cards, copy states, footer ---- */
+
+/* 8px above and below. The popup root adds no top padding, so the header is the only source of that space. */
+.header-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Logo, title and Settings button share one centre line. The 32px logo file is drawn at 28px. */
+.header-row .brand {
+  gap: 8px;
+}
+
+.header-row .brand .logo img {
+  width: 28px;
+  height: 28px;
+}
+
+.header-row .title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
+.setup-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.setup-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.setup-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.setup-dot-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.setup-step-done {
+  color: var(--color-success);
+}
+
+.setup-step-done .setup-dot {
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+}
+
+.setup-step-current {
+  color: var(--color-expiring);
+}
+
+.setup-step-current .setup-dot {
+  background: color-mix(in srgb, var(--color-expiring) 16%, transparent);
+}
+
+.setup-step-pending {
+  color: var(--muted);
+}
+
+.setup-step-pending .setup-dot {
+  background: var(--surface);
+}
+
+.setup-line {
+  width: 24px;
+  height: 1px;
+  background: var(--border);
+}
+
+.empty-hint {
+  margin: 12px 0 0;
+  max-width: 260px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* The hint link reads as the hint text, not as a button. */
+.empty-hint .link {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons, one per line. */
+.empty-hint:has(.hint-title) {
+  align-self: stretch;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  max-width: none;
+  text-align: left;
+}
+
+.empty-hint p {
+  margin: 0;
+}
+
+.empty-hint .hint-title {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* Heading, 6px, description at 1.5 line height, 12px, then the links 8px apart. */
+.empty-hint .hint-title + p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.empty-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.link-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* Clipboard tip under the monitoring action: a divider, then a neutral lightbulb beside two left-aligned lines. The
+   icon is 14px and sits 1px down to share the first line's centre line, like the DevTools hint. */
+.clipboard-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.clipboard-tip-icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  flex: none;
+}
+
+.clipboard-tip-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.clipboard-tip-text p {
+  margin: 0;
+}
+
+.clipboard-tip .link {
+  font: inherit;
+  text-underline-offset: 3px;
+}
+
+[data-pw='empty-actions'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Three classes: .button.icon sets its own padding, and this rule must win to keep the 32px hit area exact. */
+.button.icon.settings-button {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Ghost: no resting background or border. Hover and keyboard focus show the control. */
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Same specificity as the base rule above, otherwise its transparent background wins and hover shows nothing. */
+.button.icon.settings-button:not(:disabled):hover {
+  background: var(--ghost-hover);
+  border-color: transparent;
+}
+
+.button.icon.settings-button:not(:disabled):active {
+  background: var(--ghost-pressed);
+}
+
+.settings-button .button-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.site-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: var(--radius-section);
+  background: var(--surface);
+  min-width: 0;
+}
+
+/* The host takes the space the status leaves. Only the name is cut with an ellipsis: the icon and the status never
+   are. */
+.site-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.site-host-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.site-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
+}
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.status-label.status-active {
+  color: var(--color-active);
+}
+
+.status-label.status-paused {
+  color: var(--color-expiring);
+}
+
+.status-label.status-reload {
+  color: var(--color-expiring);
+}
+
+.status-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.status-privacy {
+  color: var(--color-privacy);
+}
+
+.status-danger {
+  color: var(--color-error);
+}
+
+/* The heading row: title and count at the left, the clipboard result at the right. The count badge (20px) sets the row
+   height and the result is a 16px line, so the result appearing or fading never moves the row or the list. */
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin: 4px 0 0;
+}
+
+.section-row .section-title {
+  margin: 0;
+}
+
+.clipboard-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* Fades in, stays, and fades out at the end of its two seconds. With reduced motion the animation is off. */
+.clipboard-feedback > span {
+  animation: clipboard-feedback var(--duration-feedback) ease-out both;
+}
+
+@keyframes clipboard-feedback {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* One line under the token list: icon, text and shortcut in a row. The same neutral surface and radius as the website
+   row. Only the icon carries an accent. The shortcut follows the text, it is not pushed to the far edge. The long
+   Windows and Linux shortcut (Ctrl+Shift+I) needs the 6px gaps and 10px sides to fit in the 296px card width. A font
+   wider than expected cuts the text with an ellipsis, never the shortcut. */
+.devtools-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-section);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.devtools-info-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--color-inspect);
+}
+
+.devtools-info-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.devtools-keycap {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-keycap);
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Only the list shrinks. Header, status, heading, hint, action and footer keep their size. */
+body.popup > #app {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+body.popup > #app > * {
+  flex-shrink: 0;
+}
+
+body.popup > #app > .stack:has(> .token-list-frame) {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
+  flex-shrink: 0;
+}
+
+.token-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-token);
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+}
+
+@media (forced-colors: active) {
+  .token-row {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}
+
+/* The frame only exists to hold the scroll-edge fades, which must not scroll with the cards. It has no surface of its
+   own. The negative right margin lets the scrollbar sit in the popup padding, so the cards end exactly where the site
+   status box and the footer end. Below the cards, the stack gap of 8px is the only spacing. */
+.token-list-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -10px 0 0;
+}
+
+/* The list has no surface of its own: no border, background, radius or shadow. Cards keep theirs. The scrollbar sits
+   in a 6px gutter, with 4px between it and the cards and 2px to the popup edge. scrollbar-gutter keeps the width the same whether or not the list
+   scrolls. scroll-padding keeps a card that keyboard focus scrolls into view clear of the fade zone. */
+.token-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-right: 4px;
+  scroll-padding: 12px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.token-list > * {
+  flex-shrink: 0;
+}
+
+/* Source pill, identifier, expiry: three short lines, the pill first. */
+.token-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The three rows of a card (source, identifier, expiry) are one line each, 16px high, with a 12px icon and 4px before
+   the text, so the icons share a column and the texts share a start. A long text is cut with an ellipsis and never
+   wraps, so the card is the same height whatever it holds. */
+.token-line,
+.token-main .expiry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.token-sources {
+  gap: 8px;
+}
+
+/* Where the token was found: an icon and a label on the card itself. Only the icon carries the source colour. No
+   fill, border, shadow or hover, it is not a control. */
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.source-pill-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.source-header .source-pill-icon {
+  color: var(--source-header-fg);
+}
+
+.source-local-storage .source-pill-icon {
+  color: var(--source-local-fg);
+}
+
+.source-session-storage .source-pill-icon {
+  color: var(--source-session-fg);
+}
+
+.source-cookie .source-pill-icon {
+  color: var(--source-cookie-fg);
+}
+
+/* The identifier row. A name is neutral text in the UI font. A fingerprint is muted monospace. Both icons are neutral. */
+.token-id {
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.token-line-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--muted);
+}
+
+.token-id-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.token-id-fingerprint {
+  color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+}
+
+/* The short fingerprint of a card whose name another card shares. It keeps its size when the name is cut. */
+.token-id-hint {
+  flex: none;
+  color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+}
+
+.copy-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Action area of a card: one segmented pill, Copy on the left and Remove on the right. Its outer size is the same in
+   every state, so the card, the text and the list never move. While the clipboard countdown runs the Copy segment
+   grows over the whole pill and the Remove segment and the divider fade out. */
+.token-actions {
+  --token-action-size: 32px;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 88px;
+  height: var(--token-action-size);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.token-copy,
+.token-actions .token-remove {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  /* The ring sits inside the segment, so the pill's border and the neighbour never clip it. */
+  outline-offset: -2px;
+  transition:
+    width var(--duration-expand) var(--ease-interact),
+    border-radius var(--duration-expand) var(--ease-interact),
+    opacity var(--duration-expand) var(--ease-interact),
+    background-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
+}
+
+/* Each segment owns the outer corners on its side, so its hover fill follows the pill. */
+.token-copy {
+  left: 0;
+  width: 50%;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+  overflow: hidden;
+}
+
+.token-actions .token-remove {
+  right: 0;
+  width: 50%;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  color: var(--muted);
+}
+
+.token-actions .token-remove-icon,
+.token-actions .copy-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.token-divider {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--border);
+  pointer-events: none;
+  transition: opacity var(--duration-expand) var(--ease-interact);
+}
+
+.token-copy:hover,
+.token-actions .token-remove:hover {
+  background: var(--surface-hover);
+}
+
+.token-copy:active,
+.token-actions .token-remove:active {
+  background: var(--surface-pressed);
+}
+
+/* Only the destructive segment changes its glyph colour. */
+.token-actions .token-remove:hover {
+  color: var(--color-error);
+}
+
+.token-actions.is-expanded .token-copy {
+  width: 100%;
+  border-radius: var(--radius-pill);
+  cursor: default;
+}
+
+.token-actions.is-expanded .token-copy:hover,
+.token-actions.is-expanded .token-copy:active {
+  background: transparent;
+}
+
+/* Remove and the divider fade out while Copy grows over them. Remove is inert then, so it cannot be tabbed to or
+   clicked. */
+.token-actions.is-expanded .token-remove,
+.token-actions.is-expanded .token-divider {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The two faces of the Copy button share its box. The icon is centred in the circle's own area, the timer face fills
+   the pill. Only one is visible at a time. */
+.token-copy-face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  transition: opacity var(--duration-expand) var(--ease-interact);
+}
+
+.token-copy-idle {
+  left: 0;
+  width: 43px;
+  justify-content: center;
+  opacity: 1;
+}
+
+.token-copy-timer {
+  left: 8px;
+  right: 0;
+  gap: 6px;
+  justify-content: space-between;
+  opacity: 0;
+}
+
+/* The ring is 30px here, centred in the 44px circle it grows from. The pill is as wide as both buttons and their gap,
+   which leaves room for "Clear in" and the ring. */
+.token-copy-timer .countdown {
+  width: 30px;
+  height: 30px;
+}
+
+.token-copy-timer .countdown-text {
+  font-size: 9px;
+}
+
+.token-copy-timer .countdown-text-long {
+  font-size: 7.5px;
+  letter-spacing: -0.2px;
+}
+
+.token-actions.is-expanded .token-copy-idle {
+  opacity: 0;
+}
+
+.token-actions.is-expanded .token-copy-timer {
+  opacity: 1;
+}
+
+.token-copy-caption {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* "Clipboard cleared" is longer than the pill's room, so it takes two short lines next to its check. */
+.token-cleared-caption {
+  white-space: normal;
+  font-size: 10px;
+}
+
+.token-cleared-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-left: 2px;
+  color: var(--color-success);
+}
+
+/* Clipboard cleanup countdown: a ring with the time left inside, the size of the copy button. Green, then amber for
+   the final 30 seconds, red for the final 10 (countdownTone). The colour eases between tones. */
+.countdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--color-success);
+  transition: color 600ms ease;
+}
+
+.countdown-warning {
+  color: var(--color-expiring);
+}
+
+.countdown-critical {
+  color: var(--color-error);
+}
+
+.countdown svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 2;
+}
+
+.countdown .countdown-track {
+  stroke: currentColor;
+  opacity: 0.18;
+}
+
+.countdown .countdown-arc {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* The number is always shown, so colour is never the only signal. */
+/* Centred on the digits, not on the line box: the text box is trimmed to the cap height and the baseline, so the
+   glyphs sit in the middle of the ring. line-height 1 is the fallback where text-box is not supported. */
+.countdown-text {
+  position: relative;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Values from 1:00 up are longer: a smaller font keeps them inside the ring, without truncation or a bigger circle. */
+.countdown-text-long {
+  font-size: 8px;
+}
+
+.countdown.countdown-compact {
+  width: var(--control-compact);
+  height: var(--control-compact);
+}
+
+.countdown.countdown-compact .countdown-text {
+  font-size: 9px;
+}
+
+.countdown.countdown-compact .countdown-text-long {
+  font-size: 7px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown,
+  .countdown .countdown-arc {
+    transition: none;
+  }
+}
+
+/* Compact status row, 32px copy slot, white cards, 16px gap above the footer. */
+.site-status {
+  padding: 10px 8px;
+}
+
+.status-label {
+  font-size: 11px;
+}
+
+.site-host-name {
+  font-size: 12px;
+}
+
+/* The stack gap of 8px adds to this margin, so the divider sits 12px below the last action in every popup state. */
+
+/* Buttons that carry an icon: centre the icon on the text line. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Remove token: DevTools token rows are relative-positioned so the trash button can sit in the corner. */
+.panel-token-item {
+  position: relative;
+}
+
+.panel-token-item .panel-token-name {
+  padding-right: 24px;
+}
+
+.token-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-icon);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.token-remove:hover {
+  color: var(--color-error);
+  background: var(--surface);
+}
+
+.token-remove:active {
+  background: var(--surface-pressed);
+}
+
+.token-remove-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Expired tokens: a text action pinned under the list, and the empty state when every token has expired. */
+.expired-toggle {
+  /* Pinned under the scrolling list, so it is reachable without scrolling. Outside the list's clipping, so its focus
+     ring is never cut off. It hugs its text instead of stretching across the popup. */
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--radius-control);
+}
+
+.no-active-tokens {
+  padding: 12px 0;
+}
+
+/* ---- Radar as a physical button ---- */
+
+/* The radar sits slightly in its surface: a thin recessed rim outside, soft inset shadows and a faint highlight just
+   inside, and a small soft shadow below. The inset layer is a pseudo-element, because inset shadows of the circle
+   itself would be painted under the radar. Hover still lifts the circle like every other circular action. */
+[data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+[data-pw='popup-state-circle']:has(> .token-radar)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  box-shadow: var(--radar-rim-inset);
+  pointer-events: none;
+}
+
+[data-pw='popup-state-action'] [data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+[data-pw='popup-state-action']:hover [data-pw='popup-state-circle']:has(> .token-radar),
+[data-pw='popup-state-action'][data-pw-engaged] [data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--elevation-action-hover);
+}
+
+[data-pw='popup-state-action']:active [data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--elevation-action-pressed);
+}
+
+/* ---- Token radar ---- */
+
+.token-radar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.token-radar-bg {
+  fill: var(--radar-bg);
+  transition: fill 150ms ease;
+}
+
+[data-pw='popup-state-action'][data-pw-engaged] .token-radar-bg {
+  fill: var(--radar-bg-engaged);
+}
+
+.token-radar-beam {
+  transform-box: view-box;
+  transform-origin: 56px 56px;
+}
+
+/* The beam and the marker pulses share one clock. Each element gets --radar-sweep-delay from the radar component, so a
+   pulse peaks exactly when the beam crosses its marker (see sweepPhaseMs). */
+.token-radar[data-animated='true'] .token-radar-beam {
+  animation: radar-sweep 3s linear infinite;
+  animation-delay: var(--radar-sweep-delay, 0s);
+}
+
+.token-radar[data-animated='true'] .token-radar-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-glow 3s linear infinite;
+  animation-delay: var(--radar-sweep-delay, 0s);
+}
+
+.token-radar-pulse {
+  stroke-width: 1.4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-pulse 3s linear infinite;
+  animation-delay: var(--radar-sweep-delay, 0s);
+}
+
+/* The marker peaks at the start of its cycle, the instant the beam is on it, then settles within a quarter turn. */
+@keyframes radar-glow {
+  0% {
+    transform: scale(1.2);
+    filter: brightness(1.5);
+  }
+  20% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes radar-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  24% {
+    opacity: 0;
+    transform: scale(2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+/* Paused: the beam stands still and is muted, and the face is a little less luminous. Markers stay where they are. */
+.token-radar[data-animated='false'] .token-radar-beam {
+  opacity: 0.5;
+}
+
+.token-radar[data-animated='false'] .token-radar-bg {
+  fill: color-mix(in srgb, var(--radar-bg) 80%, black);
+}
+
+[data-pw='popup-state-action'][data-pw-engaged] .token-radar[data-animated='false'] .token-radar-bg {
+  fill: color-mix(in srgb, var(--radar-bg-engaged) 80%, black);
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.token-radar-marker .token-radar-core {
+  stroke: var(--radar-bg);
+  stroke-width: 1.5;
+}
+
+/* An expired token: a still grey marker with no glow, so it reads as there but not live. */
+.token-radar .token-radar-marker.is-inactive .token-radar-core {
+  fill: var(--radar-inactive);
+  opacity: 0.55;
+  animation: none;
+}
+
+/* Reduced motion: a static radar. The beam stands still and muted, the markers stay plain. */
+@media (prefers-reduced-motion: reduce) {
+  .token-radar .token-radar-beam {
+    opacity: 0.5;
+  }
+}
+
+.token-radar-enter {
+  animation: radar-marker-in 260ms ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes radar-marker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A repeated detection rings the existing marker once. The ring is keyed by lastSeen, so each detection replays it. */
+.token-radar-ring {
+  fill: none;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-ring 700ms ease-out both;
+}
+
+@keyframes radar-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.token-radar-overflow circle {
+  fill: var(--radar-chip);
+  stroke: var(--radar-chip-stroke);
+  stroke-width: 1;
+}
+
+.token-radar-overflow text {
+  fill: var(--radar-chip-text);
+  font-size: 9px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.status-label.status-not-allowed {
+  color: var(--color-expiring);
+}
+
+.popup-state-stack-tokens {
+  margin-top: 4px;
+  padding-bottom: var(--space-xs);
+}
+
+/* ---- Compact layout of the token popup ----
+   The token list can take the space of the DevTools block and the large radar. The radar action is one control with
+   two layouts: the large circle with its label below, and a full-width pill with a 24px radar and the label beside
+   it. Circle and label are absolutely placed, so each moves and resizes on its own, and the radar keeps running. The
+   height of the whole popup is held while the layout changes (see list-layout.ts): the list takes the freed space,
+   and the website row and the footer stay where they are. The list keeps growing while the height is held, so going
+   back to the large layout is the same motion in reverse: the radar grows into the space the list gives up. */
+body.popup.is-held > #app {
+  flex-grow: 1;
+}
+
+body.popup > #app > .stack.is-compact:has(> .token-list-frame),
+.stack.is-compact > .token-list-frame,
+.stack.is-compact .token-list,
+body.is-held > #app > .stack:has(> .token-list-frame),
+body.is-held .stack > .token-list-frame,
+body.is-held .stack .token-list {
+  flex-grow: 1;
+}
+
+.devtools-info {
+  max-height: 32px;
+  overflow: hidden;
+  transition:
+    max-height var(--duration-layout) var(--ease-interact),
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding var(--duration-layout) var(--ease-interact),
+    opacity var(--duration-layout) var(--ease-interact),
+    visibility 0s;
+}
+
+/* Hidden completely: no height, no padding, and a negative margin that takes back the 8px gap above it. */
+.devtools-info.is-collapsed {
+  max-height: 0;
+  margin-top: -8px;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-height var(--duration-layout) var(--ease-interact),
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding var(--duration-layout) var(--ease-interact),
+    opacity var(--duration-layout) var(--ease-interact),
+    visibility 0s linear var(--duration-layout);
+}
+
+.popup-state-stack-tokens {
+  transition:
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding-bottom var(--duration-layout) var(--ease-interact);
+}
+
+.stack.is-compact > .popup-state-stack-tokens {
+  margin-top: 0;
+  padding-bottom: 0;
+}
+
+/* Large layout: the box is as wide as the label and as tall as circle, 16px gap and label. The pill border is an inset
+   shadow, so it never changes the size of the box. */
+[data-pw='popup-state-action'].is-adaptive {
+  --pill-height: 36px;
+  --radar-small: 24px;
+  --label-w: 110px;
+  --label-max: var(--label-w);
+  position: relative;
+  display: block;
+  width: max(var(--label-w), var(--state-circle-size));
+  height: calc(var(--state-circle-size) + 16px + 18px);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    width var(--duration-layout) var(--ease-interact),
+    height var(--duration-layout) var(--ease-interact),
+    background-color var(--duration-standard) var(--ease-interact),
+    box-shadow var(--duration-standard) var(--ease-interact);
+}
+
+[data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-circle'] {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--state-circle-size) / 2);
+  transition:
+    transform var(--duration-action) var(--ease-interact),
+    box-shadow var(--duration-action) var(--ease-interact),
+    width var(--duration-layout) var(--ease-interact),
+    height var(--duration-layout) var(--ease-interact),
+    top var(--duration-layout) var(--ease-interact),
+    left var(--duration-layout) var(--ease-interact);
+}
+
+[data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-label'] {
+  position: absolute;
+  top: calc(var(--state-circle-size) + 16px);
+  left: calc(50% - var(--label-w) / 2);
+  width: max-content;
+  white-space: nowrap;
+  transition:
+    top var(--duration-layout) var(--ease-interact),
+    left var(--duration-layout) var(--ease-interact);
+}
+
+/* Compact layout: a full-width pill. The radar and the label sit together, centred, 8px apart. The group is as wide as
+   the longer of Pause scanning and Resume scanning (--label-max), so the radar does not move when the label changes. */
+[data-pw='popup-state-action'].is-adaptive.is-compact {
+  width: 100%;
+  height: var(--pill-height);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:hover {
+  background-color: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:active {
+  background-color: var(--surface-pressed);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-circle'] {
+  top: calc((var(--pill-height) - var(--radar-small)) / 2);
+  left: calc(50% - (var(--radar-small) + 8px + var(--label-max)) / 2);
+  width: var(--radar-small);
+  height: var(--radar-small);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-label'] {
+  top: calc((var(--pill-height) - 18px) / 2);
+  left: calc(50% + (var(--radar-small) + 8px - var(--label-max)) / 2);
+}
+
+/* A measuring copy of the other wording: it adds no width to the label and is never seen. */
+.popup-state-label-reserve {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The pill is the control: the radar inside it neither lifts nor grows, and the Pause or Play glyph is too small to
+   read on 24px, so only the label and the pill colour answer to the pointer. */
+[data-pw='popup-state-action'].is-adaptive.is-compact:hover [data-pw='popup-state-circle'],
+[data-pw='popup-state-action'].is-adaptive.is-compact:active [data-pw='popup-state-circle'] {
+  transform: none;
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-overlay'],
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-circle']::after {
+  display: none;
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:focus-visible [data-pw='popup-state-circle'] {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devtools-info,
+  .devtools-info.is-collapsed,
+  .popup-state-stack-tokens,
+  [data-pw='popup-state-action'].is-adaptive,
+  [data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-circle'],
+  [data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-label'] {
+    transition: none;
+  }
+}
+
+/* Expiry as plain metadata inside token cards. */
+.expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+
+.expiry.status-normal,
+.expiry.status-pending,
+.expiry.status-none {
+  color: var(--muted);
+}
+
+.expiry.status-expiring {
+  color: var(--color-expiring);
+}
+
+.expiry.status-expired {
+  color: var(--color-expired);
+}
+
+.expiry.status-invalid {
+  color: var(--color-error);
+}
+
+/* Custom panel visual: no background circle, keeping the radar rim and drop. */
+[data-pw='empty-visual'].is-custom {
+  background: none;
+  border-radius: 50%;
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+@media (forced-colors: active) {
+  .expiry {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}

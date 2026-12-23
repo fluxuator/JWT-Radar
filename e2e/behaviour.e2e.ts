@@ -63,7 +63,11 @@ test.describe('with the test site allowed', () => {
       }
     })
 
-    expect(ring).toEqual({ visible: true, insideLeft: true, insideRight: true })
+    expect(ring).toEqual({
+      visible: true,
+      insideLeft: true,
+      insideRight: true,
+    })
     await panel.locator('.inspector-pair').screenshot({ path: 'e2e/screenshots/panel-pair-focus.png' })
     await panel.close()
   })
@@ -161,7 +165,12 @@ test.describe('with the test site allowed', () => {
       const rect = el.getBoundingClientRect()
       const grow = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
 
-      return { style: style.outlineStyle, left: rect.left - grow, right: rect.right + grow, width: window.innerWidth }
+      return {
+        style: style.outlineStyle,
+        left: rect.left - grow,
+        right: rect.right + grow,
+        width: window.innerWidth,
+      }
     })
 
     expect(ring.style).toBe('solid')
@@ -226,7 +235,11 @@ test.describe('with the test site allowed', () => {
     })
 
     expect(after?.y).toBe(before?.y)
-    expect(panelBoxes).toEqual({ sidebarScrolls: false, listScrolls: true, manualInside: true })
+    expect(panelBoxes).toEqual({
+      sidebarScrolls: false,
+      listScrolls: true,
+      manualInside: true,
+    })
     await panel.close()
     await popup.close()
   })
@@ -436,7 +449,11 @@ test.describe('with the test site allowed', () => {
     await popup.waitForTimeout(600)
     await popup.mouse.move(2, 2)
     await popup.evaluate(() => {
-      const frames: { action: number; actionHeight: number; site: number }[] = []
+      const frames: {
+        action: number
+        actionHeight: number
+        site: number
+      }[] = []
 
       ;(window as unknown as { frames: typeof frames }).frames = frames
 
@@ -444,8 +461,8 @@ test.describe('with the test site allowed', () => {
         const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
 
         frames.push({
-          action: box('.popup-state-action')?.y ?? -1,
-          actionHeight: box('.popup-state-action')?.height ?? -1,
+          action: box('[data-pw=popup-state-action]')?.y ?? -1,
+          actionHeight: box('[data-pw=popup-state-action]')?.height ?? -1,
           site: box('.site-status')?.y ?? -1,
         })
         requestAnimationFrame(sample)
@@ -457,7 +474,16 @@ test.describe('with the test site allowed', () => {
     await popup.waitForTimeout(600)
 
     const frames = await popup.evaluate(
-      () => (window as unknown as { frames: { action: number; actionHeight: number; site: number }[] }).frames
+      () =>
+        (
+          window as unknown as {
+            frames: {
+              action: number
+              actionHeight: number
+              site: number
+            }[]
+          }
+        ).frames
     )
     const heights = frames.map((frame) => frame.actionHeight)
 
@@ -522,12 +548,25 @@ test.describe('with the test site allowed', () => {
 
     const expanded = await compactProbe(popup)
     const frames = await popup.evaluate(
-      () => (window as unknown as { frames: { site: number; footer: number; app: number }[] }).frames
+      () =>
+        (
+          window as unknown as {
+            frames: {
+              site: number
+              footer: number
+              app: number
+            }[]
+          }
+        ).frames
     )
 
     expect(frames.length).toBeGreaterThan(5)
     for (const frame of frames) {
-      expect(frame).toEqual({ site: normal.site[1], footer: normal.footer[1], app: normal.app[3] })
+      expect(frame).toEqual({
+        site: normal.site[1],
+        footer: normal.footer[1],
+        app: normal.app[3],
+      })
     }
     expect(expanded.devtools[3]).toBe(0)
     expect(expanded.list[3]).toBeGreaterThan(normal.list[3] + 90)

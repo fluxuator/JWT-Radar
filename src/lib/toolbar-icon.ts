@@ -26,11 +26,29 @@ type Rgb = readonly [number, number, number]
 type Point = readonly [number, number]
 
 type Shape =
-  | { kind: 'ring'; radius: number; width: number }
-  | { kind: 'disc'; x: number; y: number; radius: number }
-  | { kind: 'line'; points: readonly Point[]; width: number }
+  | {
+      kind: 'ring'
+      radius: number
+      width: number
+    }
+  | {
+      kind: 'disc'
+      x: number
+      y: number
+      radius: number
+    }
+  | {
+      kind: 'line'
+      points: readonly Point[]
+      width: number
+    }
   /** A sector of the radar disc. The angles are in degrees clockwise from the right. */
-  | { kind: 'wedge'; from: number; to: number; radius: number }
+  | {
+      kind: 'wedge'
+      from: number
+      to: number
+      radius: number
+    }
 
 /** One shape in the paint order. `erase` makes what it covers transparent instead of painting. */
 interface Layer {
@@ -102,7 +120,11 @@ const MARKERS: readonly [Point, Point, Point] = [
   [22, 7],
 ]
 /** The status overlay: a disc in the upper right, so Chrome's badge at the lower right does not cover it. */
-const OVERLAY = { at: [22, 11] as Point, radius: 9, gap: 1.25 }
+const OVERLAY = {
+  at: [22, 11] as Point,
+  radius: 9,
+  gap: 1.25,
+}
 
 interface Tuning {
   /** Ring radii in px, inner first. At 32 px they are 4.5, 9.5 and 14.5. */
@@ -118,9 +140,30 @@ interface Tuning {
 
 /** Hand tuned per size. Strokes do not shrink in step with the canvas: a 16 px icon needs a bolder line. */
 const TUNING: Record<ToolbarIconSize, Tuning> = {
-  16: { rings: [2.5, 4.75, 7.25], ringWidth: 1, beamWidth: 1.5, sector: 0.2, markerRadius: 1.7, minStroke: 1.25 },
-  24: { rings: [3.4, 7.1, 10.9], ringWidth: 1.4, beamWidth: 1.9, sector: 0.16, markerRadius: 2.2, minStroke: 1.5 },
-  32: { rings: [4.5, 9.5, 14.5], ringWidth: 1.7, beamWidth: 2.2, sector: 0.14, markerRadius: 2.75, minStroke: 1.7 },
+  16: {
+    rings: [2.5, 4.75, 7.25],
+    ringWidth: 1,
+    beamWidth: 1.5,
+    sector: 0.2,
+    markerRadius: 1.7,
+    minStroke: 1.25,
+  },
+  24: {
+    rings: [3.4, 7.1, 10.9],
+    ringWidth: 1.4,
+    beamWidth: 1.9,
+    sector: 0.16,
+    markerRadius: 2.2,
+    minStroke: 1.5,
+  },
+  32: {
+    rings: [4.5, 9.5, 14.5],
+    ringWidth: 1.7,
+    beamWidth: 2.2,
+    sector: 0.14,
+    markerRadius: 2.75,
+    minStroke: 1.7,
+  },
 }
 
 /** The static beam points at the cyan marker. */
@@ -194,7 +237,11 @@ const SYMBOLS = {
 const BANG_DOT = { at: [0, 4.2] as Point, radius: 1.7 }
 
 /** The prohibition stroke of a website that is not allowed, in 32 unit scale. */
-const PROHIBITION = { from: [6, 26] as Point, to: [26, 6] as Point, width: 2.6 }
+const PROHIBITION = {
+  from: [6, 26] as Point,
+  to: [26, 6] as Point,
+  width: 2.6,
+}
 
 /** What a state draws. Idle is a monitored page with no token yet, the same as waiting for the first one. */
 type Glyph = 'inactive' | 'waiting' | 'active' | 'paused' | 'copied' | 'expired' | 'unsupported'
@@ -210,14 +257,30 @@ const GLYPH: Record<ToolbarIconState, Glyph> = {
   expired: 'expired',
 }
 
-const ring = (radius: number, width: number, color: Rgb): Layer => ({ shape: { kind: 'ring', radius, width }, color })
+const ring = (radius: number, width: number, color: Rgb): Layer => ({
+  shape: {
+    kind: 'ring',
+    radius,
+    width,
+  },
+  color,
+})
 const line = (points: readonly Point[], width: number, color?: Rgb, erase?: boolean): Layer => ({
-  shape: { kind: 'line', points, width },
+  shape: {
+    kind: 'line',
+    points,
+    width,
+  },
   color,
   erase,
 })
 const disc = (point: Point, radius: number, color?: Rgb, erase?: boolean): Layer => ({
-  shape: { kind: 'disc', x: point[0], y: point[1], radius },
+  shape: {
+    kind: 'disc',
+    x: point[0],
+    y: point[1],
+    radius,
+  },
   color,
   erase,
 })
@@ -276,7 +339,12 @@ function layersFor(
       const layers: Layer[] = [
         ...radar(palette.ring),
         {
-          shape: { kind: 'wedge', from: beamAngle - SECTOR_SPAN_DEG, to: beamAngle, radius: outer },
+          shape: {
+            kind: 'wedge',
+            from: beamAngle - SECTOR_SPAN_DEG,
+            to: beamAngle,
+            radius: outer,
+          },
           color: palette.beam,
           alpha: tuning.sector,
         },

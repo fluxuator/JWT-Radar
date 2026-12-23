@@ -18,7 +18,13 @@ let fake: FakeChrome
 
 beforeEach(() => {
   fake = fakeChrome({
-    session: { [`tokens:${TAB_ID}`]: { origin: SITE, tokens: [] }, [`reload:${TAB_ID}`]: true },
+    session: {
+      [`tokens:${TAB_ID}`]: {
+        origin: SITE,
+        tokens: [],
+      },
+      [`reload:${TAB_ID}`]: true,
+    },
   })
   vi.stubGlobal('chrome', fake.chrome)
   vi.mocked(renderTab).mockClear()

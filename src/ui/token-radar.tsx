@@ -1,4 +1,5 @@
-import { ReactNode, RefObject, useId, useLayoutEffect, useRef, useState } from 'react'
+import { ComponentChildren, RefObject } from 'preact'
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
 /**
@@ -127,7 +128,12 @@ export function radarLayout(ids: string[]): RadarMarker[] {
 
     placed.push(spot)
 
-    return { id, x: spot.x, y: spot.y, color }
+    return {
+      id,
+      x: spot.x,
+      y: spot.y,
+      color,
+    }
   })
 }
 
@@ -205,7 +211,7 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
         </linearGradient>
       </defs>
       <circle className="token-radar-bg" cx={CENTRE} cy={CENTRE} r="56" />
-      <g className="token-radar-grid" fill="none" stroke="#64748b" strokeWidth=".8">
+      <g className="token-radar-grid" fill="none" stroke="#64748b" stroke-width=".8">
         <circle cx={CENTRE} cy={CENTRE} r="44" />
         <circle cx={CENTRE} cy={CENTRE} r="30" />
         <circle cx={CENTRE} cy={CENTRE} r="15" />
@@ -213,7 +219,7 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
       </g>
       <Beam active={animated}>
         <path d="M56 56L56 12A44 44 0 0 1 100 56Z" fill={`url(#${trailId})`} />
-        <path d="M56 56H100" stroke="#22d3ee" strokeWidth="2" strokeLinecap="round" />
+        <path d="M56 56H100" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" />
       </Beam>
       <g className="token-radar-markers">
         {markers.map((marker) => (
@@ -229,7 +235,7 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
       {overflow > 0 && (
         <g className="token-radar-overflow">
           <circle cx={CENTRE} cy={CENTRE} r={CHIP_RADIUS} />
-          <text x={CENTRE} y={CENTRE} dominantBaseline="central" textAnchor="middle">
+          <text x={CENTRE} y={CENTRE} dominant-baseline="central" text-anchor="middle">
             {`+${overflow}`}
           </text>
         </g>
@@ -239,7 +245,7 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
 }
 
 /** The sweep beam, locked to the shared clock so the markers' pulses can follow it. */
-function Beam({ active, children }: { active: boolean; children: ReactNode }) {
+function Beam({ active, children }: { active: boolean; children: ComponentChildren }) {
   const ref = useRef<SVGGElement>(null)
 
   useSweepClock(ref, 0, active)
