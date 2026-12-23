@@ -20,4 +20,7 @@ publicHoistPattern:
 
 # release-notes-generator v14 uses writer v8; preset v10 requires writer v9.
 overrides:
+  # htmlparser2 10 pins domutils 3, which has denial-of-service advisories (GHSA-42h4-gpjh-8xhf and others).
+  # Remove this when wxt > linkedom moves to a newer htmlparser2.
+  "htmlparser2@10>domutils": ^4.1.0
   conventional-changelog-conventionalcommits: 9.3.1
