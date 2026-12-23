@@ -90,7 +90,6 @@ describe(HelpPopover, () => {
 })
 
 describe('Settings popover placement', () => {
-  // eslint-disable-next-line fluxuator/expand-objects -- Prettier collapses it again; fixed after eslint-config-fluxuator 5.2.0
   const trigger = (rect: { top: number; bottom: number; right: number }) =>
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
       ...rect,
