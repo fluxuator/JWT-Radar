@@ -211,12 +211,12 @@ export function App({ version }: { version: string }) {
       return
     }
 
-    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${relatedHashFor(origin)}`) })
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options.html${relatedHashFor(origin)}`) })
   }
 
   /** Opens Settings on the Auto-clear clipboard switch, in a new tab. */
   const openSecurity = (): void => {
-    void chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html${SECURITY_HASH}`) })
+    void chrome.tabs.create({ url: chrome.runtime.getURL(`options.html${SECURITY_HASH}`) })
   }
 
   // The confirmation belongs to the token whose clipboard copy was really cleared, and only for a short while. A copy

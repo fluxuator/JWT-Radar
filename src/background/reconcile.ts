@@ -31,7 +31,7 @@ export async function reconcile(changedPatterns: string[] = []): Promise<void> {
       diff.register.map((pattern) => ({
         id: scriptIdFor(pattern),
         matches: [pattern],
-        js: ['content.js'],
+        js: ['page-reader.js'],
         runAt: 'document_idle',
         persistAcrossSessions: true,
       }))
@@ -64,7 +64,7 @@ export async function reconcile(changedPatterns: string[] = []): Promise<void> {
         // page made before are lost, so the tab is marked until it loads again.
         await markNeedsReload(tab.id)
         await chrome.scripting
-          .executeScript({ target: { tabId: tab.id }, files: ['content.js'] })
+          .executeScript({ target: { tabId: tab.id }, files: ['page-reader.js'] })
           .catch(() => undefined)
       }
 

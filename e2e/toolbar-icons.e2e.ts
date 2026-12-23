@@ -115,7 +115,7 @@ test.describe('the toolbar icon in the service worker', () => {
 
     const own = await extension.context.newPage()
 
-    await own.goto(`chrome-extension://${extension.id}/options/options.html`)
+    await own.goto(`chrome-extension://${extension.id}/options.html`)
 
     const ownId = await tabIdOf(extension, own)
 

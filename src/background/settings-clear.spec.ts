@@ -2,7 +2,7 @@ import { fakeChrome } from '../testing/fake-chrome'
 
 import { clearCopiedFromSettings } from './settings-clear'
 
-const SETTINGS = 'chrome-extension://test/options/options.html'
+const SETTINGS = 'chrome-extension://test/options.html'
 
 beforeEach(() => {
   vi.stubGlobal('chrome', fakeChrome().chrome)
@@ -42,7 +42,7 @@ describe(clearCopiedFromSettings, () => {
     const runCleanup = vi.fn(() => Promise.resolve('cleared' as const))
 
     expect(
-      await clearCopiedFromSettings({ id: 'test', url: 'chrome-extension://test/popup/popup.html' }, runCleanup)
+      await clearCopiedFromSettings({ id: 'test', url: 'chrome-extension://test/popup.html' }, runCleanup)
     ).toEqual({ ok: false })
     expect(await clearCopiedFromSettings({ id: 'other', url: SETTINGS }, runCleanup)).toEqual({ ok: false })
     expect(runCleanup).not.toHaveBeenCalled()

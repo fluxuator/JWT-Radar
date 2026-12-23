@@ -61,14 +61,14 @@ src/
 
 ## Execution contexts
 
-| Context        | Entry point                              | Imports                     | Can access UI? |
-| -------------- | ---------------------------------------- | --------------------------- | -------------- |
-| Service worker | `src/background/index.ts`                | All background modules, lib | No             |
-| Content script | `src/content/index.ts`                   | None (self-contained)       | No             |
-| Popup          | `src/popup/popup.html` → popup.tsx       | React + UI primitives       | Yes            |
-| Options        | `src/options/options.html` → options.tsx | React + UI primitives       | Yes            |
-| DevTools panel | `src/panel/panel.html` → panel.tsx       | React + UI primitives       | Yes            |
-| Offscreen      | `src/offscreen/offscreen.html`           | None (self-contained)       | No             |
+| Context        | Entry point                                        | Imports                     | Can access UI? |
+| -------------- | -------------------------------------------------- | --------------------------- | -------------- |
+| Service worker | `src/background/index.ts`                          | All background modules, lib | No             |
+| Content script | `src/content/index.ts`                             | None (self-contained)       | No             |
+| Popup          | `src/entrypoints/popup/index.html` → popup.tsx     | React + UI primitives       | Yes            |
+| Options        | `src/entrypoints/options/index.html` → options.tsx | React + UI primitives       | Yes            |
+| DevTools panel | `src/entrypoints/panel/index.html` → panel.tsx     | React + UI primitives       | Yes            |
+| Offscreen      | `src/entrypoints/offscreen/index.html`             | None (self-contained)       | No             |
 
 ## Communication model
 

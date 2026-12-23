@@ -117,7 +117,7 @@ describe(App, () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Manage related hosts' }))
 
     expect(fake.spies.tabs.create).toHaveBeenCalledWith({
-      url: `chrome-extension://test/options/options.html#related=${encodeURIComponent(`${SITE}/*`)}`,
+      url: `chrome-extension://test/options.html#related=${encodeURIComponent(`${SITE}/*`)}`,
     })
   })
 

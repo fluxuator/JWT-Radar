@@ -5,7 +5,7 @@ import { markPopupGrant, POPUP_GRANT_KEY, POPUP_GRANT_TTL_MS } from '../lib/popu
 
 import { afterGrant, continueAfterRestart, RESTART_KEY, restartForRequestReader, resumeAfterRestart } from './restart'
 
-const SETTINGS_PAGE = 'chrome-extension://ext-id/options/options.html'
+const SETTINGS_PAGE = 'chrome-extension://ext-id/options.html'
 // Settings opens again with the hash that makes it show "Website added", which the restart would have closed.
 const SETTINGS_URL = `${SETTINGS_PAGE}#site-added`
 

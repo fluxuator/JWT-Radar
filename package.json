@@ -6,9 +6,9 @@
   "description": "Chrome extension: copy and decode JWT tokens used by the current site",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "build": "vite build",
-    "build:dev": "DEV_BUILD=1 vite build",
-    "dev": "vite build --watch --mode development",
+    "build": "pw build",
+    "build:dev": "DEV_BUILD=1 pw build",
+    "dev": "pw dev",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
@@ -76,6 +76,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
     "vite": "8.4.4",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wxt": "0.21.5"
   }
 }

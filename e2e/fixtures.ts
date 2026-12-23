@@ -109,7 +109,7 @@ export async function openPopup(
       Object.defineProperty(navigator, 'userAgent', { get: () => agent })
     }, options.platform)
   }
-  await popup.goto(`chrome-extension://${extension.id}/popup/popup.html`)
+  await popup.goto(`chrome-extension://${extension.id}/popup.html`)
   if (options.fixedFont === true) {
     await popup.addStyleTag({ content: "* { font-family: Arial, 'Liberation Sans', sans-serif !important }" })
   }
@@ -139,7 +139,7 @@ export async function openPanelForTab(extension: Extension, tabId: number | unde
   await panel.addInitScript((id) => {
     ;(chrome as unknown as { devtools: unknown }).devtools = { inspectedWindow: { tabId: id } }
   }, tabId)
-  await panel.goto(`chrome-extension://${extension.id}/panel/panel.html`)
+  await panel.goto(`chrome-extension://${extension.id}/panel.html`)
 
   return panel
 }
@@ -159,7 +159,7 @@ export async function openPanelShowing(extension: Extension, answer: Record<stri
     ;(chrome as unknown as { devtools: unknown }).devtools = { inspectedWindow: { tabId: 1 } }
     runtime.sendMessage = (message) => (message.type === 'list-tokens' ? Promise.resolve(fixed) : original(message))
   }, answer)
-  await panel.goto(`chrome-extension://${extension.id}/panel/panel.html`)
+  await panel.goto(`chrome-extension://${extension.id}/panel.html`)
 
   return panel
 }

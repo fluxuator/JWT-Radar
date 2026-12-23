@@ -13,7 +13,7 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
     extension,
   }) => {
     const own = await extension.context.newPage()
-    const ownUrl = `chrome-extension://${extension.id}/options/options.html`
+    const ownUrl = `chrome-extension://${extension.id}/options.html`
 
     await own.goto(ownUrl)
 
@@ -84,7 +84,7 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
     await expect(panel.getByRole('searchbox', { name: 'Filter tokens' })).toBeVisible()
     await expect(panel.getByText('Unsupported page')).toHaveCount(0)
 
-    await page.goto(`chrome-extension://${extension.id}/options/options.html`)
+    await page.goto(`chrome-extension://${extension.id}/options.html`)
     await expect(panel.getByText('Unsupported page')).toBeVisible({ timeout: 8000 })
     await expect(panel.getByRole('searchbox', { name: 'Filter tokens' })).toHaveCount(0)
 

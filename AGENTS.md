@@ -10,7 +10,7 @@ allows. It copies the JWTs, and it decodes them in a DevTools panel.
 
 - `pnpm build`: release-style build into `dist/`. Do not use it to test in Chrome
 - `pnpm build:dev`: one development build into `dist/`, numbered `<version>.<n>`. Use this for every build meant for loading or checking in Chrome. Check the `.<n>` suffix in `dist/manifest.json`
-- `pnpm dev`: development build that rebuilds `dist/` on every save (watch mode)
+- `pnpm dev`: opens a browser with a development build and reloads it on every save. It writes to `dist/` too
 - `pnpm test`: Vitest. Specs sit next to the code as `*.spec.ts` or `*.spec.tsx`
 - `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
 - `pnpm test:e2e`: the built extension in a real Chromium against a test site (needs `dist/`, so run `pnpm build:dev` first), in `e2e/`. Writes screenshots of every state and mode to `e2e/screenshots/`. See `e2e/README.md`

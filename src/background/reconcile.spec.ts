@@ -39,7 +39,7 @@ describe(reconcile, () => {
     await reconcile()
 
     expect(fake.spies.scripting.registerContentScripts).toHaveBeenCalledWith([
-      expect.objectContaining({ matches: [SITE], js: ['content.js'] }),
+      expect.objectContaining({ matches: [SITE], js: ['page-reader.js'] }),
     ])
     expect(fake.spies.scripting.unregisterContentScripts).toHaveBeenCalled()
   })
@@ -49,7 +49,7 @@ describe(reconcile, () => {
 
     expect(fake.spies.scripting.executeScript).toHaveBeenCalledWith({
       target: { tabId: OPEN_TAB },
-      files: ['content.js'],
+      files: ['page-reader.js'],
     })
     expect(fake.session[`reload:${OPEN_TAB}`]).toBe(true)
     expect(fake.session[`reload:${OTHER_TAB}`]).toBeUndefined()

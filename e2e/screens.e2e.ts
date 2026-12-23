@@ -123,7 +123,7 @@ for (const mode of MODES) {
 
       await settings.setViewportSize({ width: 900, height: 900 })
       await settings.emulateMedia({ colorScheme, reducedMotion })
-      await settings.goto(`chrome-extension://${extension.id}/options/options.html`)
+      await settings.goto(`chrome-extension://${extension.id}/options.html`)
       await expect(settings.getByRole('heading', { level: 1 })).toBeVisible()
       await shot(settings, mode.name, '11-settings')
     })

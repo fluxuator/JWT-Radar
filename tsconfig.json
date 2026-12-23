@@ -24,7 +24,7 @@
   "include": [
     "src",
     "types",
-    "vite.config.ts",
+    "plugwright.config.ts",
     "vitest.config.ts",
     "vitest.visual.config.ts",
     ".prettierrc.ts",

@@ -1,11 +1,7 @@
-import { readFileSync } from 'node:fs'
-
-const manifest = JSON.parse(readFileSync(new URL('../public/manifest.json', import.meta.url), 'utf8')) as {
-  content_security_policy?: { extension_pages?: string }
-}
+import { manifest } from './manifest.ts'
 
 describe('manifest content security policy', () => {
   it('pins extension pages to scripts and objects from the extension itself', () => {
-    expect(manifest.content_security_policy?.extension_pages).toBe("script-src 'self'; object-src 'self'")
+    expect(manifest.content_security_policy).toEqual({ extension_pages: "script-src 'self'; object-src 'self'" })
   })
 })

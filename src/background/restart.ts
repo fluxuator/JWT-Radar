@@ -21,7 +21,7 @@ import { openPopupOrRecord, reopenPopupAfterGrant } from './reopen-popup'
 
 export const RESTART_KEY = 'requestReaderRestart'
 
-const SETTINGS_PATH = 'options/options.html'
+const SETTINGS_PATH = 'options.html'
 
 interface RestartNote {
   settings?: { windowId: number; index: number }
