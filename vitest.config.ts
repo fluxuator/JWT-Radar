@@ -1,6 +1,7 @@
 import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  resolve: { dedupe: ['preact'] },
   test: {
     environment: 'node',
     globals: true,

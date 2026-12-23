@@ -10,7 +10,10 @@ import { EXPIRY_ICON } from './chip'
  * the non-colour cue instead: each status that can appear next to another has its own icon.
  */
 
-const css = readFileSync(fileURLToPath(new URL('./theme.css', import.meta.url)), 'utf8')
+const css = [
+  readFileSync(fileURLToPath(import.meta.resolve('@fluxuator/plugwright/theme.css')), 'utf8'),
+  readFileSync(fileURLToPath(new URL('./product.css', import.meta.url)), 'utf8'),
+].join('\n')
 
 function block(selector: string): string {
   const start = css.indexOf(`${selector} {`)

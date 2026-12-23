@@ -1,5 +1,6 @@
-// Cheap pre-filter used by the content script. It has no imports on purpose: the content script
-// must stay a single classic script. The background re-validates everything with parseJwt.
+/** Cheap pre-filter for JWT candidates: no imports (classic script requirement), fast length and structure checks. The background re-validates with parseJwt. */
+
+// It has no imports on purpose: the content script must stay a single classic script. The background re-validates everything with parseJwt.
 
 export const MAX_CANDIDATE_LENGTH = 16 * 1024
 export const MAX_CANDIDATES_PER_SCAN = 50

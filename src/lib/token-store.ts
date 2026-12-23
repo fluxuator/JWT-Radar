@@ -1,3 +1,5 @@
+/** Per-tab token storage: add, deduplicate, sort, cap. Owns no browser APIs — every consumer calls this with a list. */
+
 export type TokenSource = 'header' | 'local-storage' | 'session-storage' | 'cookie'
 
 /** How many storage key names are kept per token. Enough to name it, never a list of everything on the page. */
@@ -42,15 +44,17 @@ export function addToken(
 }
 
 function mergeNames(known: string[], incoming: string[]): string[] {
-  const merged = [...known]
+  const seen = new Set(known)
+  const result = [...known]
 
   for (const name of incoming) {
-    if (!merged.includes(name) && merged.length < MAX_NAMES_PER_TOKEN) {
-      merged.push(name)
+    if (!seen.has(name) && seen.size < MAX_NAMES_PER_TOKEN) {
+      seen.add(name)
+      result.push(name)
     }
   }
 
-  return merged
+  return result
 }
 
 /** Keeps the newest MAX_TOKENS_PER_TAB tokens by firstSeen, in their original order. */

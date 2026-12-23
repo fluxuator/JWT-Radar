@@ -147,13 +147,15 @@ export async function handleCandidates(
   if (tabId === undefined || !origin || !(await isAllowedOrigin(origin))) {
     return
   }
-  for (const [index, value] of message.values.entries()) {
-    const parsed = parseJwt(value)
+  await Promise.all(
+    message.values.map(async (value, index) => {
+      const parsed = parseJwt(value)
 
-    if (parsed) {
-      await recordToken(tabId, origin, parsed.raw, message.source, message.names?.[index])
-    }
-  }
+      if (parsed) {
+        await recordToken(tabId, origin, parsed.raw, message.source, message.names?.[index])
+      }
+    })
+  )
 }
 
 /** The content script reads page storage only while this is true: allowed and not paused. */

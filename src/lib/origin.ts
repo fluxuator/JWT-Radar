@@ -119,5 +119,7 @@ export function relatedInputError(input: string): string | null {
 
 /** The origins from `input` that are not yet listed for `site`, and not the site itself. */
 export function newRelatedOrigins(input: string, site: string, related: string[]): string[] {
-  return relatedOriginsFor(input).filter((origin) => !related.includes(origin) && originPattern(origin) !== site)
+  const seen = new Set(related)
+
+  return relatedOriginsFor(input).filter((origin) => !seen.has(origin) && originPattern(origin) !== site)
 }

@@ -147,7 +147,7 @@ export function RelatedPanel({
           placeholder="api.example.com"
           aria-label={`Related host for ${site}`}
           autoComplete="off"
-          spellcheck={false}
+          spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
           value={value}
           onInput={(event) => setValue(event.currentTarget.value)}
           onKeyDown={(event) => {

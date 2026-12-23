@@ -188,6 +188,9 @@ importers:
 
   .:
     dependencies:
+      '@fluxuator/plugwright':
+        specifier: link:../plugwright
+        version: link:../plugwright
       preact:
         specifier: 11.3.0
         version: 11.3.0

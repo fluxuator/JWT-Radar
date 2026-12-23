@@ -1,3 +1,5 @@
+/** Per-tab token display names and expiry formatting. The popup uses it for list titles; the DevTools panel uses it for claim timing. */
+
 import { Temporal } from 'temporal-polyfill'
 
 import { claimTimes, expiryState, parseJwt } from './jwt'

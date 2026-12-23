@@ -115,6 +115,10 @@ function SiteItem({
   openRelated: boolean
 }) {
   const [open, setOpen] = useState(openRelated)
+  useEffect(() => {
+    setOpen(openRelated)
+  }, [openRelated])
+  
   const paused = isPausedFor(prefs.pausedOrigins, site)
   const related = siteRelatedOrigins(site, prefs.relatedOrigins, prefs.relatedRanges)
 

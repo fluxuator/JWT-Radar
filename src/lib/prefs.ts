@@ -1,3 +1,5 @@
+import { createPrefStore } from '@fluxuator/plugwright/lib'
+
 import { CLIPBOARD_TIMEOUT_DEFAULT_MS, CLIPBOARD_TIMEOUT_OPTIONS_MS, ClipboardTimeoutMs } from './clipboard-cleanup'
 import { RelatedRange, RelatedRangeMap } from './related'
 import { RETENTION_OPTIONS, RetentionMs } from './retention'
@@ -117,10 +119,15 @@ export function withDefaults(stored: Record<string, unknown>): Prefs {
   }
 }
 
+const store = createPrefStore<Prefs>({
+  defaults: DEFAULT_PREFS,
+  parse: (stored) => withDefaults(stored),
+})
+
 export async function getPrefs(): Promise<Prefs> {
-  return withDefaults(await chrome.storage.local.get(null))
+  return store.get()
 }
 
 export async function setPrefs(patch: Partial<Prefs>): Promise<void> {
-  await chrome.storage.local.set(patch)
+  await store.set(patch)
 }

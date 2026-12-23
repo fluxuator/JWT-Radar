@@ -1,3 +1,5 @@
+/** Top-level claim differences between two JWT payloads. Used by the DevTools panel to show what changed when a token refreshes. */
+
 import { JsonObject } from './jwt'
 
 export interface ClaimChange {

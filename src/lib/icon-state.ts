@@ -1,3 +1,5 @@
+/** Toolbar icon state computation: unsupported, inactive, paused, waiting, idle, expired, active, copied. Reads a tab's tokens and prefs; writes an icon state string. */
+
 import { ToolbarIconState } from './toolbar-icon'
 
 /** 'idle': scanning and already reading the page, no token yet. It draws the same radar as 'waiting'. */

@@ -6,19 +6,35 @@ import { fileURLToPath } from 'node:url'
  * Text needs 4.5:1 on every surface it can sit on. Icons, focus rings and other meaningful graphics need 3:1.
  */
 
-const css = readFileSync(fileURLToPath(new URL('./theme.css', import.meta.url)), 'utf8')
-const componentCss = ['settings.css']
-  .map((name) => readFileSync(fileURLToPath(new URL(`./${name}`, import.meta.url)), 'utf8'))
-  .join('\n')
+const read = (url: string): string => readFileSync(fileURLToPath(url), 'utf8')
+const css = [
+  read(import.meta.resolve('@fluxuator/plugwright/theme.css')),
+  read(new URL('./product.css', import.meta.url)),
+].join('\n')
+const componentCss = [
+  read(import.meta.resolve('@fluxuator/plugwright/settings.css')),
+  read(new URL('../options/product.css', import.meta.url)),
+].join('\n')
 
 function block(selector: string): string {
-  const start = css.indexOf(`${selector} {`)
+  const needle = `${selector} {`
+  const blocks: string[] = []
+  let from = 0
 
-  if (start < 0) {
+  while (true) {
+    const start = css.indexOf(needle, from)
+
+    if (start < 0) {
+      break
+    }
+    blocks.push(css.slice(start + needle.length, css.indexOf('}', start)))
+    from = start + needle.length
+  }
+  if (blocks.length === 0) {
     throw new Error(`selector not found: ${selector}`)
   }
 
-  return css.slice(start + selector.length + 2, css.indexOf('}', start))
+  return blocks.join('\n')
 }
 
 /**

@@ -93,7 +93,7 @@ export function SupportCard() {
             id={previewId}
             readOnly
             rows={12}
-            spellcheck={false}
+            spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
             aria-labelledby={`${previewId}-label`}
             value={report}
           />

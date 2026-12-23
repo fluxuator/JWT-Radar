@@ -488,7 +488,7 @@ function RawTokenField({
         aria-invalid={invalid || undefined}
         aria-describedby={errorId}
         placeholder={onChange ? 'Paste a JWT' : undefined}
-        spellcheck={false}
+        spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
         value={value}
         readOnly={onChange === undefined}
         onInput={(event) => onChange?.(event.currentTarget.value)}
