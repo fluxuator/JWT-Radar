@@ -108,9 +108,13 @@ function useClearAvailability(): ClearAvailability {
     }
 
     read()
-    chrome.storage.onChanged.addListener(onChanged)
 
-    return () => chrome.storage.onChanged.removeListener(onChanged)
+    // Kept for the cleanup, which can run after a test has removed the chrome global.
+    const storageChanges = chrome.storage.onChanged
+
+    storageChanges.addListener(onChanged)
+
+    return () => storageChanges.removeListener(onChanged)
   }, [])
 
   return available

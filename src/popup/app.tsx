@@ -114,9 +114,12 @@ export function App({ version }: { version: string }) {
       }
     }
 
-    chrome.storage.onChanged.addListener(listener)
+    // Kept for the cleanup, which can run after a test has removed the chrome global.
+    const storageChanges = chrome.storage.onChanged
 
-    return () => chrome.storage.onChanged.removeListener(listener)
+    storageChanges.addListener(listener)
+
+    return () => storageChanges.removeListener(listener)
   }, [refresh])
 
   // Ticks once a second while a cleanup is pending. At the deadline the view reloads, which removes the ring.
