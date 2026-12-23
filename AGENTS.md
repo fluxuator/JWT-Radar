@@ -14,7 +14,7 @@ allows. It copies the JWTs, and it decodes them in a DevTools panel.
 - `pnpm test`: Vitest. Specs sit next to the code as `*.spec.ts` or `*.spec.tsx`
 - `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
 - `pnpm test:e2e`: the built extension in a real Chromium against a test site (needs `dist/`, so run `pnpm build:dev` first), in `e2e/`. Writes screenshots of every state and mode to `e2e/screenshots/`. See `e2e/README.md`
-- `pnpm lint` / `pnpm lint:fix`: ESLint with `eslint-config-fluxuator`
+- `pnpm lint` / `pnpm lint:fix`: ESLint with `@fluxuator/eslint-config`
 - `pnpm check-types`: TypeScript check
 - `pnpm format:check`: Prettier check (CI runs it, so run it before pushing)
 - `pnpm package`: build and zip the extension into `release/`
@@ -49,7 +49,7 @@ typography, spacing and state definitions.
 - A small, widely used dev dependency such as `tsx` is acceptable when it makes a TypeScript config or script
   work. Do not add a dependency just to load one config.
 - Use pnpm. Install only package versions that are at least 7 days old (`minimumReleaseAge` in
-  `pnpm-workspace.yaml`). The one exception is `eslint-config-fluxuator`. The maintainer owns it and exempted it in
+  `pnpm-workspace.yaml`). The one exception is `@fluxuator/eslint-config`. The maintainer owns it and exempted it in
   `minimumReleaseAgeExclude`.
 
 ## Conventions
