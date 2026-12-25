@@ -10,7 +10,8 @@ import { describeExpiry } from '../lib/token-view'
 import { ExpiryChip } from '../ui/chip'
 import { Footer } from '../ui/footer'
 
-import { ManualDecoder, nowMs, TokenInspector } from './inspector'
+import { nowMs, TokenInspector } from './inspector'
+import { ManualDecoder } from './inspector-types'
 import { PanelEmpty } from './panel-empty'
 
 const POLL_INTERVAL_MS = 2000

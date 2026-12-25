@@ -1,0 +1,50 @@
+import { Icon } from '@fluxuator/plugwright/ui'
+import { ComponentChildren } from 'preact'
+import { useId, useState } from 'preact/hooks'
+
+/** A collapsible section. The copy action sits beside the toggle, never inside it, so the two stay separate controls. */
+export function InspectorSection({
+  title,
+  part,
+  meta,
+  copy,
+  defaultOpen = true,
+  lazy = false,
+  children,
+}: {
+  title: string
+  part?: string
+  meta?: ComponentChildren
+  copy?: ComponentChildren
+  defaultOpen?: boolean
+  /** Renders the body only while the section is open, so collapsed content is not in the DOM at all. */
+  lazy?: boolean
+  children: ComponentChildren
+}) {
+  const [open, setOpen] = useState(defaultOpen)
+  const bodyId = useId()
+
+  return (
+    <section className={`inspector-section${part ? ` ${part}` : ''}`}>
+      <div className="section-head">
+        <button
+          type="button"
+          className="section-toggle"
+          aria-expanded={open}
+          aria-controls={lazy && !open ? undefined : bodyId}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name={open ? 'chevronDown' : 'chevronRight'} className="section-chevron" />
+          <span className="section-title-text">{title}</span>
+          {meta !== undefined && <span className="section-meta">{meta}</span>}
+        </button>
+        {copy}
+      </div>
+      {(!lazy || open) && (
+        <div id={bodyId} className="section-body" hidden={!open}>
+          {children}
+        </div>
+      )}
+    </section>
+  )
+}

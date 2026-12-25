@@ -2,9 +2,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
+import { hasJwtShape } from '../lib/jwt'
 import { TokenListItem } from '../lib/messages'
 
-import { ClaimsTable, hasJwtShape, ManualDecoder, TokenInspector } from './inspector'
+import { ClaimsTable } from './claims-table'
+import { TokenInspector } from './inspector'
+import { ManualDecoder } from './inspector-types'
 import { useClipboardFeedback } from './use-clipboard-feedback'
 
 vi.mock('@fluxuator/plugwright/ui', async (importOriginal) => ({
