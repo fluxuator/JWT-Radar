@@ -26,6 +26,9 @@ The popup, Settings and DevTools panel are one product. Before any UI change, fo
 typography, spacing and state definitions.
 
 - Reuse shared components and design tokens. Do not duplicate a component for another screen.
+- Shared components, settings controls, site pattern code and test fakes come from the maintainer's library
+  `@fluxuator/plugwright` (`/ui`, `/settings`, `/lib`, `/testing`). Look there before you write a new one. Fix a shared
+  part in the `plugwright` repository, release it and update the version here. Do not copy it back into `src/`.
 - Form fields, focus rings, validation messages and disabled states follow the "Form controls, focus and validation"
   section of `docs/ui-spec.md`. Fix them in the shared component or token, never with a page-level override.
 - Corner radii come from the `--radius-*` tokens in `src/ui/theme.css`. `docs/ui-spec.md` documents them under
@@ -66,11 +69,11 @@ typography, spacing and state definitions.
   run by CI). Names that other tools or conventions require are exempt and not linted: `README.md`, `AGENTS.md`,
   `CLAUDE.md`, `CHANGELOG.md`, `LICENSE`, `PRIVACY.md`, `SECURITY.md`, `.claude/skills/*/SKILL.md` and dotfiles.
 - Dates through `temporal-polyfill`, never native `Date`.
-- Runtime dependencies are `temporal-polyfill` and Preact (`preact`), the latter only for the popup, Settings and
-  DevTools panel pages. Import hooks from `preact/hooks` and keep to Preact core. From `preact/compat` import only
-  types (for example `PropsWithChildren`), never a runtime value: a type adds nothing to the build. The service worker,
-  content scripts, offscreen document and `lib/` stay framework-free and import no Preact. No remote code, no
-  analytics, no network calls for tokens.
+- Runtime dependencies are `@fluxuator/plugwright`, `temporal-polyfill` and Preact (`preact`). Preact is only for the
+  popup, Settings and DevTools panel pages. Import hooks from `preact/hooks` and keep to Preact core. From
+  `preact/compat` import only types (for example `PropsWithChildren`), never a runtime value: a type adds nothing to the
+  build. The service worker, content scripts, offscreen document and `lib/` stay framework-free and import no Preact.
+  No remote code, no analytics, no network calls for tokens.
 - Tokens live only in `chrome.storage.session`. Never write them to disk, logs or the network.
 - Tests use synthetic JWTs only. Never put real tokens or production credentials in tests or fixtures.
 - Specs sit next to the code (`*.spec.ts`, `*.spec.tsx` for Preact). Shared test helpers go in `src/testing/`.

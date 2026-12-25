@@ -12,14 +12,6 @@ Last updated: 2026-12-23. Current baseline: 94/94 test files, 1065 tests passing
 - **Tests:** 612 lines, well covered
 - **Status:** Not started
 
-### [ ] Consolidate button primitives
-
-- **Files:** `src/ui/buttons.tsx`, `src/popup/states.tsx`
-- **Issue:** The popup and options duplicate button variants with slightly different class names.
-- **Fix:** One shared button type with `tone` prop handles all cases (already done in buttons.tsx).
-- **Tests:** `buttons.spec.tsx` (72 lines)
-- **Status:** Already mostly complete
-
 ## Priority 2 — Incremental improvements (medium impact)
 
 ### [ ] Document module boundaries as code comments
@@ -47,14 +39,6 @@ Last updated: 2026-12-23. Current baseline: 94/94 test files, 1065 tests passing
 - **Status:** Not started
 
 ## Priority 3 — Larger refactors (high impact, requires care)
-
-### [ ] Migrate icon system to Phosphor Icons or similar library
-
-- **Files:** `src/ui/icons.ts` (309 lines), all icon consumers
-- **Issue:** Hand-crafted SVG paths are ~300 lines of maintenance burden. Icon updates require hand edits.
-- **Fix:** Replace with a well-tested icon library. Update `Icon` component to render from library SVGs.
-- **Tests:** All tests using icons need review
-- **Status:** Not started (requires design approval)
 
 ### [ ] Bundle size audit and tree-shaking improvements
 
