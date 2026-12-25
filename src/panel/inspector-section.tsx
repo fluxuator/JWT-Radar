@@ -1,8 +1,8 @@
 import { Icon } from '@fluxuator/plugwright/ui'
-import { ComponentChildren } from 'preact'
+import { ComponentChildren, RenderableProps } from 'preact'
 import { useId, useState } from 'preact/hooks'
 
-interface InspectorSectionProps {
+type InspectorSectionProps = RenderableProps<{
   title: string
   part?: string
   meta?: ComponentChildren
@@ -10,8 +10,7 @@ interface InspectorSectionProps {
   defaultOpen?: boolean
   /** Renders the body only while the section is open, so collapsed content is not in the DOM at all. */
   lazy?: boolean
-  children: ComponentChildren
-}
+}>
 
 /** A collapsible section. The copy action sits beside the toggle, never inside it, so the two stay separate controls. */
 export function InspectorSection({

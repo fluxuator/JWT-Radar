@@ -6,7 +6,12 @@ import { SITE_ADDED_HASH } from '../lib/site-added'
 
 import { PortRangeHelp } from './site-help'
 
-export function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<void> }) {
+interface AddSiteProps {
+  grants: string[]
+  reload: () => Promise<void>
+}
+
+export function AddSite({ grants, reload }: AddSiteProps) {
   const [value, setValue] = useState('')
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)

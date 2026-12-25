@@ -54,8 +54,13 @@ const NO_MANUAL: ManualState = {
   copyId: null,
 }
 
+interface PanelAppProps {
+  version: string
+  tabId: number
+}
+
 /** The DevTools panel for one inspected tab. */
-export function PanelApp({ version, tabId }: { version: string; tabId: number }) {
+export function PanelApp({ version, tabId }: PanelAppProps) {
   const [data, setData] = useState<TabTokensResponse>(EMPTY)
   const [selected, setSelected] = useState<string | null>(null)
   const [view, setView] = useState<'detected' | 'manual'>('detected')
@@ -242,19 +247,15 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
   )
 }
 
-function TokenListRow({
-  item,
-  presentation,
-  selected,
-  onSelect,
-  onRemove,
-}: {
+interface TokenListRowProps {
   item: TokenListItem
   presentation: TokenPresentation
   selected: boolean
   onSelect: () => void
   onRemove: () => void
-}) {
+}
+
+function TokenListRow({ item, presentation, selected, onSelect, onRemove }: TokenListRowProps) {
   const expiry = describeExpiry(item.token, nowMs())
 
   return (

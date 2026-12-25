@@ -190,20 +190,16 @@ export function ShortcutsCard() {
   )
 }
 
-/** One row: the command, its description, and the shortcut Chrome currently assigns (or "Not assigned"). */
-function ShortcutRow({
-  title,
-  hint,
-  shortcut,
-  action,
-  available,
-}: {
+interface ShortcutRowProps {
   title: string
   hint: string
   shortcut: string
   action?: ClearAction
   available: ClearAvailability
-}) {
+}
+
+/** One row: the command, its description, and the shortcut Chrome currently assigns (or "Not assigned"). */
+function ShortcutRow({ title, hint, shortcut, action, available }: ShortcutRowProps) {
   const keys = formatShortcut(shortcut, currentPlatform())
 
   return (
@@ -235,8 +231,14 @@ function keycapContent(label: string) {
   return icon ? <Icon name={icon} className="keycap-icon" /> : label
 }
 
+interface ClearNowProps {
+  title: string
+  action: ClearAction
+  enabled: boolean
+}
+
 /** Clear now with its result on the same line, so showing the result never changes the row height. */
-function ClearNow({ title, action, enabled }: { title: string; action: ClearAction; enabled: boolean }) {
+function ClearNow({ title, action, enabled }: ClearNowProps) {
   const [result, setResult] = useState<ClearResult | null>(null)
 
   useEffect(() => {
@@ -278,7 +280,11 @@ function ClearNow({ title, action, enabled }: { title: string; action: ClearActi
   )
 }
 
-function ClearResultText({ result }: { result: ClearResult }) {
+interface ClearResultTextProps {
+  result: ClearResult
+}
+
+function ClearResultText({ result }: ClearResultTextProps) {
   if (result.tone === 'success') {
     return <SuccessStatus>{result.text}</SuccessStatus>
   }

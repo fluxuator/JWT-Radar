@@ -27,11 +27,15 @@ import { loadPopupView, PopupView, TokenRowModel } from './view'
 // How long the "Copied to clipboard" line stays. The card checkmark keeps its own COPY_SUCCESS_MS.
 const CONFIRMATION_MS = 2000
 
+interface AppProps {
+  version: string
+}
+
 /**
  * The popup. The view is reloaded from the active tab, the background and storage. Reloads overlap (a copy and
  * a storage event arrive together), so a load that finishes after a newer one has started is dropped.
  */
-export function App({ version }: { version: string }) {
+export function App({ version }: AppProps) {
   const [view, setView] = useState<PopupView | null>(null)
   const [flashes, setFlashes] = useState<Record<string, Flash>>({})
   const [notice, setNotice] = useState<Notice | null>(null)

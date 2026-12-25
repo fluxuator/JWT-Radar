@@ -13,21 +13,18 @@ import {
   siteRelatedOrigins,
 } from '../lib/related'
 
-/**
- * Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. The panel is
- * nested under its website (indented, with a thin line at its left) and is opened and closed by the chevron above it.
- */
-export function RelatedPanel({
-  site,
-  prefs,
-  grants,
-  reload,
-}: {
+interface RelatedPanelProps {
   site: string
   prefs: Prefs
   grants: string[]
   reload: () => Promise<void>
-}) {
+}
+
+/**
+ * Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. The panel is
+ * nested under its website (indented, with a thin line at its left) and is opened and closed by the chevron above it.
+ */
+export function RelatedPanel({ site, prefs, grants, reload }: RelatedPanelProps) {
   const [value, setValue] = useState('')
   const related = siteRelatedOrigins(site, prefs.relatedOrigins, prefs.relatedRanges)
   const singles = prefs.relatedOrigins[site] ?? []
@@ -182,8 +179,12 @@ export function RelatedPanel({
   )
 }
 
+interface RelatedHelpProps {
+  id: string
+}
+
 /** The help popover that explains related hosts, next to the count. Inline size: it sits after the label. */
-export function RelatedHelp({ id }: { id: string }) {
+export function RelatedHelp({ id }: RelatedHelpProps) {
   return (
     <HelpPopover
       id={id}

@@ -63,7 +63,12 @@ export function PortRangeHelp() {
   )
 }
 
-function Example({ pattern, meaning }: { pattern: string; meaning: string }) {
+interface ExampleProps {
+  pattern: string
+  meaning: string
+}
+
+function Example({ pattern, meaning }: ExampleProps) {
   return (
     <li>
       <code>{pattern}</code>

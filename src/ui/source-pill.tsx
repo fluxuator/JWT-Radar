@@ -10,11 +10,15 @@ const SOURCE_ICON: Record<TokenSource, IconName> = {
   cookie: 'cookie',
 }
 
+interface SourcePillProps {
+  source: TokenSource
+}
+
 /**
  * Where a token was found, as an icon and a label with no background. Only the icon takes its colour from the `--source-*-fg` tokens. The
  * words say the source; the colour only reinforces it.
  */
-export function SourcePill({ source }: { source: TokenSource }) {
+export function SourcePill({ source }: SourcePillProps) {
   return (
     <span className={`source-pill source-${source}`}>
       <Icon name={SOURCE_ICON[source]} className="source-pill-icon" />

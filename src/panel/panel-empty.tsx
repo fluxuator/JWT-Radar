@@ -3,19 +3,17 @@ import { ActionButton, EmptyState } from '@fluxuator/plugwright/ui'
 import { TabTokensResponse } from '../lib/messages'
 import { TokenRadar } from '../ui/token-radar'
 
+interface PanelEmptyProps {
+  data: TabTokensResponse
+  onReload: () => void
+  onOpenManual: () => void
+}
+
 /**
  * Same headings, icons and badges as the popup, so the same situation reads the same on both surfaces. The only action
  * is the waiting state's Reload page, which reloads the inspected page. The other states point to the popup instead.
  */
-export function PanelEmpty({
-  data,
-  onReload,
-  onOpenManual,
-}: {
-  data: TabTokensResponse
-  onReload: () => void
-  onOpenManual: () => void
-}) {
+export function PanelEmpty({ data, onReload, onOpenManual }: PanelEmptyProps) {
   if (data.unsupported) {
     return (
       <EmptyState

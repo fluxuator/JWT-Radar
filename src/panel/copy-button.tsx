@@ -15,6 +15,18 @@ interface CopyResult {
   ok: boolean
 }
 
+interface CopyButtonProps {
+  label: string
+  text: string
+  tokenForCleanup?: string
+  iconOnly?: boolean
+  primary?: boolean
+  /** Which view made the copy. The clipboard feedback of that view is the only feedback it shows. */
+  origin?: CopyOrigin
+  /** Called with the identity of a successful token copy, so the view can show that copy's feedback. */
+  onCopied?: (copyId: string) => void
+}
+
 /**
  * Copies text and shows the result for a moment: the copy icon, then a check after a successful write or an alert mark
  * after a failure. Feedback belongs to the copied text: once the text changes, no confirmation is shown for the new
@@ -30,17 +42,7 @@ export function CopyButton({
   primary = false,
   origin = 'detected',
   onCopied,
-}: {
-  label: string
-  text: string
-  tokenForCleanup?: string
-  iconOnly?: boolean
-  primary?: boolean
-  /** Which view made the copy. The clipboard feedback of that view is the only feedback it shows. */
-  origin?: CopyOrigin
-  /** Called with the identity of a successful token copy, so the view can show that copy's feedback. */
-  onCopied?: (copyId: string) => void
-}) {
+}: CopyButtonProps) {
   const [result, setResult] = useState<CopyResult | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 

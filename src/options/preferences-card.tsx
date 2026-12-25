@@ -4,7 +4,11 @@ import { Icon } from '@fluxuator/plugwright/ui'
 
 import { Prefs, setPrefs } from '../lib/prefs'
 
-export function PreferencesCard({ prefs }: { prefs: Prefs }) {
+interface PreferencesCardProps {
+  prefs: Prefs
+}
+
+export function PreferencesCard({ prefs }: PreferencesCardProps) {
   return (
     <section className="card">
       <div className="card-title">

@@ -7,7 +7,11 @@ import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { RETENTION_OPTIONS, RetentionMs } from '../lib/retention'
 import { isSecurityHash } from '../lib/security-link'
 
-export function SecurityCard({ prefs }: { prefs: Prefs }) {
+interface SecurityCardProps {
+  prefs: Prefs
+}
+
+export function SecurityCard({ prefs }: SecurityCardProps) {
   const [hint, setHint] = useState('')
   const autoClearRef = useRef<HTMLInputElement>(null)
 
