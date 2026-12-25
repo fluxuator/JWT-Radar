@@ -52,7 +52,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage/lcov.info
+          files: coverage/unit/lcov.info
           flags: unit
           fail_ci_if_error: false
 
@@ -62,7 +62,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
-          files: junit.xml
+          files: coverage/junit/unit.xml
           flags: unit
           fail_ci_if_error: false
 
@@ -107,7 +107,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
-          files: e2e/junit.xml
+          files: coverage/junit/e2e.xml
           flags: e2e
           fail_ci_if_error: false
 
@@ -120,7 +120,7 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: e2e/coverage/lcov.info
+          files: coverage/e2e/lcov.info
           flags: e2e
           fail_ci_if_error: false
 
@@ -133,5 +133,5 @@ jobs:
             e2e/report
             e2e/screenshots
             e2e/test-results
-            e2e/coverage
+            coverage/e2e
           retention-days: 14

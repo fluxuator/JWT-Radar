@@ -9,14 +9,15 @@ export default defineConfig({
     sequence: {
       hooks: 'list',
     },
-    // junit.xml feeds Codecov's test results (slow and flaky tests). Written only in CI, the terminal stays readable.
-    reporters: process.env.CI ? ['default', ['junit', { outputFile: 'junit.xml' }]] : ['default'],
+    // coverage/junit/unit.xml feeds Codecov's test results (slow and flaky tests). Written only in CI, the terminal stays readable.
+    reporters: process.env.CI ? ['default', ['junit', { outputFile: 'coverage/junit/unit.xml' }]] : ['default'],
     include: ['src/**/*.spec.{ts,tsx}', 'scripts/**/*.spec.ts'],
     // Visual specs run in a real browser through vitest.visual.config.ts.
     exclude: [...configDefaults.exclude, 'src/visual/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
+      reportsDirectory: 'coverage/unit',
       include: ['src/**/*.{ts,tsx}'],
       // src/visual runs in the browser through test:visual, so its geometry rules are not unit-test coverage.
       exclude: ['src/**/*.spec.{ts,tsx}', 'src/testing/**', 'src/visual/**'],

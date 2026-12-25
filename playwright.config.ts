@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { outputFolder: 'e2e/report', open: 'never' }],
-    ['junit', { outputFile: 'e2e/junit.xml' }],
+    ['junit', { outputFile: 'coverage/junit/e2e.xml' }],
   ],
   use: { trace: 'retain-on-failure' },
 })

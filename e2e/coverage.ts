@@ -10,7 +10,7 @@ import { DIST } from './extension.ts'
  * with the same variable, which adds source maps). Chromium reports which functions and branches ran:
  * - pages (popup, Settings, the test site with the content script) through Playwright's page coverage;
  * - the service worker through the DevTools protocol, started before the worker's first line runs.
- * Raw results go to e2e/coverage-raw/. `pnpm e2e:coverage` turns them into an lcov report.
+ * Raw results go to coverage/e2e-raw/. `pnpm e2e:coverage` turns them into an lcov report.
  */
 
 export const COVERAGE_ON = process.env.E2E_COVERAGE === '1'
