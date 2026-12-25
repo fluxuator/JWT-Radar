@@ -1,6 +1,6 @@
 import { defaultSchemeFor, originOf, originPattern, parsePortRange, rangePorts } from '@fluxuator/plugwright/lib'
 
-export { defaultSchemeFor, originOf, originPattern, patternToOrigin } from '@fluxuator/plugwright/lib'
+export { accessPattern, defaultSchemeFor, originOf, originPattern, patternToOrigin } from '@fluxuator/plugwright/lib'
 
 /**
  * Turns user input such as "api.example.com" or "https://auth.example.com/login" into an exact origin.
