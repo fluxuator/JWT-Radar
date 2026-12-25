@@ -1,3 +1,5 @@
+import { applyTheme, followThemePreference, mirrorSystemTheme, trackInputModality } from '@fluxuator/plugwright/lib'
+import { Icon, RemoveButton } from '@fluxuator/plugwright/ui'
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 
 import { parseJwt } from '../lib/jwt'
@@ -7,10 +9,6 @@ import { presentToken, TokenPresentation } from '../lib/token-presentation'
 import { describeExpiry } from '../lib/token-view'
 import { ExpiryChip } from '../ui/chip'
 import { Footer } from '../ui/footer'
-import { Icon } from '../ui/icon'
-import { trackInputModality } from '../ui/input-modality'
-import { RemoveTokenButton } from '../ui/remove-token-button'
-import { applyTheme, followThemePreference, mirrorSystemTheme } from '../ui/theme'
 
 import { ManualDecoder, nowMs, TokenInspector } from './inspector'
 import { PanelEmpty } from './panel-empty'
@@ -274,7 +272,7 @@ function TokenListRow({
           </span>
         </span>
       </button>
-      <RemoveTokenButton onRemove={onRemove} />
+      <RemoveButton className="token-remove" label="Remove token" onRemove={onRemove} />
     </li>
   )
 }

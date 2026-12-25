@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
+import { copyText } from '@fluxuator/plugwright/ui'
 import { act, render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
-import { copyText } from '../ui/copy-text'
-
 import { CopyButton } from './copy-button'
 
-vi.mock('../ui/copy-text', () => ({ copyText: vi.fn(() => Promise.resolve(true)) }))
+vi.mock('@fluxuator/plugwright/ui', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  copyText: vi.fn(() => Promise.resolve(true)),
+}))
 
 const TOKEN = 'a.b.c'
 const sendMessage = vi.fn(() => Promise.resolve())

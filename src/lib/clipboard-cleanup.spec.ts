@@ -1,11 +1,4 @@
-import {
-  cleanupLabel,
-  countdownTone,
-  decideCleanup,
-  fingerprintOf,
-  formatCountdown,
-  PendingCleanup,
-} from './clipboard-cleanup'
+import { cleanupLabel, decideCleanup, fingerprintOf, PendingCleanup } from './clipboard-cleanup'
 
 const pending: PendingCleanup = {
   fingerprint: 'abc123',
@@ -65,35 +58,6 @@ describe('decideCleanup', () => {
   })
 })
 
-describe('formatCountdown', () => {
-  it('uses seconds below one minute', () => {
-    expect(formatCountdown(42_000)).toBe('42s')
-    expect(formatCountdown(59_001)).toBe('1:00')
-  })
-
-  it('uses minutes and seconds for longer spans', () => {
-    expect(formatCountdown(150_000)).toBe('2:30')
-    expect(formatCountdown(300_000)).toBe('5:00')
-  })
-
-  it('shows the boundary values the same way everywhere: 59s, 1:00, 9:59', () => {
-    expect(formatCountdown(59_000)).toBe('59s')
-    expect(formatCountdown(60_000)).toBe('1:00')
-    expect(formatCountdown(599_000)).toBe('9:59')
-  })
-
-  it('never shows 10:00 or more, so a 10 minute delay starts at 9:59', () => {
-    expect(formatCountdown(600_000)).toBe('9:59')
-    expect(formatCountdown(3_600_000)).toBe('9:59')
-    expect(formatCountdown(598_001)).toBe('9:59')
-    expect(formatCountdown(598_000)).toBe('9:58')
-  })
-
-  it('never goes negative', () => {
-    expect(formatCountdown(-5_000)).toBe('0s')
-  })
-})
-
 describe('cleanupLabel', () => {
   it('states the scheduled time for screen readers', () => {
     expect(cleanupLabel(42_000)).toBe('Clipboard cleanup scheduled in 42 seconds')
@@ -112,22 +76,5 @@ describe('fingerprintOf', () => {
 
   it('differs for different tokens', async () => {
     expect(await fingerprintOf('synthetic-a')).not.toBe(await fingerprintOf('synthetic-b'))
-  })
-})
-
-describe(countdownTone, () => {
-  it('is green while more than 30 seconds are left', () => {
-    expect(countdownTone(300_000)).toBe('safe')
-    expect(countdownTone(30_001)).toBe('safe')
-  })
-
-  it('turns amber for the final 30 seconds', () => {
-    expect(countdownTone(30_000)).toBe('warning')
-    expect(countdownTone(10_001)).toBe('warning')
-  })
-
-  it('turns red for the final 10 seconds, also past zero', () => {
-    expect(countdownTone(10_000)).toBe('critical')
-    expect(countdownTone(-1_000)).toBe('critical')
   })
 })

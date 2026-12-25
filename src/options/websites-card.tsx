@@ -1,16 +1,14 @@
+import { coveringGrant, isPausedFor, isWithinPattern } from '@fluxuator/plugwright/lib'
+import { Toggle } from '@fluxuator/plugwright/settings'
+import { CountBadge, Icon, syncScrollEdges } from '@fluxuator/plugwright/ui'
 import { useEffect, useRef, useState } from 'preact/hooks'
 
-import { coveringGrant, isPausedFor, isWithinPattern } from '../lib/match-pattern'
 import { originPattern } from '../lib/origin'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { allRelatedOrigins, releasableOrigins, siteRelatedOrigins } from '../lib/related'
 import { sitePatternFromHash } from '../lib/related-link'
-import { CountBadge } from '../ui/count-badge'
-import { Icon } from '../ui/icon'
-import { syncScrollEdges } from '../ui/scroll-edges'
 
 import { AddSite } from './add-site'
-import { Toggle } from './controls'
 import { RelatedHelp, RelatedPanel } from './related-panel'
 import { AllowedWebsitesHelp } from './site-help'
 

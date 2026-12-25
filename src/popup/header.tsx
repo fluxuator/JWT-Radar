@@ -1,4 +1,5 @@
-import { SettingsButton } from '../ui/buttons'
+import { SettingsButton } from '@fluxuator/plugwright/ui'
+
 import { Logo } from '../ui/logo'
 
 export interface HeaderProps {
@@ -13,7 +14,7 @@ export function Header({ onOpenSettings }: HeaderProps) {
         <Logo size={32} />
         <p className="title">JWT Radar</p>
       </div>
-      <SettingsButton onOpenSettings={onOpenSettings} />
+      <SettingsButton label="JWT Radar settings" onOpen={onOpenSettings} />
     </div>
   )
 }

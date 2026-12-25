@@ -7,7 +7,10 @@ import { TokenListItem } from '../lib/messages'
 import { ClaimsTable, hasJwtShape, ManualDecoder, TokenInspector } from './inspector'
 import { useClipboardFeedback } from './use-clipboard-feedback'
 
-vi.mock('../ui/copy-text', () => ({ copyText: vi.fn(() => Promise.resolve(true)) }))
+vi.mock('@fluxuator/plugwright/ui', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  copyText: vi.fn(() => Promise.resolve(true)),
+}))
 
 const IDLE = { countdown: null, cleared: false }
 
@@ -653,7 +656,7 @@ describe('TokenInspector toolbar and tabs', () => {
       expect(screen.getByText('Auto-clear')).toBeTruthy()
       expect(screen.getByText('24s')).toBeTruthy()
       expect(
-        screen.getByRole('img', { name: 'Time left before the copied token is cleared from the clipboard' })
+        screen.getByRole('img', { name: 'Time left before the copied token is cleared from the clipboard: 24s left' })
       ).toBeTruthy()
     } finally {
       vi.mocked(useClipboardFeedback).mockReturnValue(IDLE)

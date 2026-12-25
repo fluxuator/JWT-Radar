@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
+import { ErrorStatus, SuccessStatus } from '@fluxuator/plugwright/ui'
 import { render, screen } from '@testing-library/preact'
-
-import { ErrorStatus, SuccessStatus } from './feedback-status'
 
 describe(SuccessStatus, () => {
   it('reads the text in the success colour, with a check mark beside it', () => {

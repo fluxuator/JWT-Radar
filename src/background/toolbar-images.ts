@@ -1,4 +1,5 @@
-import { IconTheme } from '../lib/appearance'
+import { IconTheme } from '@fluxuator/plugwright/lib'
+
 import { IconState } from '../lib/icon-state'
 import { drawToolbarIcons, ToolbarIconOptions, ToolbarIconPixels, ToolbarIconSize } from '../lib/toolbar-icon'
 

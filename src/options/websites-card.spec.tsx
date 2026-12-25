@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
+import { evaluatePattern, freshPatterns } from '@fluxuator/plugwright/lib'
 import { render, screen, waitFor } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
 
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 
 import { AddSite } from './add-site'
-import { evaluatePattern, freshPatterns } from './add-site-rules'
 import { RelatedPanel } from './related-panel'
 import { WebsitesCard } from './websites-card'
 

@@ -1,3 +1,4 @@
+import { HelpIcon, HelpPopover } from '@fluxuator/plugwright/ui'
 import { useState } from 'preact/hooks'
 
 import { newRelatedOrigins, originPattern, relatedInputError } from '../lib/origin'
@@ -11,8 +12,6 @@ import {
   releasableOrigins,
   siteRelatedOrigins,
 } from '../lib/related'
-import { HelpIcon } from '../ui/help-icon'
-import { HelpPopover } from '../ui/help-popover'
 
 /**
  * Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. The panel is

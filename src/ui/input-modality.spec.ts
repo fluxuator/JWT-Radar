@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { trackInputModality } from './input-modality'
+import { trackInputModality } from '@fluxuator/plugwright/lib'
 
 describe(trackInputModality, () => {
   it('marks the root as pointer after a press and as keyboard after a key, and keeps the focus where it is', () => {

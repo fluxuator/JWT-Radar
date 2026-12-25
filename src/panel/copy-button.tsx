@@ -1,10 +1,8 @@
+import { announce, copyText, Icon } from '@fluxuator/plugwright/ui'
 import { useEffect, useRef, useState } from 'preact/hooks'
 
 import { CopyOrigin } from '../lib/clipboard-cleanup'
 import { Message } from '../lib/messages'
-import { announce } from '../ui/announce'
-import { copyText } from '../ui/copy-text'
-import { Icon } from '../ui/icon'
 
 const COPY_FEEDBACK_MS = 1500
 

@@ -1,10 +1,8 @@
-import { AppearanceControl } from '@fluxuator/plugwright/settings'
+import { applyTheme } from '@fluxuator/plugwright/lib'
+import { AppearanceControl, PrefItem, Toggle } from '@fluxuator/plugwright/settings'
+import { Icon } from '@fluxuator/plugwright/ui'
 
 import { Prefs, setPrefs } from '../lib/prefs'
-import { Icon } from '../ui/icon'
-import { applyTheme } from '../ui/theme'
-
-import { PrefItem, Toggle } from './controls'
 
 export function PreferencesCard({ prefs }: { prefs: Prefs }) {
   return (

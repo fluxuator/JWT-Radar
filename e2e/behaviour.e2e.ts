@@ -139,7 +139,7 @@ test.describe('with the test site allowed', () => {
       .first()
       .click()
     await expect(popup.locator('.token-actions.is-expanded')).toHaveCount(1)
-    await expect(popup.locator('.countdown-text')).toHaveText(/^(5:00|4:59)$/)
+    await expect(popup.locator('.token-actions.is-expanded .token-copy-timer')).toHaveText(/(5:00|4:59)$/)
     await popup.waitForTimeout(400)
 
     const after = { pill: await pill.boundingBox(), card: await card.boundingBox() }

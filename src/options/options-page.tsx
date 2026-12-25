@@ -1,7 +1,7 @@
+import { applyTheme } from '@fluxuator/plugwright/lib'
 import { useCallback, useEffect, useState } from 'preact/hooks'
 
 import { getPrefs, Prefs } from '../lib/prefs'
-import { applyTheme } from '../ui/theme'
 
 import { FooterLinks, PageHeader, SupportLine, TrustBlock } from './page-chrome'
 import { PreferencesCard } from './preferences-card'

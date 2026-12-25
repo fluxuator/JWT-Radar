@@ -1,8 +1,7 @@
+import { Icon, IconName } from '@fluxuator/plugwright/ui'
+
 import { TokenSource } from '../lib/token-store'
 import { sourceLabel } from '../lib/token-view'
-
-import { Icon } from './icon'
-import { IconName } from './icons'
 
 const SOURCE_ICON: Record<TokenSource, IconName> = {
   header: 'keyRound',

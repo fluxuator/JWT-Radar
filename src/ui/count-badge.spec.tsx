@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
+import { CountBadge } from '@fluxuator/plugwright/ui'
 import { render, screen } from '@testing-library/preact'
-
-import { CountBadge } from './count-badge'
 
 describe(CountBadge, () => {
   it('shows the count as plain text', () => {

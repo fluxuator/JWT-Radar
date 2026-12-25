@@ -1,10 +1,7 @@
+import { ActionButton, BottomActions, HelpPopover, Icon, IconName, PopupStateAction } from '@fluxuator/plugwright/ui'
 import { ComponentChildren } from 'preact'
 
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
-import { ActionButton, BottomActions, PopupStateAction } from '../ui/buttons'
-import { HelpPopover } from '../ui/help-popover'
-import { Icon } from '../ui/icon'
-import { IconName } from '../ui/icons'
 import { TokenRadar } from '../ui/token-radar'
 
 /**

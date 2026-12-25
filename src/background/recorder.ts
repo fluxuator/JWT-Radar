@@ -1,8 +1,7 @@
+import { isPausedFor, REDUCED_MOTION_KEY } from '@fluxuator/plugwright/lib'
 import { Temporal } from 'temporal-polyfill'
 
-import { REDUCED_MOTION_KEY } from '../lib/appearance'
 import { parseJwt } from '../lib/jwt'
-import { isPausedFor } from '../lib/match-pattern'
 import { Message, ReaderStatus } from '../lib/messages'
 import { originOf } from '../lib/origin'
 import { getPrefs } from '../lib/prefs'

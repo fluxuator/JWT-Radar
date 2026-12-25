@@ -1,3 +1,4 @@
+import { copyText } from '@fluxuator/plugwright/ui'
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
@@ -9,7 +10,6 @@ import { getPrefs, setPrefs } from '../lib/prefs'
 import { relatedHashFor } from '../lib/related-link'
 import { SECURITY_HASH } from '../lib/security-link'
 import { touchesTabState } from '../lib/tab-keys'
-import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'

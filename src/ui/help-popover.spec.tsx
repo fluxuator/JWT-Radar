@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
+import { HelpPopover } from '@fluxuator/plugwright/ui'
 import { render, screen } from '@testing-library/preact'
 import userEvent from '@testing-library/user-event'
-
-import { HelpPopover } from './help-popover'
 
 function setup() {
   render(

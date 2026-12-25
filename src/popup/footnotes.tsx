@@ -1,6 +1,5 @@
-import { currentPlatform, Platform } from '../lib/shortcut-format'
-import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
-import { Icon } from '../ui/icon'
+import { currentPlatform, Platform } from '@fluxuator/plugwright/lib'
+import { ErrorStatus, Icon, SuccessStatus } from '@fluxuator/plugwright/ui'
 
 /** The one extra instruction Chrome allows: it has no API to open DevTools on a given panel. */
 export const DEVTOOLS_TOOLTIP = 'Open DevTools and select the JWT Radar panel.'

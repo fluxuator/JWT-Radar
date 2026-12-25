@@ -1,7 +1,7 @@
+import { isPausedFor } from '@fluxuator/plugwright/lib'
 import { Temporal } from 'temporal-polyfill'
 
 import { quickCopyAction } from '../lib/icon-state'
-import { isPausedFor } from '../lib/match-pattern'
 import { originOf } from '../lib/origin'
 import { getPrefs } from '../lib/prefs'
 import { withinRetention } from '../lib/retention'

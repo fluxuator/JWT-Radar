@@ -1,9 +1,6 @@
-import { StatusBadge } from '@fluxuator/plugwright/ui'
+import { Icon, IconName, StatusBadge } from '@fluxuator/plugwright/ui'
 
 import { ExpiryStatus, ExpiryView } from '../lib/token-view'
-
-import { Icon } from './icon'
-import { IconName } from './icons'
 
 export { InfoChip, StatusBadge, type BadgeTone } from '@fluxuator/plugwright/ui'
 

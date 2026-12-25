@@ -430,49 +430,6 @@ body {
   height: 16px;
 }
 
-/* JSON tree: monospace, compact, colours by value type. Text only, never markup. */
-.json-node > summary {
-  cursor: pointer;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  line-height: 18px;
-}
-
-/* Tree indent: a nested node sits 16px right of its parent. Its key text starts 20px in (12px chevron, 8px gap).
-   A leaf sits 16px right of the key text of the node that holds it, so it lines up under the nested node's key. */
-.json-node > .json-node {
-  margin-left: 16px;
-}
-
-.json-leaf {
-  margin-left: 36px;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 12px;
-  line-height: 18px;
-  overflow-wrap: anywhere;
-}
-
-.json-key {
-  color: var(--fg);
-}
-
-.json-string {
-  color: var(--green);
-}
-
-.json-number {
-  color: var(--cyan);
-}
-
-.json-boolean,
-.json-null {
-  color: var(--violet);
-}
-
-.json-muted {
-  color: var(--muted);
-}
-
 .raw-text {
   margin: 0;
   font-family: ui-monospace, Menlo, monospace;
@@ -880,24 +837,6 @@ body {
 /* Shared chevron instead of the native disclosure triangle. It turns down when the node is open. */
 summary::-webkit-details-marker {
   display: none;
-}
-
-.json-node > summary {
-  list-style: none;
-}
-
-.json-chevron {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  margin-right: 8px;
-  vertical-align: -1px;
-  color: var(--muted);
-  transition: transform var(--duration-standard) var(--ease-interact);
-}
-
-details[open] > summary > .json-chevron {
-  transform: rotate(90deg);
 }
 
 .claims {

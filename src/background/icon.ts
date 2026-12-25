@@ -1,9 +1,8 @@
+import { FALLBACK_ICON_THEME, IconTheme, iconThemeFor, isPausedFor, SYSTEM_DARK_KEY } from '@fluxuator/plugwright/lib'
 import { Temporal } from 'temporal-polyfill'
 
-import { FALLBACK_ICON_THEME, IconTheme, iconThemeFor, SYSTEM_DARK_KEY } from '../lib/appearance'
 import { recordDiagnostic } from '../lib/diagnostic-errors'
 import { badgeTextFor, COPY_FEEDBACK_MS, deriveIconState, tooltipFor } from '../lib/icon-state'
-import { isPausedFor } from '../lib/match-pattern'
 import { originOf } from '../lib/origin'
 import { getPrefs, Theme } from '../lib/prefs'
 import { withinRetention } from '../lib/retention'

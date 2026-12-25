@@ -1,3 +1,5 @@
+import { MAX_PORT_RANGE } from '@fluxuator/plugwright/lib'
+
 import {
   newRelatedOrigins,
   normalizeRelatedHost,
@@ -7,7 +9,6 @@ import {
   relatedInputError,
   relatedOriginsFor,
 } from './origin'
-import { MAX_PORT_RANGE } from './port-range'
 
 describe('originOf', () => {
   it('returns the origin of an http(s) URL', () => {

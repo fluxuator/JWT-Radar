@@ -1,6 +1,6 @@
-import { isWithinPattern } from './match-pattern'
+import { isWithinPattern, parsePortRange, rangePorts } from '@fluxuator/plugwright/lib'
+
 import { normalizeRelatedHost, originOf, originPattern } from './origin'
-import { parsePortRange, rangePorts } from './port-range'
 
 /**
  * Related hosts as stored and as matched. A single host is an exact origin in `relatedOrigins`. A port range is one

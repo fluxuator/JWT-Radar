@@ -283,35 +283,6 @@
   margin-top: 12px;
 }
 
-/* Three classes: .button.icon sets its own padding, and this rule must win to keep the 32px hit area exact. */
-.button.icon.settings-button {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* Ghost: no resting background or border. Hover and keyboard focus show the control. */
-  background: transparent;
-  border-color: transparent;
-}
-
-/* Same specificity as the base rule above, otherwise its transparent background wins and hover shows nothing. */
-.button.icon.settings-button:not(:disabled):hover {
-  background: var(--ghost-hover);
-  border-color: transparent;
-}
-
-.button.icon.settings-button:not(:disabled):active {
-  background: var(--ghost-pressed);
-}
-
-.settings-button .button-icon {
-  width: 16px;
-  height: 16px;
-}
-
 .site-status {
   display: flex;
   align-items: center;
@@ -723,7 +694,7 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   color: var(--muted);
 }
 
-.token-actions .token-remove-icon,
+.token-actions .token-remove svg,
 .token-actions .copy-icon {
   width: 16px;
   height: 16px;
@@ -803,18 +774,9 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
 
 /* The ring is 30px here, centred in the 44px circle it grows from. The pill is as wide as both buttons and their gap,
    which leaves room for "Clear in" and the ring. */
-.token-copy-timer .countdown {
+.token-copy-timer [data-tone] {
   width: 30px;
   height: 30px;
-}
-
-.token-copy-timer .countdown-text {
-  font-size: 9px;
-}
-
-.token-copy-timer .countdown-text-long {
-  font-size: 7.5px;
-  letter-spacing: -0.2px;
 }
 
 .token-actions.is-expanded .token-copy-idle {
@@ -846,86 +808,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   flex: none;
   margin-left: 2px;
   color: var(--color-success);
-}
-
-/* Clipboard cleanup countdown: a ring with the time left inside, the size of the copy button. Green, then amber for
-   the final 30 seconds, red for the final 10 (countdownTone). The colour eases between tones. */
-.countdown {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  color: var(--color-success);
-  transition: color 600ms ease;
-}
-
-.countdown-warning {
-  color: var(--color-expiring);
-}
-
-.countdown-critical {
-  color: var(--color-error);
-}
-
-.countdown svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke-width: 2;
-}
-
-.countdown .countdown-track {
-  stroke: currentColor;
-  opacity: 0.18;
-}
-
-.countdown .countdown-arc {
-  stroke: currentColor;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1s linear;
-}
-
-/* The number is always shown, so colour is never the only signal. */
-/* Centred on the digits, not on the line box: the text box is trimmed to the cap height and the baseline, so the
-   glyphs sit in the middle of the ring. line-height 1 is the fallback where text-box is not supported. */
-.countdown-text {
-  position: relative;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-  text-box: trim-both cap alphabetic;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* Values from 1:00 up are longer: a smaller font keeps them inside the ring, without truncation or a bigger circle. */
-.countdown-text-long {
-  font-size: 8px;
-}
-
-.countdown.countdown-compact {
-  width: var(--control-compact);
-  height: var(--control-compact);
-}
-
-.countdown.countdown-compact .countdown-text {
-  font-size: 9px;
-}
-
-.countdown.countdown-compact .countdown-text-long {
-  font-size: 7px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .countdown,
-  .countdown .countdown-arc {
-    transition: none;
-  }
 }
 
 /* Compact status row, 32px copy slot, white cards, 16px gap above the footer. */
@@ -963,31 +845,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   position: absolute;
   top: 8px;
   right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-icon);
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.token-remove:hover {
-  color: var(--color-error);
-  background: var(--surface);
-}
-
-.token-remove:active {
-  background: var(--surface-pressed);
-}
-
-.token-remove-icon {
-  width: 16px;
-  height: 16px;
 }
 
 /* Expired tokens: a text action pinned under the list, and the empty state when every token has expired. */

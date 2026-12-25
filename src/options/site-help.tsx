@@ -1,6 +1,5 @@
-import { MAX_PORT_RANGE } from '../lib/port-range'
-import { HelpIcon } from '../ui/help-icon'
-import { HelpPopover } from '../ui/help-popover'
+import { MAX_PORT_RANGE } from '@fluxuator/plugwright/lib'
+import { HelpIcon, HelpPopover } from '@fluxuator/plugwright/ui'
 
 const DOCS_URL = 'https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns'
 

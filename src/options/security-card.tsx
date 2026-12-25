@@ -1,12 +1,11 @@
+import { PrefItem, SelectField, Toggle } from '@fluxuator/plugwright/settings'
+import { Icon } from '@fluxuator/plugwright/ui'
 import { useEffect, useRef, useState } from 'preact/hooks'
 
 import { CLIPBOARD_PERMISSIONS, CLIPBOARD_TIMEOUT_OPTIONS_MS, ClipboardTimeoutMs } from '../lib/clipboard-cleanup'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { RETENTION_OPTIONS, RetentionMs } from '../lib/retention'
 import { isSecurityHash } from '../lib/security-link'
-import { Icon } from '../ui/icon'
-
-import { PrefItem, SelectField, Toggle } from './controls'
 
 export function SecurityCard({ prefs }: { prefs: Prefs }) {
   const [hint, setHint] = useState('')

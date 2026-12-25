@@ -1,4 +1,5 @@
-import { isWithinPattern } from '../lib/match-pattern'
+import { isWithinPattern } from '@fluxuator/plugwright/lib'
+
 import { originOf, originPattern } from '../lib/origin'
 import { diffContentScripts, scriptIdFor } from '../lib/permission-sync'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'

@@ -1,11 +1,9 @@
+import { currentPlatform, formatShortcut } from '@fluxuator/plugwright/lib'
+import { ErrorStatus, Icon, IconName, SuccessStatus } from '@fluxuator/plugwright/ui'
 import { useEffect, useState } from 'preact/hooks'
 
 import { ClearAvailability, clearAvailability, touchesClearAvailability } from '../lib/clear-availability'
 import { ClearCopiedResponse, Message } from '../lib/messages'
-import { currentPlatform, formatShortcut } from '../lib/shortcut-format'
-import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
-import { Icon } from '../ui/icon'
-import { IconName } from '../ui/icons'
 
 const SHORTCUT_COMMANDS = [
   {

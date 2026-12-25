@@ -1,4 +1,4 @@
-import { Icon } from '../ui/icon'
+import { Icon } from '@fluxuator/plugwright/ui'
 
 import { Status } from './view'
 

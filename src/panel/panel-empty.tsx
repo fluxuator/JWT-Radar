@@ -1,6 +1,6 @@
+import { ActionButton, EmptyState } from '@fluxuator/plugwright/ui'
+
 import { TabTokensResponse } from '../lib/messages'
-import { ActionButton } from '../ui/buttons'
-import { EmptyState } from '../ui/empty-state'
 import { TokenRadar } from '../ui/token-radar'
 
 /**

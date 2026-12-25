@@ -1,6 +1,7 @@
+import { isPausedFor } from '@fluxuator/plugwright/lib'
+
 import { sanitizeDiagnosticErrors } from '../lib/diagnostic-errors'
 import { DIAGNOSTIC_APIS, DiagnosticApi, DiagnosticsInput } from '../lib/diagnostics'
-import { isPausedFor } from '../lib/match-pattern'
 import { DiagnosticsResponse, Message } from '../lib/messages'
 import { getPrefs } from '../lib/prefs'
 
