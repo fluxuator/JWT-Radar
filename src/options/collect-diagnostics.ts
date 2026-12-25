@@ -122,7 +122,6 @@ export async function collectDiagnostics(): Promise<DiagnosticsInput> {
       ? {
           animateOnDetection: prefs.animateOnDetection,
           showTokenCount: prefs.showTokenCount,
-          quickCopyFeedback: prefs.quickCopyFeedback,
           theme: prefs.theme,
           autoClearClipboard: prefs.autoClearClipboard,
           clipboardTimeoutMs: prefs.clipboardTimeoutMs,

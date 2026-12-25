@@ -9,7 +9,6 @@ export type Theme = 'system' | 'light' | 'dark'
 /** User preferences. Stored in chrome.storage.local. Tokens never go here. */
 export interface Prefs {
   /** Short message on the page after Quick Copy. Uses no extra permission. Off leaves only the toolbar icon. */
-  quickCopyFeedback: boolean
   /** One radar sweep when the first token of a tab is found. */
   animateOnDetection: boolean
   /** Show the number of distinct tokens as a badge when there is more than one. */
@@ -33,7 +32,6 @@ export interface Prefs {
 }
 
 export const DEFAULT_PREFS: Prefs = {
-  quickCopyFeedback: true,
   animateOnDetection: true,
   showTokenCount: true,
   hideExpiredTokens: true,
@@ -97,8 +95,6 @@ export function withDefaults(stored: Record<string, unknown>): Prefs {
   }
 
   return {
-    quickCopyFeedback:
-      typeof stored.quickCopyFeedback === 'boolean' ? stored.quickCopyFeedback : DEFAULT_PREFS.quickCopyFeedback,
     animateOnDetection:
       typeof stored.animateOnDetection === 'boolean' ? stored.animateOnDetection : DEFAULT_PREFS.animateOnDetection,
     showTokenCount: typeof stored.showTokenCount === 'boolean' ? stored.showTokenCount : DEFAULT_PREFS.showTokenCount,

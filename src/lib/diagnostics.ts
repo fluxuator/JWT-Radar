@@ -22,13 +22,7 @@ export type DiagnosticApi = (typeof DIAGNOSTIC_APIS)[number]
 /** The only settings that reach the report. The site lists in Prefs are deliberately not part of it. */
 export type DiagnosticPrefs = Pick<
   Prefs,
-  | 'animateOnDetection'
-  | 'showTokenCount'
-  | 'quickCopyFeedback'
-  | 'theme'
-  | 'autoClearClipboard'
-  | 'clipboardTimeoutMs'
-  | 'tokenRetentionMs'
+  'animateOnDetection' | 'showTokenCount' | 'theme' | 'autoClearClipboard' | 'clipboardTimeoutMs' | 'tokenRetentionMs'
 >
 
 export interface DiagnosticsInput {
@@ -127,7 +121,6 @@ export function buildDiagnostics(input: DiagnosticsInput): string {
     `  Token retention: ${prefs ? retentionText(prefs.tokenRetentionMs) : UNAVAILABLE}`,
     `  Radar animation: ${onOff(prefs?.animateOnDetection)}`,
     `  Token count badge: ${onOff(prefs?.showTokenCount)}`,
-    `  Quick Copy feedback: ${onOff(prefs?.quickCopyFeedback)}`,
     `  Theme: ${prefs ? prefs.theme : UNAVAILABLE}`,
     '',
     'Clipboard auto-clear',

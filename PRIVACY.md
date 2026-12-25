@@ -51,7 +51,7 @@ detection. The popup and DevTools never show an entry past its retention, even i
 - Copying a token is always an explicit action. It is a press of the Quick Copy keyboard shortcut or a press of the copy button
   on a token card in the popup. A click on the toolbar icon only opens the popup and never copies. JWT Radar never copies a token
   on its own.
-- Quick Copy feedback (on by default, switch in settings): after a shortcut copies a token, a short message appears
+- Quick Copy feedback: after a shortcut copies a token, or fails to, a short message appears
   inside the page you are on. It uses no extra permission, its text is fixed and contains no token content, and it
   fades on its own after 2.5 seconds.
 - Keyboard shortcuts run only when you press them: Quick Copy, Clear detected tokens and Clear copied token. Chrome
@@ -91,7 +91,7 @@ This is your choice each time, and it is not telemetry:
   - whether the needed browser APIs exist
   - whether the clipboard permissions are granted
   - counts of allowed, active and paused sites
-  - these settings: token retention, radar animation, token count badge, quick copy feedback, theme, clipboard
+  - these settings: token retention, radar animation, token count badge, theme, clipboard
     auto-clear and its delay
   - counters of internal error codes
 - It never holds tokens, decoded claims, headers, cookies, website addresses or permission patterns, page content,

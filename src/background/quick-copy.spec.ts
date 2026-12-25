@@ -138,17 +138,14 @@ describe(runQuickCopy, () => {
     expect(showToastInTab).toHaveBeenCalledWith(5, expect.objectContaining({ tone: 'info' }))
   })
 
-  it('stays silent when the popup cannot open and the quick copy feedback is off', async () => {
-    vi.mocked(getTab).mockResolvedValue({
-      origin: 'https://app.example.com',
-      tokens: [record('aaa.bbb.ccc'), record('ddd.eee.fff')],
-    })
-    openPopup.mockRejectedValue(new Error('not allowed'))
+  it('reports a failed copy to a user who had switched the removed feedback option off', async () => {
+    vi.mocked(getTab).mockResolvedValue({ origin: 'https://app.example.com', tokens: [record('aaa.bbb.ccc')] })
+    vi.mocked(copyWithFeedback).mockResolvedValue(false)
     local = { quickCopyFeedback: false }
 
     await runQuickCopy()
 
-    expect(showToastInTab).not.toHaveBeenCalled()
+    expect(showToastInTab).toHaveBeenCalledWith(5, expect.objectContaining({ tone: 'error' }))
   })
 
   it('does not copy a token that has passed the retention window', async () => {
