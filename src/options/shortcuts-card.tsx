@@ -249,6 +249,14 @@ function ClearNow({ title, action, enabled }: { title: string; action: ClearActi
     return () => clearTimeout(timer)
   }, [result])
 
+  const clear = async (): Promise<void> => {
+    try {
+      setResult(action.report(await chrome.runtime.sendMessage(action.message)))
+    } catch {
+      setResult(FAILED)
+    }
+  }
+
   return (
     <div className="shortcut-action-row">
       <button
@@ -257,12 +265,7 @@ function ClearNow({ title, action, enabled }: { title: string; action: ClearActi
         aria-label={`${title} now`}
         title={enabled ? undefined : action.idle}
         disabled={!enabled}
-        onClick={() => {
-          void chrome.runtime.sendMessage(action.message).then(
-            (response: unknown) => setResult(action.report(response)),
-            () => setResult(FAILED)
-          )
-        }}
+        onClick={() => void clear()}
       >
         <Icon name={action.icon} className="link-icon" />
         Clear now

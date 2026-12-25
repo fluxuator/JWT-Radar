@@ -112,11 +112,8 @@ function SiteItem({
   reload: () => Promise<void>
   openRelated: boolean
 }) {
-  const [open, setOpen] = useState(openRelated)
-
-  useEffect(() => {
-    setOpen(openRelated)
-  }, [openRelated])
+  const [toggled, setToggled] = useState<boolean | null>(null)
+  const open = toggled ?? openRelated
 
   const paused = isPausedFor(prefs.pausedOrigins, site)
   const related = siteRelatedOrigins(site, prefs.relatedOrigins, prefs.relatedRanges)
@@ -165,7 +162,7 @@ function SiteItem({
             <span>{paused ? 'Scanning off' : 'Scanning on'}</span>
           </div>
           <div className="related-heading">
-            <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <button type="button" className="disclosure" aria-expanded={open} onClick={() => setToggled(!open)}>
               <Icon name={open ? 'chevronDown' : 'chevronRight'} className="disclosure-icon" />
               <span>Related hosts</span>
               <CountBadge count={related.length} />

@@ -78,7 +78,7 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
           aria-label="Website or match pattern"
           aria-describedby="add-scope add-error"
           autoComplete="off"
-          spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
+          spellcheck={false} // Lowercase on purpose: Preact ignores `spellCheck`, and the field would stay spellchecked.
           value={value}
           onInput={(event) => {
             setValue(event.currentTarget.value)

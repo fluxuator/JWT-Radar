@@ -13,7 +13,7 @@ import { ExpiryChip, InfoChip } from '../ui/chip'
 
 import { describeClaim, STANDARD_CLAIMS } from './claims'
 import { CopyButton } from './copy-button'
-import { useClipboardFeedback } from './use-clipboard-feedback'
+import { ClipboardFeedback, useClipboardFeedback } from './use-clipboard-feedback'
 
 const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
 const TIME_CLAIMS = ['iat', 'nbf', 'exp'] as const
@@ -90,7 +90,6 @@ const MANUAL_PRESENTATION: TokenPresentation = {
  */
 export function TokenInspector(props: InspectorProps) {
   const [tab, setTab] = useState<Tab>('decoded')
-  const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, claims: null })
   const token = props.mode === 'detected' ? props.item.token : (props.manual.decoded ?? '')
   const { countdown, cleared } = useClipboardFeedback(
     token,
@@ -110,6 +109,70 @@ export function TokenInspector(props: InspectorProps) {
   const alg = parsed ? String(parsed.header.alg) : ''
   const expiry = parsed ? describeExpiry(token, nowMs()) : undefined
 
+  const raw = <RawSource props={props} token={token} parsed={parsed} countdown={countdown} cleared={cleared} />
+
+  // The heading, its status badges and the tabs never scroll: the body below them is the only part that does.
+  return (
+    <>
+      <div className="inspector-top">
+        <InspectorHeader mode={props.mode} presentation={presentation} alg={alg} expiry={expiry} />
+        <TabStrip activeTab={activeTab} claimsEnabled={claimsEnabled} onSelect={setTab} />
+      </div>
+      <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="inspector-body">
+        {activeTab === 'decoded' && (
+          <DecodedView parsed={parsed} zone={zone} raw={raw} detected={props.mode === 'detected' ? props : null} />
+        )}
+        {activeTab === 'claims' && parsed && <ClaimsTable payload={parsed.payload} zone={zone} />}
+      </div>
+    </>
+  )
+}
+
+function InspectorHeader({
+  mode,
+  presentation,
+  alg,
+  expiry,
+}: {
+  mode: InspectorProps['mode']
+  presentation: TokenPresentation
+  alg: string
+  expiry: ReturnType<typeof describeExpiry> | undefined
+}) {
+  return (
+    <header className="inspector-header">
+      <div className="inspector-heading">
+        <h2 className="inspector-title" title={presentation.title}>
+          {presentation.title}
+        </h2>
+        <p className="inspector-meta">
+          {mode === 'detected' ? `${presentation.secondary} · ${alg}` : presentation.secondary}
+        </p>
+      </div>
+      {/* Status badges sit on the right. They wrap below the title when the panel is narrow. Nothing is reserved
+        when there is no status, so the header stays one row. */}
+      {expiry && (
+        <div className="inspector-badges">
+          <ExpiryChip view={expiry} />
+          <InfoChip text="Decoded successfully" tone="success" />
+          <InfoChip text="Signature not verified" tone="warning" />
+        </div>
+      )}
+    </header>
+  )
+}
+
+function TabStrip({
+  activeTab,
+  claimsEnabled,
+  onSelect,
+}: {
+  activeTab: Tab
+  claimsEnabled: boolean
+  onSelect: (tab: Tab) => void
+}) {
+  const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, claims: null })
+
   // Arrow keys move between tabs and select them (WAI-ARIA tabs pattern). Tab leaves the tablist as usual.
   const onTabKeyDown = (event: TargetedKeyboardEvent<HTMLButtonElement>): void => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
@@ -125,113 +188,115 @@ export function TokenInspector(props: InspectorProps) {
     if (next === 'claims' && !claimsEnabled) {
       return
     }
-    setTab(next)
+    onSelect(next)
     tabRef.current[next]?.focus()
   }
 
-  // The clipboard group, right-aligned: the countdown of this view's copy, or the cleared confirmation that replaces
-  // it, then Copy token. Copy token is the primary action only in detected mode, where Decode is absent.
+  return (
+    <div role="tablist" aria-label="Token views" className="inspector-tabs">
+      {TABS.map((candidate) => {
+        const disabled = candidate.id === 'claims' && !claimsEnabled
+
+        return (
+          <button
+            key={candidate.id}
+            ref={(element) => {
+              tabRef.current[candidate.id] = element
+            }}
+            type="button"
+            role="tab"
+            id={`tab-${candidate.id}`}
+            aria-selected={activeTab === candidate.id}
+            aria-controls={`panel-${candidate.id}`}
+            aria-disabled={disabled || undefined}
+            disabled={disabled}
+            tabIndex={activeTab === candidate.id ? 0 : -1}
+            className="inspector-tab"
+            onClick={() => onSelect(candidate.id)}
+            onKeyDown={onTabKeyDown}
+          >
+            {candidate.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** The Raw JWT section of either mode, with the clipboard group at its right end. */
+function RawSource({
+  props,
+  token,
+  parsed,
+  countdown,
+  cleared,
+}: {
+  props: InspectorProps
+  token: string
+  parsed: ParsedJwt | null
+  countdown: ClipboardFeedback['countdown']
+  cleared: ClipboardFeedback['cleared']
+}) {
+  // The countdown of this view's copy, or the cleared confirmation that replaces it, then Copy token. Copy token is the
+  // primary action only in detected mode, where Decode is absent.
   const clipboard =
     countdown || cleared || parsed ? (
-      <div className="raw-group raw-group-clipboard" role="group" aria-label="Clipboard actions">
-        {countdown && (
-          <>
-            <span className="clipboard-caption">
-              <Icon name="clipboard" className="clipboard-caption-icon" />
-              Auto-clear
-            </span>
-            <CountdownRing
-              remainingMs={countdown.remainingMs}
-              totalMs={countdown.totalMs}
-              size="compact"
-              description="Time left before the copied token is cleared from the clipboard"
-            />
-          </>
-        )}
-        {cleared && (
-          <span className="clipboard-cleared" role="status">
-            <Icon name="circleCheck" className="clipboard-cleared-icon" />
-            Clipboard cleared
-          </span>
-        )}
-        {parsed && (
-          <CopyButton
-            label="Copy token"
-            text={token}
-            tokenForCleanup={token}
-            primary={props.mode === 'detected'}
-            origin={props.mode === 'detected' ? 'detected' : 'manual'}
-            onCopied={props.mode === 'manual' ? props.manual.onCopied : undefined}
-          />
-        )}
-      </div>
+      <ClipboardGroup props={props} token={token} parsed={parsed} countdown={countdown} cleared={cleared} />
     ) : null
 
-  const raw =
-    props.mode === 'detected' ? (
-      <RawJwtSection mode="detected" token={token} trailing={clipboard} />
-    ) : (
-      <RawJwtSection mode="manual" manual={props.manual} trailing={clipboard} />
-    )
+  return props.mode === 'detected' ? (
+    <RawJwtSection mode="detected" token={token} trailing={clipboard} />
+  ) : (
+    <RawJwtSection mode="manual" manual={props.manual} trailing={clipboard} />
+  )
+}
 
-  // The heading, its status badges and the tabs never scroll: the body below them is the only part that does.
+function ClipboardGroup({
+  props,
+  token,
+  parsed,
+  countdown,
+  cleared,
+}: {
+  props: InspectorProps
+  token: string
+  parsed: ParsedJwt | null
+  countdown: ClipboardFeedback['countdown']
+  cleared: ClipboardFeedback['cleared']
+}) {
   return (
-    <>
-      <div className="inspector-top">
-        <header className="inspector-header">
-          <div className="inspector-heading">
-            <h2 className="inspector-title" title={presentation.title}>
-              {presentation.title}
-            </h2>
-            <p className="inspector-meta">
-              {props.mode === 'detected' ? `${presentation.secondary} · ${alg}` : presentation.secondary}
-            </p>
-          </div>
-          {/* Status badges sit on the right. They wrap below the title when the panel is narrow. Nothing is reserved
-            when there is no status, so the header stays one row. */}
-          {expiry && (
-            <div className="inspector-badges">
-              <ExpiryChip view={expiry} />
-              <InfoChip text="Decoded successfully" tone="success" />
-              <InfoChip text="Signature not verified" tone="warning" />
-            </div>
-          )}
-        </header>
-        <div role="tablist" aria-label="Token views" className="inspector-tabs">
-          {TABS.map((candidate) => {
-            const disabled = candidate.id === 'claims' && !claimsEnabled
-
-            return (
-              <button
-                key={candidate.id}
-                ref={(element) => {
-                  tabRef.current[candidate.id] = element
-                }}
-                type="button"
-                role="tab"
-                id={`tab-${candidate.id}`}
-                aria-selected={activeTab === candidate.id}
-                aria-controls={`panel-${candidate.id}`}
-                aria-disabled={disabled || undefined}
-                disabled={disabled}
-                tabIndex={activeTab === candidate.id ? 0 : -1}
-                className="inspector-tab"
-                onClick={() => setTab(candidate.id)}
-                onKeyDown={onTabKeyDown}
-              >
-                {candidate.label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-      <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="inspector-body">
-        {activeTab === 'decoded' && (
-          <DecodedView parsed={parsed} zone={zone} raw={raw} detected={props.mode === 'detected' ? props : null} />
-        )}
-        {activeTab === 'claims' && parsed && <ClaimsTable payload={parsed.payload} zone={zone} />}
-      </div>
-    </>
+    <div className="raw-group raw-group-clipboard" role="group" aria-label="Clipboard actions">
+      {countdown && (
+        <>
+          <span className="clipboard-caption">
+            <Icon name="clipboard" className="clipboard-caption-icon" />
+            Auto-clear
+          </span>
+          <CountdownRing
+            remainingMs={countdown.remainingMs}
+            totalMs={countdown.totalMs}
+            size="compact"
+            description="Time left before the copied token is cleared from the clipboard"
+          />
+        </>
+      )}
+      {cleared && (
+        <span className="clipboard-cleared" role="status">
+          <Icon name="circleCheck" className="clipboard-cleared-icon" />
+          Clipboard cleared
+        </span>
+      )}
+      {parsed && (
+        <CopyButton
+          label="Copy token"
+          text={token}
+          tokenForCleanup={token}
+          primary={props.mode === 'detected'}
+          origin={props.mode === 'detected' ? 'detected' : 'manual'}
+          onCopied={props.mode === 'manual' ? props.manual.onCopied : undefined}
+        />
+      )}
+    </div>
   )
 }
 
@@ -489,7 +554,7 @@ function RawTokenField({
         aria-invalid={invalid || undefined}
         aria-describedby={errorId}
         placeholder={onChange ? 'Paste a JWT' : undefined}
-        spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
+        spellcheck={false} // Lowercase on purpose: Preact ignores `spellCheck`, and the field would stay spellchecked.
         value={value}
         readOnly={onChange === undefined}
         onInput={(event) => onChange?.(event.currentTarget.value)}
