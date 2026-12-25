@@ -489,8 +489,12 @@ test.describe('with the test site allowed', () => {
 
     expect(heights[0]).toBe(36)
     expect(heights.at(-1)).toBe(94)
+
     // The website row never moves, and neither the radar block nor the list jumps: a frame moves it a few pixels.
-    expect(new Set(frames.map((frame) => frame.site)).size).toBe(1)
+    // Chromium can place a row a few layout units (1/64 px) off for one frame: less than half a pixel is not a move.
+    const sites = frames.map((frame) => frame.site)
+
+    expect(Math.max(...sites) - Math.min(...sites)).toBeLessThan(0.5)
     for (let index = 1; index < frames.length; index += 1) {
       expect(Math.abs(frames[index].action - frames[index - 1].action)).toBeLessThan(12)
       expect(heights[index] - heights[index - 1]).toBeGreaterThanOrEqual(0)
