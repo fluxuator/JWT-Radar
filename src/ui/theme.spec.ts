@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
+import { applyTheme, followThemePreference, mirrorSystemTheme } from '@fluxuator/plugwright/lib'
 
-import { applyTheme, followThemePreference, mirrorSystemTheme } from './theme'
+import { FakeChrome, fakeChrome } from '../testing/fake-chrome'
 
 let fake: FakeChrome
 

@@ -4,7 +4,11 @@ import { Icon } from '@fluxuator/plugwright/ui'
 import { LINKS } from '../lib/links'
 import { Logo } from '../ui/logo'
 
-export function PageHeader({ version }: { version: string }) {
+interface PageHeaderProps {
+  version: string
+}
+
+export function PageHeader({ version }: PageHeaderProps) {
   return (
     <SettingsHeader
       title="JWT Radar"

@@ -12,7 +12,7 @@ pnpm e2e:site       # the test site alone on http://localhost:4300, to try the e
 ```
 
 Screenshots of every state and display mode (light, dark, and both with reduced motion) are written to
-`e2e/screenshots/<mode>/` and attached to the report. CI uploads the report and the screenshots as the `e2e-report`
+`coverage/screenshots/<mode>/` and attached to the report. CI uploads the report and the screenshots as the `e2e-report`
 artifact.
 
 ## Layout
@@ -20,7 +20,7 @@ artifact.
 - `site/`: the test site. `jwt.ts` makes synthetic tokens (3 active, 2 expired, none real). `server.ts` serves one page
   that keeps them in a request header, localStorage, sessionStorage and a cookie. It answers on `localhost` (allowed)
   and `127.0.0.1` (not allowed).
-- `extension.ts`: copies `dist/` to `e2e/.extension/` and grants `localhost` in that copy's manifest.
+- `extension.ts`: copies `dist/` to `coverage/.extension/` and grants `localhost` in that copy's manifest.
 - `fixtures.ts`: launches Chromium with the extension, starts the sites, and opens the popup as a page.
 - `behaviour.e2e.ts`: assertions. `screens.e2e.ts`: the screenshot walk in every mode.
 

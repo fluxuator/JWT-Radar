@@ -1,7 +1,9 @@
+import { isPausedFor, parseSitePattern } from '@fluxuator/plugwright/lib'
+import { copyText } from '@fluxuator/plugwright/ui'
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
-import { CLEANUP_RESULT_KEY, CLEARED_CONFIRM_MS, COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
+import { CLEANUP_RESULT_KEY, COPY_SUCCESS_MS, PENDING_KEY } from '../lib/clipboard-cleanup'
 import { takeClipboardTip } from '../lib/clipboard-hint'
 import { originPattern } from '../lib/origin'
 import { markPopupGrant } from '../lib/popup-grant'
@@ -9,34 +11,40 @@ import { getPrefs, setPrefs } from '../lib/prefs'
 import { relatedHashFor } from '../lib/related-link'
 import { SECURITY_HASH } from '../lib/security-link'
 import { touchesTabState } from '../lib/tab-keys'
-import { copyText } from '../ui/copy-text'
 import { Footer } from '../ui/footer'
 
 import { Flash } from './cards'
-import { isExpiredAt, nextExpiryDelayMs } from './expired'
-import { ClipboardFeedback } from './footnotes'
 import { Header } from './header'
-import { holdPopupHeight, isCompactLayout, releasePopupHeight } from './list-layout'
+import { headingFeedback, Notice } from './heading-feedback'
+import { isCompactLayout } from './list-layout'
 import { SiteStatusBar } from './site-status'
 import { ClipboardTip, DisabledView, IdleView, UnsupportedView, WaitingView } from './states'
 import { TokenList } from './token-list'
 import { useCloseOnReload } from './use-close-on-reload'
+import { useExpiredRows } from './use-expired-rows'
+import { usePopupTimers } from './use-popup-timers'
 import { loadPopupView, PopupView, TokenRowModel } from './view'
 
-const COUNTDOWN_TICK_MS = 1000
 // How long the "Copied to clipboard" line stays. The card checkmark keeps its own COPY_SUCCESS_MS.
 const CONFIRMATION_MS = 2000
 
-interface Notice {
-  ok: boolean
-  id: number
+/**
+ * True when Resume on `origin` must drop this pause entry: it pauses the origin, for example without a port. An origin
+ * that cannot be parsed reads as paused by every entry, so only its exact entry goes then.
+ */
+function stopsPausing(entry: string, origin: string): boolean {
+  return entry === origin || (parseSitePattern(origin).ok && isPausedFor([entry], origin))
+}
+
+interface AppProps {
+  version: string
 }
 
 /**
  * The popup. The view is reloaded from the active tab, the background and storage. Reloads overlap (a copy and
  * a storage event arrive together), so a load that finishes after a newer one has started is dropped.
  */
-export function App({ version }: { version: string }) {
+export function App({ version }: AppProps) {
   const [view, setView] = useState<PopupView | null>(null)
   const [flashes, setFlashes] = useState<Record<string, Flash>>({})
   const [notice, setNotice] = useState<Notice | null>(null)
@@ -59,51 +67,9 @@ export function App({ version }: { version: string }) {
     void refresh()
   }, [refresh])
 
-  // Temporary: a popup opened again starts with expired tokens hidden, so this state is never saved.
-  const [showExpired, setShowExpired] = useState(false)
+  usePopupTimers(view, now, setNow, refresh)
 
-  // Expiry changes with the clock, so the popup sleeps until the next exp claim and re-reads visibility then.
-  useEffect(() => {
-    if (!view) {
-      return
-    }
-
-    const delay = nextExpiryDelayMs(
-      view.rows.map((row) => row.expiresAtMs),
-      now
-    )
-
-    if (delay === undefined) {
-      return
-    }
-
-    const timer = setTimeout(() => setNow(Temporal.Now.instant().epochMilliseconds), delay)
-
-    return () => clearTimeout(timer)
-  }, [view, now])
-
-  // Hidden rows are a view decision only: the stored tokens, retention and the clipboard are not touched.
-  const allRows = view?.rows ?? []
-  const expiredCount = allRows.filter((row) => isExpiredAt(row.item.token, now)).length
-  const hideExpired = view?.hideExpiredTokens === true && !showExpired
-  const visibleRows = hideExpired ? allRows.filter((row) => !isExpiredAt(row.item.token, now)) : allRows
-  // The popup keeps its height while the layout changes, so the freed space goes to the list. Showing expired tokens
-  // takes the compact layout. Hiding them gives it back, and the popup is free to resize once that has ended.
-  const toggleExpired = () => {
-    holdPopupHeight()
-    if (showExpired) {
-      releasePopupHeight()
-    }
-    setShowExpired((shown) => !shown)
-  }
-  const expiredToggle =
-    view?.hideExpiredTokens && expiredCount > 0
-      ? {
-          count: expiredCount,
-          expanded: showExpired,
-          onToggle: toggleExpired,
-        }
-      : undefined
+  const { allRows, visibleRows, expiredToggle } = useExpiredRows(view, now)
 
   // The background writes the pending cleanup, its result and the tab's tokens. Reload when any changes, so an open popup
   // stops saying "Waiting" as soon as a token arrives, and shows the cleared confirmation when it is real.
@@ -122,48 +88,7 @@ export function App({ version }: { version: string }) {
     return () => storageChanges.removeListener(listener)
   }, [refresh])
 
-  // Ticks once a second while a cleanup is pending. At the deadline the view reloads, which removes the ring.
-  const deadline = view?.pending?.deadlineMs
-
-  useEffect(() => {
-    if (deadline === undefined) {
-      return
-    }
-
-    const timer = setInterval(() => {
-      const nowMs = Temporal.Now.instant().epochMilliseconds
-
-      if (nowMs >= deadline) {
-        clearInterval(timer)
-        void refresh()
-      } else {
-        setNow(nowMs)
-      }
-    }, COUNTDOWN_TICK_MS)
-
-    return () => clearInterval(timer)
-  }, [deadline, refresh])
-
   useEffect(() => () => clearTimeout(noticeTimerRef.current), [])
-
-  // The "Clipboard cleared" confirmation lasts CLEARED_CONFIRM_MS. Sleep until then, so it ends without another event.
-  const clearedAt = view?.cleanupResult?.clearedAt
-
-  useEffect(() => {
-    if (clearedAt === undefined) {
-      return
-    }
-
-    const wait = clearedAt + CLEARED_CONFIRM_MS - Temporal.Now.instant().epochMilliseconds
-
-    if (wait < 0) {
-      return
-    }
-
-    const timer = setTimeout(() => setNow(Temporal.Now.instant().epochMilliseconds), wait + 1)
-
-    return () => clearTimeout(timer)
-  }, [clearedAt])
 
   // Only the Waiting view asks for a reload, so only it closes when the page reloads. A token list stays open.
   useCloseOnReload(view?.tabId, view?.mode === 'waiting')
@@ -185,7 +110,7 @@ export function App({ version }: { version: string }) {
     const prefs = await getPrefs()
     const pausedOrigins = paused
       ? [...new Set([...prefs.pausedOrigins, origin])]
-      : prefs.pausedOrigins.filter((item) => item !== origin)
+      : prefs.pausedOrigins.filter((item) => !stopsPausing(item, origin))
 
     await setPrefs({ pausedOrigins })
     await refresh()
@@ -230,24 +155,7 @@ export function App({ version }: { version: string }) {
     void chrome.tabs.create({ url: chrome.runtime.getURL(`options.html${SECURITY_HASH}`) })
   }
 
-  // The confirmation belongs to the token whose clipboard copy was really cleared, and only for a short while. A copy
-  // made in the Manual decoder never marks a detected token.
-  const result = view.cleanupResult
-  const clearedFingerprint =
-    result !== undefined && result.origin !== 'manual' && now - result.clearedAt < CLEARED_CONFIRM_MS
-      ? result.fingerprint
-      : undefined
-  // One message at the right end of the heading row: the latest of the copy result and the clipboard cleanup result.
-  const copyFeedback: ClipboardFeedback | null =
-    notice === null ? null : { kind: notice.ok ? 'copied' : 'failed', id: notice.id }
-  const clearedFeedback: ClipboardFeedback | null =
-    clearedFingerprint !== undefined &&
-    result !== undefined &&
-    allRows.some((row) => row.fingerprint === clearedFingerprint)
-      ? { kind: 'cleared', id: result.clearedAt }
-      : null
-  const feedback =
-    (clearedFeedback?.id ?? 0) > (copyFeedback?.id ?? 0) ? clearedFeedback : (copyFeedback ?? clearedFeedback)
+  const { feedback, clearedFingerprint } = headingFeedback(notice, view.cleanupResult, now, allRows)
   const siteBar = view.hostname !== null ? <SiteStatusBar hostname={view.hostname} status={view.status} /> : undefined
 
   const copy = async (row: TokenRowModel): Promise<void> => {
@@ -324,7 +232,7 @@ export function App({ version }: { version: string }) {
           onCopy={(row) => void copy(row)}
           onRemove={(row) => void removeRow(row)}
           expiredToggle={expiredToggle}
-          compact={isCompactLayout(visibleRows.length, showExpired && expiredToggle !== undefined)}
+          compact={isCompactLayout(visibleRows.length, expiredToggle?.expanded === true)}
           paused={paused}
           onTogglePause={() => void setPaused(!paused)}
         />

@@ -130,8 +130,8 @@ jobs:
         with:
           name: e2e-report
           path: |
-            e2e/report
-            e2e/screenshots
-            e2e/test-results
+            coverage/e2e-report
+            coverage/screenshots
+            coverage/e2e-results
             coverage/e2e
           retention-days: 14

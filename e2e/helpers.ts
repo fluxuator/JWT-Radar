@@ -4,9 +4,9 @@ import { Page } from 'playwright/test'
 
 import { expect, Extension, test } from './fixtures.ts'
 
-export const SCREENSHOTS = join(import.meta.dirname, 'screenshots')
+export const SCREENSHOTS = join(import.meta.dirname, '..', 'coverage', 'screenshots')
 
-/** Writes a screenshot to e2e/screenshots/<variant>/<name>.png and attaches it to the HTML report. */
+/** Writes a screenshot to coverage/screenshots/<variant>/<name>.png and attaches it to the HTML report. */
 export async function shot(page: Page, variant: string, name: string): Promise<void> {
   const path = join(SCREENSHOTS, variant, `${name}.png`)
 

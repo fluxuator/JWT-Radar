@@ -1,4 +1,4 @@
-import { originPattern } from '../lib/origin'
+import { accessPattern } from '../lib/origin'
 
 /**
  * Site access. Chrome's permission list is the source of truth: the cache below only saves repeated
@@ -6,7 +6,7 @@ import { originPattern } from '../lib/origin'
  */
 
 export async function isAuthorized(origin: string): Promise<boolean> {
-  return chrome.permissions.contains({ origins: [originPattern(origin)] })
+  return chrome.permissions.contains({ origins: [accessPattern(origin)] })
 }
 
 export async function grantedPatterns(): Promise<string[]> {

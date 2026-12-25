@@ -1,4 +1,5 @@
-import { IconTheme } from '../lib/appearance'
+import { IconTheme } from '@fluxuator/plugwright/lib'
+
 import { SCAN_FRAME_COUNT } from '../lib/icon-state'
 
 import { drawToolbarImages, ToolbarImageData } from './toolbar-images'

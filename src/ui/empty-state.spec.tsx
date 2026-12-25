@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
+import { EmptyState } from '@fluxuator/plugwright/ui'
 import { render, screen, within } from '@testing-library/preact'
-
-import { EmptyState } from './empty-state'
 
 describe('EmptyState', () => {
   it('renders one shared layout with no actions wrapper when none are given', () => {

@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 
+import { PopupStateAction } from '@fluxuator/plugwright/ui'
 import { fireEvent, render, screen } from '@testing-library/preact'
-
-import { PopupStateAction } from './buttons'
 
 const renderAction = () =>
   render(

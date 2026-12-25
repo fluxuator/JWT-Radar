@@ -1,11 +1,10 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the checks read the boxes the browser
    drew, which no Testing Library query exposes. Sections are still opened through roles and clicks. */
+import { focusOutlinesWithin, Problem } from '@fluxuator/plugwright/testing'
 import { act, fireEvent, render, screen } from '@testing-library/preact'
 
 import { TokenListItem } from '../lib/messages'
 import { TokenInspector } from '../panel/inspector'
-
-import { focusOutlinesWithin, Problem } from './rules'
 
 import '../ui/theme.css'
 import '../panel/panel.css'

@@ -1,4 +1,4 @@
-import { syncScrollEdges } from './scroll-edges'
+import { syncScrollEdges } from '@fluxuator/plugwright/ui'
 
 /** Minimal stand-in for a scroll container and its frame: only the properties syncScrollEdges reads. */
 function list(scrollTop: number, clientHeight: number, scrollHeight: number) {

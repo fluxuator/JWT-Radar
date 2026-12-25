@@ -119,3 +119,19 @@ export function expiryState(payload: JsonObject, nowMs: number): ExpiryState {
 
   return exp ? 'valid' : 'none'
 }
+
+const BASE64URL = /^[A-Za-z0-9_-]+$/
+
+/**
+ * True when the text has the shape of a JWT: three dot-separated base64url segments, with a header and a payload.
+ * Only then is it coloured. Anything else is shown in the neutral text colour, so arbitrary text never looks like a token.
+ * This checks the shape only: it does not decode, verify or repair the token.
+ */
+export function hasJwtShape(text: string): boolean {
+  const parts = text.trim().split('.')
+
+  return (
+    parts.length === 3 &&
+    parts.every((part, index) => (index === 2 ? part === '' || BASE64URL.test(part) : BASE64URL.test(part)))
+  )
+}

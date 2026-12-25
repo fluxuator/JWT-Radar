@@ -1,11 +1,18 @@
+import { ActionButton, BottomActions, HelpPopover, Icon, IconName, PopupStateAction } from '@fluxuator/plugwright/ui'
 import { ComponentChildren } from 'preact'
 
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
-import { ActionButton, BottomActions, PopupStateAction } from '../ui/buttons'
-import { HelpPopover } from '../ui/help-popover'
-import { Icon } from '../ui/icon'
-import { IconName } from '../ui/icons'
 import { TokenRadar } from '../ui/token-radar'
+
+interface OnboardingStepProps {
+  step: 'allow' | 'reload'
+  icon: IconName
+  label: string
+  description: string
+  actions: ComponentChildren
+  hint?: ComponentChildren
+  siteBar?: ComponentChildren
+}
 
 /**
  * The popup states that have no token list. Each one is built from EmptyState and the shared buttons, so the spacing
@@ -16,23 +23,7 @@ import { TokenRadar } from '../ui/token-radar'
  * Both onboarding steps share one layout: the two-step progress, a passive state circle with its title and one
  * explanation, then optional help. The website row and the bottom action area follow, directly above the footer.
  */
-function OnboardingStep({
-  step,
-  icon,
-  label,
-  description,
-  actions,
-  hint,
-  siteBar,
-}: {
-  step: 'allow' | 'reload'
-  icon: IconName
-  label: string
-  description: string
-  actions: ComponentChildren
-  hint?: ComponentChildren
-  siteBar?: ComponentChildren
-}) {
+function OnboardingStep({ step, icon, label, description, actions, hint, siteBar }: OnboardingStepProps) {
   return (
     <>
       <div className="empty-state" data-testid="empty-state">
@@ -53,19 +44,17 @@ function OnboardingStep({
   )
 }
 
+interface WaitingViewProps {
+  onReload: () => void
+  onManageRelatedHosts: () => void
+  siteBar?: ComponentChildren
+}
+
 /**
  * Monitoring is on but no token has been read yet, so the page needs a reload. The next step is one primary button in
  * the bottom action area. Closing the popup is the way to postpone it, so there is no "later" button.
  */
-export function WaitingView({
-  onReload,
-  onManageRelatedHosts,
-  siteBar,
-}: {
-  onReload: () => void
-  onManageRelatedHosts: () => void
-  siteBar?: ComponentChildren
-}) {
+export function WaitingView({ onReload, onManageRelatedHosts, siteBar }: WaitingViewProps) {
   return (
     <OnboardingStep
       step="reload"
@@ -79,8 +68,13 @@ export function WaitingView({
   )
 }
 
+interface RelatedHostsHintProps {
+  title: string
+  onManage: () => void
+}
+
 /** The related hosts hint shared by the states that wait for a first token: a short reason, help and Settings. */
-function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => void }) {
+function RelatedHostsHint({ title, onManage }: RelatedHostsHintProps) {
   return (
     <>
       <p className="hint-title">{title}</p>
@@ -110,22 +104,19 @@ function RelatedHostsHint({ title, onManage }: { title: string; onManage: () => 
   )
 }
 
+interface IdleViewProps {
+  cleared?: boolean
+  paused?: boolean
+  onTogglePause: () => void
+  onManageRelatedHosts: () => void
+}
+
 /**
  * The page is already read (it loaded after the site was allowed) and no token has appeared yet. Nothing to reload. The
  * radar is the action: it sweeps while monitoring runs, and clicking it pauses monitoring. A paused site keeps this
  * layout and changes it in place: the radar stands still, and the label, the action and the description change.
  */
-export function IdleView({
-  cleared = false,
-  paused = false,
-  onTogglePause,
-  onManageRelatedHosts,
-}: {
-  cleared?: boolean
-  paused?: boolean
-  onTogglePause: () => void
-  onManageRelatedHosts: () => void
-}) {
+export function IdleView({ cleared = false, paused = false, onTogglePause, onManageRelatedHosts }: IdleViewProps) {
   return (
     <div className="empty-state" data-testid="empty-state">
       <div className="popup-state-stack">
@@ -159,8 +150,12 @@ function idleDescription(paused: boolean, cleared: boolean): string {
     : 'Tokens appear here when JWT Radar detects them.'
 }
 
+interface RelatedHostsStepsProps {
+  onManage: () => void
+}
+
 /** Four DevTools steps to find where an authenticated request goes. DevTools labels are set in medium weight. */
-function RelatedHostsSteps({ onManage }: { onManage: () => void }) {
+function RelatedHostsSteps({ onManage }: RelatedHostsStepsProps) {
   return (
     <>
       <ol className="help-steps">
@@ -191,11 +186,15 @@ function RelatedHostsSteps({ onManage }: { onManage: () => void }) {
   )
 }
 
+interface SetupProgressProps {
+  step: 'allow' | 'reload'
+}
+
 /**
  * Two steps of the initial website setup. "allow": step 1 is current (amber) and step 2 waits (grey). "reload": step 1
  * is done (green check) and step 2 is current. It describes the setup, not whether a token will be found.
  */
-function SetupProgress({ step }: { step: 'allow' | 'reload' }) {
+function SetupProgress({ step }: SetupProgressProps) {
   const allowing = step === 'allow'
 
   return (
@@ -213,16 +212,14 @@ function SetupProgress({ step }: { step: 'allow' | 'reload' }) {
   )
 }
 
-/** Shown when the site has no permission yet. Enabling asks Chrome for it, so it must stay a direct user click. */
-export function DisabledView({
-  onEnable,
-  onManageWebsites,
-  siteBar,
-}: {
+interface DisabledViewProps {
   onEnable: () => void
   onManageWebsites: () => void
   siteBar?: ComponentChildren
-}) {
+}
+
+/** Shown when the site has no permission yet. Enabling asks Chrome for it, so it must stay a direct user click. */
+export function DisabledView({ onEnable, onManageWebsites, siteBar }: DisabledViewProps) {
   return (
     <OnboardingStep
       step="allow"
@@ -256,11 +253,15 @@ export function UnsupportedView() {
   )
 }
 
+interface ClipboardTipProps {
+  onOpenSecurity: () => void
+}
+
 /**
  * One-time tip under the monitoring action, after the first copy while auto-clear is off. A divider, a neutral
  * lightbulb on the first line, one sentence and one link to the Auto-clear switch in Settings. No card, no button.
  */
-export function ClipboardTip({ onOpenSecurity }: { onOpenSecurity: () => void }) {
+export function ClipboardTip({ onOpenSecurity }: ClipboardTipProps) {
   return (
     <div className="clipboard-tip" role="status">
       <Icon name="lightbulb" className="clipboard-tip-icon" />

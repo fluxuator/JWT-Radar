@@ -1,11 +1,8 @@
 /* eslint-disable testing-library/no-container, testing-library/no-node-access -- the checks read the boxes the browser
    drew, which no Testing Library query exposes. Behaviour is still checked through roles and clicks where possible. */
+import { focusOutlinesWithin, fullyVisible, Problem } from '@fluxuator/plugwright/testing'
+import { HelpPopover, Icon } from '@fluxuator/plugwright/ui'
 import { fireEvent, render } from '@testing-library/preact'
-
-import { HelpPopover } from '../ui/help-popover'
-import { Icon } from '../ui/icon'
-
-import { focusOutlinesWithin, fullyVisible, Problem } from './rules'
 
 import '../ui/theme.css'
 import '../ui/settings.css'

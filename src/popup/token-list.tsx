@@ -1,9 +1,7 @@
+import { Icon, PopupStateAction, syncScrollEdges } from '@fluxuator/plugwright/ui'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 
 import { TimedCleanup } from '../lib/clipboard-cleanup'
-import { PopupStateAction } from '../ui/buttons'
-import { Icon } from '../ui/icon'
-import { syncScrollEdges } from '../ui/scroll-edges'
 import { TokenRadar } from '../ui/token-radar'
 
 import { Flash } from './cards'

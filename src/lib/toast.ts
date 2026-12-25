@@ -1,4 +1,4 @@
-import { IconTheme } from './appearance'
+import { IconTheme } from '@fluxuator/plugwright/lib'
 
 /**
  * On-page toast for Quick Copy. Pure data and colours here, so the rules are testable. The DOM is built by

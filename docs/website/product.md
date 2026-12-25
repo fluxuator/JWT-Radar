@@ -36,4 +36,4 @@ Note: decoding a JWT does not verify its signature or authenticity. JWT Radar ne
 - Demo with synthetic tokens: https://www.shkodiak.com/jwt-radar/demo/
 - Privacy policy: https://www.shkodiak.com/jwt-radar/privacy
 - Support and security reporting: https://www.shkodiak.com/jwt-radar/support
-- Install from the Chrome Web Store: add the store URL after the item is published.
+- Install from the Chrome Web Store: https://chromewebstore.google.com/detail/nkebohofkgdaknjhkodhepccomfbhima

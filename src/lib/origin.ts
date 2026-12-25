@@ -1,50 +1,6 @@
-import { parsePortRange, rangePorts } from './port-range'
+import { defaultSchemeFor, originOf, originPattern, parsePortRange, rangePorts } from '@fluxuator/plugwright/lib'
 
-/** Origin of an http(s) URL such as "https://example.com:8443", or null for any other URL. */
-export function originOf(url: string | undefined | null): string | null {
-  if (!url) {
-    return null
-  }
-  try {
-    const parsed = new URL(url)
-
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return null
-    }
-
-    return parsed.origin
-  } catch {
-    return null
-  }
-}
-
-/** Chrome permission pattern for one origin. Matches that origin only, not its subdomains. */
-export function originPattern(origin: string): string {
-  return `${origin}/*`
-}
-
-/** Inverse of originPattern. Returns null for patterns that are not single-origin. */
-export function patternToOrigin(pattern: string): string | null {
-  if (!pattern.endsWith('/*')) {
-    return null
-  }
-
-  const origin = pattern.slice(0, -2)
-
-  if (origin.includes('*')) {
-    return null
-  }
-
-  return originOf(origin) === origin ? origin : null
-}
-
-/**
- * Scheme used when the user writes no scheme. Local development servers run over plain HTTP, so localhost gets
- * http; every other host gets https. `host` is a bare hostname, without port or path.
- */
-export function defaultSchemeFor(host: string): 'http' | 'https' {
-  return host.toLowerCase() === 'localhost' ? 'http' : 'https'
-}
+export { accessPattern, defaultSchemeFor, originOf, originPattern, patternToOrigin } from '@fluxuator/plugwright/lib'
 
 /**
  * Turns user input such as "api.example.com" or "https://auth.example.com/login" into an exact origin.

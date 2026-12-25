@@ -1,16 +1,14 @@
+import { coveringGrant, isPausedFor, isWithinPattern } from '@fluxuator/plugwright/lib'
+import { Toggle } from '@fluxuator/plugwright/settings'
+import { CountBadge, Icon, syncScrollEdges } from '@fluxuator/plugwright/ui'
 import { useEffect, useRef, useState } from 'preact/hooks'
 
-import { coveringGrant, isPausedFor, isWithinPattern } from '../lib/match-pattern'
 import { originPattern } from '../lib/origin'
 import { getPrefs, Prefs, setPrefs } from '../lib/prefs'
 import { allRelatedOrigins, releasableOrigins, siteRelatedOrigins } from '../lib/related'
 import { sitePatternFromHash } from '../lib/related-link'
-import { CountBadge } from '../ui/count-badge'
-import { Icon } from '../ui/icon'
-import { syncScrollEdges } from '../ui/scroll-edges'
 
 import { AddSite } from './add-site'
-import { Toggle } from './controls'
 import { RelatedHelp, RelatedPanel } from './related-panel'
 import { AllowedWebsitesHelp } from './site-help'
 
@@ -47,20 +45,16 @@ export function WebsitesCard({ prefs, grants, reload }: WebsitesCardProps) {
   )
 }
 
-/** The list scrolls inside its frame (four rows), so a long list never stretches the page. */
-function SiteList({
-  sites,
-  grants,
-  prefs,
-  reload,
-  openSite,
-}: {
+interface SiteListProps {
   sites: string[]
   grants: string[]
   prefs: Prefs
   reload: () => Promise<void>
   openSite: string | null
-}) {
+}
+
+/** The list scrolls inside its frame (four rows), so a long list never stretches the page. */
+function SiteList({ sites, grants, prefs, reload, openSite }: SiteListProps) {
   const listRef = useRef<HTMLDivElement>(null)
   // The popup names the tab's exact origin. A wildcard or scheme-wildcard grant can cover it, so open that one.
   const openTarget = openSite === null ? null : sites.includes(openSite) ? openSite : coveringGrant(openSite, sites)
@@ -101,24 +95,17 @@ function SiteList({
   )
 }
 
-function SiteItem({
-  site,
-  grants,
-  prefs,
-  reload,
-  openRelated,
-}: {
+interface SiteItemProps {
   site: string
   grants: string[]
   prefs: Prefs
   reload: () => Promise<void>
   openRelated: boolean
-}) {
-  const [open, setOpen] = useState(openRelated)
+}
 
-  useEffect(() => {
-    setOpen(openRelated)
-  }, [openRelated])
+function SiteItem({ site, grants, prefs, reload, openRelated }: SiteItemProps) {
+  const [toggled, setToggled] = useState<boolean | null>(null)
+  const open = toggled ?? openRelated
 
   const paused = isPausedFor(prefs.pausedOrigins, site)
   const related = siteRelatedOrigins(site, prefs.relatedOrigins, prefs.relatedRanges)
@@ -167,7 +154,7 @@ function SiteItem({
             <span>{paused ? 'Scanning off' : 'Scanning on'}</span>
           </div>
           <div className="related-heading">
-            <button type="button" className="disclosure" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <button type="button" className="disclosure" aria-expanded={open} onClick={() => setToggled(!open)}>
               <Icon name={open ? 'chevronDown' : 'chevronRight'} className="disclosure-icon" />
               <span>Related hosts</span>
               <CountBadge count={related.length} />

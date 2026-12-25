@@ -1,8 +1,7 @@
+import { CountdownRing, Icon, RemoveButton } from '@fluxuator/plugwright/ui'
+
 import { TimedCleanup } from '../lib/clipboard-cleanup'
 import { ExpiryChip } from '../ui/chip'
-import { CountdownRing } from '../ui/countdown-ring'
-import { Icon } from '../ui/icon'
-import { RemoveTokenButton } from '../ui/remove-token-button'
 import { SourcePill } from '../ui/source-pill'
 
 import { cardLabel, Flash } from './cards'
@@ -112,6 +111,7 @@ function TokenActions({ row, flash, cleanup, cleared, nowMs, totalMs, onCopy, on
                 remainingMs={cleanup.deadlineMs - nowMs}
                 totalMs={totalMs}
                 description="Time until the copied token is cleared from the clipboard"
+                size="compact"
               />
             </>
           )}
@@ -124,8 +124,8 @@ function TokenActions({ row, flash, cleanup, cleared, nowMs, totalMs, onCopy, on
         </span>
       </button>
       <span className="token-divider" aria-hidden="true" />
-      <RemoveTokenButton
-        className="token-remove-action"
+      <RemoveButton
+        className="token-remove token-remove-action"
         label={`Remove detected token ${row.title}`}
         tooltip="Remove detected token"
         inert={expanded}

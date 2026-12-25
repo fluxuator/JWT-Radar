@@ -30,15 +30,11 @@ src/
 │   ├── jwt.ts         # JWT parsing and validation
 │   ├── token-store.ts # In-memory token storage per tab
 │   ├── prefs.ts       # User preferences (chrome.storage.local)
-│   ├── match-pattern.ts # Host pattern parsing and containment
 │   ├── clipboard-cleanup.ts # Fingerprinting and expiry logic
 │   ├── claims-diff.ts # Claim change detection for DevTools
 │   ├── icon-state.ts  # Toolbar state computation from tokens + prefs
 │   └── ...            # Remaining domain logic (origin, retention, etc.)
-├── ui/              # Shared UI primitives (20 components)
-│   ├── icons.ts       # Icon geometry data (hand-crafted SVG paths)
-│   ├── icon.tsx       # Icon renderer (draws shapes from data)
-│   ├── buttons.tsx    # Button primitives for popup
+├── ui/              # Product UI; shared primitives come from @fluxuator/plugwright
 │   ├── token-radar.tsx # Radar animation component
 │   └── ...            # Remaining UI components
 ├── popup/           # Popup (3 components + app)

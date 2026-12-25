@@ -1,3 +1,5 @@
+import { applyTheme, followThemePreference, mirrorSystemTheme, trackInputModality } from '@fluxuator/plugwright/lib'
+import { Icon, RemoveButton } from '@fluxuator/plugwright/ui'
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 
 import { parseJwt } from '../lib/jwt'
@@ -7,12 +9,9 @@ import { presentToken, TokenPresentation } from '../lib/token-presentation'
 import { describeExpiry } from '../lib/token-view'
 import { ExpiryChip } from '../ui/chip'
 import { Footer } from '../ui/footer'
-import { Icon } from '../ui/icon'
-import { trackInputModality } from '../ui/input-modality'
-import { RemoveTokenButton } from '../ui/remove-token-button'
-import { applyTheme, followThemePreference, mirrorSystemTheme } from '../ui/theme'
 
-import { ManualDecoder, nowMs, TokenInspector } from './inspector'
+import { nowMs, TokenInspector } from './inspector'
+import { ManualDecoder } from './inspector-types'
 import { PanelEmpty } from './panel-empty'
 
 const POLL_INTERVAL_MS = 2000
@@ -55,8 +54,13 @@ const NO_MANUAL: ManualState = {
   copyId: null,
 }
 
+interface PanelAppProps {
+  version: string
+  tabId: number
+}
+
 /** The DevTools panel for one inspected tab. */
-export function PanelApp({ version, tabId }: { version: string; tabId: number }) {
+export function PanelApp({ version, tabId }: PanelAppProps) {
   const [data, setData] = useState<TabTokensResponse>(EMPTY)
   const [selected, setSelected] = useState<string | null>(null)
   const [view, setView] = useState<'detected' | 'manual'>('detected')
@@ -243,19 +247,15 @@ export function PanelApp({ version, tabId }: { version: string; tabId: number })
   )
 }
 
-function TokenListRow({
-  item,
-  presentation,
-  selected,
-  onSelect,
-  onRemove,
-}: {
+interface TokenListRowProps {
   item: TokenListItem
   presentation: TokenPresentation
   selected: boolean
   onSelect: () => void
   onRemove: () => void
-}) {
+}
+
+function TokenListRow({ item, presentation, selected, onSelect, onRemove }: TokenListRowProps) {
   const expiry = describeExpiry(item.token, nowMs())
 
   return (
@@ -274,7 +274,7 @@ function TokenListRow({
           </span>
         </span>
       </button>
-      <RemoveTokenButton onRemove={onRemove} />
+      <RemoveButton className="token-remove" label="Remove token" onRemove={onRemove} />
     </li>
   )
 }

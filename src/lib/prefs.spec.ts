@@ -5,10 +5,9 @@ describe('withDefaults', () => {
     expect(withDefaults({})).toEqual(DEFAULT_PREFS)
   })
 
-  it('keeps token count, Quick Copy feedback, the radar animation and hiding expired tokens on by default', () => {
+  it('keeps token count, the radar animation and hiding expired tokens on by default', () => {
     const prefs = withDefaults({})
 
-    expect(prefs.quickCopyFeedback).toBe(true)
     expect(prefs.showTokenCount).toBe(true)
     expect(prefs.hideExpiredTokens).toBe(true)
     expect(prefs.animateOnDetection).toBe(true)
@@ -36,13 +35,13 @@ describe('withDefaults', () => {
 
   it('replaces malformed values with defaults instead of failing', () => {
     const prefs = withDefaults({
-      quickCopyFeedback: 'yes',
+      showTokenCount: 'yes',
       theme: 'neon',
       relatedOrigins: ['not', 'a', 'map'],
       pausedOrigins: 'https://a.test',
     })
 
-    expect(prefs.quickCopyFeedback).toBe(true)
+    expect(prefs.showTokenCount).toBe(true)
     expect(prefs.theme).toBe('system')
     expect(prefs.relatedOrigins).toEqual({})
     expect(prefs.pausedOrigins).toEqual([])

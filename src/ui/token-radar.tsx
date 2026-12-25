@@ -1,4 +1,5 @@
-import { ComponentChildren, RefObject } from 'preact'
+import { RefObject } from 'preact'
+import { PropsWithChildren } from 'preact/compat'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
@@ -163,11 +164,16 @@ function sameSeen(left: Map<string, number>, right: Map<string, number>): boolea
   return left.size === right.size && [...right].every(([id, seen]) => left.get(id) === seen)
 }
 
+interface TokenRadarProps {
+  tokens: RadarToken[]
+  animated: boolean
+}
+
 /**
  * The radar. `animated` turns the sweep on; with reduced motion the CSS turns it off as well. Markers are not
  * animated except when a token appears (a short fade-in) or is detected again (a short ring).
  */
-export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animated: boolean }) {
+export function TokenRadar({ tokens, animated }: TokenRadarProps) {
   const rawId = useId()
   const trailId = `radar-trail-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const current = new Map(tokens.map((token) => [token.id, token.lastSeen]))
@@ -244,8 +250,12 @@ export function TokenRadar({ tokens, animated }: { tokens: RadarToken[]; animate
   )
 }
 
+type BeamProps = PropsWithChildren<{
+  active: boolean
+}>
+
 /** The sweep beam, locked to the shared clock so the markers' pulses can follow it. */
-function Beam({ active, children }: { active: boolean; children: ComponentChildren }) {
+function Beam({ active, children }: BeamProps) {
   const ref = useRef<SVGGElement>(null)
 
   useSweepClock(ref, 0, active)
@@ -257,22 +267,19 @@ function Beam({ active, children }: { active: boolean; children: ComponentChildr
   )
 }
 
+interface MarkerProps {
+  marker: RadarMarker
+  animated: boolean
+  entering: boolean
+  refreshedAt: number | undefined
+}
+
 /**
  * One token marker. While the radar is animated, the marker brightens and swells for a moment and sends out one thin
  * ring as the beam crosses its angle. The timing comes from the marker's own angle, so it is the beam that sets the
  * rhythm and nothing pulses on its own. A paused or reduced-motion radar draws the plain marker.
  */
-function Marker({
-  marker,
-  animated,
-  entering,
-  refreshedAt,
-}: {
-  marker: RadarMarker
-  animated: boolean
-  entering: boolean
-  refreshedAt: number | undefined
-}) {
+function Marker({ marker, animated, entering, refreshedAt }: MarkerProps) {
   const ref = useRef<SVGGElement>(null)
 
   useSweepClock(ref, angleAround(marker.x, marker.y), animated)

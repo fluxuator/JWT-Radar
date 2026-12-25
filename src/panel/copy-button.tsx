@@ -1,10 +1,8 @@
+import { announce, copyText, Icon } from '@fluxuator/plugwright/ui'
 import { useEffect, useRef, useState } from 'preact/hooks'
 
 import { CopyOrigin } from '../lib/clipboard-cleanup'
 import { Message } from '../lib/messages'
-import { announce } from '../ui/announce'
-import { copyText } from '../ui/copy-text'
-import { Icon } from '../ui/icon'
 
 const COPY_FEEDBACK_MS = 1500
 
@@ -15,6 +13,18 @@ interface CopyResult {
   /** The exact text that was copied. A result belongs to that text only. */
   text: string
   ok: boolean
+}
+
+interface CopyButtonProps {
+  label: string
+  text: string
+  tokenForCleanup?: string
+  iconOnly?: boolean
+  primary?: boolean
+  /** Which view made the copy. The clipboard feedback of that view is the only feedback it shows. */
+  origin?: CopyOrigin
+  /** Called with the identity of a successful token copy, so the view can show that copy's feedback. */
+  onCopied?: (copyId: string) => void
 }
 
 /**
@@ -32,17 +42,7 @@ export function CopyButton({
   primary = false,
   origin = 'detected',
   onCopied,
-}: {
-  label: string
-  text: string
-  tokenForCleanup?: string
-  iconOnly?: boolean
-  primary?: boolean
-  /** Which view made the copy. The clipboard feedback of that view is the only feedback it shows. */
-  origin?: CopyOrigin
-  /** Called with the identity of a successful token copy, so the view can show that copy's feedback. */
-  onCopied?: (copyId: string) => void
-}) {
+}: CopyButtonProps) {
   const [result, setResult] = useState<CopyResult | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 

@@ -1,3 +1,4 @@
+import { applyTheme } from '@fluxuator/plugwright/lib'
 import { Temporal } from 'temporal-polyfill'
 
 import {
@@ -13,7 +14,6 @@ import { originOf } from '../lib/origin'
 import { getPrefs } from '../lib/prefs'
 import { presentToken } from '../lib/token-presentation'
 import { describeExpiry, ExpiryView } from '../lib/token-view'
-import { applyTheme } from '../ui/theme'
 import { RadarToken } from '../ui/token-radar'
 
 import { expiresAtMs, isExpiredAt } from './expired'

@@ -125,6 +125,17 @@ describe(App, () => {
     await waitFor(() => expect(fake.local.pausedOrigins).toEqual([]))
   })
 
+  it('resumes a site paused by an entry without its port, and keeps the pauses of other sites', async () => {
+    fake.tabs[0].url = `${SITE}:8443/page`
+    fake.local.pausedOrigins = [SITE, 'https://other.test']
+    data = allowed({ paused: true })
+    renderApp()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Scanning off: Resume scanning' }))
+
+    await waitFor(() => expect(fake.local.pausedOrigins).toEqual(['https://other.test']))
+  })
+
   it('opens Settings on the site Related hosts panel', async () => {
     renderApp()
 

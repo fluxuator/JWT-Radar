@@ -1,4 +1,4 @@
-import { Icon } from '../ui/icon'
+import { Icon } from '@fluxuator/plugwright/ui'
 
 import { Status } from './view'
 
@@ -26,11 +26,15 @@ export function SiteStatusBar({ hostname, status }: SiteStatusBarProps) {
   )
 }
 
+interface StatusLabelProps {
+  status: Status
+}
+
 /**
  * Explicit text plus its own icon, so the state does not depend on colour. Scanning on is a radar, scanning off is a
  * amber pause icon (two bars), both static. Reload required and Not allowed keep their own icons.
  */
-function StatusLabel({ status }: { status: Status }) {
+function StatusLabel({ status }: StatusLabelProps) {
   if (status === 'on') {
     return (
       <span className="status-label status-active">

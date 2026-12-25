@@ -40,12 +40,14 @@ test.describe('clipboard feedback in the heading row', () => {
 
       const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
       const popup = await openPopup(extension, page, { colorScheme })
+      const copyButton = popup.getByRole('button', { name: /Copy token/ }).first()
+
+      // A popup that has not rendered yet is "settled" too: wait for the rows before the layout is measured.
+      await expect(copyButton).toBeVisible()
+
       const before = await settledLayout(popup)
 
-      await popup
-        .getByRole('button', { name: /Copy token/ })
-        .first()
-        .click()
+      await copyButton.click()
       await expect(feedbackOf(popup)).toHaveText('Copied to clipboard')
 
       const geometry = await rowGeometry(popup)

@@ -1,6 +1,5 @@
-import { currentPlatform, Platform } from '../lib/shortcut-format'
-import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
-import { Icon } from '../ui/icon'
+import { currentPlatform, Platform } from '@fluxuator/plugwright/lib'
+import { ErrorStatus, Icon, SuccessStatus } from '@fluxuator/plugwright/ui'
 
 /** The one extra instruction Chrome allows: it has no API to open DevTools on a given panel. */
 export const DEVTOOLS_TOOLTIP = 'Open DevTools and select the JWT Radar panel.'
@@ -12,19 +11,18 @@ export function devToolsShortcut(platform: Platform): { label: string; spoken: s
     : { label: 'Ctrl+Shift+I', spoken: 'Control Shift I' }
 }
 
+interface DevToolsInfoProps {
+  platform?: Platform
+  collapsed?: boolean
+}
+
 /**
  * One line under the token list: the DevTools icon, the text and the shortcut right after it. Information only: not a
  * link or a button, because Chrome cannot open DevTools on a chosen panel. The extra step is the tooltip, and it is
  * also read by screen readers, so it does not depend on hovering.
  */
 /** `collapsed` hides the block completely, margins included: the compact layout gives its space to the token list. */
-export function DevToolsInfo({
-  platform = currentPlatform(),
-  collapsed = false,
-}: {
-  platform?: Platform
-  collapsed?: boolean
-}) {
+export function DevToolsInfo({ platform = currentPlatform(), collapsed = false }: DevToolsInfoProps) {
   const shortcut = devToolsShortcut(platform)
 
   return (
@@ -51,12 +49,16 @@ export interface ClipboardFeedback {
   id: number
 }
 
+interface ClipboardFeedbackLineProps {
+  feedback: ClipboardFeedback | null
+}
+
 /**
  * The result of a clipboard operation, at the right end of the "Detected tokens" row. The row always has the same
  * height, so showing or hiding the message never moves anything. The live region is the only announcement. The message
  * fades in and out on its own (CSS), and the app removes it after the same two seconds.
  */
-export function ClipboardFeedbackLine({ feedback }: { feedback: ClipboardFeedback | null }) {
+export function ClipboardFeedbackLine({ feedback }: ClipboardFeedbackLineProps) {
   return (
     <div className="clipboard-feedback" role="status" aria-live="polite">
       {feedback?.kind === 'copied' && (

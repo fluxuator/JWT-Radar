@@ -17,6 +17,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
+      // Its own folder: Vitest empties it before a run, and the other test output lives in coverage/ too.
       reportsDirectory: 'coverage/unit',
       include: ['src/**/*.{ts,tsx}'],
       // src/visual runs in the browser through test:visual, so its geometry rules are not unit-test coverage.

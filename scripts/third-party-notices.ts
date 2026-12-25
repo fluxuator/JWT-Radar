@@ -9,7 +9,7 @@ const OUTPUT = 'public/THIRD-PARTY-NOTICES.txt'
 const APACHE_TERMS = 'node_modules/typescript/LICENSE.txt'
 // Declared here so the notice says what ships. temporal-spec holds TypeScript types only: its index.js is empty.
 const NOT_IN_BUNDLE = new Set(['temporal-spec'])
-// Icon shapes copied by hand into src/ui/icons.ts. They are not dependencies, so their license texts are kept in
+// Icon shapes copied by hand into the shared icons of @fluxuator/plugwright. They are not dependencies, so their license texts are kept in
 // scripts/licenses, copied unchanged from the npm packages named here.
 const COPIED_ASSETS = [
   {

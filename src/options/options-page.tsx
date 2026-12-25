@@ -1,7 +1,7 @@
+import { applyTheme } from '@fluxuator/plugwright/lib'
 import { useCallback, useEffect, useState } from 'preact/hooks'
 
 import { getPrefs, Prefs } from '../lib/prefs'
-import { applyTheme } from '../ui/theme'
 
 import { FooterLinks, PageHeader, SupportLine, TrustBlock } from './page-chrome'
 import { PreferencesCard } from './preferences-card'
@@ -26,7 +26,11 @@ async function readSnapshot(): Promise<Snapshot> {
   return { prefs, grants: permissions.origins ?? [] }
 }
 
-export function OptionsPage({ version }: { version: string }) {
+interface OptionsPageProps {
+  version: string
+}
+
+export function OptionsPage({ version }: OptionsPageProps) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const reload = useCallback(async (): Promise<void> => setSnapshot(await readSnapshot()), [])
 

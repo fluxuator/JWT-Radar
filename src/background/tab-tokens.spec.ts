@@ -41,6 +41,19 @@ afterEach(() => {
 })
 
 describe(listTokens, () => {
+  it('monitors a site whose grant names its default port', async () => {
+    fake.grants.splice(0, fake.grants.length, `${SITE}:443/*`)
+
+    expect(await listTokens(TAB_ID)).toMatchObject({ authorized: true })
+  })
+
+  it('does not show a host with an underscore as paused because another site is paused', async () => {
+    fake.local.pausedOrigins = ['https://other.test']
+    fake.tabs[0].url = 'https://my_api.example.test/page'
+
+    expect(await listTokens(TAB_ID)).toMatchObject({ paused: false })
+  })
+
   it('lists the tokens of a monitored tab, with names filled in', async () => {
     const data = await listTokens(TAB_ID)
 

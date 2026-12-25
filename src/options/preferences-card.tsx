@@ -1,29 +1,20 @@
-import { AppearanceControl } from '@fluxuator/plugwright/settings'
+import { applyTheme } from '@fluxuator/plugwright/lib'
+import { AppearanceControl, PrefItem, Toggle } from '@fluxuator/plugwright/settings'
+import { Icon } from '@fluxuator/plugwright/ui'
 
 import { Prefs, setPrefs } from '../lib/prefs'
-import { Icon } from '../ui/icon'
-import { applyTheme } from '../ui/theme'
 
-import { PrefItem, Toggle } from './controls'
+interface PreferencesCardProps {
+  prefs: Prefs
+}
 
-export function PreferencesCard({ prefs }: { prefs: Prefs }) {
+export function PreferencesCard({ prefs }: PreferencesCardProps) {
   return (
     <section className="card">
       <div className="card-title">
         <Icon name="gear" className="card-icon card-icon-muted" />
         <span>Preferences</span>
       </div>
-      <PrefItem
-        title="Quick Copy feedback"
-        hint="Show a message on the page after a keyboard shortcut copies a token."
-        control={
-          <Toggle
-            label="Quick Copy feedback"
-            checked={prefs.quickCopyFeedback}
-            onChange={(value) => void setPrefs({ quickCopyFeedback: value })}
-          />
-        }
-      />
       <PrefItem
         title="Radar animation"
         hint="One sweep when JWT Radar detects the first token. Off when your system asks for reduced motion."

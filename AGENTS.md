@@ -13,7 +13,7 @@ allows. It copies the JWTs, and it decodes them in a DevTools panel.
 - `pnpm dev`: opens a browser with a development build and reloads it on every save. It writes to `dist/` too
 - `pnpm test`: Vitest. Specs sit next to the code as `*.spec.ts` or `*.spec.tsx`
 - `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
-- `pnpm test:e2e`: the built extension in a real Chromium against a test site (needs `dist/`, so run `pnpm build:dev` first), in `e2e/`. Writes screenshots of every state and mode to `e2e/screenshots/`. See `e2e/README.md`
+- `pnpm test:e2e`: the built extension in a real Chromium against a test site (needs `dist/`, so run `pnpm build:dev` first), in `e2e/`. Writes screenshots of every state and mode to `coverage/screenshots/`. See `e2e/README.md`
 - `pnpm lint` / `pnpm lint:fix`: ESLint with `@fluxuator/eslint-config`
 - `pnpm check-types`: TypeScript check
 - `pnpm format:check`: Prettier check (CI runs it, so run it before pushing)
@@ -57,6 +57,8 @@ typography, spacing and state definitions.
 - Single quotes, 120-character lines, no semicolons (ESLint and Prettier enforce it).
 - No em dashes or en dashes anywhere: code, comments, docs, commits, PR text. Use a hyphen, comma, colon or
   parentheses.
+- Component props are a named `interface` or `type`, never an inline object type. Type `children` with
+  `PropsWithChildren<Props>` from `preact/compat`. Do not write a copy of it.
 - File and directory names are kebab-case, components and hooks included: `options-page.tsx` exports `OptionsPage`,
   `use-cleanup-countdown.ts` exports `useCleanupCountdown`. Identifiers keep their usual case (PascalCase for
   components and types, camelCase for functions, hooks and variables). Middle extensions stay: `.spec`, `.test`,
@@ -65,9 +67,10 @@ typography, spacing and state definitions.
   `CLAUDE.md`, `CHANGELOG.md`, `LICENSE`, `PRIVACY.md`, `SECURITY.md`, `.claude/skills/*/SKILL.md` and dotfiles.
 - Dates through `temporal-polyfill`, never native `Date`.
 - Runtime dependencies are `temporal-polyfill` and Preact (`preact`), the latter only for the popup, Settings and
-  DevTools panel pages. Import hooks from `preact/hooks` and keep to Preact core: do not add `preact/compat`. The
-  service worker, content scripts, offscreen document and `lib/` stay framework-free and import no Preact. No remote
-  code, no analytics, no network calls for tokens.
+  DevTools panel pages. Import hooks from `preact/hooks` and keep to Preact core. From `preact/compat` import only
+  types (for example `PropsWithChildren`), never a runtime value: a type adds nothing to the build. The service worker,
+  content scripts, offscreen document and `lib/` stay framework-free and import no Preact. No remote code, no
+  analytics, no network calls for tokens.
 - Tokens live only in `chrome.storage.session`. Never write them to disk, logs or the network.
 - Tests use synthetic JWTs only. Never put real tokens or production credentials in tests or fixtures.
 - Specs sit next to the code (`*.spec.ts`, `*.spec.tsx` for Preact). Shared test helpers go in `src/testing/`.

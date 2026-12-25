@@ -1,9 +1,6 @@
-import { StatusBadge } from '@fluxuator/plugwright/ui'
+import { Icon, IconName, StatusBadge } from '@fluxuator/plugwright/ui'
 
 import { ExpiryStatus, ExpiryView } from '../lib/token-view'
-
-import { Icon } from './icon'
-import { IconName } from './icons'
 
 export { InfoChip, StatusBadge, type BadgeTone } from '@fluxuator/plugwright/ui'
 
@@ -27,11 +24,16 @@ const EXPIRY_TONE: Record<ExpiryStatus, BadgeTone> = {
   invalid: 'error',
 }
 
+interface ExpiryChipProps {
+  view: ExpiryView
+  plain?: boolean
+}
+
 /**
  * Expiry status. A badge in the DevTools panel. In plain mode it is metadata for a popup token card: an icon and
  * short text, no pill. The icon and the words carry the meaning, and the colour only reinforces it.
  */
-export function ExpiryChip({ view, plain = false }: { view: ExpiryView; plain?: boolean }) {
+export function ExpiryChip({ view, plain = false }: ExpiryChipProps) {
   if (plain) {
     return (
       <span className={`expiry status-${view.status}`} title={view.exact ?? view.detail}>

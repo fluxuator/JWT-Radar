@@ -585,7 +585,7 @@ in every state.
 - The card, the text and everything around the area never change size or position in any of these states.
 - Reduced motion: no transition, the states switch at once.
 - Focus: the shared 2px violet ring follows the segment. Inside the pill it is drawn 2px inside the segment (`outline-offset: -2px`), so the pill border never clips it, also while Copy fills the pill. A mouse click leaves
-  no ring: `trackInputModality` (`src/ui/input-modality.ts`) sets `data-input` on the root, and the shared rule in
+  no ring: `trackInputModality` (`@fluxuator/plugwright/lib`) sets `data-input` on the root, and the shared rule in
   `theme.css` draws no ring while it is `pointer`. Any key press switches back at once, and focus is never moved.
 
 Superseded older notes below (kept for history): the card was one button with a single 32px action slot.
@@ -713,7 +713,7 @@ Detected tokens (2)                         | [Expires in 2 h] [Decoded] [Signat
 These rules apply to every UI change in the popup, Settings and DevTools, not only to one redesign.
 
 - Before a UI change, read this section and the "Popup and DevTools UI" section. Reuse shared components
-  (`EmptyState`, the popup buttons in `src/ui/buttons.tsx`, `CopyButton`, `Footer`, `Icon`, `Logo`, `Chip`) and the tokens in `src/ui/theme.css`.
+  (`EmptyState`, the popup buttons in `@fluxuator/plugwright/ui`, `CopyButton`, `Footer`, `Icon`, `Logo`, `Chip`) and the tokens in `src/ui/theme.css`.
   Do not create a second implementation of a component that already exists.
 - Spacing and type come from the shared values. Use header 8px vertical padding, 12px between major sections,
   12px before the footer divider, 13px body text, 12px secondary text and 13px semibold section headings.
@@ -811,13 +811,13 @@ Detected tokens). It is never written as "(n)" text. Status colours stay on stat
 
 ### Help icons and contextual help
 
-One Help icon, `HelpIcon` (`src/ui/help-icon.tsx`), in two sizes. Section help is 18px and sits at the right of a
+One Help icon, `HelpIcon` (`@fluxuator/plugwright/ui`), in two sizes. Section help is 18px and sits at the right of a
 section heading. Inline help is 16px and sits 6px to 8px after the label or count it explains. Both use the same
 circle-help glyph at a 1.75px stroke. The colour is `--help-icon` (hover `--help-icon-hover`), never the text colour,
 cyan or violet, and no opacity. The icon is drawn inside `HelpPopover`'s trigger, which is a 24px minimum hit area with
 no border or permanent background. Hover adds a `--surface` background, and focus uses the shared focus ring.
 
-`HelpPopover` (`src/ui/help-popover.tsx`) is the one contextual popover:
+`HelpPopover` (`@fluxuator/plugwright/ui`) is the one contextual popover:
 
 - 320px wide, 12px radius (`--radius-popover`), 12px padding, 13px body text at a 1.5 line height. The heading is
   13px semibold and has a Close button.
@@ -839,7 +839,7 @@ Keep help icons for explanations a user cannot get from the control itself. Self
 
 ### Popup state action
 
-Popup states use one circular visual, `PopupStateAction` in `src/ui/buttons.tsx`. Its visual is passed in: an icon, or
+Popup states use one circular visual, `PopupStateAction` in `@fluxuator/plugwright/ui`. Its visual is passed in: an icon, or
 the radar (`TokenRadar`). The popup states that use it:
 
 | State               | Visual                     | Label                  | Action               |
@@ -939,8 +939,8 @@ list it is given and never detects anything.
 
 ### Remove token
 
-Each detected token in the popup and in the DevTools sidebar has a Remove button (`RemoveTokenButton`,
-`src/ui/remove-token-button.tsx`). It is a sibling of the copy control, never inside it.
+Each detected token in the popup and in the DevTools sidebar has a Remove button (`RemoveButton`,
+`@fluxuator/plugwright/ui`). It is a sibling of the copy control, never inside it.
 
 - Popup: the right segment of the action pill (see "Token actions"). Tooltip "Remove
   detected token", accessible name "Remove detected token" plus the card's name.
@@ -982,7 +982,7 @@ expired tokens" in Settings (on by default). It changes what the popup shows and
 - Focus: one ring colour, `--focus-ring` (violet), 2px outline with a 2px offset from the global `:focus-visible` rule.
   Form controls show focus with the violet border and no outline, so there is one indicator. Components do not
   override focus, so a new control gets the same ring for free. The ring is 3:1 against the panel and the page.
-- Invalid: `aria-invalid="true"` turns the border `--color-error`. The message is `FieldError` (`src/ui/field-error.tsx`):
+- Invalid: `aria-invalid="true"` turns the border `--color-error`. The message is `FieldError` (`@fluxuator/plugwright/ui`):
   a 14px alert icon and error text, 6px under the field, no fill, no border, no pill. The field points at it with
   `aria-describedby`. A status badge is never used for form validation.
 - Disabled: muted text on `--surface`, a `--border` border, and a not-allowed cursor, for inputs and buttons alike.

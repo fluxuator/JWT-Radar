@@ -168,7 +168,7 @@ test.describe('DevTools empty states', () => {
             expect(Math.abs(m.topGap - m.bottomGap), `${where}: centred vertically`).toBeLessThan(2)
           }
           expect(m.pageScrolls, `${where}: only the inspector scrolls`).toBe(false)
-          await panel.screenshot({ path: `e2e/screenshots/empty-${state.name}-${scheme}-${viewport.label}.png` })
+          await panel.screenshot({ path: `coverage/screenshots/empty-${state.name}-${scheme}-${viewport.label}.png` })
         }
       }
     })

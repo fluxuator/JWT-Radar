@@ -1,6 +1,6 @@
+import { isPausedFor } from '@fluxuator/plugwright/lib'
 import { Temporal } from 'temporal-polyfill'
 
-import { isPausedFor } from '../lib/match-pattern'
 import { TabTokensResponse } from '../lib/messages'
 import { originOf } from '../lib/origin'
 import { getPrefs } from '../lib/prefs'

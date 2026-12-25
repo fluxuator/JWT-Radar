@@ -131,7 +131,7 @@ describe('SupportCard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Copy diagnostics' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Copy report' }))
 
-    expect(screen.getByText(/Could not copy the report\. Select/)).toBeTruthy()
+    expect(screen.getByText(/Could not copy\. Select the text/)).toBeTruthy()
     expect(screen.getByDisplayValue(new RegExp(REPORT_LINE))).toBeTruthy()
   })
 

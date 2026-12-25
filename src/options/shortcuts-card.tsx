@@ -1,11 +1,9 @@
+import { currentPlatform, formatShortcut } from '@fluxuator/plugwright/lib'
+import { ErrorStatus, Icon, IconName, SuccessStatus } from '@fluxuator/plugwright/ui'
 import { useEffect, useState } from 'preact/hooks'
 
 import { ClearAvailability, clearAvailability, touchesClearAvailability } from '../lib/clear-availability'
 import { ClearCopiedResponse, Message } from '../lib/messages'
-import { currentPlatform, formatShortcut } from '../lib/shortcut-format'
-import { ErrorStatus, SuccessStatus } from '../ui/feedback-status'
-import { Icon } from '../ui/icon'
-import { IconName } from '../ui/icons'
 
 const SHORTCUT_COMMANDS = [
   {
@@ -192,20 +190,16 @@ export function ShortcutsCard() {
   )
 }
 
-/** One row: the command, its description, and the shortcut Chrome currently assigns (or "Not assigned"). */
-function ShortcutRow({
-  title,
-  hint,
-  shortcut,
-  action,
-  available,
-}: {
+interface ShortcutRowProps {
   title: string
   hint: string
   shortcut: string
   action?: ClearAction
   available: ClearAvailability
-}) {
+}
+
+/** One row: the command, its description, and the shortcut Chrome currently assigns (or "Not assigned"). */
+function ShortcutRow({ title, hint, shortcut, action, available }: ShortcutRowProps) {
   const keys = formatShortcut(shortcut, currentPlatform())
 
   return (
@@ -237,8 +231,14 @@ function keycapContent(label: string) {
   return icon ? <Icon name={icon} className="keycap-icon" /> : label
 }
 
+interface ClearNowProps {
+  title: string
+  action: ClearAction
+  enabled: boolean
+}
+
 /** Clear now with its result on the same line, so showing the result never changes the row height. */
-function ClearNow({ title, action, enabled }: { title: string; action: ClearAction; enabled: boolean }) {
+function ClearNow({ title, action, enabled }: ClearNowProps) {
   const [result, setResult] = useState<ClearResult | null>(null)
 
   useEffect(() => {
@@ -251,6 +251,14 @@ function ClearNow({ title, action, enabled }: { title: string; action: ClearActi
     return () => clearTimeout(timer)
   }, [result])
 
+  const clear = async (): Promise<void> => {
+    try {
+      setResult(action.report(await chrome.runtime.sendMessage(action.message)))
+    } catch {
+      setResult(FAILED)
+    }
+  }
+
   return (
     <div className="shortcut-action-row">
       <button
@@ -259,12 +267,7 @@ function ClearNow({ title, action, enabled }: { title: string; action: ClearActi
         aria-label={`${title} now`}
         title={enabled ? undefined : action.idle}
         disabled={!enabled}
-        onClick={() => {
-          void chrome.runtime.sendMessage(action.message).then(
-            (response: unknown) => setResult(action.report(response)),
-            () => setResult(FAILED)
-          )
-        }}
+        onClick={() => void clear()}
       >
         <Icon name={action.icon} className="link-icon" />
         Clear now
@@ -277,7 +280,11 @@ function ClearNow({ title, action, enabled }: { title: string; action: ClearActi
   )
 }
 
-function ClearResultText({ result }: { result: ClearResult }) {
+interface ClearResultTextProps {
+  result: ClearResult
+}
+
+function ClearResultText({ result }: ClearResultTextProps) {
   if (result.tone === 'success') {
     return <SuccessStatus>{result.text}</SuccessStatus>
   }

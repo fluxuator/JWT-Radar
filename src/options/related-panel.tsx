@@ -1,3 +1,4 @@
+import { HelpIcon, HelpPopover } from '@fluxuator/plugwright/ui'
 import { useState } from 'preact/hooks'
 
 import { newRelatedOrigins, originPattern, relatedInputError } from '../lib/origin'
@@ -11,24 +12,19 @@ import {
   releasableOrigins,
   siteRelatedOrigins,
 } from '../lib/related'
-import { HelpIcon } from '../ui/help-icon'
-import { HelpPopover } from '../ui/help-popover'
+
+interface RelatedPanelProps {
+  site: string
+  prefs: Prefs
+  grants: string[]
+  reload: () => Promise<void>
+}
 
 /**
  * Related hosts are APIs or auth servers a site calls. Each one is an exact origin, never a wildcard. The panel is
  * nested under its website (indented, with a thin line at its left) and is opened and closed by the chevron above it.
  */
-export function RelatedPanel({
-  site,
-  prefs,
-  grants,
-  reload,
-}: {
-  site: string
-  prefs: Prefs
-  grants: string[]
-  reload: () => Promise<void>
-}) {
+export function RelatedPanel({ site, prefs, grants, reload }: RelatedPanelProps) {
   const [value, setValue] = useState('')
   const related = siteRelatedOrigins(site, prefs.relatedOrigins, prefs.relatedRanges)
   const singles = prefs.relatedOrigins[site] ?? []
@@ -160,7 +156,7 @@ export function RelatedPanel({
           placeholder="api.example.com"
           aria-label={`Related host for ${site}`}
           autoComplete="off"
-          spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
+          spellcheck={false} // Lowercase on purpose: Preact ignores `spellCheck`, and the field would stay spellchecked.
           value={value}
           onInput={(event) => setValue(event.currentTarget.value)}
           onKeyDown={(event) => {
@@ -183,8 +179,12 @@ export function RelatedPanel({
   )
 }
 
+interface RelatedHelpProps {
+  id: string
+}
+
 /** The help popover that explains related hosts, next to the count. Inline size: it sits after the label. */
-export function RelatedHelp({ id }: { id: string }) {
+export function RelatedHelp({ id }: RelatedHelpProps) {
   return (
     <HelpPopover
       id={id}

@@ -1,6 +1,6 @@
+import { SYSTEM_DARK_KEY } from '@fluxuator/plugwright/lib'
 import { Temporal } from 'temporal-polyfill'
 
-import { SYSTEM_DARK_KEY } from '../lib/appearance'
 import { CleanupOutcome, PENDING_KEY, PendingCleanup } from '../lib/clipboard-cleanup'
 import { diagnosticSnapshot, recordDiagnostic } from '../lib/diagnostic-errors'
 import { DiagnosticsResponse, Message } from '../lib/messages'

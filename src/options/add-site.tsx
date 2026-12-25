@@ -1,13 +1,17 @@
+import { evaluatePattern, freshPatterns, withoutPath } from '@fluxuator/plugwright/lib'
+import { SuccessStatus } from '@fluxuator/plugwright/ui'
 import { useEffect, useMemo, useState } from 'preact/hooks'
 
 import { SITE_ADDED_HASH } from '../lib/site-added'
-import { withoutPath } from '../lib/site-pattern'
-import { SuccessStatus } from '../ui/feedback-status'
 
-import { evaluatePattern, freshPatterns } from './add-site-rules'
 import { PortRangeHelp } from './site-help'
 
-export function AddSite({ grants, reload }: { grants: string[]; reload: () => Promise<void> }) {
+interface AddSiteProps {
+  grants: string[]
+  reload: () => Promise<void>
+}
+
+export function AddSite({ grants, reload }: AddSiteProps) {
   const [value, setValue] = useState('')
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -79,7 +83,7 @@ export function AddSite({ grants, reload }: { grants: string[]; reload: () => Pr
           aria-label="Website or match pattern"
           aria-describedby="add-scope add-error"
           autoComplete="off"
-          spellcheck={false} // [react-doctor] Preact types only recognize lowercase on HTML elements; camelCase is React-only
+          spellcheck={false} // Lowercase on purpose: Preact ignores `spellCheck`, and the field would stay spellchecked.
           value={value}
           onInput={(event) => {
             setValue(event.currentTarget.value)
