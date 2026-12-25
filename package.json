@@ -33,7 +33,7 @@
     "node": ">=26"
   },
   "dependencies": {
-    "@fluxuator/plugwright": "1.1.0",
+    "@fluxuator/plugwright": "1.2.0",
     "preact": "11.3.0",
     "temporal-polyfill": "1.0.9"
   },
