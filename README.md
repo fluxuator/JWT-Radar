@@ -57,6 +57,9 @@ Chrome 120 or newer. Automated checks were run on Chrome for Testing 159 only.
 
 ## Development
 
+Shared components, settings controls and site pattern code come from
+[`@fluxuator/plugwright`](https://github.com/fluxuator/plugwright). Change them there, not in this repository.
+
 ```bash
 pnpm install
 pnpm build          # build the extension into dist/
