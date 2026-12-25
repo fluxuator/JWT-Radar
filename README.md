@@ -1,3 +1,5 @@
+[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner-direct-single.svg)](https://stand-with-ukraine.pp.ua)
+
 # JWT Radar
 
 [![CI](https://github.com/fluxuator/JWT-Radar/actions/workflows/ci.yml/badge.svg)](https://github.com/fluxuator/JWT-Radar/actions/workflows/ci.yml)
@@ -5,6 +7,7 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/fluxuator/JWT-Radar/badge)](https://securityscorecards.dev/viewer/?uri=github.com/fluxuator/JWT-Radar)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18422/badge)](https://www.bestpractices.dev/projects/18422)
 [![Chrome Web Store version](https://img.shields.io/chrome-web-store/v/nkebohofkgdaknjhkodhepccomfbhima)](https://chromewebstore.google.com/detail/nkebohofkgdaknjhkodhepccomfbhima)
+[![Stand With Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://stand-with-ukraine.pp.ua)
 
 Detect, copy and inspect JWT tokens used by the websites you allow.
 
