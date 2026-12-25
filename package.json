@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "test:visual": "vitest run --config vitest.visual.config.ts",
     "test:e2e": "playwright test",
-    "e2e:report": "playwright show-report e2e/report",
+    "e2e:report": "playwright show-report coverage/e2e-report",
     "e2e:site": "node e2e/site/server.ts",
     "e2e:coverage": "node e2e/coverage-report.ts",
     "lint": "eslint . --max-warnings 0",

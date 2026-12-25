@@ -17,7 +17,6 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      reportsDirectory: 'coverage/unit',
       include: ['src/**/*.{ts,tsx}'],
       // src/visual runs in the browser through test:visual, so its geometry rules are not unit-test coverage.
       exclude: ['src/**/*.spec.{ts,tsx}', 'src/testing/**', 'src/visual/**'],

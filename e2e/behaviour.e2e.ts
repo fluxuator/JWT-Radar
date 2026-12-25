@@ -68,7 +68,7 @@ test.describe('with the test site allowed', () => {
       insideLeft: true,
       insideRight: true,
     })
-    await panel.locator('.inspector-pair').screenshot({ path: 'e2e/screenshots/panel-pair-focus.png' })
+    await panel.locator('.inspector-pair').screenshot({ path: 'coverage/screenshots/panel-pair-focus.png' })
     await panel.close()
   })
 
@@ -323,7 +323,7 @@ test.describe('with the test site allowed', () => {
 
     expect(noExpiry?.expiryIcon).toBe(clock)
     await popup.locator('.token-row').nth(0).scrollIntoViewIfNeeded()
-    await popup.screenshot({ path: 'e2e/screenshots/popup-token-cards.png' })
+    await popup.screenshot({ path: 'coverage/screenshots/popup-token-cards.png' })
     await popup.close()
   })
 
@@ -390,7 +390,7 @@ test.describe('with the test site allowed', () => {
 
     expect(scrolled.scrollTop).toBeGreaterThan(0)
     expect(fixed(scrolled)).toEqual(fixed(start))
-    await panel.screenshot({ path: 'e2e/screenshots/panel-fixed-header-decoded.png' })
+    await panel.screenshot({ path: 'coverage/screenshots/panel-fixed-header-decoded.png' })
 
     // The Claims tab keeps the same header, and its own content scrolls.
     await panel.getByRole('tab', { name: 'Claims' }).click()
@@ -428,7 +428,7 @@ test.describe('with the test site allowed', () => {
     expect(manual.scrollTop).toBeGreaterThan(0)
     expect(fixed(manual)).toEqual(fixed(manualStart))
     expect(manual.detailScrolls).toBe(false)
-    await panel.screenshot({ path: 'e2e/screenshots/panel-fixed-header-manual.png' })
+    await panel.screenshot({ path: 'coverage/screenshots/panel-fixed-header-manual.png' })
     await panel.close()
   })
 
@@ -520,7 +520,7 @@ test.describe('with the test site allowed', () => {
     expect(normal.circle[2]).toBe(60)
     expect(normal.action[3]).toBe(94)
     expect(normal.label[1]).toBeGreaterThan(normal.circle[1] + normal.circle[3])
-    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-1-normal-light.png' })
+    await popup.screenshot({ path: 'coverage/screenshots/popup-compact-1-normal-light.png' })
 
     // The radar keeps its identity and its animation clocks through the whole change.
     await popup.evaluate(() => {
@@ -578,7 +578,7 @@ test.describe('with the test site allowed', () => {
     expect(await popup.evaluate(() => document.getAnimations().map((a) => a.startTime))).toEqual(
       await popup.evaluate(() => (window as unknown as { starts: unknown }).starts)
     )
-    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-2-expanded-light.png' })
+    await popup.screenshot({ path: 'coverage/screenshots/popup-compact-2-expanded-light.png' })
 
     // Hide again, then click fast: whatever the click count, the layout settles and the popup is free again.
     await popup.getByRole('button', { name: 'Hide expired tokens' }).click()
@@ -611,7 +611,7 @@ test.describe('with the test site allowed', () => {
 
     const normal = await compactProbe(popup)
 
-    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-3-normal-dark.png' })
+    await popup.screenshot({ path: 'coverage/screenshots/popup-compact-3-normal-dark.png' })
     await popup.getByRole('button', { name: /^Show \d+ expired tokens$/ }).click()
 
     // Reduced motion: the layout has changed at once, with no wait.
@@ -630,7 +630,7 @@ test.describe('with the test site allowed', () => {
     expect(paused.circle).toEqual(expandedProbe.circle)
     expect(paused.site[1]).toBe(normal.site[1])
     expect(paused.footer[1]).toBe(normal.footer[1])
-    await popup.screenshot({ path: 'e2e/screenshots/popup-compact-4-expanded-paused-dark.png' })
+    await popup.screenshot({ path: 'coverage/screenshots/popup-compact-4-expanded-paused-dark.png' })
     await popup.getByRole('button', { name: 'Hide expired tokens' }).click()
     await popup.getByRole('button', { name: /^Resume scanning/ }).click()
     await popup.waitForTimeout(100)

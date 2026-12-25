@@ -4,7 +4,7 @@ import { defineConfig } from 'playwright/test'
 export default defineConfig({
   testDir: 'e2e',
   testMatch: '**/*.e2e.ts',
-  outputDir: 'e2e/test-results',
+  outputDir: 'coverage/e2e-results',
   // One browser profile per test file, run one after another: extensions and a shared service worker do not mix with
   // parallel workers on one machine.
   workers: 1,
@@ -12,7 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [
     ['list'],
-    ['html', { outputFolder: 'e2e/report', open: 'never' }],
+    ['html', { outputFolder: 'coverage/e2e-report', open: 'never' }],
     ['junit', { outputFile: 'coverage/junit/e2e.xml' }],
   ],
   use: { trace: 'retain-on-failure' },

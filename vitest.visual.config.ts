@@ -9,9 +9,11 @@ export default defineConfig({
   test: {
     globals: true,
     include: ['src/visual/**/*.spec.tsx'],
+    attachmentsDir: 'coverage/visual',
     browser: {
       enabled: true,
       headless: true,
+      screenshotDirectory: 'coverage/visual',
       provider: playwright(),
       instances: [{ browser: 'chromium' }],
     },

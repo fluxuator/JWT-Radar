@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 const root = resolve(import.meta.dirname, '..')
 
 export const DIST = join(root, 'dist')
-export const TEST_EXTENSION = join(root, 'e2e', '.extension')
+export const TEST_EXTENSION = join(root, 'coverage', '.extension')
 
 /**
  * A copy of the built extension for the tests, with one change: the test origins are granted in the manifest. In the

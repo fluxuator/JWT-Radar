@@ -76,7 +76,7 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
       if (height > 500) {
         expect(Math.abs(detail!.y + detail!.h / 2 - (state!.y + state!.h / 2))).toBeLessThan(40)
       }
-      await panel.screenshot({ path: `e2e/screenshots/panel-unsupported-${scheme}-${height}.png` })
+      await panel.screenshot({ path: `coverage/screenshots/panel-unsupported-${scheme}-${height}.png` })
     }
 
     await panel.getByRole('button', { name: 'Open manual decoder' }).click()

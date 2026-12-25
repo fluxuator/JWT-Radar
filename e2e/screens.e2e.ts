@@ -3,7 +3,7 @@ import { setPrefs, shot, visitSite } from './helpers.ts'
 
 /**
  * A walk through the popup and the Settings page in every display mode. Each step saves a screenshot to
- * e2e/screenshots/<mode>/ and attaches it to the HTML report (`pnpm e2e:report`). The checks inside are the
+ * coverage/screenshots/<mode>/ and attaches it to the HTML report (`pnpm e2e:report`). The checks inside are the
  * geometry that must hold in every mode, so a screenshot is never the only evidence.
  */
 const MODES = [
