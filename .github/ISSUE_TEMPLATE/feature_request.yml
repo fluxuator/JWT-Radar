@@ -1,0 +1,28 @@
+name: Feature request
+description: An idea that would make JWT Radar better
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste tokens, cookies or private addresses.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: How should it work? A sketch or a screenshot without real data helps.
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Checks
+      options:
+        - label: I removed every token, cookie and private address from this request.
+          required: true
