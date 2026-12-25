@@ -939,7 +939,7 @@ list it is given and never detects anything.
 
 ### Remove token
 
-Each detected token in the popup and in the DevTools sidebar has a Remove button (`RemoveTokenButton`,
+Each detected token in the popup and in the DevTools sidebar has a Remove button (`RemoveButton`,
 `@fluxuator/plugwright/ui`). It is a sibling of the copy control, never inside it.
 
 - Popup: the right segment of the action pill (see "Token actions"). Tooltip "Remove
