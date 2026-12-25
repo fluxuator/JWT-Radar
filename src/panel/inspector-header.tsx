@@ -4,17 +4,14 @@ import { ExpiryChip, InfoChip } from '../ui/chip'
 
 import { InspectorProps } from './inspector-types'
 
-export function InspectorHeader({
-  mode,
-  presentation,
-  alg,
-  expiry,
-}: {
+interface InspectorHeaderProps {
   mode: InspectorProps['mode']
   presentation: TokenPresentation
   alg: string
   expiry: ReturnType<typeof describeExpiry> | undefined
-}) {
+}
+
+export function InspectorHeader({ mode, presentation, alg, expiry }: InspectorHeaderProps) {
   return (
     <header className="inspector-header">
       <div className="inspector-heading">

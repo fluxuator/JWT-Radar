@@ -18,8 +18,14 @@ const TIME_LABELS = {
 
 const has = (payload: JsonObject, name: string): boolean => Object.prototype.hasOwnProperty.call(payload, name)
 
+interface TimeTextProps {
+  payload: JsonObject
+  name: (typeof TIME_CLAIMS)[number]
+  zone: string
+}
+
 /** The readable time under a numeric time claim, or a plain note when the value is not a usable timestamp. The zone is shown once above the table. */
-function TimeText({ payload, name, zone }: { payload: JsonObject; name: (typeof TIME_CLAIMS)[number]; zone: string }) {
+function TimeText({ payload, name, zone }: TimeTextProps) {
   const instant = claimTimes(payload)[name]
 
   if (!instant) {
@@ -29,7 +35,13 @@ function TimeText({ payload, name, zone }: { payload: JsonObject; name: (typeof 
   return <span className="claim-time">{formatAbsolute(instant, zone)}</span>
 }
 
-function ClaimValue({ payload, name, zone }: { payload: JsonObject; name: string; zone: string }) {
+interface ClaimValueProps {
+  payload: JsonObject
+  name: string
+  zone: string
+}
+
+function ClaimValue({ payload, name, zone }: ClaimValueProps) {
   const value = payload[name]
   const isTime = (TIME_CLAIMS as readonly string[]).includes(name)
 
@@ -41,11 +53,16 @@ function ClaimValue({ payload, name, zone }: { payload: JsonObject; name: string
   )
 }
 
+interface ClaimsTableProps {
+  payload: JsonObject
+  zone: string
+}
+
 /**
  * Claims the token sets, in a compact table. Registered claims that are absent are listed under a control, and a
  * claim that is present with null, false, 0 or an empty string still shows in the table with its value.
  */
-export function ClaimsTable({ payload, zone }: { payload: JsonObject; zone: string }) {
+export function ClaimsTable({ payload, zone }: ClaimsTableProps) {
   const [showUnset, setShowUnset] = useState(false)
   const unsetId = useId()
   const standard = STANDARD_CLAIMS.filter((name) => has(payload, name))
@@ -123,8 +140,13 @@ export function ClaimsTable({ payload, zone }: { payload: JsonObject; zone: stri
   )
 }
 
+interface TimestampTableProps {
+  payload: JsonObject
+  zone: string
+}
+
 /** Each time claim as a date in the panel's zone, its value exactly as the token has it, and a relative time. */
-export function TimestampTable({ payload, zone }: { payload: JsonObject; zone: string }) {
+export function TimestampTable({ payload, zone }: TimestampTableProps) {
   const times = claimTimes(payload)
   const current = Temporal.Now.instant()
   const rows = TIME_CLAIMS.filter((name) => has(payload, name))

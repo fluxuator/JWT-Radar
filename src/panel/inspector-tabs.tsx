@@ -8,15 +8,13 @@ const TABS: readonly { id: Tab; label: string }[] = [
   { id: 'claims', label: 'Claims' },
 ]
 
-export function TabStrip({
-  activeTab,
-  claimsEnabled,
-  onSelect,
-}: {
+interface TabStripProps {
   activeTab: Tab
   claimsEnabled: boolean
   onSelect: (tab: Tab) => void
-}) {
+}
+
+export function TabStrip({ activeTab, claimsEnabled, onSelect }: TabStripProps) {
   const tabRef = useRef<Record<Tab, HTMLButtonElement | null>>({ decoded: null, claims: null })
 
   // Arrow keys move between tabs and select them (WAI-ARIA tabs pattern). Tab leaves the tablist as usual.

@@ -6,11 +6,12 @@ import { TokenPresentation } from '../lib/token-presentation'
 import { describeExpiry } from '../lib/token-view'
 
 import { ClaimsTable } from './claims-table'
+import { CopyButton } from './copy-button'
 import { DecodedView } from './decoded-view'
 import { InspectorHeader } from './inspector-header'
 import { Tab, TabStrip } from './inspector-tabs'
 import { InspectorProps } from './inspector-types'
-import { RawSource } from './raw-jwt'
+import { ClipboardGroup, DetectedRawJwt, ManualRawJwt } from './raw-jwt'
 import { useClipboardFeedback } from './use-clipboard-feedback'
 
 export const nowMs = (): number => Temporal.Now.instant().epochMilliseconds
@@ -47,7 +48,32 @@ export function TokenInspector(props: InspectorProps) {
   const alg = parsed ? String(parsed.header.alg) : ''
   const expiry = parsed ? describeExpiry(token, nowMs()) : undefined
 
-  const raw = <RawSource props={props} token={token} parsed={parsed} countdown={countdown} cleared={cleared} />
+  // Copy token is the primary action only in detected mode, where Decode is absent.
+  const copyToken =
+    parsed &&
+    (props.mode === 'detected' ? (
+      <CopyButton label="Copy token" text={token} tokenForCleanup={token} primary origin="detected" />
+    ) : (
+      <CopyButton
+        label="Copy token"
+        text={token}
+        tokenForCleanup={token}
+        origin="manual"
+        onCopied={props.manual.onCopied}
+      />
+    ))
+  const clipboard =
+    countdown || cleared || copyToken ? (
+      <ClipboardGroup countdown={countdown} cleared={cleared}>
+        {copyToken}
+      </ClipboardGroup>
+    ) : null
+  const raw =
+    props.mode === 'detected' ? (
+      <DetectedRawJwt token={token} actions={clipboard} />
+    ) : (
+      <ManualRawJwt manual={props.manual} actions={clipboard} />
+    )
 
   // The heading, its status badges and the tabs never scroll: the body below them is the only part that does.
   return (

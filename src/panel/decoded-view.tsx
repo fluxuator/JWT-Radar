@@ -12,17 +12,14 @@ import { InspectorSection } from './inspector-section'
 import { DetectedProps } from './inspector-types'
 import { TokenComparison } from './token-comparison'
 
-export function DecodedView({
-  parsed,
-  zone,
-  raw,
-  detected,
-}: {
+interface DecodedViewProps {
   parsed: ParsedJwt | null
   zone: string
   raw: ComponentChildren
   detected: DetectedProps | null
-}) {
+}
+
+export function DecodedView({ parsed, zone, raw, detected }: DecodedViewProps) {
   return (
     <div className="stack-lg">
       {raw}
@@ -31,15 +28,13 @@ export function DecodedView({
   )
 }
 
-function DecodedSections({
-  parsed,
-  zone,
-  detected,
-}: {
+interface DecodedSectionsProps {
   parsed: ParsedJwt
   zone: string
   detected: DetectedProps | null
-}) {
+}
+
+function DecodedSections({ parsed, zone, detected }: DecodedSectionsProps) {
   const alg = String(parsed.header.alg)
 
   return (

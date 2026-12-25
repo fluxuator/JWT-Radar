@@ -26,4 +26,9 @@ export type DetectedProps = {
   presentations?: Map<string, TokenPresentation>
 }
 
-export type InspectorProps = DetectedProps | { mode: 'manual'; manual: ManualDecoder }
+export type InspectorProps =
+  | DetectedProps
+  | {
+      mode: 'manual'
+      manual: ManualDecoder
+    }

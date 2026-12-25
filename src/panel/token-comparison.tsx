@@ -9,19 +9,16 @@ import { sourceLabel } from '../lib/token-view'
 
 import { InspectorSection } from './inspector-section'
 
-/** Compares the inspected token with another token of the tab. The picker lists the candidates, the result shows the
- * claims that differ. The picker is a list on wide panels and a native select on narrow ones (see panel.css). */
-export function TokenComparison({
-  parsed,
-  current,
-  tokens,
-  presentations,
-}: {
+interface TokenComparisonProps {
   parsed: ParsedJwt
   current: TokenListItem
   tokens: TokenListItem[]
   presentations?: Map<string, TokenPresentation>
-}) {
+}
+
+/** Compares the inspected token with another token of the tab. The picker lists the candidates, the result shows the
+ * claims that differ. The picker is a list on wide panels and a native select on narrow ones (see panel.css). */
+export function TokenComparison({ parsed, current, tokens, presentations }: TokenComparisonProps) {
   const [compareWith, setCompareWith] = useState<string | null>(null)
   const candidates = tokens.filter((token) => token.token !== current.token)
   const other = compareWith ? parseJwt(compareWith) : null
@@ -121,8 +118,12 @@ const KIND_MARK: Record<ClaimChange['kind'], string> = {
   removed: '-',
 }
 
+interface DiffMarkProps {
+  kind: ClaimChange['kind']
+}
+
 /** A symbol plus its accessible label, so the kind is not carried by colour alone. */
-function DiffMark({ kind }: { kind: ClaimChange['kind'] }) {
+function DiffMark({ kind }: DiffMarkProps) {
   return (
     <span className={`diff-mark diff-${kind}`} role="img" aria-label={KIND_LABEL[kind]}>
       {KIND_MARK[kind]}
@@ -130,7 +131,11 @@ function DiffMark({ kind }: { kind: ClaimChange['kind'] }) {
   )
 }
 
-function ChangeCounts({ changes }: { changes: ClaimChange[] }) {
+interface ChangeCountsProps {
+  changes: ClaimChange[]
+}
+
+function ChangeCounts({ changes }: ChangeCountsProps) {
   const count = (kind: ClaimChange['kind']): number => changes.filter((change) => change.kind === kind).length
 
   return (

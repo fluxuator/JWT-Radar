@@ -1,57 +1,22 @@
 import { CountdownRing, FieldError, Icon } from '@fluxuator/plugwright/ui'
-import { ComponentChildren, Fragment } from 'preact'
+import { ComponentChildren, Fragment, RenderableProps } from 'preact'
 import { useId, useRef } from 'preact/hooks'
 
-import { hasJwtShape, ParsedJwt } from '../lib/jwt'
+import { hasJwtShape } from '../lib/jwt'
 
-import { CopyButton } from './copy-button'
 import { InspectorSection } from './inspector-section'
-import { InspectorProps, ManualDecoder } from './inspector-types'
+import { ManualDecoder } from './inspector-types'
 import { ClipboardFeedback } from './use-clipboard-feedback'
 
 const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
 
-/** The Raw JWT section of either mode, with the clipboard group at its right end. */
-export function RawSource({
-  props,
-  token,
-  parsed,
-  countdown,
-  cleared,
-}: {
-  props: InspectorProps
-  token: string
-  parsed: ParsedJwt | null
+type ClipboardGroupProps = RenderableProps<{
   countdown: ClipboardFeedback['countdown']
   cleared: ClipboardFeedback['cleared']
-}) {
-  // The countdown of this view's copy, or the cleared confirmation that replaces it, then Copy token. Copy token is the
-  // primary action only in detected mode, where Decode is absent.
-  const clipboard =
-    countdown || cleared || parsed ? (
-      <ClipboardGroup props={props} token={token} parsed={parsed} countdown={countdown} cleared={cleared} />
-    ) : null
+}>
 
-  return props.mode === 'detected' ? (
-    <RawJwtSection mode="detected" token={token} trailing={clipboard} />
-  ) : (
-    <RawJwtSection mode="manual" manual={props.manual} trailing={clipboard} />
-  )
-}
-
-function ClipboardGroup({
-  props,
-  token,
-  parsed,
-  countdown,
-  cleared,
-}: {
-  props: InspectorProps
-  token: string
-  parsed: ParsedJwt | null
-  countdown: ClipboardFeedback['countdown']
-  cleared: ClipboardFeedback['cleared']
-}) {
+/** The countdown of this view's copy, or the cleared confirmation that replaces it, then the copy action. */
+export function ClipboardGroup({ countdown, cleared, children }: ClipboardGroupProps) {
   return (
     <div className="raw-group raw-group-clipboard" role="group" aria-label="Clipboard actions">
       {countdown && (
@@ -74,46 +39,39 @@ function ClipboardGroup({
           Clipboard cleared
         </span>
       )}
-      {parsed && (
-        <CopyButton
-          label="Copy token"
-          text={token}
-          tokenForCleanup={token}
-          primary={props.mode === 'detected'}
-          origin={props.mode === 'detected' ? 'detected' : 'manual'}
-          onCopied={props.mode === 'manual' ? props.manual.onCopied : undefined}
-        />
-      )}
+      {children}
     </div>
   )
 }
 
-/**
- * The Raw JWT section, the same in both modes. A detected token shows a read-only field, collapsed by default and
- * collapsed again for each token. The manual decoder shows an editable field, open, with Clear and Decode in the header.
- */
-type RawJwtProps = ({ mode: 'detected'; token: string } | { mode: 'manual'; manual: ManualDecoder }) & {
-  trailing: ComponentChildren
+interface DetectedRawJwtProps {
+  token: string
+  actions: ComponentChildren
 }
 
-function RawJwtSection(props: RawJwtProps) {
+/** A detected token's Raw JWT: a read-only field, collapsed by default and collapsed again for each token. */
+export function DetectedRawJwt({ token, actions }: DetectedRawJwtProps) {
+  return (
+    <InspectorSection
+      key={token}
+      title="Raw JWT"
+      defaultOpen={false}
+      lazy
+      copy={<div className="raw-actions">{actions}</div>}
+    >
+      <RawTokenField value={token} />
+    </InspectorSection>
+  )
+}
+
+interface ManualRawJwtProps {
+  manual: ManualDecoder
+  actions: ComponentChildren
+}
+
+/** The manual decoder's Raw JWT: an editable field, open, with Clear and Decode in the header. */
+export function ManualRawJwt({ manual, actions }: ManualRawJwtProps) {
   const errorId = useId()
-
-  if (props.mode === 'detected') {
-    return (
-      <InspectorSection
-        key={props.token}
-        title="Raw JWT"
-        defaultOpen={false}
-        lazy
-        copy={<div className="raw-actions">{props.trailing}</div>}
-      >
-        <RawTokenField value={props.token} />
-      </InspectorSection>
-    )
-  }
-
-  const { manual } = props
 
   return (
     <InspectorSection
@@ -122,7 +80,7 @@ function RawJwtSection(props: RawJwtProps) {
       copy={
         <div className="raw-actions">
           <ManualActions manual={manual} />
-          {props.trailing}
+          {actions}
         </div>
       }
     >
@@ -137,8 +95,12 @@ function RawJwtSection(props: RawJwtProps) {
   )
 }
 
+interface ManualActionsProps {
+  manual: ManualDecoder
+}
+
 /** Editing actions of the Manual decoder: Clear (ghost) and Decode (primary). Shared compact size. */
-function ManualActions({ manual }: { manual: ManualDecoder }) {
+function ManualActions({ manual }: ManualActionsProps) {
   return (
     <div className="raw-group" role="group" aria-label="Editing actions">
       <button
@@ -162,21 +124,18 @@ function ManualActions({ manual }: { manual: ManualDecoder }) {
   )
 }
 
-/**
- * The token with its header, payload and signature colours, under a transparent textarea. The text the user edits,
- * the caret, the selection and copying all belong to the textarea, so the colours never change the text.
- */
-function RawTokenField({
-  value,
-  onChange,
-  invalid = false,
-  errorId,
-}: {
+interface RawTokenFieldProps {
   value: string
   onChange?: (value: string) => void
   invalid?: boolean
   errorId?: string
-}) {
+}
+
+/**
+ * The token with its header, payload and signature colours, under a transparent textarea. The text the user edits,
+ * the caret, the selection and copying all belong to the textarea, so the colours never change the text.
+ */
+function RawTokenField({ value, onChange, invalid = false, errorId }: RawTokenFieldProps) {
   const highlightRef = useRef<HTMLPreElement>(null)
   const colored = hasJwtShape(value)
 
