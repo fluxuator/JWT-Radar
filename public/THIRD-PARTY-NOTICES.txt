@@ -5,7 +5,7 @@ unchanged from the installed package. No NOTICE file is distributed by any of th
 the icon shapes that were copied into the extension by hand, with the license text of their source.
 
 ==============================================================================
-@fluxuator/plugwright 1.0.0 (MIT; bundled in the extension)
+@fluxuator/plugwright 1.1.0 (MIT; bundled in the extension)
 ==============================================================================
 
 MIT License
