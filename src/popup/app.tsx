@@ -1,3 +1,4 @@
+import { isPausedFor, parseSitePattern } from '@fluxuator/plugwright/lib'
 import { copyText } from '@fluxuator/plugwright/ui'
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
@@ -26,6 +27,14 @@ import { loadPopupView, PopupView, TokenRowModel } from './view'
 
 // How long the "Copied to clipboard" line stays. The card checkmark keeps its own COPY_SUCCESS_MS.
 const CONFIRMATION_MS = 2000
+
+/**
+ * True when Resume on `origin` must drop this pause entry: it pauses the origin, for example without a port. An origin
+ * that cannot be parsed reads as paused by every entry, so only its exact entry goes then.
+ */
+function stopsPausing(entry: string, origin: string): boolean {
+  return entry === origin || (parseSitePattern(origin).ok && isPausedFor([entry], origin))
+}
 
 interface AppProps {
   version: string
@@ -101,7 +110,7 @@ export function App({ version }: AppProps) {
     const prefs = await getPrefs()
     const pausedOrigins = paused
       ? [...new Set([...prefs.pausedOrigins, origin])]
-      : prefs.pausedOrigins.filter((item) => item !== origin)
+      : prefs.pausedOrigins.filter((item) => !stopsPausing(item, origin))
 
     await setPrefs({ pausedOrigins })
     await refresh()
