@@ -1,9 +1,10 @@
 import { CountdownRing, FieldError, Icon } from '@fluxuator/plugwright/ui'
-import { ComponentChildren, Fragment, RenderableProps } from 'preact'
+import { Fragment, RenderableProps } from 'preact'
 import { useId, useRef } from 'preact/hooks'
 
 import { hasJwtShape } from '../lib/jwt'
 
+import { CopyButton } from './copy-button'
 import { InspectorSection } from './inspector-section'
 import { ManualDecoder } from './inspector-types'
 import { ClipboardFeedback } from './use-clipboard-feedback'
@@ -16,7 +17,11 @@ type ClipboardGroupProps = RenderableProps<{
 }>
 
 /** The countdown of this view's copy, or the cleared confirmation that replaces it, then the copy action. */
-export function ClipboardGroup({ countdown, cleared, children }: ClipboardGroupProps) {
+function ClipboardGroup({ countdown, cleared, children }: ClipboardGroupProps) {
+  if (!countdown && !cleared && !children) {
+    return null
+  }
+
   return (
     <div className="raw-group raw-group-clipboard" role="group" aria-label="Clipboard actions">
       {countdown && (
@@ -44,33 +49,46 @@ export function ClipboardGroup({ countdown, cleared, children }: ClipboardGroupP
   )
 }
 
-interface DetectedRawJwtProps {
+interface RawJwtProps {
   token: string
-  actions: ComponentChildren
+  /** The token decodes, so there is something to copy. */
+  canCopy: boolean
+  countdown: ClipboardFeedback['countdown']
+  cleared: ClipboardFeedback['cleared']
 }
 
-/** A detected token's Raw JWT: a read-only field, collapsed by default and collapsed again for each token. */
-export function DetectedRawJwt({ token, actions }: DetectedRawJwtProps) {
+/**
+ * A detected token's Raw JWT: a read-only field, collapsed by default and collapsed again for each token. Copy token is
+ * the primary action here, because there is no Decode.
+ */
+export function DetectedRawJwt({ token, canCopy, countdown, cleared }: RawJwtProps) {
   return (
     <InspectorSection
       key={token}
       title="Raw JWT"
       defaultOpen={false}
       lazy
-      copy={<div className="raw-actions">{actions}</div>}
+      copy={
+        <div className="raw-actions">
+          <ClipboardGroup countdown={countdown} cleared={cleared}>
+            {canCopy && (
+              <CopyButton label="Copy token" text={token} tokenForCleanup={token} primary origin="detected" />
+            )}
+          </ClipboardGroup>
+        </div>
+      }
     >
       <RawTokenField value={token} />
     </InspectorSection>
   )
 }
 
-interface ManualRawJwtProps {
+interface ManualRawJwtProps extends RawJwtProps {
   manual: ManualDecoder
-  actions: ComponentChildren
 }
 
 /** The manual decoder's Raw JWT: an editable field, open, with Clear and Decode in the header. */
-export function ManualRawJwt({ manual, actions }: ManualRawJwtProps) {
+export function ManualRawJwt({ manual, token, canCopy, countdown, cleared }: ManualRawJwtProps) {
   const errorId = useId()
 
   return (
@@ -80,7 +98,17 @@ export function ManualRawJwt({ manual, actions }: ManualRawJwtProps) {
       copy={
         <div className="raw-actions">
           <ManualActions manual={manual} />
-          {actions}
+          <ClipboardGroup countdown={countdown} cleared={cleared}>
+            {canCopy && (
+              <CopyButton
+                label="Copy token"
+                text={token}
+                tokenForCleanup={token}
+                origin="manual"
+                onCopied={manual.onCopied}
+              />
+            )}
+          </ClipboardGroup>
         </div>
       }
     >
