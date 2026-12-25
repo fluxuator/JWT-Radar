@@ -1,4 +1,5 @@
-import { RefObject, RenderableProps } from 'preact'
+import { RefObject } from 'preact'
+import { PropsWithChildren } from 'preact/compat'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
@@ -249,7 +250,7 @@ export function TokenRadar({ tokens, animated }: TokenRadarProps) {
   )
 }
 
-type BeamProps = RenderableProps<{
+type BeamProps = PropsWithChildren<{
   active: boolean
 }>
 

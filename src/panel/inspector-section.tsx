@@ -1,8 +1,9 @@
 import { Icon } from '@fluxuator/plugwright/ui'
-import { ComponentChildren, RenderableProps } from 'preact'
+import { ComponentChildren } from 'preact'
+import { PropsWithChildren } from 'preact/compat'
 import { useId, useState } from 'preact/hooks'
 
-type InspectorSectionProps = RenderableProps<{
+type InspectorSectionProps = PropsWithChildren<{
   title: string
   part?: string
   meta?: ComponentChildren

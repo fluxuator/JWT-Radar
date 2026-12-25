@@ -1,5 +1,6 @@
 import { CountdownRing, FieldError, Icon } from '@fluxuator/plugwright/ui'
-import { Fragment, RenderableProps } from 'preact'
+import { Fragment } from 'preact'
+import { PropsWithChildren } from 'preact/compat'
 import { useId, useRef } from 'preact/hooks'
 
 import { hasJwtShape } from '../lib/jwt'
@@ -11,7 +12,7 @@ import { ClipboardFeedback } from './use-clipboard-feedback'
 
 const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
 
-type ClipboardGroupProps = RenderableProps<{
+type ClipboardGroupProps = PropsWithChildren<{
   countdown: ClipboardFeedback['countdown']
   cleared: ClipboardFeedback['cleared']
 }>
