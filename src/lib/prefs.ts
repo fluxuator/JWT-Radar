@@ -8,7 +8,6 @@ export type Theme = 'system' | 'light' | 'dark'
 
 /** User preferences. Stored in chrome.storage.local. Tokens never go here. */
 export interface Prefs {
-  /** Short message on the page after Quick Copy. Uses no extra permission. Off leaves only the toolbar icon. */
   /** One radar sweep when the first token of a tab is found. */
   animateOnDetection: boolean
   /** Show the number of distinct tokens as a badge when there is more than one. */
