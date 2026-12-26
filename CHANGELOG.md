@@ -11,6 +11,10 @@ automatically.
 
 ## [1.13.8](https://github.com/fluxuator/JWT-Radar/compare/1.13.7...1.13.8) (2026-12-25)
 
+### Improvements
+
+* Smaller extension size. Nothing changes in how it looks or works.
+
 ## [1.13.7](https://github.com/fluxuator/JWT-Radar/compare/1.13.6...1.13.7) (2026-12-20)
 
 ### Bug Fixes
