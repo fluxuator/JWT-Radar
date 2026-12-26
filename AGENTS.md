@@ -14,10 +14,7 @@ allows. It copies the JWTs, and it decodes them in a DevTools panel.
 - `pnpm test`: Vitest. Specs sit next to the code as `*.spec.ts` or `*.spec.tsx`
 - `pnpm test:visual`: geometry rules (focus outlines, popovers) in headless Chromium, specs in `src/visual/`
 - `pnpm test:e2e`: the built extension in a real Chromium against a test site (needs `dist/`, so run `pnpm build:dev` first), in `e2e/`. Writes screenshots of every state and mode to `coverage/screenshots/`. See `e2e/README.md`
-- `pnpm lint` / `pnpm lint:fix`: ESLint with `@fluxuator/eslint-config`
-- `pnpm check-types`: TypeScript check
 - `pnpm format:check`: Prettier check (CI runs it, so run it before pushing)
-- `pnpm package`: build and zip the extension into `release/`
 
 ## UI changes
 
@@ -57,17 +54,10 @@ typography, spacing and state definitions.
 
 ## Conventions
 
-- Single quotes, 120-character lines, no semicolons (ESLint and Prettier enforce it).
 - No em dashes or en dashes anywhere: code, comments, docs, commits, PR text. Use a hyphen, comma, colon or
   parentheses.
 - Component props are a named `interface` or `type`, never an inline object type. Type `children` with
   `PropsWithChildren<Props>` from `preact/compat`. Do not write a copy of it.
-- File and directory names are kebab-case, components and hooks included: `options-page.tsx` exports `OptionsPage`,
-  `use-cleanup-countdown.ts` exports `useCleanupCountdown`. Identifiers keep their usual case (PascalCase for
-  components and types, camelCase for functions, hooks and variables). Middle extensions stay: `.spec`, `.test`,
-  `.config`, `.d`. `eslint-plugin-check-file` enforces this as an error for `src/` and `scripts/` (`pnpm lint`, also
-  run by CI). Names that other tools or conventions require are exempt and not linted: `README.md`, `AGENTS.md`,
-  `CLAUDE.md`, `CHANGELOG.md`, `LICENSE`, `PRIVACY.md`, `SECURITY.md`, `.claude/skills/*/SKILL.md` and dotfiles.
 - Dates through `temporal-polyfill`, never native `Date`.
 - Runtime dependencies are `@fluxuator/plugwright`, `temporal-polyfill` and Preact (`preact`). Preact is only for the
   popup, Settings and DevTools panel pages. Import hooks from `preact/hooks` and keep to Preact core. From
