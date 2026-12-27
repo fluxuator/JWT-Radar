@@ -3,6 +3,8 @@
 All notable changes to JWT Radar are listed here, grouped by release series. New releases are added at the top
 automatically.
 
+## [1.14.1](https://github.com/fluxuator/JWT-Radar/compare/1.14.0...1.14.1) (2026-12-27)
+
 ## [1.14.0](https://github.com/fluxuator/JWT-Radar/compare/1.13.8...1.14.0) (2026-12-25)
 
 ### Features
