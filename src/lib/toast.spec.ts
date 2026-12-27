@@ -1,6 +1,6 @@
 import { TOAST_DURATION_MS, toastPalette, toastView } from './toast'
 
-describe('toastView', () => {
+describe(toastView, () => {
   it('shows the auto-clear delay only when a copy was tracked for it', () => {
     expect(
       toastView({

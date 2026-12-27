@@ -6,7 +6,7 @@ const pending: PendingCleanup = {
   tabId: 7,
 }
 
-describe('decideCleanup', () => {
+describe(decideCleanup, () => {
   it('clears when the clipboard still holds the copied token', () => {
     expect(
       decideCleanup({
@@ -58,13 +58,13 @@ describe('decideCleanup', () => {
   })
 })
 
-describe('cleanupLabel', () => {
+describe(cleanupLabel, () => {
   it('states the scheduled time for screen readers', () => {
     expect(cleanupLabel(42_000)).toBe('Clipboard cleanup scheduled in 42 seconds')
   })
 })
 
-describe('fingerprintOf', () => {
+describe(fingerprintOf, () => {
   it('is stable, short and does not contain the token', async () => {
     const token = 'eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.'
     const first = await fingerprintOf(token)

@@ -21,7 +21,7 @@ function makeDeps() {
   }
 }
 
-describe('ScanScheduler', () => {
+describe(ScanScheduler, () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

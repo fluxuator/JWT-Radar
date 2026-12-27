@@ -4,7 +4,7 @@ import { formatAbsolute, formatCompactSpan, formatExact, formatRelative } from '
 
 const now = Temporal.Instant.from('2026-12-13T12:00:00Z')
 
-describe('formatRelative', () => {
+describe(formatRelative, () => {
   it('describes a future instant in minutes', () => {
     expect(formatRelative(now.add({ minutes: 42 }), now)).toBe('in 42 min')
   })
@@ -40,14 +40,14 @@ describe('formatRelative', () => {
   })
 })
 
-describe('formatAbsolute', () => {
+describe(formatAbsolute, () => {
   it('formats in the given time zone', () => {
     expect(formatAbsolute(now, 'Europe/Berlin')).toBe('2026-12-13 13:00')
     expect(formatAbsolute(now, 'UTC')).toBe('2026-12-13 12:00')
   })
 })
 
-describe('formatCompactSpan', () => {
+describe(formatCompactSpan, () => {
   const minute = 60_000
 
   it('uses one unit for minutes, hours and days', () => {

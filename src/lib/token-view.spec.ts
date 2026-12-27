@@ -13,7 +13,7 @@ function tokenWith(payload: Record<string, unknown>): string {
 
 const seconds = (ms: number): number => Math.floor((NOW + ms) / 1000)
 
-describe('describeExpiry', () => {
+describe(describeExpiry, () => {
   it('gives the exact exp time with its time zone for a tooltip', () => {
     const view = describeExpiry(tokenWith({ exp: seconds(2 * 60 * 60 * 1000) }), NOW, 'Europe/Berlin')
 

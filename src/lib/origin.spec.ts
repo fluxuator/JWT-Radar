@@ -10,7 +10,7 @@ import {
   relatedOriginsFor,
 } from './origin'
 
-describe('originOf', () => {
+describe(originOf, () => {
   it('returns the origin of an http(s) URL', () => {
     expect(originOf('https://a.test:8443/some/path?q=1')).toBe('https://a.test:8443')
   })
@@ -45,7 +45,7 @@ describe('originPattern and patternToOrigin', () => {
   })
 })
 
-describe('normalizeRelatedHost', () => {
+describe(normalizeRelatedHost, () => {
   it('turns a bare host into an https origin', () => {
     expect(normalizeRelatedHost('api.example.com')).toBe('https://api.example.com')
   })
@@ -67,7 +67,7 @@ describe('normalizeRelatedHost', () => {
   })
 })
 
-describe('relatedOriginsFor', () => {
+describe(relatedOriginsFor, () => {
   it('gives one origin for a single host', () => {
     expect(relatedOriginsFor('api.example.com')).toEqual(['https://api.example.com'])
   })
@@ -101,7 +101,7 @@ describe('relatedOriginsFor', () => {
   })
 })
 
-describe('newRelatedOrigins', () => {
+describe(newRelatedOrigins, () => {
   it('skips hosts already listed and the site itself', () => {
     expect(newRelatedOrigins('localhost:8000-8002', 'http://localhost:8001/*', ['http://localhost:8000'])).toEqual([
       'http://localhost:8002',
@@ -118,7 +118,7 @@ describe('newRelatedOrigins', () => {
   })
 })
 
-describe('relatedInputError', () => {
+describe(relatedInputError, () => {
   it('is empty for an empty field and for a valid host or range', () => {
     expect(relatedInputError('')).toBeNull()
     expect(relatedInputError('localhost:8000')).toBeNull()

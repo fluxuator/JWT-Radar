@@ -10,7 +10,7 @@ vi.mock('./toolbar-images', () => ({
   })),
 }))
 
-describe('sweepAngle', () => {
+describe(sweepAngle, () => {
   it('starts pointing up and turns clockwise once over all frames', () => {
     expect(sweepAngle(0)).toBe(-90)
     expect(sweepAngle(SCAN_FRAME_COUNT / 4)).toBe(0)
@@ -18,7 +18,7 @@ describe('sweepAngle', () => {
   })
 })
 
-describe('scanFrameData', () => {
+describe(scanFrameData, () => {
   it('draws the active radar with the beam at the angle of the frame', () => {
     expect(scanFrameData(6, 'dark')).toEqual({
       state: 'active',

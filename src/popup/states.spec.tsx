@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 
 import { ClipboardTip, DisabledView, IdleView, UnsupportedView, WaitingView } from './states'
 
-describe('IdleView', () => {
+describe(IdleView, () => {
   it('says the page is watched, offers Pause scanning and no reload', async () => {
     const onTogglePause = vi.fn()
 
@@ -42,7 +42,7 @@ describe('IdleView', () => {
   })
 })
 
-describe('WaitingView', () => {
+describe(WaitingView, () => {
   it('offers Reload page and no Pause, Disable or "later" action', () => {
     render(<WaitingView onReload={vi.fn()} onManageRelatedHosts={vi.fn()} />)
 
@@ -209,7 +209,7 @@ describe('IdleView while paused', () => {
   })
 })
 
-describe('DisabledView', () => {
+describe(DisabledView, () => {
   it('explains why the permission is needed and offers Enable plus Manage allowed websites', () => {
     render(<DisabledView onEnable={vi.fn()} onManageWebsites={vi.fn()} />)
 
@@ -263,7 +263,7 @@ describe('DisabledView', () => {
   })
 })
 
-describe('UnsupportedView', () => {
+describe(UnsupportedView, () => {
   it('has no monitoring actions and no setup steps', () => {
     render(<UnsupportedView />)
 

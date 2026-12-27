@@ -8,7 +8,7 @@ const base: TabIconInput = {
 const fresh = { expired: false }
 const old = { expired: true }
 
-describe('deriveIconState', () => {
+describe(deriveIconState, () => {
   it.each<[string, TabIconInput, string]>([
     [
       'an unsupported page beats every other state',
@@ -104,7 +104,7 @@ describe('tooltipFor and badgeFor', () => {
   })
 })
 
-describe('quickCopyAction', () => {
+describe(quickCopyAction, () => {
   it('copies only when exactly one token is eligible, and never picks among several', () => {
     expect(quickCopyAction({ authorized: false, count: 2 })).toBe('permission')
     expect(quickCopyAction({ authorized: true, count: 0 })).toBe('status')
@@ -115,7 +115,7 @@ describe('quickCopyAction', () => {
 
 type BadgeInput = Parameters<typeof badgeTextFor>[0]
 
-describe('badgeTextFor', () => {
+describe(badgeTextFor, () => {
   const input: BadgeInput = {
     state: 'active',
     count: 2,

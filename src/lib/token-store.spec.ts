@@ -8,7 +8,7 @@ import {
   TokenRecord,
 } from './token-store'
 
-describe('addToken', () => {
+describe(addToken, () => {
   it('merges an identical token and keeps the original firstSeen', () => {
     const first = addToken([], 'tok-a', 'header', 1000)
     const second = addToken(first, 'tok-a', 'local-storage', 2000)
@@ -49,7 +49,7 @@ describe('addToken', () => {
   })
 })
 
-describe('latestToken', () => {
+describe(latestToken, () => {
   it('returns the record with the greatest lastSeen', () => {
     let list = addToken([], 'old', 'header', 1)
 
@@ -63,7 +63,7 @@ describe('latestToken', () => {
   })
 })
 
-describe('sortForDisplay', () => {
+describe(sortForDisplay, () => {
   it('orders the newest first seen token first', () => {
     const list = [
       {
@@ -84,7 +84,7 @@ describe('sortForDisplay', () => {
   })
 })
 
-describe('isRecentDuplicate', () => {
+describe(isRecentDuplicate, () => {
   const list = addToken([], 'tok-a', 'header', 1000)
 
   it('is true for the same token and source inside the window', () => {

@@ -59,7 +59,7 @@ afterEach(() => {
   resetDiagnostics()
 })
 
-describe('collectDiagnostics', () => {
+describe(collectDiagnostics, () => {
   it('reads the version, browser, counts and settings, and no site names', async () => {
     stubChrome()
 

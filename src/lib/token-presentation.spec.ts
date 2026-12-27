@@ -9,7 +9,7 @@ const base: TokenListItem = {
   lastSeen: 2,
 }
 
-describe('presentWithFingerprint', () => {
+describe(presentWithFingerprint, () => {
   it('names a token by its short fingerprint when it has no key name', () => {
     expect(presentWithFingerprint(base, '0123456789abcdef')).toEqual({
       fingerprint: '0123456789abcdef',

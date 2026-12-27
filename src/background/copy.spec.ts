@@ -11,7 +11,7 @@ function stubScripting(executeScript: Executor): void {
   })
 }
 
-describe('copyTextToTab', () => {
+describe(copyTextToTab, () => {
   afterEach(() => {
     vi.unstubAllGlobals()
   })

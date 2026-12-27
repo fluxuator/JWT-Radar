@@ -7,7 +7,7 @@ import { FooterLinks, PageHeader } from '../options/page-chrome'
 import { Footer } from './footer'
 import { GitHubLink } from './github-link'
 
-describe('GitHubLink', () => {
+describe(GitHubLink, () => {
   it('opens the repository from the shared link in a new tab, with a tooltip and an accessible name', () => {
     render(<GitHubLink />)
 
@@ -28,7 +28,7 @@ describe('GitHubLink', () => {
   })
 })
 
-describe('Footer', () => {
+describe(Footer, () => {
   it('shows the version and links to the repository', () => {
     render(<Footer version="9.9.9" />)
 
@@ -37,7 +37,7 @@ describe('Footer', () => {
   })
 })
 
-describe('PageHeader', () => {
+describe(PageHeader, () => {
   it('shows the version and the repository link in the header', () => {
     render(<PageHeader version="9.9.9" />)
 
@@ -48,7 +48,7 @@ describe('PageHeader', () => {
   })
 })
 
-describe('FooterLinks', () => {
+describe(FooterLinks, () => {
   it('lists the project page and the privacy policy, and leaves the repository to the header', () => {
     render(<FooterLinks />)
 

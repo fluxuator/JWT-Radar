@@ -1,6 +1,6 @@
 import { FALLBACK_ICON_THEME, iconThemeFor } from '@fluxuator/plugwright/lib'
 
-describe('iconThemeFor', () => {
+describe(iconThemeFor, () => {
   it('uses the explicit appearance regardless of the OS setting', () => {
     expect(iconThemeFor('light', true)).toBe('light')
     expect(iconThemeFor('dark', false)).toBe('dark')
