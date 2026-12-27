@@ -9,7 +9,7 @@ const makeToken = (header: unknown, payload: unknown, signature = 'c2ln'): strin
 const NOW_MS = Temporal.Instant.from('2026-12-13T12:00:00Z').epochMilliseconds
 const inSeconds = (offset: number): number => Math.trunc(NOW_MS / 1000) + offset
 
-describe('parseJwt', () => {
+describe(parseJwt, () => {
   it('parses a valid token', () => {
     const token = makeToken({ alg: 'HS256', typ: 'JWT' }, { sub: '42' })
     const parsed = parseJwt(token)
@@ -39,7 +39,7 @@ describe('parseJwt', () => {
   })
 })
 
-describe('looksLikeJwt', () => {
+describe(looksLikeJwt, () => {
   it('rejects strings that do not start with eyJ', () => {
     expect(looksLikeJwt('abc.def.ghi')).toBe(false)
   })
@@ -59,7 +59,7 @@ describe('looksLikeJwt', () => {
   })
 })
 
-describe('decodeBase64Url', () => {
+describe(decodeBase64Url, () => {
   it('maps - and _ like + and /', () => {
     expect(decodeBase64Url('Pj4-')).toBe('>>>')
     expect(decodeBase64Url('Pz8_')).toBe('???')

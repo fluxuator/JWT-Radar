@@ -1,6 +1,6 @@
 import { diffClaims } from './claims-diff'
 
-describe('diffClaims', () => {
+describe(diffClaims, () => {
   it('reports added, removed and changed claims, sorted by name', () => {
     const changes = diffClaims(
       {

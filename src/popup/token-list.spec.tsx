@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { TokenList } from './token-list'
 import { TokenRowModel } from './view'
 
-describe('TokenList', () => {
+describe(TokenList, () => {
   const row = {
     item: {
       token: 'a.b.c',

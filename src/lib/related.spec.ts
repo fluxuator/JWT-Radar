@@ -2,7 +2,7 @@ import { effectiveRelatedBySite, rangeEntry, RelatedRangeMap, releasableOrigins,
 
 const SITE = 'http://localhost:3000/*'
 
-describe('siteRelatedOrigins', () => {
+describe(siteRelatedOrigins, () => {
   it('counts overlapping single hosts and ranges once', () => {
     const origins = { [SITE]: ['http://localhost:8001'] }
     const ranges: RelatedRangeMap = {
@@ -42,7 +42,7 @@ describe('siteRelatedOrigins', () => {
   })
 })
 
-describe('releasableOrigins', () => {
+describe(releasableOrigins, () => {
   const before = {
     origins: { [SITE]: ['http://localhost:8001'] },
     ranges: {
@@ -112,7 +112,7 @@ describe('releasableOrigins', () => {
   })
 })
 
-describe('effectiveRelatedBySite', () => {
+describe(effectiveRelatedBySite, () => {
   it('lists every site that has a single host or a range', () => {
     const result = effectiveRelatedBySite(
       { a: ['https://x.test'] },
@@ -131,7 +131,7 @@ describe('effectiveRelatedBySite', () => {
   })
 })
 
-describe('rangeEntry', () => {
+describe(rangeEntry, () => {
   it('reads a port range as its origin and bounds, HTTP for localhost', () => {
     expect(rangeEntry('localhost:8000-8005')).toEqual({
       origin: 'http://localhost',

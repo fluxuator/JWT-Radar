@@ -94,7 +94,7 @@ const renderInspector = async () => {
   )
 }
 
-describe('ClaimsTable', () => {
+describe(ClaimsTable, () => {
   it('hides unset registered claims behind a control that counts them', async () => {
     render(<ClaimsTable payload={PAYLOAD} zone={ZONE} />)
 
@@ -171,7 +171,7 @@ describe('ClaimsTable', () => {
   })
 })
 
-describe('TokenInspector', () => {
+describe(TokenInspector, () => {
   it('names the token like the popup and shows source and algorithm as secondary text', async () => {
     await renderInspector()
 

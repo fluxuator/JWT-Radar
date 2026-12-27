@@ -1,6 +1,6 @@
 import { DEFAULT_PREFS, withDefaults } from './prefs'
 
-describe('withDefaults', () => {
+describe(withDefaults, () => {
   it('uses the defaults when nothing is stored', () => {
     expect(withDefaults({})).toEqual(DEFAULT_PREFS)
   })

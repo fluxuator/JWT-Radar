@@ -9,7 +9,7 @@ import {
 
 beforeEach(resetDiagnostics)
 
-describe('recordDiagnostic', () => {
+describe(recordDiagnostic, () => {
   it('counts repeats of one component and code together', () => {
     recordDiagnostic('toolbar-icon', 'ICON_UPDATE_FAILED')
     recordDiagnostic('toolbar-icon', 'ICON_UPDATE_FAILED')
@@ -63,7 +63,7 @@ describe('recordDiagnostic', () => {
   })
 })
 
-describe('sanitizeDiagnosticErrors', () => {
+describe(sanitizeDiagnosticErrors, () => {
   it('keeps allowed entries and drops everything else, including extra fields', () => {
     const reply = [
       {

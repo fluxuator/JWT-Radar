@@ -47,7 +47,7 @@ const empty: DiagnosticsInput = {
   errors: null,
 }
 
-describe('buildDiagnostics', () => {
+describe(buildDiagnostics, () => {
   it('lists every allowed section with its values', () => {
     const report = buildDiagnostics(full)
 
@@ -128,7 +128,7 @@ describe('buildDiagnostics', () => {
   })
 })
 
-describe('safeText', () => {
+describe(safeText, () => {
   it.each(['Chrome 131.0.6778.86', 'macOS', 'Windows 11', 'x86 (64-bit)', 'Linux x86_64'])('accepts %s', (value) => {
     expect(safeText(value)).toBe(value)
   })

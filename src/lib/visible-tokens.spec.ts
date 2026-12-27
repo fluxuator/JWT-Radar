@@ -14,7 +14,7 @@ const live = { token: jwt({ exp: NOW / 1000 + 600 }) }
 const noExp = { token: jwt({ sub: 'a' }) }
 const notJwt = { token: 'not-a-jwt' }
 
-describe('isTokenExpired', () => {
+describe(isTokenExpired, () => {
   it('is true only when the exp claim has passed', () => {
     expect(isTokenExpired(expired.token, NOW)).toBe(true)
     expect(isTokenExpired(live.token, NOW)).toBe(false)
@@ -23,7 +23,7 @@ describe('isTokenExpired', () => {
   })
 })
 
-describe('visibleTokens', () => {
+describe(visibleTokens, () => {
   const all = [expired, live, noExp, notJwt]
 
   it('leaves out expired tokens when they are hidden', () => {
@@ -42,7 +42,7 @@ describe('visibleTokens', () => {
   })
 })
 
-describe('nextExpiryAtMs', () => {
+describe(nextExpiryAtMs, () => {
   it('returns the nearest exp that is still ahead', () => {
     const soon = { token: jwt({ exp: NOW / 1000 + 30 }) }
 

@@ -1,6 +1,6 @@
 import { diffContentScripts, scriptIdFor } from './permission-sync'
 
-describe('diffContentScripts', () => {
+describe(diffContentScripts, () => {
   it('registers every granted origin when nothing is registered', () => {
     expect(diffContentScripts([], ['https://a.test'])).toEqual({ register: ['https://a.test'], unregister: [] })
   })

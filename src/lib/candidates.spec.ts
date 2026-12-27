@@ -1,6 +1,6 @@
 import { MAX_CANDIDATE_LENGTH, MAX_CANDIDATES_PER_SCAN, prefilterCandidates } from './candidates'
 
-describe('prefilterCandidates', () => {
+describe(prefilterCandidates, () => {
   it('keeps eyJ strings with three segments and drops everything else', () => {
     const kept = prefilterCandidates(['eyJhbGci.eyJzdWIi.sig', 'plain', 42, null, 'eyJnotjwt'])
 

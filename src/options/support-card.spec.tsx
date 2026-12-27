@@ -43,7 +43,7 @@ afterEach(() => {
   LINKS.supportEmail = SUPPORT_EMAIL
 })
 
-describe('SupportCard', () => {
+describe(SupportCard, () => {
   it('shows the explanation, the privacy notice and no report until asked', () => {
     render(<SupportCard />)
 

@@ -8,7 +8,7 @@ const record = (token: string, lastSeen: number): TokenRecord => ({
   lastSeen,
 })
 
-describe('withinRetention', () => {
+describe(withinRetention, () => {
   const now = 10 * 60_000
   const list = [record('recent', now - 30_000), record('stale', now - 6 * 60_000)]
 

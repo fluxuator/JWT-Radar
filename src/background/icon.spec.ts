@@ -8,7 +8,7 @@ import {
   isCopyActive,
   renderTab,
   resolveIconTheme,
-  scanner,
+  scanner as iconScanner,
 } from './icon'
 import { scanFrameData } from './scan-frames'
 
@@ -248,19 +248,19 @@ describe('scanner', () => {
   })
 
   afterEach(() => {
-    scanner.cancel(TAB_ID)
+    iconScanner.cancel(TAB_ID)
     vi.useRealTimers()
   })
 
   it('draws the sweep frames on the toolbar icon of the tab', async () => {
     vi.mocked(scanFrameData).mockReturnValue({} as ReturnType<typeof scanFrameData>)
 
-    scanner.start(TAB_ID)
+    iconScanner.start(TAB_ID)
     await vi.advanceTimersByTimeAsync(0)
 
     expect(fake.spies.action.setIcon).toHaveBeenCalledWith({ tabId: TAB_ID, imageData: {} })
     expect(scanFrameData).toHaveBeenCalledWith(0, 'light')
-    expect(scanner.isRunning(TAB_ID)).toBe(true)
+    expect(iconScanner.isRunning(TAB_ID)).toBe(true)
   })
 
   it('stops the sweep and redraws the static icon when a frame cannot be drawn', async () => {
@@ -268,10 +268,10 @@ describe('scanner', () => {
       throw new Error('2d context unavailable')
     })
 
-    scanner.start(TAB_ID)
+    iconScanner.start(TAB_ID)
     await vi.advanceTimersByTimeAsync(0)
 
-    expect(scanner.isRunning(TAB_ID)).toBe(false)
+    expect(iconScanner.isRunning(TAB_ID)).toBe(false)
     expect(icon()).toEqual({ state: 'idle', theme: 'light' })
   })
 })

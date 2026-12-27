@@ -2,7 +2,7 @@
 import { EmptyState } from '@fluxuator/plugwright/ui'
 import { render, screen, within } from '@testing-library/preact'
 
-describe('EmptyState', () => {
+describe(EmptyState, () => {
   it('renders one shared layout with no actions wrapper when none are given', () => {
     render(<EmptyState icon="globe" title="Title" description="Description" />)
 

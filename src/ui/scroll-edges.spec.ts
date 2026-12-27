@@ -24,7 +24,7 @@ function list(scrollTop: number, clientHeight: number, scrollHeight: number) {
   }
 }
 
-describe('syncScrollEdges', () => {
+describe(syncScrollEdges, () => {
   it('shows no fade when the list does not overflow', () => {
     const { element, frame } = list(0, 300, 300)
 
