@@ -3,6 +3,12 @@
 All notable changes to JWT Radar are listed here, grouped by release series. New releases are added at the top
 automatically.
 
+## [1.14.3](https://github.com/fluxuator/JWT-Radar/compare/1.14.2...1.14.3) (2026-12-27)
+
+### Bug Fixes
+
+* **ui:** use a 4px icon gap in the popup site row ([#91](https://github.com/fluxuator/JWT-Radar/issues/91)) ([149543e](https://github.com/fluxuator/JWT-Radar/commit/149543e156d1508924c0921df3326ca8fafc84e3))
+
 ## [1.14.2](https://github.com/fluxuator/JWT-Radar/compare/1.14.1...1.14.2) (2026-12-27)
 
 ### Bug Fixes
