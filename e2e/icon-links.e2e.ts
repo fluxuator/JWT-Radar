@@ -100,6 +100,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(enabled).toBeEnabled()
     await expect(disabled).toBeDisabled()
 
+    const privacyOffset = await settings.locator('.support-privacy').evaluate((note) => {
+      const icon = note.querySelector('svg')!.getBoundingClientRect()
+      const range = document.createRange()
+
+      range.selectNodeContents(note.querySelector('span')!)
+
+      const firstLine = range.getClientRects()[0]
+
+      return Math.abs(icon.top + icon.height / 2 - (firstLine.top + firstLine.height / 2))
+    })
+
+    expect(privacyOffset).toBeLessThanOrEqual(0.5)
+
     const card = settings.locator('section.card', { has: configure })
     const geometry = (link: Locator) =>
       link.evaluate((button) => {
