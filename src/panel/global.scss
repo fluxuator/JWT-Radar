@@ -1,0 +1,15 @@
+/*
+ * DevTools panel only. Colours, buttons, chips and the footer come from theme.css, which panel.html loads first.
+ * Header, payload and signature keep their colours here, matching the JWT segment colours in Raw JWT.
+ */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* Shared chevron instead of the native disclosure triangle. It turns down when the node is open. */
+summary::-webkit-details-marker {
+  display: none;
+}

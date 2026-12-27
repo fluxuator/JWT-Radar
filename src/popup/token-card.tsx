@@ -7,6 +7,8 @@ import { SourcePill } from '../ui/source-pill'
 import { cardLabel, Flash } from './cards'
 import { TokenRowModel } from './view'
 
+import styles from './token-card.module.scss'
+
 export interface TokenCardProps {
   row: TokenRowModel
   /** Another visible card shows the same name, so this one adds its short fingerprint. */
@@ -44,23 +46,29 @@ export function TokenCard({
   onRemove,
 }: TokenCardProps) {
   return (
-    <div className="token-row" data-fingerprint={row.fingerprint}>
-      <div className="token-main">
-        <span className="token-line token-sources">
+    <div className={styles['token-row']} data-fingerprint={row.fingerprint}>
+      <div className={styles['token-main']}>
+        <span className={`${styles['token-line']} ${styles['token-sources']}`}>
           {row.item.sources.map((source) => (
             <SourcePill key={source} source={source} />
           ))}
         </span>
         {row.keyName === undefined ? (
-          <span className="token-line token-id token-id-fingerprint" title={FINGERPRINT_TOOLTIP}>
-            <Icon name="fingerprint" className="token-line-icon" />
-            <span className="token-id-text">{row.short}</span>
+          <span
+            className={`${styles['token-line']} ${styles['token-id']} ${styles['token-id-fingerprint']}`}
+            title={FINGERPRINT_TOOLTIP}
+          >
+            <Icon name="fingerprint" className={styles['token-line-icon']} />
+            <span className={styles['token-id-text']}>{row.short}</span>
           </span>
         ) : (
-          <span className="token-line token-id" title={ambiguous ? `${row.keyName} (${row.short})` : row.keyName}>
-            <Icon name="tag" className="token-line-icon" />
-            <span className="token-id-text">{row.keyName}</span>
-            {ambiguous && <span className="token-id-hint">{row.short}</span>}
+          <span
+            className={`${styles['token-line']} ${styles['token-id']}`}
+            title={ambiguous ? `${row.keyName} (${row.short})` : row.keyName}
+          >
+            <Icon name="tag" className={styles['token-line-icon']} />
+            <span className={styles['token-id-text']}>{row.keyName}</span>
+            {ambiguous && <span className={styles['token-id-hint']}>{row.short}</span>}
           </span>
         )}
         <ExpiryChip view={row.expiry} plain />
@@ -89,24 +97,24 @@ function TokenActions({ row, flash, cleanup, cleared, nowMs, totalMs, onCopy, on
   const label = cardLabel(row.title, flash, cleanup, nowMs)
 
   return (
-    <span className={expanded ? 'token-actions is-expanded' : 'token-actions'}>
+    <span className={expanded ? `${styles['token-actions']} ${styles['is-expanded']}` : styles['token-actions']}>
       <button
         type="button"
-        className="token-copy"
+        className={styles['token-copy']}
         aria-label={showCleared ? `${row.title}. Clipboard cleared` : label}
         title={expanded ? undefined : 'Copy token'}
         onClick={() => onCopy(row)}
       >
-        <span className="token-copy-face token-copy-idle">
+        <span className={`${styles['token-copy-face']} ${styles['token-copy-idle']}`}>
           <Icon
             name={flash === 'failed' ? 'alertCircle' : flash === 'copied' ? 'check' : 'copy'}
-            className={`copy-icon${flash === 'failed' ? ' status-danger' : flash === 'copied' ? ' status-privacy' : ''}`}
+            className={`${styles['copy-icon']}${flash === 'failed' ? ` ${styles['status-danger']}` : flash === 'copied' ? ' status-privacy' : ''}`}
           />
         </span>
-        <span className="token-copy-face token-copy-timer">
+        <span className={`${styles['token-copy-face']} ${styles['token-copy-timer']}`}>
           {cleanup !== undefined && (
             <>
-              <span className="token-copy-caption">Clear in</span>
+              <span className={styles['token-copy-caption']}>Clear in</span>
               <CountdownRing
                 remainingMs={cleanup.deadlineMs - nowMs}
                 totalMs={totalMs}
@@ -117,15 +125,17 @@ function TokenActions({ row, flash, cleanup, cleared, nowMs, totalMs, onCopy, on
           )}
           {showCleared && (
             <>
-              <Icon name="circleCheck" className="token-cleared-icon" />
-              <span className="token-copy-caption token-cleared-caption">Clipboard cleared</span>
+              <Icon name="circleCheck" className={styles['token-cleared-icon']} />
+              <span className={`${styles['token-copy-caption']} ${styles['token-cleared-caption']}`}>
+                Clipboard cleared
+              </span>
             </>
           )}
         </span>
       </button>
-      <span className="token-divider" aria-hidden="true" />
+      <span className={styles['token-divider']} aria-hidden="true" />
       <RemoveButton
-        className="token-remove token-remove-action"
+        className={`${styles['token-remove']} token-remove-action`}
         label={`Remove detected token ${row.title}`}
         tooltip="Remove detected token"
         inert={expanded}

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { CopyOrigin } from '../lib/clipboard-cleanup'
 import { Message } from '../lib/messages'
 
+import styles from './copy-button.module.scss'
+
 const COPY_FEEDBACK_MS = 1500
 
 /** Every label the text button can show. All of them take space, so the button keeps one width in every state. */
@@ -77,18 +79,18 @@ export function CopyButton({
   const icon = state === 'copied' ? 'check' : state === 'failed' ? 'alertCircle' : 'copy'
 
   if (iconOnly) {
-    const className = ['copy-icon-button', state === 'copied' && 'copied', state === 'failed' && 'danger']
+    const className = [styles['copy-icon-button'], state === 'copied' && 'copied', state === 'failed' && 'danger']
       .filter(Boolean)
       .join(' ')
 
     return (
       <button type="button" className={className} aria-label={shown} title={shown} onClick={() => void copy()}>
-        <Icon name={icon} className="copy-glyph" />
+        <Icon name={icon} className={styles['copy-glyph']} />
       </button>
     )
   }
 
-  const className = ['button', 'compact', 'copy-button', primary && 'primary', state === 'failed' && 'danger']
+  const className = ['button', 'compact', styles['copy-button'], primary && 'primary', state === 'failed' && 'danger']
     .filter(Boolean)
     .join(' ')
 

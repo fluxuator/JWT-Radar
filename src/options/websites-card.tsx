@@ -12,6 +12,8 @@ import { AddSite } from './add-site'
 import { RelatedHelp, RelatedPanel } from './related-panel'
 import { AllowedWebsitesHelp } from './site-help'
 
+import styles from './websites-card.module.scss'
+
 interface WebsitesCardProps {
   prefs: Prefs
   grants: string[]
@@ -145,17 +147,17 @@ function SiteItem({ site, grants, prefs, reload, openRelated }: SiteItemProps) {
   }
 
   return (
-    <div className="site-entry">
-      <div className="site-item">
-        <div className="site-info">
-          <div className="site-pattern">{site}</div>
-          <div className="site-state">
-            <span className={paused ? 'state-dot paused' : 'state-dot on'} />
+    <div className={styles['site-entry']}>
+      <div className={styles['site-item']}>
+        <div className={styles['site-info']}>
+          <div className={styles['site-pattern']}>{site}</div>
+          <div className={styles['site-state']}>
+            <span className={paused ? `${styles['state-dot']} paused` : `${styles['state-dot']} on`} />
             <span>{paused ? 'Scanning off' : 'Scanning on'}</span>
           </div>
-          <div className="related-heading">
+          <div className={styles['related-heading']}>
             <button type="button" className="disclosure" aria-expanded={open} onClick={() => setToggled(!open)}>
-              <Icon name={open ? 'chevronDown' : 'chevronRight'} className="disclosure-icon" />
+              <Icon name={open ? 'chevronDown' : 'chevronRight'} className={styles['disclosure-icon']} />
               <span>Related hosts</span>
               <CountBadge count={related.length} />
             </button>
@@ -165,12 +167,12 @@ function SiteItem({ site, grants, prefs, reload, openRelated }: SiteItemProps) {
         <Toggle label={`Scan ${site}`} checked={!paused} onChange={(on) => void setMonitoring(on)} />
         <button
           type="button"
-          className="icon-button remove-site"
+          className={`${styles['icon-button']} ${styles['remove-site']}`}
           aria-label="Remove website"
           title="Remove website"
           onClick={remove}
         >
-          <Icon name="trash2" className="remove-icon" />
+          <Icon name="trash2" className={styles['remove-icon']} />
         </button>
       </div>
       {open && <RelatedPanel site={site} prefs={prefs} grants={grants} reload={reload} />}

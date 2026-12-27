@@ -12,6 +12,10 @@ import { InspectorSection } from './inspector-section'
 import { DetectedProps } from './inspector-types'
 import { TokenComparison } from './token-comparison'
 
+import claimsTableStyles from './claims-table.module.scss'
+import styles from './decoded-view.module.scss'
+import inspectorSectionStyles from './inspector-section.module.scss'
+
 interface DecodedViewProps {
   parsed: ParsedJwt | null
   zone: string
@@ -21,7 +25,7 @@ interface DecodedViewProps {
 
 export function DecodedView({ parsed, zone, raw, detected }: DecodedViewProps) {
   return (
-    <div className="stack-lg">
+    <div className={styles['stack-lg']}>
       {raw}
       {parsed && <DecodedSections parsed={parsed} zone={zone} detected={detected} />}
     </div>
@@ -63,20 +67,20 @@ function DecodedSections({ parsed, zone, detected }: DecodedSectionsProps) {
         defaultOpen={false}
       >
         <p className="muted">Not verified. Raw base64url below.</p>
-        <div className="raw-text">{parsed.signature || '(empty)'}</div>
+        <div className={styles['raw-text']}>{parsed.signature || '(empty)'}</div>
       </InspectorSection>
       {/* Both are short, so they share one row when the panel is wide and stack when it is narrow. */}
-      <div className="inspector-pair">
+      <div className={inspectorSectionStyles['inspector-pair']}>
         <InspectorSection title="Timestamps">
           <TimestampTable payload={parsed.payload} zone={zone} />
         </InspectorSection>
         {detected && (
           <InspectorSection title="History" defaultOpen={false}>
-            <table className="timestamp-table history-table">
+            <table className={`${claimsTableStyles['timestamp-table']} ${styles['history-table']}`}>
               <tbody>
                 <tr>
                   <th scope="row">Source</th>
-                  <td className="history-source">{detected.item.sources.map(sourceLabel).join(', ')}</td>
+                  <td className={styles['history-source']}>{detected.item.sources.map(sourceLabel).join(', ')}</td>
                 </tr>
                 <tr>
                   <th scope="row">First seen</th>

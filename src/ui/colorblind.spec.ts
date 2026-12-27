@@ -12,7 +12,7 @@ import { EXPIRY_ICON } from './chip'
 
 const css = [
   readFileSync(fileURLToPath(import.meta.resolve('@fluxuator/plugwright/theme.css')), 'utf8'),
-  readFileSync(fileURLToPath(new URL('./product.css', import.meta.url)), 'utf8'),
+  readFileSync(fileURLToPath(new URL('./global.scss', import.meta.url)), 'utf8'),
 ].join('\n')
 
 function block(selector: string): string {

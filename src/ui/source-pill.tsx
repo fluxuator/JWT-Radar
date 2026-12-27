@@ -3,6 +3,8 @@ import { Icon, IconName } from '@fluxuator/plugwright/ui'
 import { TokenSource } from '../lib/token-store'
 import { sourceLabel } from '../lib/token-view'
 
+import styles from './source-pill.module.scss'
+
 const SOURCE_ICON: Record<TokenSource, IconName> = {
   header: 'keyRound',
   'local-storage': 'database',
@@ -20,8 +22,8 @@ interface SourcePillProps {
  */
 export function SourcePill({ source }: SourcePillProps) {
   return (
-    <span className={`source-pill source-${source}`}>
-      <Icon name={SOURCE_ICON[source]} className="source-pill-icon" />
+    <span className={`${styles['source-pill']} ${styles[`source-${source}`]}`}>
+      <Icon name={SOURCE_ICON[source]} className={styles['source-pill-icon']} />
       <span>{sourceLabel(source)}</span>
     </span>
   )

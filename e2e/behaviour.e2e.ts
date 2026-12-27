@@ -15,16 +15,16 @@ test.describe('with the test site allowed', () => {
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const popup = await openPopup(extension, page)
 
-    await expect(popup.locator('.token-row')).toHaveCount(3)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(3)
     await expect(popup.getByRole('heading', { name: /Detected tokens/ })).toContainText('3')
 
     const toggle = popup.getByRole('button', { name: 'Show 2 expired tokens' })
 
     await expect(toggle).toBeVisible()
-    expect(await popup.locator('.token-list .expired-toggle').count()).toBe(0)
+    expect(await popup.locator('[class*="jr-token-list--"] [class*="jr-expired-toggle--"]').count()).toBe(0)
 
     await toggle.click()
-    await expect(popup.locator('.token-row')).toHaveCount(5)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(5)
     await expect(popup.getByRole('button', { name: 'Hide expired tokens' })).toBeVisible()
   })
 
@@ -38,8 +38,8 @@ test.describe('with the test site allowed', () => {
     await panel.setViewportSize({ width: 1400, height: 800 })
     await panel.getByRole('button', { name: /^History/ }).click()
 
-    const timestamps = await panel.locator('.inspector-section', { hasText: 'Timestamps' }).boundingBox()
-    const history = await panel.locator('.inspector-section', { hasText: 'History' }).boundingBox()
+    const timestamps = await panel.locator('[class*="jr-inspector-section--"]', { hasText: 'Timestamps' }).boundingBox()
+    const history = await panel.locator('[class*="jr-inspector-section--"]', { hasText: 'History' }).boundingBox()
 
     expect(Math.abs((timestamps?.y ?? 0) - (history?.y ?? 99))).toBeLessThan(1)
     expect(history?.x ?? 0).toBeGreaterThan((timestamps?.x ?? 0) + (timestamps?.width ?? 0) - 1)
@@ -51,7 +51,7 @@ test.describe('with the test site allowed', () => {
     const toggle = panel.getByRole('button', { name: /^History/ })
     const ring = await toggle.evaluate((el) => {
       const style = getComputedStyle(el)
-      const section = el.closest('.inspector-section') as HTMLElement
+      const section = el.closest('[class*="jr-inspector-section--"]') as HTMLElement
       const box = el.getBoundingClientRect()
       const clip = section.getBoundingClientRect()
       const grow = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
@@ -68,7 +68,9 @@ test.describe('with the test site allowed', () => {
       insideLeft: true,
       insideRight: true,
     })
-    await panel.locator('.inspector-pair').screenshot({ path: 'coverage/screenshots/panel-pair-focus.png' })
+    await panel
+      .locator('[class*="jr-inspector-pair--"]')
+      .screenshot({ path: 'coverage/screenshots/panel-pair-focus.png' })
     await panel.close()
   })
 
@@ -79,15 +81,15 @@ test.describe('with the test site allowed', () => {
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const popup = await openPopup(extension, page)
 
-    await expect(popup.locator('.token-row')).toHaveCount(3)
-    await expect(popup.locator('.token-radar-marker')).toHaveCount(5)
-    await expect(popup.locator('.token-radar-marker.is-inactive')).toHaveCount(2)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(3)
+    await expect(popup.locator('[class*="jr-token-radar-marker--"]')).toHaveCount(5)
+    await expect(popup.locator('[class*="jr-token-radar-marker--"][class*="jr-is-inactive--"]')).toHaveCount(2)
 
     const fills = await popup
-      .locator('.token-radar-marker .token-radar-core')
+      .locator('[class*="jr-token-radar-marker--"] [class*="jr-token-radar-core--"]')
       .evaluateAll((cores) => cores.map((core) => getComputedStyle(core).fill))
     const grey = await popup
-      .locator('.token-radar-marker.is-inactive .token-radar-core')
+      .locator('[class*="jr-token-radar-marker--"][class*="jr-is-inactive--"] [class*="jr-token-radar-core--"]')
       .first()
       .evaluate((core) => ({
         fill: getComputedStyle(core).fill,
@@ -105,7 +107,7 @@ test.describe('with the test site allowed', () => {
     await popup.getByRole('button', { name: 'Show 2 expired tokens' }).click()
 
     for (const label of ['Authorization header', 'Local storage', 'Session storage', 'Cookies']) {
-      await expect(popup.locator('.source-pill', { hasText: label }).first()).toBeVisible()
+      await expect(popup.locator('[class*="jr-source-pill--"]', { hasText: label }).first()).toBeVisible()
     }
   })
 
@@ -118,7 +120,7 @@ test.describe('with the test site allowed', () => {
       .getByRole('button', { name: /^Remove detected token/ })
       .first()
       .click()
-    await expect(popup.locator('.token-row')).toHaveCount(2)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(2)
     await expect.poll(() => badgeOf(extension, url)).toBe('2')
   })
 
@@ -130,16 +132,18 @@ test.describe('with the test site allowed', () => {
 
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const popup = await openPopup(extension, page)
-    const pill = popup.locator('.token-actions').first()
-    const card = popup.locator('.token-row').first()
+    const pill = popup.locator('[class*="jr-token-actions--"]').first()
+    const card = popup.locator('[class*="jr-token-row--"]').first()
     const before = { pill: await pill.boundingBox(), card: await card.boundingBox() }
 
     await popup
       .getByRole('button', { name: /Copy token/ })
       .first()
       .click()
-    await expect(popup.locator('.token-actions.is-expanded')).toHaveCount(1)
-    await expect(popup.locator('.token-actions.is-expanded .token-copy-timer')).toHaveText(/(5:00|4:59)$/)
+    await expect(popup.locator('[class*="jr-token-actions--"][class*="jr-is-expanded--"]')).toHaveCount(1)
+    await expect(
+      popup.locator('[class*="jr-token-actions--"][class*="jr-is-expanded--"] [class*="jr-token-copy-timer--"]')
+    ).toHaveText(/(5:00|4:59)$/)
     await popup.waitForTimeout(400)
 
     const after = { pill: await pill.boundingBox(), card: await card.boundingBox() }
@@ -152,7 +156,7 @@ test.describe('with the test site allowed', () => {
   test('a mouse click leaves no focus ring, the keyboard shows it inside the popup', async ({ extension, site }) => {
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const popup = await openPopup(extension, page)
-    const toggle = popup.locator('.expired-toggle')
+    const toggle = popup.locator('[class*="jr-expired-toggle--"]')
 
     await toggle.click()
     expect(await toggle.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none')
@@ -198,10 +202,10 @@ test.describe('with the test site allowed', () => {
     const popup = await openPopup(extension, page)
 
     await popup.setViewportSize({ width: 320, height: 600 })
-    await expect(popup.locator('.token-row')).toHaveCount(10)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(10)
 
     const popupBoxes = await popup.evaluate(() => {
-      const list = document.querySelector('.token-list') as HTMLElement
+      const list = document.querySelector('[class*="jr-token-list--"]') as HTMLElement
 
       return {
         pageScrolls: document.documentElement.scrollHeight > document.documentElement.clientHeight,
@@ -215,17 +219,17 @@ test.describe('with the test site allowed', () => {
 
     await panel.setViewportSize({ width: 900, height: 600 })
     // The panel also lists the two expired tokens of the test site.
-    await expect(panel.locator('.panel-token-list > li')).toHaveCount(12)
+    await expect(panel.locator('[class*="jr-panel-token-list--"] > li')).toHaveCount(12)
 
-    const before = await panel.locator('.sidebar-search').boundingBox()
+    const before = await panel.locator('[class*="jr-sidebar-search--"]').boundingBox()
 
-    await panel.locator('.panel-token-list').evaluate((list) => list.scrollTo(0, list.scrollHeight))
+    await panel.locator('[class*="jr-panel-token-list--"]').evaluate((list) => list.scrollTo(0, list.scrollHeight))
 
-    const after = await panel.locator('.sidebar-search').boundingBox()
+    const after = await panel.locator('[class*="jr-sidebar-search--"]').boundingBox()
     const panelBoxes = await panel.evaluate(() => {
-      const sidebar = document.querySelector('.sidebar') as HTMLElement
-      const list = document.querySelector('.panel-token-list') as HTMLElement
-      const manual = document.querySelector('.manual-nav')?.getBoundingClientRect()
+      const sidebar = document.querySelector('[class*="jr-sidebar--"]') as HTMLElement
+      const list = document.querySelector('[class*="jr-panel-token-list--"]') as HTMLElement
+      const manual = document.querySelector('[class*="jr-manual-nav--"]')?.getBoundingClientRect()
 
       return {
         sidebarScrolls: sidebar.scrollHeight > sidebar.clientHeight,
@@ -274,21 +278,21 @@ test.describe('with the test site allowed', () => {
     const popup = await openPopup(extension, page)
 
     await popup.setViewportSize({ width: 320, height: 900 })
-    await expect(popup.locator('.token-row')).toHaveCount(6)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(6)
 
     const cards = await popup.evaluate(() =>
-      [...document.querySelectorAll('.token-row')].map((card) => {
+      [...document.querySelectorAll('[class*="jr-token-row--"]')].map((card) => {
         const box = (element: Element | null) => {
           const rect = element?.getBoundingClientRect()
 
           return rect === undefined ? null : [rect.x, rect.y, rect.width, rect.height].map(Math.round)
         }
-        const lines = [...card.querySelectorAll('.token-main > *')]
-        const identifier = card.querySelector('.token-id')
+        const lines = [...card.querySelectorAll('[class*="jr-token-main--"] > *')]
+        const identifier = card.querySelector('[class*="jr-token-id--"]')
 
         return {
           height: Math.round(card.getBoundingClientRect().height),
-          actions: box(card.querySelector('.token-actions'))?.slice(2),
+          actions: box(card.querySelector('[class*="jr-token-actions--"]'))?.slice(2),
           lineCount: lines.length,
           lineHeights: lines.map((line) => Math.round(line.getBoundingClientRect().height)),
           iconX: lines.map((line) => Math.round(line.querySelector('svg')?.getBoundingClientRect().x ?? -1)),
@@ -296,8 +300,8 @@ test.describe('with the test site allowed', () => {
             Math.round(line.querySelector('svg')?.nextElementSibling?.getBoundingClientRect().x ?? -1)
           ),
           wraps: identifier !== null && identifier.scrollHeight > identifier.clientHeight,
-          named: card.querySelector('.token-id-fingerprint') === null,
-          hint: card.querySelector('.token-id-hint')?.textContent ?? null,
+          named: card.querySelector('[class*="jr-token-id-fingerprint--"]') === null,
+          hint: card.querySelector('[class*="jr-token-id-hint--"]')?.textContent ?? null,
           title: identifier?.getAttribute('title') ?? null,
           expiryIcon: card.querySelector('.expiry svg')?.innerHTML ?? '',
           expiryText: card.querySelector('.expiry [aria-hidden]')?.textContent ?? '',
@@ -322,7 +326,7 @@ test.describe('with the test site allowed', () => {
     const noExpiry = cards.find((card) => card.expiryText === 'No expiry')
 
     expect(noExpiry?.expiryIcon).toBe(clock)
-    await popup.locator('.token-row').nth(0).scrollIntoViewIfNeeded()
+    await popup.locator('[class*="jr-token-row--"]').nth(0).scrollIntoViewIfNeeded()
     await popup.screenshot({ path: 'coverage/screenshots/popup-token-cards.png' })
     await popup.close()
   })
@@ -335,7 +339,7 @@ test.describe('with the test site allowed', () => {
     const panel = await openPanel(extension, page)
 
     // The panel polls, so the inspector appears after the first answer. Measure only once it is there.
-    await panel.locator('.inspector-body').waitFor()
+    await panel.locator('[class*="jr-inspector-body--"]').waitFor()
 
     // A short panel, so the content must scroll.
     await panel.setViewportSize({ width: 900, height: 360 })
@@ -354,18 +358,18 @@ test.describe('with the test site allowed', () => {
 
           return rect === undefined ? null : [rect.x, rect.y, rect.width, rect.height].map(Math.round)
         }
-        const body = document.querySelector('.inspector-body') as HTMLElement
-        const detail = document.querySelector('.detail') as HTMLElement
+        const body = document.querySelector('[class*="jr-inspector-body--"]') as HTMLElement
+        const detail = document.querySelector('[class*="jr-detail--"]') as HTMLElement
 
         return {
-          title: box('.inspector-title'),
-          meta: box('.inspector-meta'),
-          badges: box('.inspector-badges'),
-          tabs: box('.inspector-tabs'),
-          sidebar: box('.sidebar'),
-          search: box('.sidebar-search'),
+          title: box('[class*="jr-inspector-title--"]'),
+          meta: box('[class*="jr-inspector-meta--"]'),
+          badges: box('[class*="jr-inspector-badges--"]'),
+          tabs: box('[class*="jr-inspector-tabs--"]'),
+          sidebar: box('[class*="jr-sidebar--"]'),
+          search: box('[class*="jr-sidebar-search--"]'),
           footer: box('.footer'),
-          bodyBox: box('.inspector-body'),
+          bodyBox: box('[class*="jr-inspector-body--"]'),
           detailScrolls: detail.scrollHeight > detail.clientHeight,
           bodyScrolls: body.scrollHeight > body.clientHeight,
           scrollTop: Math.round(body.scrollTop),
@@ -373,7 +377,7 @@ test.describe('with the test site allowed', () => {
       })
     const scrollBody = async (to: 'bottom' | 'top') =>
       panel
-        .locator('.inspector-body')
+        .locator('[class*="jr-inspector-body--"]')
         .evaluate((body, where) => body.scrollTo(0, where === 'top' ? 0 : body.scrollHeight), to)
     const fixed = (state: Awaited<ReturnType<typeof parts>>) => ({ ...state, scrollTop: 0 })
 
@@ -400,7 +404,7 @@ test.describe('with the test site allowed', () => {
     await panel.getByRole('tab', { name: 'Decoded' }).click()
 
     // Another token: its own header, in the same place.
-    await panel.locator('.panel-token-list > li').nth(1).getByRole('button').first().click()
+    await panel.locator('[class*="jr-panel-token-list--"] > li').nth(1).getByRole('button').first().click()
     await scrollBody('bottom')
     expect((await parts()).tabs).toEqual(start.tabs)
     expect((await parts()).sidebar).toEqual(start.sidebar)
@@ -417,7 +421,7 @@ test.describe('with the test site allowed', () => {
       .fill(`${encode({ alg: 'none' })}.${encode(claims)}.c2ln`)
     await panel.getByRole('button', { name: 'Decode', exact: true }).click()
     await panel.getByRole('tab', { name: 'Claims' }).click()
-    await expect(panel.locator('.inspector-body')).toContainText('claim_39')
+    await expect(panel.locator('[class*="jr-inspector-body--"]')).toContainText('claim_39')
 
     const manualStart = await parts()
 
@@ -441,9 +445,9 @@ test.describe('with the test site allowed', () => {
 
     await popup.setViewportSize({ width: 320, height: 900 })
     for (let removed = 0; removed < 2; removed += 1) {
-      await popup.locator('.token-row').first().hover()
+      await popup.locator('[class*="jr-token-row--"]').first().hover()
       await popup.locator('.token-remove-action').first().click()
-      await expect(popup.locator('.token-row')).toHaveCount(2 - removed)
+      await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(2 - removed)
     }
     await popup.getByRole('button', { name: 'Show 2 expired tokens' }).click()
     await popup.waitForTimeout(600)
@@ -463,7 +467,7 @@ test.describe('with the test site allowed', () => {
         frames.push({
           action: box('[data-pw=popup-state-action]')?.y ?? -1,
           actionHeight: box('[data-pw=popup-state-action]')?.height ?? -1,
-          site: box('.site-status')?.y ?? -1,
+          site: box('[class*="jr-site-status--"]')?.y ?? -1,
         })
         requestAnimationFrame(sample)
       }
@@ -512,9 +516,9 @@ test.describe('with the test site allowed', () => {
     await popup.setViewportSize({ width: 320, height: 900 })
     // One active token and two expired ones: a short popup, so a layout that shrinks would show.
     for (let removed = 0; removed < 2; removed += 1) {
-      await popup.locator('.token-row').first().hover()
+      await popup.locator('[class*="jr-token-row--"]').first().hover()
       await popup.locator('.token-remove-action').first().click()
-      await expect(popup.locator('.token-row')).toHaveCount(2 - removed)
+      await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(2 - removed)
     }
     await popup.waitForTimeout(400)
 
@@ -528,7 +532,7 @@ test.describe('with the test site allowed', () => {
 
     // The radar keeps its identity and its animation clocks through the whole change.
     await popup.evaluate(() => {
-      const radar = document.querySelector('.token-radar') as Element & { kept?: boolean }
+      const radar = document.querySelector('[class*="jr-token-radar--"]') as Element & { kept?: boolean }
 
       radar.kept = true
       ;(window as unknown as { starts: unknown }).starts = document.getAnimations().map((a) => a.startTime)
@@ -538,7 +542,7 @@ test.describe('with the test site allowed', () => {
         const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
 
         ;(window as unknown as { frames: unknown[] }).frames.push({
-          site: box('.site-status')?.y,
+          site: box('[class*="jr-site-status--"]')?.y,
           footer: box('.footer')?.y,
           app: box('#app')?.height,
         })
@@ -578,7 +582,9 @@ test.describe('with the test site allowed', () => {
     expect(expanded.action[2]).toBe(expanded.site[2])
     expect(expanded.circle.slice(2)).toEqual([24, 24])
     expect(expanded.label[0]).toBeGreaterThan(expanded.circle[0] + 24)
-    expect(await popup.evaluate(() => (document.querySelector('.token-radar') as { kept?: boolean }).kept)).toBe(true)
+    expect(
+      await popup.evaluate(() => (document.querySelector('[class*="jr-token-radar--"]') as { kept?: boolean }).kept)
+    ).toBe(true)
     expect(await popup.evaluate(() => document.getAnimations().map((a) => a.startTime))).toEqual(
       await popup.evaluate(() => (window as unknown as { starts: unknown }).starts)
     )
@@ -590,7 +596,7 @@ test.describe('with the test site allowed', () => {
     expect(await compactProbe(popup)).toEqual(normal)
 
     for (let click = 0; click < 7; click += 1) {
-      await popup.locator('.expired-toggle').click()
+      await popup.locator('[class*="jr-expired-toggle--"]').click()
     }
     await popup.waitForTimeout(600)
 
@@ -599,7 +605,7 @@ test.describe('with the test site allowed', () => {
     expect(afterRapid.devtools[3]).toBe(0)
     expect(afterRapid.site[1]).toBe(normal.site[1])
     expect(afterRapid.footer[1]).toBe(normal.footer[1])
-    await popup.locator('.expired-toggle').click()
+    await popup.locator('[class*="jr-expired-toggle--"]').click()
     await popup.waitForTimeout(600)
     expect(await compactProbe(popup)).toEqual(normal)
     expect(await popup.evaluate(() => document.body.style.height)).toBe('')
@@ -625,7 +631,7 @@ test.describe('with the test site allowed', () => {
 
     await popup.getByRole('button', { name: /^Pause scanning/ }).click()
     await expect(popup.getByRole('button', { name: /^Resume scanning/ })).toBeVisible()
-    await expect(popup.locator('.token-radar')).toHaveAttribute('data-animated', 'false')
+    await expect(popup.locator('[class*="jr-token-radar--"]')).toHaveAttribute('data-animated', 'false')
 
     const paused = await compactProbe(popup)
 
@@ -651,5 +657,5 @@ test('a site the extension has no access to is reported as not allowed', async (
   const popup = await openPopup(extension, page)
 
   await expect(popup.getByText('Website not allowed')).toBeVisible()
-  await expect(popup.locator('.token-row')).toHaveCount(0)
+  await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(0)
 })

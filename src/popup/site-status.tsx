@@ -2,6 +2,8 @@ import { Icon } from '@fluxuator/plugwright/ui'
 
 import { Status } from './view'
 
+import styles from './site-status.module.scss'
+
 export interface SiteStatusBarProps {
   hostname: string
   status: Status | null
@@ -14,10 +16,10 @@ export interface SiteStatusBarProps {
  */
 export function SiteStatusBar({ hostname, status }: SiteStatusBarProps) {
   return (
-    <div className="site-status">
-      <span className="site-host">
-        <Icon name="globe" className="site-icon" />
-        <span className="site-host-name" title={hostname}>
+    <div className={styles['site-status']}>
+      <span className={styles['site-host']}>
+        <Icon name="globe" className={styles['site-icon']} />
+        <span className={styles['site-host-name']} title={hostname}>
           {hostname}
         </span>
       </span>
@@ -37,24 +39,24 @@ interface StatusLabelProps {
 function StatusLabel({ status }: StatusLabelProps) {
   if (status === 'on') {
     return (
-      <span className="status-label status-active">
-        <Icon name="radar" className="status-icon" />
+      <span className={`status-label ${styles['status-active']}`}>
+        <Icon name="radar" className={styles['status-icon']} />
         <span>Scanning on</span>
       </span>
     )
   }
   if (status === 'reload') {
     return (
-      <span className="status-label status-reload">
-        <Icon name="refresh" className="status-icon" />
+      <span className={`status-label ${styles['status-reload']}`}>
+        <Icon name="refresh" className={styles['status-icon']} />
         <span>Reload required</span>
       </span>
     )
   }
   if (status === 'paused') {
     return (
-      <span className="status-label status-paused">
-        <Icon name="pause" className="status-icon" />
+      <span className={`status-label ${styles['status-paused']}`}>
+        <Icon name="pause" className={styles['status-icon']} />
         <span>Scanning off</span>
       </span>
     )
@@ -63,7 +65,7 @@ function StatusLabel({ status }: StatusLabelProps) {
   // Not allowed yet: amber with its own icon, because the next step is the user's. Paused keeps its pause icon.
   return (
     <span className="status-label status-not-allowed">
-      <Icon name="ban" className="status-icon" />
+      <Icon name="ban" className={styles['status-icon']} />
       <span>Not allowed</span>
     </span>
   )

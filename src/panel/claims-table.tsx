@@ -8,6 +8,9 @@ import { formatAbsolute, formatRelative } from '../lib/time'
 import { describeClaim, STANDARD_CLAIMS } from './claims'
 import { CopyButton } from './copy-button'
 
+import styles from './claims-table.module.scss'
+import inspectorSectionStyles from './inspector-section.module.scss'
+
 const TIME_CLAIMS = ['iat', 'nbf', 'exp'] as const
 
 const TIME_LABELS = {
@@ -29,10 +32,10 @@ function TimeText({ payload, name, zone }: TimeTextProps) {
   const instant = claimTimes(payload)[name]
 
   if (!instant) {
-    return <span className="claim-time claim-time-invalid">Not a valid timestamp</span>
+    return <span className={`${styles['claim-time']} ${styles['claim-time-invalid']}`}>Not a valid timestamp</span>
   }
 
-  return <span className="claim-time">{formatAbsolute(instant, zone)}</span>
+  return <span className={styles['claim-time']}>{formatAbsolute(instant, zone)}</span>
 }
 
 interface ClaimValueProps {
@@ -71,9 +74,9 @@ export function ClaimsTable({ payload, zone }: ClaimsTableProps) {
   const hasTime = TIME_CLAIMS.some((name) => has(payload, name))
 
   return (
-    <div className="claims">
+    <div className={styles['claims']}>
       {hasTime && <p className="muted">{`Time zone: ${zone}`}</p>}
-      <table className="claims-table">
+      <table className={styles['claims-table']}>
         <thead>
           <tr>
             <th scope="col">Claim</th>
@@ -90,14 +93,14 @@ export function ClaimsTable({ payload, zone }: ClaimsTableProps) {
 
             return (
               <tr key={name}>
-                <th scope="row" className="claim-name">
+                <th scope="row" className={styles['claim-name']}>
                   {name}
                 </th>
-                <td className="claim-desc">{describeClaim(name) ?? ''}</td>
-                <td className="claim-value">
+                <td className={styles['claim-desc']}>{describeClaim(name) ?? ''}</td>
+                <td className={styles['claim-value']}>
                   <ClaimValue payload={payload} name={name} zone={zone} />
                 </td>
-                <td className="claim-copy">
+                <td className={styles['claim-copy']}>
                   <CopyButton
                     iconOnly
                     label={`Copy ${name}`}
@@ -113,23 +116,26 @@ export function ClaimsTable({ payload, zone }: ClaimsTableProps) {
         <>
           <button
             type="button"
-            className="unset-toggle"
+            className={styles['unset-toggle']}
             aria-expanded={showUnset}
             aria-controls={unsetId}
             onClick={() => setShowUnset(!showUnset)}
           >
-            <Icon name={showUnset ? 'chevronDown' : 'chevronRight'} className="section-chevron" />
+            <Icon
+              name={showUnset ? 'chevronDown' : 'chevronRight'}
+              className={inspectorSectionStyles['section-chevron']}
+            />
             {`${showUnset ? 'Hide' : 'Show'} unset claims (${unset.length})`}
           </button>
-          <table id={unsetId} className="claims-table claims-unset" hidden={!showUnset}>
+          <table id={unsetId} className={`${styles['claims-table']} ${styles['claims-unset']}`} hidden={!showUnset}>
             <tbody>
               {unset.map((name) => (
                 <tr key={name}>
-                  <th scope="row" className="claim-name">
+                  <th scope="row" className={styles['claim-name']}>
                     {name}
                   </th>
-                  <td className="claim-desc">{describeClaim(name) ?? ''}</td>
-                  <td className="claim-value muted">not set</td>
+                  <td className={styles['claim-desc']}>{describeClaim(name) ?? ''}</td>
+                  <td className={`${styles['claim-value']} muted`}>not set</td>
                 </tr>
               ))}
             </tbody>
@@ -158,7 +164,7 @@ export function TimestampTable({ payload, zone }: TimestampTableProps) {
   return (
     <>
       <p className="muted">{`Time zone: ${zone}`}</p>
-      <table className="timestamp-table">
+      <table className={styles['timestamp-table']}>
         <thead>
           <tr>
             <th scope="col">Claim</th>
@@ -175,7 +181,7 @@ export function TimestampTable({ payload, zone }: TimestampTableProps) {
               <tr key={name}>
                 <th scope="row">{TIME_LABELS[name]}</th>
                 <td>{instant ? formatAbsolute(instant, zone) : 'Not a valid timestamp'}</td>
-                <td className="timestamp-raw">{JSON.stringify(payload[name])}</td>
+                <td className={styles['timestamp-raw']}>{JSON.stringify(payload[name])}</td>
                 <td className="muted">{instant ? formatRelative(instant, current) : ''}</td>
               </tr>
             )

@@ -9,11 +9,11 @@ import { fileURLToPath } from 'node:url'
 const read = (url: string | URL): string => readFileSync(fileURLToPath(url), 'utf8')
 const css = [
   read(import.meta.resolve('@fluxuator/plugwright/theme.css')),
-  read(new URL('./product.css', import.meta.url)),
+  read(new URL('./global.scss', import.meta.url)),
 ].join('\n')
 const componentCss = [
   read(import.meta.resolve('@fluxuator/plugwright/settings.css')),
-  read(new URL('../options/product.css', import.meta.url)),
+  read(new URL('../options/global.scss', import.meta.url)),
 ].join('\n')
 
 function block(selector: string): string {

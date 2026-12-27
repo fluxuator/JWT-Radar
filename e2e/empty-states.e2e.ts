@@ -109,7 +109,7 @@ test.describe('DevTools empty states', () => {
                     h: box.height,
                   }
             }
-            const detail = document.querySelector('.detail-empty') as HTMLElement
+            const detail = document.querySelector('[class*="jr-detail-empty--"]') as HTMLElement
 
             detail.scrollTop = 0
 
@@ -117,7 +117,7 @@ test.describe('DevTools empty states', () => {
             const area = rect(detail)
             const visual = rect(document.querySelector('[data-pw=empty-visual]'))
             const title = rect(document.querySelector('[data-pw=empty-title]'))
-            const radar = rect(document.querySelector('.token-radar'))
+            const radar = rect(document.querySelector('[class*="jr-token-radar--"]'))
             const icon = rect(document.querySelector('[data-pw=empty-visual] svg'))
             const fits = detail.scrollHeight <= detail.clientHeight
             const topGap = top!.y - area!.y
@@ -138,8 +138,11 @@ test.describe('DevTools empty states', () => {
               fits,
               topGap,
               bottomGap,
-              markers: document.querySelectorAll('.token-radar-marker').length,
-              beam: radar === null ? '' : getComputedStyle(document.querySelector('.token-radar-beam')!).animationName,
+              markers: document.querySelectorAll('[class*="jr-token-radar-marker--"]').length,
+              beam:
+                radar === null
+                  ? ''
+                  : getComputedStyle(document.querySelector('[class*="jr-token-radar-beam--"]')!).animationName,
               hasRadar: radar !== null,
               scrolls: detail.scrollHeight > detail.clientHeight,
               pageScrolls: document.documentElement.scrollHeight > window.innerHeight,
@@ -179,9 +182,9 @@ test.describe('DevTools empty states', () => {
 
     await panel.emulateMedia({ reducedMotion: 'reduce' })
     await expect(panel.getByText('Waiting for JWT tokens')).toBeVisible()
-    expect(await panel.locator('.token-radar-beam').evaluate((beam) => getComputedStyle(beam).animationName)).toBe(
-      'none'
-    )
+    expect(
+      await panel.locator('[class*="jr-token-radar-beam--"]').evaluate((beam) => getComputedStyle(beam).animationName)
+    ).toBe('none')
 
     await expect(panel.getByText('Tokens will appear here as soon as they are detected.')).toBeVisible()
     await expect(panel.getByText('You can also perform an action that sends an authenticated request.')).toBeVisible()

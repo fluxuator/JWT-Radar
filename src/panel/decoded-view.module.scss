@@ -1,0 +1,27 @@
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.raw-text {
+  margin: 0;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  word-break: break-all;
+  color: var(--fg);
+}
+
+.history-table td {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* The source is a name, not a date: prose, and it may wrap. */
+.history-table td.history-source {
+  font-family: inherit;
+  font-size: 13px;
+  white-space: normal;
+}

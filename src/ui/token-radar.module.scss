@@ -1,0 +1,195 @@
+/* ---- Radar as a physical button ---- */
+
+/* The radar sits slightly in its surface: a thin recessed rim outside, soft inset shadows and a faint highlight just
+   inside, and a small soft shadow below. The inset layer is a pseudo-element, because inset shadows of the circle
+   itself would be painted under the radar. Hover still lifts the circle like every other circular action. */
+[data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+[data-pw='popup-state-circle']:has(> .token-radar)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  box-shadow: var(--radar-rim-inset);
+  pointer-events: none;
+}
+
+[data-pw='popup-state-action'] [data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+[data-pw='popup-state-action']:hover [data-pw='popup-state-circle']:has(> .token-radar),
+[data-pw='popup-state-action'][data-pw-engaged] [data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--elevation-action-hover);
+}
+
+[data-pw='popup-state-action']:active [data-pw='popup-state-circle']:has(> .token-radar) {
+  box-shadow: var(--radar-rim), var(--elevation-action-pressed);
+}
+
+/* ---- Token radar ---- */
+
+.token-radar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.token-radar-bg {
+  fill: var(--radar-bg);
+  transition: fill 150ms ease;
+}
+
+[data-pw='popup-state-action'][data-pw-engaged] .token-radar-bg {
+  fill: var(--radar-bg-engaged);
+}
+
+.token-radar-beam {
+  transform-box: view-box;
+  transform-origin: 56px 56px;
+}
+
+/* The beam and the marker pulses share one clock. Each element gets --radar-sweep-delay from the radar component, so a
+   pulse peaks exactly when the beam crosses its marker (see sweepPhaseMs). */
+.token-radar[data-animated='true'] .token-radar-beam {
+  animation: radar-sweep 3s linear infinite;
+  animation-delay: var(--radar-sweep-delay, 0s);
+}
+
+.token-radar[data-animated='true'] .token-radar-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-glow 3s linear infinite;
+  animation-delay: var(--radar-sweep-delay, 0s);
+}
+
+.token-radar-pulse {
+  stroke-width: 1.4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-pulse 3s linear infinite;
+  animation-delay: var(--radar-sweep-delay, 0s);
+}
+
+/* The marker peaks at the start of its cycle, the instant the beam is on it, then settles within a quarter turn. */
+@keyframes radar-glow {
+  0% {
+    transform: scale(1.2);
+    filter: brightness(1.5);
+  }
+  20% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes radar-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  24% {
+    opacity: 0;
+    transform: scale(2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+/* Paused: the beam stands still and is muted, and the face is a little less luminous. Markers stay where they are. */
+.token-radar[data-animated='false'] .token-radar-beam {
+  opacity: 0.5;
+}
+
+.token-radar[data-animated='false'] .token-radar-bg {
+  fill: color-mix(in srgb, var(--radar-bg) 80%, black);
+}
+
+[data-pw='popup-state-action'][data-pw-engaged] .token-radar[data-animated='false'] .token-radar-bg {
+  fill: color-mix(in srgb, var(--radar-bg-engaged) 80%, black);
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.token-radar-marker .token-radar-core {
+  stroke: var(--radar-bg);
+  stroke-width: 1.5;
+}
+
+/* An expired token: a still grey marker with no glow, so it reads as there but not live. */
+.token-radar .token-radar-marker.is-inactive .token-radar-core {
+  fill: var(--radar-inactive);
+  opacity: 0.55;
+  animation: none;
+}
+
+/* Reduced motion: a static radar. The beam stands still and muted, the markers stay plain. */
+@media (prefers-reduced-motion: reduce) {
+  .token-radar .token-radar-beam {
+    opacity: 0.5;
+  }
+}
+
+.token-radar-enter {
+  animation: radar-marker-in 260ms ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes radar-marker-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A repeated detection rings the existing marker once. The ring is keyed by lastSeen, so each detection replays it. */
+.token-radar-ring {
+  fill: none;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-ring 700ms ease-out both;
+}
+
+@keyframes radar-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.token-radar-overflow circle {
+  fill: var(--radar-chip);
+  stroke: var(--radar-chip-stroke);
+  stroke-width: 1;
+}
+
+.token-radar-overflow text {
+  fill: var(--radar-chip-text);
+  font-size: 9px;
+  font-weight: 600;
+  font-family: inherit;
+}

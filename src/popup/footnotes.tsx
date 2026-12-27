@@ -1,6 +1,8 @@
 import { currentPlatform, Platform } from '@fluxuator/plugwright/lib'
 import { ErrorStatus, Icon, SuccessStatus } from '@fluxuator/plugwright/ui'
 
+import styles from './footnotes.module.scss'
+
 /** The one extra instruction Chrome allows: it has no API to open DevTools on a given panel. */
 export const DEVTOOLS_TOOLTIP = 'Open DevTools and select the JWT Radar panel.'
 
@@ -27,13 +29,13 @@ export function DevToolsInfo({ platform = currentPlatform(), collapsed = false }
 
   return (
     <div
-      className={`devtools-info${collapsed ? ' is-collapsed' : ''}`}
+      className={`${styles['devtools-info']}${collapsed ? ` ${styles['is-collapsed']}` : ''}`}
       title={DEVTOOLS_TOOLTIP}
       aria-hidden={collapsed || undefined}
     >
       <Icon name="code" className="devtools-info-icon" />
-      <span className="devtools-info-text">Detailed inspection in DevTools</span>
-      <kbd className="devtools-keycap" aria-hidden="true">
+      <span className={styles['devtools-info-text']}>Detailed inspection in DevTools</span>
+      <kbd className={styles['devtools-keycap']} aria-hidden="true">
         {shortcut.label}
       </kbd>
       <span className="sr-only">
@@ -60,7 +62,7 @@ interface ClipboardFeedbackLineProps {
  */
 export function ClipboardFeedbackLine({ feedback }: ClipboardFeedbackLineProps) {
   return (
-    <div className="clipboard-feedback" role="status" aria-live="polite">
+    <div className={styles['clipboard-feedback']} role="status" aria-live="polite">
       {feedback?.kind === 'copied' && (
         <SuccessStatus key={feedback.id} icon="circleCheck">
           Copied to clipboard

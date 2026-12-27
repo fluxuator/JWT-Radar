@@ -13,6 +13,8 @@ import { InspectorProps } from './inspector-types'
 import { DetectedRawJwt, ManualRawJwt } from './raw-jwt'
 import { useClipboardFeedback } from './use-clipboard-feedback'
 
+import styles from './inspector.module.scss'
+
 export const nowMs = (): number => Temporal.Now.instant().epochMilliseconds
 
 const MANUAL_PRESENTATION: TokenPresentation = {
@@ -67,11 +69,16 @@ export function TokenInspector(props: InspectorProps) {
   // The heading, its status badges and the tabs never scroll: the body below them is the only part that does.
   return (
     <>
-      <div className="inspector-top">
+      <div className={styles['inspector-top']}>
         <InspectorHeader mode={props.mode} presentation={presentation} alg={alg} expiry={expiry} />
         <TabStrip activeTab={activeTab} claimsEnabled={claimsEnabled} onSelect={setTab} />
       </div>
-      <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} className="inspector-body">
+      <div
+        role="tabpanel"
+        id={`panel-${activeTab}`}
+        aria-labelledby={`tab-${activeTab}`}
+        className={styles['inspector-body']}
+      >
         {activeTab === 'decoded' && (
           <DecodedView parsed={parsed} zone={zone} raw={raw} detected={props.mode === 'detected' ? props : null} />
         )}

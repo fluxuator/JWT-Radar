@@ -51,7 +51,7 @@ test.describe('the DevTools panel on a page that is not HTTP or HTTPS', () => {
         return {
           circle: box('[data-pw=empty-visual]'),
           globe: box('[data-pw=empty-visual] svg'),
-          detail: box('.detail'),
+          detail: box('[class*="jr-detail--"]'),
           state: box('.empty-state'),
           page: {
             scroll: document.documentElement.scrollHeight,

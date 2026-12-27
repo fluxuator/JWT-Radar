@@ -1,0 +1,129 @@
+.setup-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.setup-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.setup-dot-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.setup-step-done {
+  color: var(--color-success);
+}
+
+.setup-step-done .setup-dot {
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+}
+
+.setup-step-current {
+  color: var(--color-expiring);
+}
+
+.setup-step-current .setup-dot {
+  background: color-mix(in srgb, var(--color-expiring) 16%, transparent);
+}
+
+.setup-step-pending {
+  color: var(--muted);
+}
+
+.setup-step-pending .setup-dot {
+  background: var(--surface);
+}
+
+.setup-line {
+  width: 24px;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Troubleshooting hint: a divider, then a left-aligned title, one sentence and two links with icons, one per line. */
+:global(.empty-hint):has(.hint-title) {
+  align-self: stretch;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  max-width: none;
+  text-align: left;
+}
+
+:global(.empty-hint) .hint-title {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+/* Heading, 6px, description at 1.5 line height, 12px, then the links 8px apart. */
+:global(.empty-hint) .hint-title + p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.empty-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.link-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* Clipboard tip under the monitoring action: a divider, then a neutral lightbulb beside two left-aligned lines. The
+   icon is 14px and sits 1px down to share the first line's centre line, like the DevTools hint. */
+.clipboard-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.clipboard-tip-icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  flex: none;
+}
+
+.clipboard-tip-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.clipboard-tip-text p {
+  margin: 0;
+}
+
+.clipboard-tip :global(.link) {
+  font: inherit;
+  text-underline-offset: 3px;
+}

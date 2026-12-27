@@ -13,6 +13,9 @@ import {
   siteRelatedOrigins,
 } from '../lib/related'
 
+import addSiteStyles from './add-site.module.scss'
+import styles from './related-panel.module.scss'
+
 interface RelatedPanelProps {
   site: string
   prefs: Prefs
@@ -100,7 +103,7 @@ export function RelatedPanel({ site, prefs, grants, reload }: RelatedPanelProps)
   }
 
   return (
-    <div className="related-panel">
+    <div className={styles['related-panel']}>
       <p className="hint">
         Related hosts are other servers that this website calls, such as an API on another host or port. JWT Radar reads
         their requests only after you allow them here.
@@ -150,7 +153,7 @@ export function RelatedPanel({ site, prefs, grants, reload }: RelatedPanelProps)
           ))}
         </ul>
       )}
-      <div className="add-row">
+      <div className={addSiteStyles['add-row']}>
         <input
           type="text"
           placeholder="api.example.com"
@@ -174,7 +177,7 @@ export function RelatedPanel({ site, prefs, grants, reload }: RelatedPanelProps)
       <p className="field-error" role="alert">
         {error ?? ''}
       </p>
-      {duplicate && <p className="muted-text scope">This host is already allowed.</p>}
+      {duplicate && <p className={`muted-text ${addSiteStyles['scope']}`}>This host is already allowed.</p>}
     </div>
   )
 }

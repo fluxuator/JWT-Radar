@@ -10,7 +10,9 @@ import { InspectorSection } from './inspector-section'
 import { ManualDecoder } from './inspector-types'
 import { ClipboardFeedback } from './use-clipboard-feedback'
 
-const SEGMENT_CLASSES = ['raw-part-header', 'raw-part-payload', 'raw-part-signature'] as const
+import styles from './raw-jwt.module.scss'
+
+const SEGMENT_CLASSES = [styles['raw-part-header'], styles['raw-part-payload'], styles['raw-part-signature']]
 
 type ClipboardGroupProps = PropsWithChildren<{
   countdown: ClipboardFeedback['countdown']
@@ -24,11 +26,15 @@ function ClipboardGroup({ countdown, cleared, children }: ClipboardGroupProps) {
   }
 
   return (
-    <div className="raw-group raw-group-clipboard" role="group" aria-label="Clipboard actions">
+    <div
+      className={`${styles['raw-group']} ${styles['raw-group-clipboard']}`}
+      role="group"
+      aria-label="Clipboard actions"
+    >
       {countdown && (
         <>
-          <span className="clipboard-caption">
-            <Icon name="clipboard" className="clipboard-caption-icon" />
+          <span className={styles['clipboard-caption']}>
+            <Icon name="clipboard" className={styles['clipboard-caption-icon']} />
             Auto-clear
           </span>
           <CountdownRing
@@ -40,8 +46,8 @@ function ClipboardGroup({ countdown, cleared, children }: ClipboardGroupProps) {
         </>
       )}
       {cleared && (
-        <span className="clipboard-cleared" role="status">
-          <Icon name="circleCheck" className="clipboard-cleared-icon" />
+        <span className={styles['clipboard-cleared']} role="status">
+          <Icon name="circleCheck" className={styles['clipboard-cleared-icon']} />
           Clipboard cleared
         </span>
       )}
@@ -70,7 +76,7 @@ export function DetectedRawJwt({ token, canCopy, countdown, cleared }: RawJwtPro
       defaultOpen={false}
       lazy
       copy={
-        <div className="raw-actions">
+        <div className={styles['raw-actions']}>
           <ClipboardGroup countdown={countdown} cleared={cleared}>
             {canCopy && (
               <CopyButton label="Copy token" text={token} tokenForCleanup={token} primary origin="detected" />
@@ -97,7 +103,7 @@ export function ManualRawJwt({ manual, token, canCopy, countdown, cleared }: Man
       title="Raw JWT"
       lazy
       copy={
-        <div className="raw-actions">
+        <div className={styles['raw-actions']}>
           <ManualActions manual={manual} />
           <ClipboardGroup countdown={countdown} cleared={cleared}>
             {canCopy && (
@@ -131,7 +137,7 @@ interface ManualActionsProps {
 /** Editing actions of the Manual decoder: Clear (ghost) and Decode (primary). Shared compact size. */
 function ManualActions({ manual }: ManualActionsProps) {
   return (
-    <div className="raw-group" role="group" aria-label="Editing actions">
+    <div className={styles['raw-group']} role="group" aria-label="Editing actions">
       <button
         type="button"
         className="button compact ghost"
@@ -169,8 +175,8 @@ function RawTokenField({ value, onChange, invalid = false, errorId }: RawTokenFi
   const colored = hasJwtShape(value)
 
   return (
-    <div className={colored ? 'raw-field raw-field-colored' : 'raw-field'}>
-      <pre ref={highlightRef} className="raw-field-highlight" aria-hidden="true">
+    <div className={colored ? `${styles['raw-field']} ${styles['raw-field-colored']}` : styles['raw-field']}>
+      <pre ref={highlightRef} className={styles['raw-field-highlight']} aria-hidden="true">
         {colored &&
           value.split('.').map((segment, position) => (
             <Fragment key={segment}>
@@ -180,7 +186,7 @@ function RawTokenField({ value, onChange, invalid = false, errorId }: RawTokenFi
           ))}
       </pre>
       <textarea
-        className="raw-field-input"
+        className={styles['raw-field-input']}
         aria-label="Raw JWT"
         aria-invalid={invalid || undefined}
         aria-describedby={errorId}

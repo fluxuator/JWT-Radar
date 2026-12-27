@@ -26,13 +26,13 @@ export async function layoutOf(popup: Page): Promise<Layout> {
     const one = (selector: string) => box(document.querySelector(selector))
 
     return {
-      heading: one('.section-title'),
-      headingRow: one('.section-row'),
-      devtools: one('.devtools-info'),
-      list: one('.token-list-frame'),
-      rows: [...document.querySelectorAll('.token-row')].map((row) => box(row) ?? []),
+      heading: one('[class*="jr-section-title--"]'),
+      headingRow: one('[class*="jr-section-row--"]'),
+      devtools: one('[class*="jr-devtools-info--"]'),
+      list: one('[class*="jr-token-list-frame--"]'),
+      rows: [...document.querySelectorAll('[class*="jr-token-row--"]')].map((row) => box(row) ?? []),
       radar: one('[data-pw=popup-state-action] [data-pw=popup-state-circle]'),
-      site: one('.site-status'),
+      site: one('[class*="jr-site-status--"]'),
       footer: one('.footer'),
       height: document.documentElement.scrollHeight,
     }
@@ -114,12 +114,12 @@ export async function compactProbe(
 
     return {
       app: box('#app'),
-      list: box('.token-list-frame'),
-      devtools: box('.devtools-info'),
+      list: box('[class*="jr-token-list-frame--"]'),
+      devtools: box('[class*="jr-devtools-info--"]'),
       action: box('[data-pw=popup-state-action]'),
       circle: box('[data-pw=popup-state-action] [data-pw=popup-state-circle]'),
       label: box('[data-pw=popup-state-action] [data-pw=popup-state-label]'),
-      site: box('.site-status'),
+      site: box('[class*="jr-site-status--"]'),
       footer: box('.footer'),
     }
   })

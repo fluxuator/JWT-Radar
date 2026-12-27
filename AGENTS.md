@@ -23,6 +23,9 @@ The popup, Settings and DevTools panel are one product. Before any UI change, fo
 typography, spacing and state definitions.
 
 - Reuse shared components and design tokens. Do not duplicate a component for another screen.
+- Styles are SCSS modules next to their component (`x.module.scss`), imported as `styles`. The build hashes every
+  class (`jr-<name>--<hash>`), so e2e specs select `[class*="jr-<name>--"]`. Classes that plugwright styles
+  (`button`, `card`, `section-title` and so on) stay plain strings. Page-wide rules sit in `global.scss` files.
 - Shared components, settings controls, site pattern code and test fakes come from the maintainer's library
   `@fluxuator/plugwright` (`/ui`, `/settings`, `/lib`, `/testing`). Look there before you write a new one. Fix a shared
   part in the `plugwright` repository, release it and update the version here. Do not copy it back into `src/`.
