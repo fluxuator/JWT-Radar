@@ -1,13 +1,13 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { Page } from 'playwright/test'
+import { Locator, Page } from 'playwright/test'
 
 import { expect, Extension, test } from './fixtures.ts'
 
 export const SCREENSHOTS = join(import.meta.dirname, '..', 'coverage', 'screenshots')
 
 /** Writes a screenshot to coverage/screenshots/<variant>/<name>.png and attaches it to the HTML report. */
-export async function shot(page: Page, variant: string, name: string): Promise<void> {
+export async function shot(page: Page | Locator, variant: string, name: string): Promise<void> {
   const path = join(SCREENSHOTS, variant, `${name}.png`)
 
   mkdirSync(dirname(path), { recursive: true })

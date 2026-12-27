@@ -86,7 +86,7 @@ function RelatedHostsHint({ title, onManage }: RelatedHostsHintProps) {
           id="related-hosts-help"
           dialogLabel="How to find related hosts"
           heading="How to find related hosts"
-          triggerClassName="link secondary link-with-icon"
+          triggerClassName={`link secondary ${styles['link-with-icon']}`}
           triggerContent={
             <>
               <Icon name="help" className={styles['link-icon']} />
