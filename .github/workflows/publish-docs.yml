@@ -3,6 +3,8 @@ name: Publish docs
 # Publishes the public JWT Radar documents to the website repository. This repository stays the single source of
 # truth: edit the documents here, never in the website copy. Only the allowlist below is ever copied. The website's own
 # push-triggered pipeline builds and deploys the result, so there is no second deploy pipeline.
+# The steps live in fluxuator/plugwright, shared with the other extensions.
+# Needs the secret WEBSITE_DEPLOY_KEY and the variable CWS_EXTENSION_ID.
 # One-time setup: see the maintainer's private publishing notes.
 on:
   workflow_dispatch:
@@ -29,11 +31,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  WEBSITE_REPOSITORY: fluxuator/fluxuator.github.io-source
-  WEBSITE_BRANCH: main
-  WEBSITE_DOCS_DIR: src/jwt-radar/docs
-
 jobs:
   publish:
     name: Publish to the website repository
@@ -41,138 +38,16 @@ jobs:
     # After a Release run, publish only when it succeeded.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
-      - name: Check the publish key
-        env:
-          WEBSITE_DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
-        run: |
-          if [[ -z "$WEBSITE_DEPLOY_KEY" ]]; then
-            echo "::error::Secret WEBSITE_DEPLOY_KEY is not set. See the maintainer's private publishing notes."
-            exit 1
-          fi
-
-      - name: Check out this repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: fluxuator/plugwright/actions/publish-docs@07890cb0bd1e2c9056b82fe24946c2024f02ab7a5e56d7bdb983335bb35298df
         with:
-          ref: main
-          fetch-depth: 0
-          path: source
-          persist-credentials: false
-
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version-file: source/.nvmrc
-
-      - name: Check out the website repository
-        id: website
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          repository: ${{ env.WEBSITE_REPOSITORY }}
-          ref: ${{ env.WEBSITE_BRANCH }}
-          path: website
-          # A deploy key of the website repository. Its branch rules let this key push without a pull request.
-          ssh-key: ${{ secrets.WEBSITE_DEPLOY_KEY }}
-          # The credential is needed for the push below. It lives only in this job's workspace.
-          persist-credentials: true
-
-      # The allowlist: each line is "source file in this repository -> file name in the destination directory".
-      # Nothing else is copied. Add a document here only after it is approved for the public.
-      - name: Copy the allowlisted documents
-        run: |
-          set -euo pipefail
-          allowlist=(
-            "PRIVACY.md:privacy.md"
-            "docs/website/support.md:support.md"
-          )
-          destination="website/${WEBSITE_DOCS_DIR}"
-
-          mkdir -p "$destination"
-
-          for entry in "${allowlist[@]}"; do
-            from="source/${entry%%:*}"
-            to="${destination}/${entry##*:}"
-            if [[ ! -f "$from" ]]; then
-              echo "::error::Allowlisted document ${entry%%:*} does not exist."
-              exit 1
-            fi
-            # Publishing notes and author comments are not for the public.
-            if grep -q '<!--' "$from"; then
-              echo "::error::${entry%%:*} contains an HTML comment. Remove it before publishing."
-              exit 1
-            fi
-            cp "$from" "$to"
-          done
-
-          # The policy's date is the day PRIVACY.md last changed on main, so nobody has to edit it by hand. Only the
-          # website copy gets it: the line in this repository can lag behind.
-          policy_date="$(git -C source log -1 --format=%cs -- PRIVACY.md)"
-          node source/scripts/stamp-policy-date.ts "${destination}/privacy.md" "$policy_date"
-
-      - name: Copy the changelog for the live store version
-        run: |
-          set -euo pipefail
-
-          if ! version="$(node source/scripts/store-version.ts)"; then
-            echo "::warning::Could not verify the live Chrome Web Store version. Keeping the published changelog."
-            exit 0
-          fi
-
-          # The website shows this version in its badge. It is written only after the store listing confirmed it.
-          printf '{\n  "version": "%s",\n  "checkedAt": "%s"\n}\n' "$version" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            > "website/${WEBSITE_DOCS_DIR}/version.json"
-
-          # A newer GitHub release may be awaiting store review. Read the exact tag shown in the public listing.
-          changelog="$(mktemp)"
-          trap 'rm -f "$changelog"' EXIT
-          if ! git -C source show "refs/tags/${version}:CHANGELOG.md" > "$changelog"; then
-            echo "::warning::No changelog found for live store version ${version}. Keeping the published changelog."
-            exit 0
-          fi
-
-          if grep -q '<!--' "$changelog"; then
-            echo "::error::CHANGELOG.md contains an HTML comment. Remove it before publishing."
-            exit 1
-          fi
-
-          # Strip links and commit hashes from the changelog. Older entries use hashes from the repository's previous
-          # history, which do not exist in the public repository, so these links would be dead.
-          sed -E -i \
-            -e 's# \(\[[0-9a-f]{7,40}\]\(https://github\.com/[^)]*\)\)##g' \
-            -e 's#\[([^]]*)\]\(https://github\.com/[^)]*\)#\1#g' \
-            "$changelog"
-          if grep -q 'github\.com' "$changelog"; then
-            echo "::error::changelog.md still links to GitHub after cleaning."
-            exit 1
-          fi
-          cp "$changelog" "website/${WEBSITE_DOCS_DIR}/changelog.md"
-
-      - name: Commit and push when something changed
-        env:
-          SOURCE_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          cd website
-          git add --all -- "$WEBSITE_DOCS_DIR"
-          if git diff --cached --quiet; then
-            echo "The published documents are already up to date."
-            exit 0
-          fi
-
-          git config user.name "jwt-radar-docs-publisher"
-          git config user.email "jwt-radar-docs-publisher@users.noreply.github.com"
-          git commit \
-            --message "docs(jwt-radar): publish JWT Radar documentation" \
-            --message "Automated by the Publish docs workflow in the JWT Radar repository, source commit ${SOURCE_SHA}."
-
-          # Never forced. If the website moved on meanwhile, rebase this one commit on top and try again.
-          for attempt in 1 2 3; do
-            if git push origin "HEAD:${WEBSITE_BRANCH}"; then
-              echo "Published to ${WEBSITE_REPOSITORY} (${WEBSITE_BRANCH}), directory ${WEBSITE_DOCS_DIR}."
-              exit 0
-            fi
-            echo "::warning::Push attempt ${attempt} failed. Rebasing on the latest ${WEBSITE_BRANCH}."
-            git pull --rebase origin "$WEBSITE_BRANCH"
-          done
-
-          echo "::error::Could not push to ${WEBSITE_REPOSITORY}. Check that WEBSITE_DEPLOY_KEY is a deploy key with write access to that repository, and that the branch rules let deploy keys push."
-          exit 1
+          product: JWT Radar
+          slug: jwt-radar
+          website-repository: fluxuator/fluxuator.github.io-source
+          website-dir: src/jwt-radar/docs
+          # The allowlist. Add a document here only after it is approved for the public.
+          documents: |
+            PRIVACY.md:privacy.md
+            docs/website/support.md:support.md
+          changelog: CHANGELOG.md
+          extension-id: ${{ vars.CWS_EXTENSION_ID }}
+          deploy-key: ${{ secrets.WEBSITE_DEPLOY_KEY }}
