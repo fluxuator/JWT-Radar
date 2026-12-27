@@ -63,6 +63,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(Math.abs(box.offset)).toBeLessThanOrEqual(0.5)
       expect(box.left).toBeCloseTo(title!.x, 1)
     }
+
+    // The site row under the links: both of its icons keep the same 4px gap.
+    const gaps = await popup.locator('[class*="jr-site-status--"] svg').evaluateAll((icons) =>
+      icons.map((icon) => {
+        const range = document.createRange()
+
+        range.selectNodeContents(icon.parentElement!.lastChild!)
+
+        return range.getBoundingClientRect().left - icon.getBoundingClientRect().right
+      })
+    )
+
+    expect(gaps).toHaveLength(2)
+
+    for (const gap of gaps) {
+      expect(gap).toBeCloseTo(4, 1)
+    }
   })
 }
 
@@ -82,6 +99,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     await expect(enabled).toBeEnabled()
     await expect(disabled).toBeDisabled()
+
+    const privacyOffset = await settings.locator('.support-privacy').evaluate((note) => {
+      const icon = note.querySelector('svg')!.getBoundingClientRect()
+      const range = document.createRange()
+
+      range.selectNodeContents(note.querySelector('span')!)
+
+      const firstLine = range.getClientRects()[0]
+
+      return Math.abs(icon.top + icon.height / 2 - (firstLine.top + firstLine.height / 2))
+    })
+
+    expect(privacyOffset).toBeLessThanOrEqual(0.5)
 
     const card = settings.locator('section.card', { has: configure })
     const geometry = (link: Locator) =>
