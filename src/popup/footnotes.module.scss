@@ -1,0 +1,105 @@
+.clipboard-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* Fades in, stays, and fades out at the end of its two seconds. With reduced motion the animation is off. */
+.clipboard-feedback > span {
+  animation: clipboard-feedback var(--duration-feedback) ease-out both;
+}
+
+@keyframes clipboard-feedback {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* One line under the token list: icon, text and shortcut in a row. The same neutral surface and radius as the website
+   row. Only the icon carries an accent. The shortcut follows the text, it is not pushed to the far edge. The long
+   Windows and Linux shortcut (Ctrl+Shift+I) needs the 6px gaps and 10px sides to fit in the 296px card width. A font
+   wider than expected cuts the text with an ellipsis, never the shortcut. */
+.devtools-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-section);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.devtools-info-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.devtools-keycap {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-keycap);
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.devtools-info {
+  max-height: 32px;
+  overflow: hidden;
+  transition:
+    max-height var(--duration-layout) var(--ease-interact),
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding var(--duration-layout) var(--ease-interact),
+    opacity var(--duration-layout) var(--ease-interact),
+    visibility 0s;
+}
+
+/* Hidden completely: no height, no padding, and a negative margin that takes back the 8px gap above it. */
+.devtools-info.is-collapsed {
+  max-height: 0;
+  margin-top: -8px;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-height var(--duration-layout) var(--ease-interact),
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding var(--duration-layout) var(--ease-interact),
+    opacity var(--duration-layout) var(--ease-interact),
+    visibility 0s linear var(--duration-layout);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .devtools-info,
+  .devtools-info.is-collapsed {
+    transition: none;
+  }
+}

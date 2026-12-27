@@ -1,3 +1,5 @@
+import styles from './logo.module.scss'
+
 export type LogoSize = 24 | 32 | 48
 
 interface LogoProps {
@@ -12,9 +14,9 @@ export function Logo({ size }: LogoProps) {
   const dimensions = { width: size, height: size }
 
   return (
-    <span className="logo" aria-hidden="true">
-      <img className="logo-light" {...dimensions} alt="" src="../icons/light/logo.svg" />
-      <img className="logo-dark" {...dimensions} alt="" src="../icons/dark/logo.svg" />
+    <span className={styles['logo']} aria-hidden="true">
+      <img className={styles['logo-light']} {...dimensions} alt="" src="../icons/light/logo.svg" />
+      <img className={styles['logo-dark']} {...dimensions} alt="" src="../icons/dark/logo.svg" />
     </span>
   )
 }

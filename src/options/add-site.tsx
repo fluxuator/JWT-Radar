@@ -6,6 +6,8 @@ import { SITE_ADDED_HASH } from '../lib/site-added'
 
 import { PortRangeHelp } from './site-help'
 
+import styles from './add-site.module.scss'
+
 interface AddSiteProps {
   grants: string[]
   reload: () => Promise<void>
@@ -75,8 +77,8 @@ export function AddSite({ grants, reload }: AddSiteProps) {
   }
 
   return (
-    <div className="add-block">
-      <div className="add-row">
+    <div className={styles['add-block']}>
+      <div className={styles['add-row']}>
         <input
           type="text"
           placeholder="*://*.example.com/*"
@@ -119,19 +121,19 @@ export function AddSite({ grants, reload }: AddSiteProps) {
       <p className="field-error" id="add-error" role="alert">
         {touched ? checked.message : ''}
       </p>
-      <p className="muted-text scope" id="add-scope" aria-live="polite">
+      <p className={`muted-text ${styles['scope']}`} id="add-scope" aria-live="polite">
         {checked.valid ? checked.preview : ''}
       </p>
-      <p className="muted-text scope" aria-live="polite">
+      <p className={`muted-text ${styles['scope']}`} aria-live="polite">
         {status}
       </p>
       {/* Always in the page, so the screen reader hears it when it is filled. It takes no room while empty. */}
-      <p className="add-notice" role="status">
+      <p className={styles['add-notice']} role="status">
         {added && <SuccessStatus>Website added. Reload its open tabs to start scanning.</SuccessStatus>}
       </p>
       <p className="hint">You can use Chrome match patterns.</p>
       <p className="hint">JWT Radar scans only the websites you allow.</p>
-      <div className="hint range-hint">
+      <div className={`hint ${styles['range-hint']}`}>
         <span>
           Port range shortcut: <code>localhost:8000-8005</code>
         </span>

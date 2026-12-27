@@ -7,7 +7,7 @@ import { TokenListItem } from '../lib/messages'
 import { TokenInspector } from '../panel/inspector'
 
 import '../ui/theme.css'
-import '../panel/panel.css'
+import '../panel/global.scss'
 
 const base64Url = (value: unknown): string =>
   btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')

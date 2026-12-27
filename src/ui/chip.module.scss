@@ -1,0 +1,17 @@
+:global(.expiry).status-normal,
+:global(.expiry).status-pending,
+:global(.expiry).status-none {
+  color: var(--muted);
+}
+
+:global(.expiry).status-expiring {
+  color: var(--color-expiring);
+}
+
+:global(.expiry).status-expired {
+  color: var(--color-expired);
+}
+
+:global(.expiry).status-invalid {
+  color: var(--color-error);
+}

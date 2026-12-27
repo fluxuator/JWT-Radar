@@ -3,6 +3,8 @@ import { PropsWithChildren } from 'preact/compat'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Temporal } from 'temporal-polyfill'
 
+import styles from './token-radar.module.scss'
+
 /**
  * The JWT Radar visual: a radar that shows one marker per detected token. It is presentation only. It reads the token
  * list it is given and never detects anything. Markers are placed from a hash of the token's stable id (the fingerprint),
@@ -204,7 +206,7 @@ export function TokenRadar({ tokens, animated }: TokenRadarProps) {
 
   return (
     <svg
-      className="token-radar"
+      className={styles['token-radar']}
       viewBox="0 0 112 112"
       aria-hidden="true"
       focusable="false"
@@ -216,7 +218,7 @@ export function TokenRadar({ tokens, animated }: TokenRadarProps) {
           <stop offset="1" stopColor="#22d3ee" stopOpacity=".35" />
         </linearGradient>
       </defs>
-      <circle className="token-radar-bg" cx={CENTRE} cy={CENTRE} r="56" />
+      <circle className={styles['token-radar-bg']} cx={CENTRE} cy={CENTRE} r="56" />
       <g className="token-radar-grid" fill="none" stroke="#64748b" stroke-width=".8">
         <circle cx={CENTRE} cy={CENTRE} r="44" />
         <circle cx={CENTRE} cy={CENTRE} r="30" />
@@ -239,7 +241,7 @@ export function TokenRadar({ tokens, animated }: TokenRadarProps) {
         ))}
       </g>
       {overflow > 0 && (
-        <g className="token-radar-overflow">
+        <g className={styles['token-radar-overflow']}>
           <circle cx={CENTRE} cy={CENTRE} r={CHIP_RADIUS} />
           <text x={CENTRE} y={CENTRE} dominant-baseline="central" text-anchor="middle">
             {`+${overflow}`}
@@ -261,7 +263,7 @@ function Beam({ active, children }: BeamProps) {
   useSweepClock(ref, 0, active)
 
   return (
-    <g ref={ref} className="token-radar-beam">
+    <g ref={ref} className={styles['token-radar-beam']}>
       {children}
     </g>
   )
@@ -287,11 +289,11 @@ function Marker({ marker, animated, entering, refreshedAt }: MarkerProps) {
   return (
     <g
       ref={ref}
-      className={`token-radar-marker${entering ? ' token-radar-enter' : ''}${marker.inactive === true ? ' is-inactive' : ''}`}
+      className={`${styles['token-radar-marker']}${entering ? ` ${styles['token-radar-enter']}` : ''}${marker.inactive === true ? ` ${styles['is-inactive']}` : ''}`}
     >
       {animated && marker.inactive !== true && (
         <circle
-          className="token-radar-pulse"
+          className={styles['token-radar-pulse']}
           cx={marker.x}
           cy={marker.y}
           r={MARKER_RADIUS}
@@ -303,14 +305,20 @@ function Marker({ marker, animated, entering, refreshedAt }: MarkerProps) {
         <circle
           // The key changes with lastSeen, so every repeated detection replays the ring animation.
           key={refreshedAt}
-          className="token-radar-ring"
+          className={styles['token-radar-ring']}
           cx={marker.x}
           cy={marker.y}
           r={MARKER_RADIUS}
           stroke={marker.color}
         />
       )}
-      <circle className="token-radar-core" cx={marker.x} cy={marker.y} r={MARKER_RADIUS} fill={marker.color} />
+      <circle
+        className={styles['token-radar-core']}
+        cx={marker.x}
+        cy={marker.y}
+        r={MARKER_RADIUS}
+        fill={marker.color}
+      />
     </g>
   )
 }

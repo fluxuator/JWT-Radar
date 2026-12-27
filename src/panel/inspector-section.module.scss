@@ -1,0 +1,100 @@
+.inspector-section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-section);
+  overflow: hidden;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* 6px above and below the toolbar buttons: the 2px focus ring with its 2px offset needs 4px, and the section clips
+     anything outside its box. */
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-right: 8px;
+  background: var(--surface);
+}
+
+.section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  /* 6px of margin plus 6px of padding keep the title where it was (12px in). The margin leaves room for the ring. */
+  margin-left: 6px;
+  padding: 0 12px 0 6px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The section clips everything outside its box, so the ring is drawn inside the toggle, never cut. */
+.section-toggle:focus-visible {
+  outline-offset: -2px;
+}
+
+.section-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.section-meta {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.section-body {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.section-body > :global(.muted) {
+  margin: 0 0 8px;
+}
+
+/* Header and payload titles carry the JWT segment colour; the body border stays neutral. */
+.part-header .section-title-text {
+  color: var(--cyan);
+}
+
+.part-payload .section-title-text {
+  color: var(--violet);
+}
+
+.part-signature .section-title-text {
+  color: var(--pink);
+}
+
+/* Timestamps and History: two halves of one row. Under 440px each, they stack. */
+.inspector-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 12px;
+  /* A collapsed History keeps its own height instead of stretching to the open Timestamps. */
+  align-items: start;
+}
+
+.inspector-pair > .inspector-section {
+  min-width: 0;
+}
+
+/* On a very narrow panel the rows keep their width and scroll sideways, rather than being cut by the section. */
+.inspector-pair .section-body {
+  overflow-x: auto;
+}
+
+.section-body[hidden] {
+  display: none;
+}

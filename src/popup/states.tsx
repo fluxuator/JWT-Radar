@@ -4,6 +4,8 @@ import { ComponentChildren } from 'preact'
 import { CLIPBOARD_HINT_LINK, CLIPBOARD_HINT_TEXT } from '../lib/clipboard-hint'
 import { TokenRadar } from '../ui/token-radar'
 
+import styles from './states.module.scss'
+
 interface OnboardingStepProps {
   step: 'allow' | 'reload'
   icon: IconName
@@ -77,9 +79,9 @@ interface RelatedHostsHintProps {
 function RelatedHostsHint({ title, onManage }: RelatedHostsHintProps) {
   return (
     <>
-      <p className="hint-title">{title}</p>
+      <p className={styles['hint-title']}>{title}</p>
       <p>Your application may send authenticated requests to another domain.</p>
-      <div className="empty-links">
+      <div className={styles['empty-links']}>
         <HelpPopover
           id="related-hosts-help"
           dialogLabel="How to find related hosts"
@@ -87,7 +89,7 @@ function RelatedHostsHint({ title, onManage }: RelatedHostsHintProps) {
           triggerClassName="link secondary link-with-icon"
           triggerContent={
             <>
-              <Icon name="help" className="link-icon" />
+              <Icon name="help" className={styles['link-icon']} />
               How to find related hosts
             </>
           }
@@ -95,8 +97,8 @@ function RelatedHostsHint({ title, onManage }: RelatedHostsHintProps) {
         >
           <RelatedHostsSteps onManage={onManage} />
         </HelpPopover>
-        <button type="button" className="link secondary link-with-icon" onClick={onManage}>
-          <Icon name="gear" className="link-icon" />
+        <button type="button" className={`link secondary ${styles['link-with-icon']}`} onClick={onManage}>
+          <Icon name="gear" className={styles['link-icon']} />
           Manage related hosts
         </button>
       </div>
@@ -179,7 +181,7 @@ function RelatedHostsSteps({ onManage }: RelatedHostsStepsProps) {
         allowed, so this check is manual.
       </p>
       <button type="button" className="button help-action" onClick={onManage}>
-        <Icon name="gear" className="link-icon" />
+        <Icon name="gear" className={styles['link-icon']} />
         Manage related hosts
       </button>
     </>
@@ -199,13 +201,17 @@ function SetupProgress({ step }: SetupProgressProps) {
 
   return (
     <ol className="setup-progress" aria-label="Setup progress">
-      <li className={`setup-step ${allowing ? 'setup-step-current' : 'setup-step-done'}`}>
-        <span className="setup-dot">{allowing ? '1' : <Icon name="check" className="setup-dot-icon" />}</span>
+      <li className={`${styles['setup-step']} ${allowing ? styles['setup-step-current'] : styles['setup-step-done']}`}>
+        <span className={styles['setup-dot']}>
+          {allowing ? '1' : <Icon name="check" className={styles['setup-dot-icon']} />}
+        </span>
         <span>{allowing ? 'Allow website' : 'Website allowed'}</span>
       </li>
-      <li className="setup-line" aria-hidden="true" />
-      <li className={`setup-step ${allowing ? 'setup-step-pending' : 'setup-step-current'}`}>
-        <span className="setup-dot">2</span>
+      <li className={styles['setup-line']} aria-hidden="true" />
+      <li
+        className={`${styles['setup-step']} ${allowing ? styles['setup-step-pending'] : styles['setup-step-current']}`}
+      >
+        <span className={styles['setup-dot']}>2</span>
         <span>Reload page</span>
       </li>
     </ol>
@@ -263,9 +269,9 @@ interface ClipboardTipProps {
  */
 export function ClipboardTip({ onOpenSecurity }: ClipboardTipProps) {
   return (
-    <div className="clipboard-tip" role="status">
-      <Icon name="lightbulb" className="clipboard-tip-icon" />
-      <div className="clipboard-tip-text">
+    <div className={styles['clipboard-tip']} role="status">
+      <Icon name="lightbulb" className={styles['clipboard-tip-icon']} />
+      <div className={styles['clipboard-tip-text']}>
         <p>{CLIPBOARD_HINT_TEXT}</p>
         <button type="button" className="link" onClick={onOpenSecurity}>
           {CLIPBOARD_HINT_LINK}

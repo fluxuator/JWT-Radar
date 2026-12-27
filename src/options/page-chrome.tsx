@@ -1,5 +1,4 @@
-import { SettingsFooter, SettingsHeader, TrustBlock as CoreTrustBlock } from '@fluxuator/plugwright/settings'
-import { Icon } from '@fluxuator/plugwright/ui'
+import { KofiLine, SettingsFooter, SettingsHeader, TrustBlock as CoreTrustBlock } from '@fluxuator/plugwright/settings'
 
 import { LINKS } from '../lib/links'
 import { Logo } from '../ui/logo'
@@ -32,23 +31,9 @@ export function TrustBlock() {
   )
 }
 
-/** Shown only when a support URL is configured in lib/links.ts. A plain link, no widgets or scripts. */
+/** Shown only when a support URL is configured in lib/links.ts. */
 export function SupportLine() {
-  if (!LINKS.support) {
-    return null
-  }
-
-  return (
-    <p className="support-line">
-      <span>Enjoy using JWT Radar?</span>
-      <a className="button primary support-button" href={LINKS.support} target="_blank" rel="noopener noreferrer">
-        {/* Official Ko-fi cup, bundled with the extension. Nothing is loaded from ko-fi.com at runtime. */}
-        <img className="kofi-mark" src="../icons/kofi/cup-border.png" alt="" aria-hidden="true" />
-        <span>Support me on Ko-fi</span>
-        <Icon name="external" className="external-mark" />
-      </a>
-    </p>
-  )
+  return LINKS.support ? <KofiLine appName="JWT Radar" href={LINKS.support} /> : null
 }
 
 export function FooterLinks() {

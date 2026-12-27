@@ -1,0 +1,268 @@
+:root {
+  /* Source pill colours and radar palette. Product specific, kept out of the shared tokens. */
+  --source-header-fg: #0f6b63;
+  --source-local-fg: #5b3bb0;
+  --source-session-fg: #1d58a8;
+  --source-cookie-fg: #8a5a12;
+  --part-header: #3f3f46;
+  --part-payload: #52525b;
+  --part-signature: #71717a;
+  --radar-bg: #141c28;
+  --radar-bg-engaged: #0b1019;
+  --radar-inactive: #94a3b8;
+  --radar-chip: #1e293b;
+  --radar-chip-stroke: #64748b;
+  --radar-chip-text: #e2e8f0;
+  --radar-rim: 0 0 0 1px rgba(15, 23, 42, 0.22), 0 1px 0 1px rgba(255, 255, 255, 0.7);
+  --radar-rim-inset:
+    inset 0 1.5px 3px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  --radar-drop: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --part-header: #e4e4e7;
+    --part-payload: #a1a1aa;
+    --part-signature: #71717a;
+    --radar-rim: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 1px rgba(255, 255, 255, 0.06);
+    --radar-drop: 0 2px 4px rgba(0, 0, 0, 0.4);
+    --source-header-fg: #7fd6cd;
+    --source-local-fg: #bfb0f5;
+    --source-session-fg: #93bbf0;
+    --source-cookie-fg: #e0bf80;
+  }
+}
+
+:root[data-theme='dark'] {
+  --part-header: #e4e4e7;
+  --part-payload: #a1a1aa;
+  --part-signature: #71717a;
+  --radar-rim: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 0 1px rgba(255, 255, 255, 0.06);
+  --radar-drop: 0 2px 4px rgba(0, 0, 0, 0.4);
+  --source-header-fg: #7fd6cd;
+  --source-local-fg: #bfb0f5;
+  --source-session-fg: #93bbf0;
+  --source-cookie-fg: #e0bf80;
+}
+
+/* Setup progress above the Waiting icon: 20px dots, 12px labels, a 1px line between the steps. */
+.setup-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.empty-hint {
+  margin: 12px 0 0;
+  max-width: 260px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* The hint link reads as the hint text, not as a button. */
+.empty-hint .link {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.empty-hint p {
+  margin: 0;
+}
+
+[data-pw='empty-actions'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.status-privacy {
+  color: var(--color-privacy);
+}
+
+.devtools-info-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--color-inspect);
+}
+
+/* Only the list shrinks. Header, status, heading, hint, action and footer keep their size. */
+body.popup > #app {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+body.popup > #app > * {
+  flex-shrink: 0;
+}
+
+.status-label {
+  font-size: 11px;
+}
+
+/* The stack gap of 8px adds to this margin, so the divider sits 12px below the last action in every popup state. */
+
+/* Buttons that carry an icon: centre the icon on the text line. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Large layout: the box is as wide as the label and as tall as circle, 16px gap and label. The pill border is an inset
+   shadow, so it never changes the size of the box. */
+[data-pw='popup-state-action'].is-adaptive {
+  --pill-height: 36px;
+  --radar-small: 24px;
+  --label-w: 110px;
+  --label-max: var(--label-w);
+  position: relative;
+  display: block;
+  width: max(var(--label-w), var(--state-circle-size));
+  height: calc(var(--state-circle-size) + 16px + 18px);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    width var(--duration-layout) var(--ease-interact),
+    height var(--duration-layout) var(--ease-interact),
+    background-color var(--duration-standard) var(--ease-interact),
+    box-shadow var(--duration-standard) var(--ease-interact);
+}
+
+[data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-circle'] {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--state-circle-size) / 2);
+  transition:
+    transform var(--duration-action) var(--ease-interact),
+    box-shadow var(--duration-action) var(--ease-interact),
+    width var(--duration-layout) var(--ease-interact),
+    height var(--duration-layout) var(--ease-interact),
+    top var(--duration-layout) var(--ease-interact),
+    left var(--duration-layout) var(--ease-interact);
+}
+
+[data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-label'] {
+  position: absolute;
+  top: calc(var(--state-circle-size) + 16px);
+  left: calc(50% - var(--label-w) / 2);
+  width: max-content;
+  white-space: nowrap;
+  transition:
+    top var(--duration-layout) var(--ease-interact),
+    left var(--duration-layout) var(--ease-interact);
+}
+
+/* Compact layout: a full-width pill. The radar and the label sit together, centred, 8px apart. The group is as wide as
+   the longer of Pause scanning and Resume scanning (--label-max), so the radar does not move when the label changes. */
+[data-pw='popup-state-action'].is-adaptive.is-compact {
+  width: 100%;
+  height: var(--pill-height);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:hover {
+  background-color: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:active {
+  background-color: var(--surface-pressed);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-circle'] {
+  top: calc((var(--pill-height) - var(--radar-small)) / 2);
+  left: calc(50% - (var(--radar-small) + 8px + var(--label-max)) / 2);
+  width: var(--radar-small);
+  height: var(--radar-small);
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-label'] {
+  top: calc((var(--pill-height) - 18px) / 2);
+  left: calc(50% + (var(--radar-small) + 8px - var(--label-max)) / 2);
+}
+
+/* A measuring copy of the other wording: it adds no width to the label and is never seen. */
+.popup-state-label-reserve {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The pill is the control: the radar inside it neither lifts nor grows, and the Pause or Play glyph is too small to
+   read on 24px, so only the label and the pill colour answer to the pointer. */
+[data-pw='popup-state-action'].is-adaptive.is-compact:hover [data-pw='popup-state-circle'],
+[data-pw='popup-state-action'].is-adaptive.is-compact:active [data-pw='popup-state-circle'] {
+  transform: none;
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-overlay'],
+[data-pw='popup-state-action'].is-adaptive.is-compact [data-pw='popup-state-circle']::after {
+  display: none;
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+[data-pw='popup-state-action'].is-adaptive.is-compact:focus-visible [data-pw='popup-state-circle'] {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pw='popup-state-action'].is-adaptive,
+  [data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-circle'],
+  [data-pw='popup-state-action'].is-adaptive [data-pw='popup-state-label'] {
+    transition: none;
+  }
+}
+
+/* Expiry as plain metadata inside token cards. */
+.expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  font-size: 11px;
+}
+
+/* Custom panel visual: no background circle, keeping the radar rim and drop. */
+[data-pw='empty-visual'].is-custom {
+  background: none;
+  border-radius: 50%;
+  box-shadow: var(--radar-rim), var(--radar-drop);
+}
+
+@media (forced-colors: active) {
+  .expiry {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}

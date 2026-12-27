@@ -18,7 +18,7 @@ async function stateOf(popup: Page) {
     probe.remove()
 
     return {
-      animated: document.querySelector('.token-radar')?.getAttribute('data-animated'),
+      animated: document.querySelector('[class*="jr-token-radar--"]')?.getAttribute('data-animated'),
       status: status?.textContent,
       statusColour: status === null ? null : getComputedStyle(status).color,
       amber,
@@ -31,7 +31,7 @@ async function expectListUntouched(popup: Page): Promise<void> {
   const problems = await popup.evaluate(() => {
     const found: string[] = []
 
-    for (const row of document.querySelectorAll('.token-row')) {
+    for (const row of document.querySelectorAll('[class*="jr-token-row--"]')) {
       for (let element: Element | null = row; element !== null; element = element.parentElement) {
         const style = getComputedStyle(element)
 
@@ -47,7 +47,10 @@ async function expectListUntouched(popup: Page): Promise<void> {
         if (style.pointerEvents === 'none') {
           found.push('no pointer events')
         }
-        if (element.hasAttribute('inert') && !element.matches('.token-remove, .token-remove *')) {
+        if (
+          element.hasAttribute('inert') &&
+          !element.matches('[class*="jr-token-remove--"], [class*="jr-token-remove--"] *')
+        ) {
           found.push('inert')
         }
         if (element.getAttribute('aria-disabled') === 'true') {
@@ -95,14 +98,14 @@ async function cycle(popup: Page, scenario: string, picture: { variant: string; 
 
 /** Removes detected tokens from the popup until `count` rows are left. */
 async function reduceTo(popup: Page, count: number): Promise<void> {
-  while ((await popup.locator('.token-row').count()) > count) {
-    const rows = await popup.locator('.token-row').count()
+  while ((await popup.locator('[class*="jr-token-row--"]').count()) > count) {
+    const rows = await popup.locator('[class*="jr-token-row--"]').count()
 
     await popup
       .getByRole('button', { name: /^Remove detected token/ })
       .first()
       .click()
-    await expect(popup.locator('.token-row')).toHaveCount(rows - 1)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(rows - 1)
   }
 }
 
@@ -134,11 +137,11 @@ for (const { name, colorScheme, reducedMotion } of MODES) {
 
       let popup = await openPopup(extension, page, { colorScheme, reducedMotion })
 
-      await expect(popup.locator('.token-row')).toHaveCount(3)
+      await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(3)
       // The sweep runs, or with reduced motion it does not. Either way the layout below is the same.
-      await expect(popup.locator('.token-radar-beam')).toHaveCSS(
+      await expect(popup.locator('[class*="jr-token-radar-beam--"]')).toHaveCSS(
         'animation-name',
-        reducedMotion === 'reduce' ? 'none' : 'radar-sweep'
+        reducedMotion === 'reduce' ? 'none' : /radar-sweep/
       )
       await cycle(popup, 'three active tokens and the expired toggle', { variant, name: '1-three-tokens-paused' })
 
@@ -146,7 +149,7 @@ for (const { name, colorScheme, reducedMotion } of MODES) {
       await setPrefs(extension, { hideExpiredTokens: false })
       await popup.close()
       popup = await openPopup(extension, page, { colorScheme, reducedMotion })
-      await expect(popup.locator('.token-row')).toHaveCount(5)
+      await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(5)
       await cycle(popup, 'five tokens, expired ones shown', { variant, name: '2-five-tokens-paused' })
 
       await reduceTo(popup, 1)
@@ -166,7 +169,7 @@ for (const { name, colorScheme, reducedMotion } of MODES) {
       await expect(popup.getByRole('button', { name: /Resume scanning$/ })).toBeVisible()
       await expect(popup.getByRole('heading', { name: /Detected tokens/ })).toContainText('3')
       await expect(popup.getByText('Detailed inspection in DevTools')).toBeVisible()
-      await expect(popup.locator('.token-row')).toHaveCount(3)
+      await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(3)
       await popup.mouse.move(2, 2)
       await shot(popup, `pause-${name}`, '0-paused-with-tokens')
       await popup.close()
@@ -189,7 +192,7 @@ test.describe('with monitoring paused', () => {
       .getByRole('button', { name: /Copy token/ })
       .first()
       .click()
-    await expect(popup.locator('.token-actions.is-expanded')).toHaveCount(1)
+    await expect(popup.locator('[class*="jr-token-actions--"][class*="jr-is-expanded--"]')).toHaveCount(1)
     await expect(popup.getByText('Copied to clipboard')).toBeVisible()
     await expect(popup.getByText('Clear in')).toBeVisible()
 
@@ -197,7 +200,7 @@ test.describe('with monitoring paused', () => {
       .getByRole('button', { name: /^Remove detected token/, includeHidden: false })
       .last()
       .click()
-    await expect(popup.locator('.token-row')).toHaveCount(2)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(2)
     await popup.close()
   })
 
@@ -227,11 +230,11 @@ test.describe('with monitoring paused', () => {
     await page.reload()
     await page.waitForLoadState('load')
     await popup.waitForTimeout(800)
-    await expect(popup.locator('.token-row')).toHaveCount(2)
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(2)
 
     await popup.getByRole('button', { name: /Resume scanning$/ }).click()
     await page.reload()
-    await expect(popup.locator('.token-row')).toHaveCount(3, { timeout: 10_000 })
+    await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(3, { timeout: 10_000 })
     await popup.close()
   })
 })

@@ -4,6 +4,12 @@ export default defineConfig({
   resolve: { dedupe: ['preact'] },
   test: {
     environment: 'node',
+    // Specs find elements by class, so CSS modules keep the names as written.
+    css: {
+      modules: {
+        classNameStrategy: 'non-scoped',
+      },
+    },
     globals: true,
     setupFiles: ['src/testing/flush-effects.ts'],
     sequence: {

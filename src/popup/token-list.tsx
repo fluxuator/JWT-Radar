@@ -10,6 +10,9 @@ import { ClipboardFeedback, ClipboardFeedbackLine, DevToolsInfo } from './footno
 import { TokenCard } from './token-card'
 import { ambiguousFingerprints, radarTokens, TokenRowModel } from './view'
 
+import statesStyles from './states.module.scss'
+import styles from './token-list.module.scss'
+
 export interface TokenListProps {
   rows: TokenRowModel[]
   /** The rows the radar draws. Defaults to `rows`. The popup passes every row, so hidden expired tokens stay grey dots. */
@@ -68,8 +71,8 @@ export function TokenList({
 
   return (
     <div className={`stack${compact ? ' is-compact' : ''}`}>
-      <div className="section-row">
-        <h2 className="section-title">
+      <div className={styles['section-row']}>
+        <h2 className={`section-title ${styles['section-title']}`}>
           <span>Detected tokens</span>
           <span className="count" aria-label={`${rows.length} tokens`}>
             {rows.length}
@@ -77,10 +80,10 @@ export function TokenList({
         </h2>
         <ClipboardFeedbackLine feedback={feedback} />
       </div>
-      <div className="token-list-frame scroll-frame">
+      <div className={`${styles['token-list-frame']} scroll-frame`}>
         <div
           ref={listRef}
-          className="token-list scroll-list"
+          className={`${styles['token-list']} scroll-list`}
           onScroll={() => {
             if (listRef.current) {
               syncScrollEdges(listRef.current)
@@ -106,8 +109,8 @@ export function TokenList({
             )
           })}
           {rows.length === 0 && (
-            <div className="no-active-tokens">
-              <p className="hint-title">No active tokens</p>
+            <div className={styles['no-active-tokens']}>
+              <p className={statesStyles['hint-title']}>No active tokens</p>
               <p className="muted">All detected tokens have expired.</p>
             </div>
           )}
@@ -116,16 +119,16 @@ export function TokenList({
       {expiredToggle && (
         <button
           type="button"
-          className="link secondary link-with-icon expired-toggle"
+          className={`link secondary ${statesStyles['link-with-icon']} ${styles['expired-toggle']}`}
           aria-expanded={expiredToggle.expanded}
           onClick={expiredToggle.onToggle}
         >
-          <Icon name={expiredToggle.expanded ? 'chevronDown' : 'chevronRight'} className="link-icon" />
+          <Icon name={expiredToggle.expanded ? 'chevronDown' : 'chevronRight'} className={statesStyles['link-icon']} />
           {expiredToggleLabel(expiredToggle.count, expiredToggle.expanded)}
         </button>
       )}
       <DevToolsInfo collapsed={compact} />
-      <div className="popup-state-stack popup-state-stack-tokens">
+      <div className={`popup-state-stack ${styles['popup-state-stack-tokens']}`}>
         <PopupStateAction
           visual={<TokenRadar tokens={radarTokens(radarRows ?? rows, nowMs)} animated={!paused} />}
           label={paused ? 'Resume scanning' : 'Pause scanning'}

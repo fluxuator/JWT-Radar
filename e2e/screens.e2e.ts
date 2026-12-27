@@ -39,13 +39,13 @@ for (const mode of MODES) {
     await test.step('detected tokens, expired hidden', async () => {
       const popup = await open()
 
-      await expect(popup.locator('.token-row')).toHaveCount(3)
+      await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(3)
       await shot(popup, mode.name, '01-tokens')
 
       await test.step('hover Copy, then Remove', async () => {
-        await popup.locator('.token-copy').first().hover()
+        await popup.locator('[class*="jr-token-copy--"]').first().hover()
         await shot(popup, mode.name, '02-hover-copy')
-        await popup.locator('.token-actions .token-remove').first().hover()
+        await popup.locator('[class*="jr-token-actions--"] [class*="jr-token-remove--"]').first().hover()
         await shot(popup, mode.name, '03-hover-remove')
         await popup.mouse.move(2, 2)
       })
@@ -60,7 +60,8 @@ for (const mode of MODES) {
 
         for (
           let i = 0;
-          i < 12 && !(await popup.locator('.expired-toggle').evaluate((el) => el === document.activeElement));
+          i < 12 &&
+          !(await popup.locator('[class*="jr-expired-toggle--"]').evaluate((el) => el === document.activeElement));
           i++
         ) {
           await popup.keyboard.press('Tab')
@@ -70,8 +71,8 @@ for (const mode of MODES) {
       })
 
       await test.step('expired tokens shown', async () => {
-        await popup.locator('.expired-toggle').click()
-        await expect(popup.locator('.token-row')).toHaveCount(5)
+        await popup.locator('[class*="jr-expired-toggle--"]').click()
+        await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(5)
         await popup.mouse.move(2, 2)
         await shot(popup, mode.name, '07-tokens-with-expired')
       })
@@ -88,7 +89,7 @@ for (const mode of MODES) {
         .getByRole('button', { name: /Copy token/ })
         .first()
         .click()
-      await expect(popup.locator('.token-actions.is-expanded')).toHaveCount(1)
+      await expect(popup.locator('[class*="jr-token-actions--"][class*="jr-is-expanded--"]')).toHaveCount(1)
       await popup.waitForTimeout(450)
       await popup.mouse.move(2, 2)
       await shot(popup, mode.name, '08-copy-countdown')

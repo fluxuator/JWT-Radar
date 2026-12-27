@@ -1,0 +1,31 @@
+/* ---- brand and logo (popup, settings, DevTools) ---- */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---- Popup header, site status, token cards, copy states, footer ---- */
+
+/* 8px above and below. The popup root adds no top padding, so the header is the only source of that space. */
+.header-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Logo, title and Settings button share one centre line. The 32px logo file is drawn at 28px. */
+.header-row .brand {
+  gap: 8px;
+}
+
+.header-row .brand img {
+  width: 28px;
+  height: 28px;
+}
+
+.header-row :global(.title) {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}

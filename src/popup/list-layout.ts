@@ -1,3 +1,5 @@
+import styles from './token-list.module.scss'
+
 /** How many cards the normal layout shows without scrolling. A list with more cards switches to the compact layout. */
 export const COMPACT_MIN_ROWS = 3
 
@@ -20,7 +22,7 @@ function layoutDelayMs(): number {
     : LAYOUT_TRANSITION_MS
 }
 
-const HELD_CLASS = 'is-held'
+const HELD_CLASS = styles['is-held']
 
 let releaseTimer: ReturnType<typeof setTimeout> | undefined
 

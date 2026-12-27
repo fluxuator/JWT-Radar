@@ -2,6 +2,8 @@ import { Icon, IconName, StatusBadge } from '@fluxuator/plugwright/ui'
 
 import { ExpiryStatus, ExpiryView } from '../lib/token-view'
 
+import styles from './chip.module.scss'
+
 export { InfoChip, StatusBadge, type BadgeTone } from '@fluxuator/plugwright/ui'
 
 export const EXPIRY_ICON: Record<ExpiryStatus, IconName> = {
@@ -36,7 +38,7 @@ interface ExpiryChipProps {
 export function ExpiryChip({ view, plain = false }: ExpiryChipProps) {
   if (plain) {
     return (
-      <span className={`expiry status-${view.status}`} title={view.exact ?? view.detail}>
+      <span className={`expiry ${styles[`status-${view.status}`]}`} title={view.exact ?? view.detail}>
         <Icon name={EXPIRY_ICON[view.status]} className="chip-icon" />
         <span aria-hidden="true">{view.short}</span>
         <span className="sr-only">{view.detail}</span>

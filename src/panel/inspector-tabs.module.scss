@@ -1,0 +1,28 @@
+.inspector-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.inspector-tab {
+  min-height: 32px;
+  margin-bottom: -1px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.inspector-tab:hover {
+  color: var(--fg);
+}
+
+.inspector-tab[aria-selected='true'] {
+  color: var(--violet);
+  border-bottom-color: var(--violet);
+  font-weight: 600;
+}

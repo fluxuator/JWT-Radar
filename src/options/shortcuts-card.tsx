@@ -5,6 +5,9 @@ import { useEffect, useState } from 'preact/hooks'
 import { ClearAvailability, clearAvailability, touchesClearAvailability } from '../lib/clear-availability'
 import { ClearCopiedResponse, Message } from '../lib/messages'
 
+import statesStyles from '../popup/states.module.scss'
+import styles from './shortcuts-card.module.scss'
+
 const SHORTCUT_COMMANDS = [
   {
     name: 'quick-copy',
@@ -156,7 +159,7 @@ export function ShortcutsCard() {
   return (
     <section className="card">
       <div className="card-title">
-        <Icon name="keyboard" className="card-icon keyboard-icon" />
+        <Icon name="keyboard" className={`card-icon ${styles['keyboard-icon']}`} />
         <span>Keyboard shortcuts</span>
       </div>
       <div className="shortcut-list">
@@ -175,11 +178,11 @@ export function ShortcutsCard() {
           <p className="hint">Quick Copy has no shortcut yet. Assign one in Configure shortcuts.</p>
         )}
       </div>
-      <div className="shortcut-footer">
+      <div className={styles['shortcut-footer']}>
         <span className="muted">Shortcuts are managed by Chrome.</span>
         <button
           type="button"
-          className="link shortcut-config"
+          className={`link ${styles['shortcut-config']}`}
           onClick={() => void chrome.tabs.create({ url: 'chrome://extensions/shortcuts' })}
         >
           Configure shortcuts
@@ -203,23 +206,23 @@ function ShortcutRow({ title, hint, shortcut, action, available }: ShortcutRowPr
   const keys = formatShortcut(shortcut, currentPlatform())
 
   return (
-    <div className="shortcut-row">
+    <div className={styles['shortcut-row']}>
       <div>
         <div className="pref-title">{title}</div>
         <p className="pref-hint">{hint}</p>
         {action && <ClearNow title={title} action={action} enabled={available[action.clears]} />}
       </div>
       {keys ? (
-        <span className="keycaps">
+        <span className={styles['keycaps']}>
           <span className="sr-only">{keys.map((key) => key.spoken).join(' ')}</span>
           {keys.map((key) => (
-            <kbd key={`${key.label}-${key.spoken}`} className="keycap" aria-hidden="true">
+            <kbd key={`${key.label}-${key.spoken}`} className={styles['keycap']} aria-hidden="true">
               {keycapContent(key.label)}
             </kbd>
           ))}
         </span>
       ) : (
-        <span className="muted shortcut-empty">Not assigned</span>
+        <span className={`muted ${styles['shortcut-empty']}`}>Not assigned</span>
       )}
     </div>
   )
@@ -228,7 +231,7 @@ function ShortcutRow({ title, hint, shortcut, action, available }: ShortcutRowPr
 function keycapContent(label: string) {
   const icon = MODIFIER_ICONS[label]
 
-  return icon ? <Icon name={icon} className="keycap-icon" /> : label
+  return icon ? <Icon name={icon} className={styles['keycap-icon']} /> : label
 }
 
 interface ClearNowProps {
@@ -260,20 +263,20 @@ function ClearNow({ title, action, enabled }: ClearNowProps) {
   }
 
   return (
-    <div className="shortcut-action-row">
+    <div className={styles['shortcut-action-row']}>
       <button
         type="button"
-        className="link secondary link-with-icon"
+        className={`link secondary ${statesStyles['link-with-icon']}`}
         aria-label={`${title} now`}
         title={enabled ? undefined : action.idle}
         disabled={!enabled}
         onClick={() => void clear()}
       >
-        <Icon name={action.icon} className="link-icon" />
+        <Icon name={action.icon} className={statesStyles['link-icon']} />
         Clear now
       </button>
       {/* Always in the page, so the screen reader hears it when it is filled. It takes no room while empty. */}
-      <span className="shortcut-result" role="status">
+      <span className={styles['shortcut-result']} role="status">
         {result && <ClearResultText result={result} />}
       </span>
     </div>

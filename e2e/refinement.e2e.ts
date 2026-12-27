@@ -8,14 +8,14 @@ import { expectLayout, settledLayout } from './popup-layout.ts'
 const CLEANUP_RESULT_KEY = 'clipboard:cleanup-result'
 
 /** The result line at the right end of the "Detected tokens" row. */
-const feedbackOf = (popup: Page) => popup.locator('.section-row .clipboard-feedback')
+const feedbackOf = (popup: Page) => popup.locator('[class*="jr-section-row--"] [class*="jr-clipboard-feedback--"]')
 
 /** The boxes of the heading, the result line and the popup, to prove that nothing overlaps, wraps or scrolls. */
 async function rowGeometry(popup: Page) {
   return popup.evaluate(() => {
     const rect = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
-    const heading = rect('.section-title')
-    const message = document.querySelector('.clipboard-feedback > span')
+    const heading = rect('[class*="jr-section-title--"]')
+    const message = document.querySelector('[class*="jr-clipboard-feedback--"] > span')
     const line = message?.getBoundingClientRect()
 
     return {
@@ -23,7 +23,7 @@ async function rowGeometry(popup: Page) {
       messageLeft: line?.left ?? null,
       messageHeight: line?.height ?? null,
       messageWraps: message === null ? false : message.scrollWidth > message.clientWidth,
-      rowHeight: rect('.section-row')?.height ?? 0,
+      rowHeight: rect('[class*="jr-section-row--"]')?.height ?? 0,
       popupOverflows: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     }
   })
@@ -105,7 +105,7 @@ test.describe('clipboard feedback in the heading row', () => {
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const popup = await openPopup(extension, page)
     const before = await settledLayout(popup)
-    const fingerprint = await popup.locator('.token-row').first().getAttribute('data-fingerprint')
+    const fingerprint = await popup.locator('[class*="jr-token-row--"]').first().getAttribute('data-fingerprint')
 
     // The service worker writes this result after it really cleared the clipboard. The unit tests cover the cleanup
     // itself, and this checks what the popup shows when the result arrives.
@@ -126,7 +126,7 @@ test.describe('clipboard feedback in the heading row', () => {
     await shot(popup, 'feedback-light', 'cleared')
 
     await expect(feedbackOf(popup)).toHaveText('', { timeout: 4000 })
-    await expect(popup.locator('.token-actions.is-expanded')).toHaveCount(0)
+    await expect(popup.locator('[class*="jr-token-actions--"][class*="jr-is-expanded--"]')).toHaveCount(0)
     await expect(popup.getByRole('button', { name: /^Remove detected token/ })).toHaveCount(3)
     await expectLayout(popup, before, 'Clipboard cleared has faded')
     await popup.close()
@@ -138,14 +138,14 @@ test.describe('clipboard feedback in the heading row', () => {
     const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
     const popup = await openPopup(extension, page)
     const before = await settledLayout(popup)
-    const pill = popup.locator('.token-actions').first()
+    const pill = popup.locator('[class*="jr-token-actions--"]').first()
     const pillBefore = await pill.boundingBox()
 
     await popup
       .getByRole('button', { name: /Copy token/ })
       .first()
       .click()
-    await expect(popup.locator('.token-actions.is-expanded')).toHaveCount(1)
+    await expect(popup.locator('[class*="jr-token-actions--"][class*="jr-is-expanded--"]')).toHaveCount(1)
     await expect(feedbackOf(popup)).toHaveText('Copied to clipboard')
     await expect(popup.getByText('Clear in')).toBeVisible()
     await expectLayout(popup, before, 'the countdown and the message appear together')
@@ -159,23 +159,25 @@ test.describe('the DevTools information block', () => {
     test(`is one line, with the shortcut right after the text (${platform})`, async ({ extension, site }) => {
       const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
       const popup = await openPopup(extension, page, { platform, fixedFont: true })
-      const block = popup.locator('.devtools-info')
+      const block = popup.locator('[class*="jr-devtools-info--"]')
 
       await expect(block).toBeVisible()
-      await expect(popup.locator('.devtools-keycap')).toHaveText(platform === 'mac' ? '⌥⌘I' : 'Ctrl+Shift+I')
+      await expect(popup.locator('[class*="jr-devtools-keycap--"]')).toHaveText(
+        platform === 'mac' ? '⌥⌘I' : 'Ctrl+Shift+I'
+      )
       await expect(block).toHaveAttribute('title', 'Open DevTools and select the JWT Radar panel.')
 
       const facts = await popup.evaluate(() => {
         const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
-        const info = document.querySelector('.devtools-info')
+        const info = document.querySelector('[class*="jr-devtools-info--"]')
         const style = info === null ? null : getComputedStyle(info)
-        const text = document.querySelector('.devtools-info-text')
+        const text = document.querySelector('[class*="jr-devtools-info-text--"]')
         const icon = document.querySelector('.devtools-info-icon')
-        const site = document.querySelector('.site-status')
-        const frame = box('.token-row')
-        const infoBox = box('.devtools-info')
-        const keycap = box('.devtools-keycap')
-        const label = box('.devtools-info-text')
+        const site = document.querySelector('[class*="jr-site-status--"]')
+        const frame = box('[class*="jr-token-row--"]')
+        const infoBox = box('[class*="jr-devtools-info--"]')
+        const keycap = box('[class*="jr-devtools-keycap--"]')
+        const label = box('[class*="jr-devtools-info-text--"]')
 
         return {
           height: infoBox?.height,
@@ -235,12 +237,12 @@ test.describe('the website status block', () => {
 
     const popup = await openPopup(extension, page)
 
-    await expect(popup.locator('.site-host-name')).toBeVisible()
+    await expect(popup.locator('[class*="jr-site-host-name--"]')).toBeVisible()
 
     const facts = await popup.evaluate(() => {
-      const name = document.querySelector('.site-host-name')
+      const name = document.querySelector('[class*="jr-site-host-name--"]')
       const status = document.querySelector('.status-label')
-      const bar = document.querySelector('.site-status')
+      const bar = document.querySelector('[class*="jr-site-status--"]')
 
       return {
         cut: name === null ? false : name.scrollWidth > name.clientWidth,
@@ -324,7 +326,7 @@ test.describe('the four reference screenshots', () => {
       const page = await visitSite(extension, `http://localhost:${site.port}/`, '3')
       const popup = await openPopup(extension, page, { colorScheme })
 
-      await expect(popup.locator('.token-row')).toHaveCount(3)
+      await expect(popup.locator('[class*="jr-token-row--"]')).toHaveCount(3)
       await popup.mouse.move(2, 2)
       await settledLayout(popup)
       await shot(popup, 'reference', `${colorScheme}-scanning-on`)

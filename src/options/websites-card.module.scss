@@ -1,0 +1,116 @@
+.site-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+/* One website with its expanded content. The divider sits under the whole entry, never between the Related hosts
+   heading and its panel. */
+.site-entry {
+  border-bottom: 1px solid var(--border);
+}
+
+.site-info {
+  min-width: 0;
+}
+
+.site-pattern {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.site-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  flex: none;
+}
+
+.state-dot:global(.on) {
+  background: var(--color-active);
+  border-color: var(--color-active);
+}
+
+.state-dot:global(.paused) {
+  background: var(--color-expiring);
+  border-color: var(--color-expiring);
+}
+
+/* The disclosure and its help trigger share one row. The gap keeps the two focus outlines apart. */
+.related-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.related-heading :global(.disclosure) {
+  margin-top: 0;
+  align-self: auto;
+}
+
+.disclosure-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.icon-button.remove-site {
+  width: 28px;
+  height: 28px;
+}
+
+.icon-button.remove-site:not(:disabled):hover {
+  color: var(--color-error);
+  border-color: var(--border);
+}
+
+.remove-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-icon);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  transition:
+    background-color var(--duration-standard) var(--ease-interact),
+    border-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
+  line-height: 1;
+}
+
+/* Icon buttons: transparent until hovered, then a circular tint. Stronger when pressed. No movement. */
+.icon-button:not(:disabled):hover {
+  color: var(--fg);
+  border-color: var(--border);
+  background: var(--ghost-hover);
+}
+
+.icon-button:not(:disabled):active {
+  background: var(--ghost-pressed);
+}

@@ -1,0 +1,58 @@
+/* Product specific Settings rules. Shared rules come from @fluxuator/plugwright/settings.css. */
+/* ---- allowed websites ---- */
+
+/* Four sites show at once. More scroll inside the card, with the same thin bar and edge fades as the popup list.
+   The fades take the card colour here, not the popup surface. */
+.card .scroll-frame {
+  --fade-surface: var(--panel);
+}
+
+.scroll-list {
+  /* Room for focus outlines (2px ring plus 2px offset). Both overflow axes clip them, so the list pads 6px inside
+     every edge and pulls the same 6px outside with a negative margin: the layout does not move. */
+  max-height: 344px; /* four rows of 83px (332px) plus the 6px clearance above and below */
+  margin: -6px;
+  padding: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 12px 0;
+  scrollbar-gutter: stable;
+}
+
+/* Disclosure for Related hosts: a chevron and the host count, no underline. The count stays visible at zero. */
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 6px 2px 0;
+  border: 0;
+  border-radius: var(--radius-icon);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.disclosure:hover {
+  color: var(--fg);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+[data-pw='footer-links'] a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+  border-radius: var(--radius-inline);
+}
+
+[data-pw='footer-links'] a:hover {
+  text-decoration-thickness: 2px;
+}

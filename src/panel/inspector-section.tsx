@@ -3,6 +3,8 @@ import { ComponentChildren } from 'preact'
 import { PropsWithChildren } from 'preact/compat'
 import { useId, useState } from 'preact/hooks'
 
+import styles from './inspector-section.module.scss'
+
 type InspectorSectionProps = PropsWithChildren<{
   title: string
   part?: string
@@ -27,23 +29,23 @@ export function InspectorSection({
   const bodyId = useId()
 
   return (
-    <section className={`inspector-section${part ? ` ${part}` : ''}`}>
-      <div className="section-head">
+    <section className={`${styles['inspector-section']}${part ? ` ${styles[part]}` : ''}`}>
+      <div className={styles['section-head']}>
         <button
           type="button"
-          className="section-toggle"
+          className={styles['section-toggle']}
           aria-expanded={open}
           aria-controls={lazy && !open ? undefined : bodyId}
           onClick={() => setOpen(!open)}
         >
-          <Icon name={open ? 'chevronDown' : 'chevronRight'} className="section-chevron" />
-          <span className="section-title-text">{title}</span>
-          {meta !== undefined && <span className="section-meta">{meta}</span>}
+          <Icon name={open ? 'chevronDown' : 'chevronRight'} className={styles['section-chevron']} />
+          <span className={styles['section-title-text']}>{title}</span>
+          {meta !== undefined && <span className={styles['section-meta']}>{meta}</span>}
         </button>
         {copy}
       </div>
       {(!lazy || open) && (
-        <div id={bodyId} className="section-body" hidden={!open}>
+        <div id={bodyId} className={styles['section-body']} hidden={!open}>
           {children}
         </div>
       )}

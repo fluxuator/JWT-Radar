@@ -1,0 +1,121 @@
+/* The heading row: title and count at the left, the clipboard result at the right. The count badge (20px) sets the row
+   height and the result is a 16px line, so the result appearing or fading never moves the row or the list. */
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin: 4px 0 0;
+}
+
+.section-row .section-title {
+  margin: 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body:global(.popup) > :global(#app) > :global(.stack):has(> .token-list-frame) {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+body:global(.popup) > :global(#app) > :global(.stack):has(> .token-list-frame) > :not(.token-list-frame) {
+  flex-shrink: 0;
+}
+
+/* The frame only exists to hold the scroll-edge fades, which must not scroll with the cards. It has no surface of its
+   own. The negative right margin lets the scrollbar sit in the popup padding, so the cards end exactly where the site
+   status box and the footer end. Below the cards, the stack gap of 8px is the only spacing. */
+.token-list-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0 -10px 0 0;
+}
+
+/* The list has no surface of its own: no border, background, radius or shadow. Cards keep theirs. The scrollbar sits
+   in a 6px gutter, with 4px between it and the cards and 2px to the popup edge. scrollbar-gutter keeps the width the same whether or not the list
+   scrolls. scroll-padding keeps a card that keyboard focus scrolls into view clear of the fade zone. */
+.token-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-right: 4px;
+  scroll-padding: 12px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.token-list > * {
+  flex-shrink: 0;
+}
+
+/* Expired tokens: a text action pinned under the list, and the empty state when every token has expired. */
+.expired-toggle {
+  /* Pinned under the scrolling list, so it is reachable without scrolling. Outside the list's clipping, so its focus
+     ring is never cut off. It hugs its text instead of stretching across the popup. */
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: var(--radius-control);
+}
+
+.no-active-tokens {
+  padding: 12px 0;
+}
+
+.popup-state-stack-tokens {
+  margin-top: 4px;
+  padding-bottom: var(--space-xs);
+}
+
+/* ---- Compact layout of the token popup ----
+   The token list can take the space of the DevTools block and the large radar. The radar action is one control with
+   two layouts: the large circle with its label below, and a full-width pill with a 24px radar and the label beside
+   it. Circle and label are absolutely placed, so each moves and resizes on its own, and the radar keeps running. The
+   height of the whole popup is held while the layout changes (see list-layout.ts): the list takes the freed space,
+   and the website row and the footer stay where they are. The list keeps growing while the height is held, so going
+   back to the large layout is the same motion in reverse: the radar grows into the space the list gives up. */
+body:global(.popup).is-held > :global(#app) {
+  flex-grow: 1;
+}
+
+body:global(.popup) > :global(#app) > :global(.stack):global(.is-compact):has(> .token-list-frame),
+:global(.stack):global(.is-compact) > .token-list-frame,
+:global(.stack):global(.is-compact) .token-list,
+body.is-held > :global(#app) > :global(.stack):has(> .token-list-frame),
+body.is-held :global(.stack) > .token-list-frame,
+body.is-held :global(.stack) .token-list {
+  flex-grow: 1;
+}
+
+.popup-state-stack-tokens {
+  transition:
+    margin-top var(--duration-layout) var(--ease-interact),
+    padding-bottom var(--duration-layout) var(--ease-interact);
+}
+
+:global(.stack):global(.is-compact) > .popup-state-stack-tokens {
+  margin-top: 0;
+  padding-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup-state-stack-tokens {
+    transition: none;
+  }
+}

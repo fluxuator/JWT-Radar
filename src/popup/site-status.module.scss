@@ -1,0 +1,61 @@
+.site-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: var(--radius-section);
+  background: var(--surface);
+  min-width: 0;
+}
+
+/* The host takes the space the status leaves. Only the name is cut with an ellipsis: the icon and the status never
+   are. */
+.site-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.site-host-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.site-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted);
+}
+
+:global(.status-label).status-active {
+  color: var(--color-active);
+}
+
+:global(.status-label).status-paused {
+  color: var(--color-expiring);
+}
+
+:global(.status-label).status-reload {
+  color: var(--color-expiring);
+}
+
+.status-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+/* Compact status row, 32px copy slot, white cards, 16px gap above the footer. */
+.site-status {
+  padding: 10px 8px;
+}
+
+.site-host-name {
+  font-size: 12px;
+}

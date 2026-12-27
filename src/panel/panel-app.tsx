@@ -14,6 +14,8 @@ import { nowMs, TokenInspector } from './inspector'
 import { ManualDecoder } from './inspector-types'
 import { PanelEmpty } from './panel-empty'
 
+import styles from './panel-app.module.scss'
+
 const POLL_INTERVAL_MS = 2000
 const EMPTY: TabTokensResponse = {
   authorized: false,
@@ -164,13 +166,13 @@ export function PanelApp({ version, tabId }: PanelAppProps) {
   }
 
   return (
-    <div className="panel-shell">
-      <div className="panel-layout">
-        <aside className="sidebar" aria-label="Detected tokens">
+    <div className={styles['panel-shell']}>
+      <div className={styles['panel-layout']}>
+        <aside className={styles['sidebar']} aria-label="Detected tokens">
           {!data.unsupported && (
-            <div className="sidebar-search">
-              <div className="search-field">
-                <Icon name="search" className="search-icon" />
+            <div className={styles['sidebar-search']}>
+              <div className={styles['search-field']}>
+                <Icon name="search" className={styles['search-icon']} />
                 <input
                   id="search"
                   type="search"
@@ -183,7 +185,7 @@ export function PanelApp({ version, tabId }: PanelAppProps) {
               <button
                 id="refresh"
                 type="button"
-                className="icon-button"
+                className={styles['icon-button']}
                 aria-label="Refresh tokens"
                 title="Refresh tokens"
                 onClick={() => void load()}
@@ -192,8 +194,8 @@ export function PanelApp({ version, tabId }: PanelAppProps) {
               </button>
             </div>
           )}
-          <h2 className="sidebar-heading">{`Detected tokens (${data.tokens.length})`}</h2>
-          <ul id="list" className="panel-token-list">
+          <h2 className={styles['sidebar-heading']}>{`Detected tokens (${data.tokens.length})`}</h2>
+          <ul id="list" className={styles['panel-token-list']}>
             {data.tokens.map((token) =>
               names.has(token.token) &&
               matches(token, names.get(token.token) as TokenPresentation, query.trim().toLowerCase()) ? (
@@ -210,17 +212,17 @@ export function PanelApp({ version, tabId }: PanelAppProps) {
           </ul>
           <button
             type="button"
-            className="panel-token manual-nav"
+            className={`${styles['panel-token']} ${styles['manual-nav']}`}
             aria-current={view === 'manual' ? 'true' : undefined}
             onClick={() => setView('manual')}
           >
-            <Icon name="code" className="nav-icon" />
-            <span className="nav-body">
-              <span className="panel-token-name">Manual decoder</span>
+            <Icon name="code" className={styles['nav-icon']} />
+            <span className={styles['nav-body']}>
+              <span className={styles['panel-token-name']}>Manual decoder</span>
             </span>
           </button>
         </aside>
-        <main id="detail" className="detail">
+        <main id="detail" className={styles['detail']}>
           {view === 'manual' ? (
             <TokenInspector mode="manual" manual={manualDecoder} />
           ) : item && presentation ? (
@@ -232,7 +234,7 @@ export function PanelApp({ version, tabId }: PanelAppProps) {
               presentations={names}
             />
           ) : (
-            <div className="detail-empty">
+            <div className={styles['detail-empty']}>
               <PanelEmpty
                 data={data}
                 onOpenManual={() => setView('manual')}
@@ -259,22 +261,27 @@ function TokenListRow({ item, presentation, selected, onSelect, onRemove }: Toke
   const expiry = describeExpiry(item.token, nowMs())
 
   return (
-    <li className="panel-token-item">
-      <button type="button" className="panel-token" aria-current={selected ? 'true' : undefined} onClick={onSelect}>
-        <Icon name="keyRound" className="nav-icon" />
-        <span className="nav-body">
-          <span className="panel-token-name" title={presentation.title}>
+    <li className={styles['panel-token-item']}>
+      <button
+        type="button"
+        className={styles['panel-token']}
+        aria-current={selected ? 'true' : undefined}
+        onClick={onSelect}
+      >
+        <Icon name="keyRound" className={styles['nav-icon']} />
+        <span className={styles['nav-body']}>
+          <span className={styles['panel-token-name']} title={presentation.title}>
             {presentation.title}
           </span>
-          <span className="panel-token-source" title={presentation.secondary}>
+          <span className={styles['panel-token-source']} title={presentation.secondary}>
             {presentation.secondary}
           </span>
-          <span className="status-row">
+          <span className={styles['status-row']}>
             <ExpiryChip view={expiry} />
           </span>
         </span>
       </button>
-      <RemoveButton className="token-remove" label="Remove token" onRemove={onRemove} />
+      <RemoveButton className={styles['token-remove']} label="Remove token" onRemove={onRemove} />
     </li>
   )
 }

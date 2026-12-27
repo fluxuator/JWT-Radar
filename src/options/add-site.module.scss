@@ -1,0 +1,63 @@
+.add-block {
+  margin-top: 16px;
+}
+
+.add-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.add-row input,
+.add-row button {
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.add-row input {
+  min-width: 0;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.add-row button {
+  padding: 0 14px;
+}
+
+.add-row button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* "Website added" after a successful add. Empty, it takes no room. */
+.add-notice {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.add-notice:empty {
+  margin: 0;
+}
+
+/* The helper lines under the field sit close together. */
+.add-block :global(.hint) + :global(.hint) {
+  margin-top: 2px;
+}
+
+/* Port range hint: a 12px help icon before the text, so the line reads as a note to look at. */
+.range-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scope {
+  margin: 6px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

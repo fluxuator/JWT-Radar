@@ -1,0 +1,241 @@
+/* Remove token: DevTools token rows are relative-positioned so the trash button can sit in the corner. */
+.panel-token-item {
+  position: relative;
+}
+
+.panel-token-item .panel-token-name {
+  padding-right: 24px;
+}
+
+.token-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.panel-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+}
+
+/* The shared footer takes its side padding from the popup root. The panel has no such root, so it pads itself to the
+   same 12px as the sidebar and the inspector, and the footer ends where the content ends. */
+.panel-shell > :global(.footer) {
+  flex: none;
+  margin-top: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.panel-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Native horizontal resize: the handle sits at the sidebar's right edge. Chrome 120 supports it on overflow boxes. */
+.sidebar {
+  box-sizing: border-box;
+  width: 260px;
+  min-width: 200px;
+  max-width: 60vw;
+  resize: horizontal;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.search-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 14px 0 32px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-icon);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-standard) var(--ease-interact),
+    border-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
+}
+
+/* Bordered icon buttons: a surface tint on hover, a stronger one when pressed. No movement. */
+.icon-button:not(:disabled):hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.icon-button:not(:disabled):active {
+  background: var(--surface-pressed);
+}
+
+.sidebar-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Only the list scrolls. The search, the heading and Manual decoder keep their place. The 3px padding and the equal
+   negative margin leave room for the focus rings of the rows, which the scroll box would clip otherwise. */
+.panel-token-list {
+  list-style: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: -3px;
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.panel-token-list > * {
+  flex-shrink: 0;
+}
+
+.panel-token {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-token);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-token:hover {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+/* Selection is a tint, not a thick border. */
+.panel-token[aria-current='true'] {
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+
+.panel-token-name,
+.panel-token-source {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-token-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-token-source {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.detail {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.detail-empty {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: auto;
+  /* At least 32px above and below the state. The state centres itself in what is left, and the area scrolls. */
+  padding: 32px 24px;
+}
+
+/* Status chips stay on one line each; the row wraps as a whole when the panel is narrow. */
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-row :global(.chip) {
+  white-space: nowrap;
+}
+
+/* Manual decoder: the last sidebar item uses the token row styles, pinned to the bottom of the sidebar. */
+.manual-nav {
+  flex: none;
+}
+
+/* Sidebar items: a 16px icon in a left column, the text in the right column, aligned with the first line. */
+.sidebar .panel-token {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+}
+
+.sidebar .nav-icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.nav-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}

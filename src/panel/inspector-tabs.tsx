@@ -1,6 +1,8 @@
 import { TargetedKeyboardEvent } from 'preact'
 import { useRef } from 'preact/hooks'
 
+import styles from './inspector-tabs.module.scss'
+
 export type Tab = 'decoded' | 'claims'
 
 const TABS: readonly { id: Tab; label: string }[] = [
@@ -37,7 +39,7 @@ export function TabStrip({ activeTab, claimsEnabled, onSelect }: TabStripProps) 
   }
 
   return (
-    <div role="tablist" aria-label="Token views" className="inspector-tabs">
+    <div role="tablist" aria-label="Token views" className={styles['inspector-tabs']}>
       {TABS.map((candidate) => {
         const disabled = candidate.id === 'claims' && !claimsEnabled
 
@@ -55,7 +57,7 @@ export function TabStrip({ activeTab, claimsEnabled, onSelect }: TabStripProps) 
             aria-disabled={disabled || undefined}
             disabled={disabled}
             tabIndex={activeTab === candidate.id ? 0 : -1}
-            className="inspector-tab"
+            className={styles['inspector-tab']}
             onClick={() => onSelect(candidate.id)}
             onKeyDown={onTabKeyDown}
           >

@@ -1,0 +1,122 @@
+.raw-part-header {
+  color: var(--cyan);
+}
+
+.raw-part-payload {
+  color: var(--violet);
+}
+
+.raw-part-signature {
+  color: var(--pink);
+}
+
+/* Raw JWT field: the shared textarea border (theme.css) sits on the textarea itself. The token is coloured underneath,
+   and the textarea on top is transparent, so editing, the caret and the selection stay native. */
+.raw-field {
+  position: relative;
+  border-radius: var(--radius-editor);
+  background: var(--bg);
+}
+
+.raw-field-highlight,
+.raw-field-input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.raw-field-highlight {
+  position: absolute;
+  inset: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--fg);
+}
+
+.raw-field-input {
+  position: relative;
+  display: block;
+  height: 88px;
+  min-height: 88px;
+  resize: vertical;
+  background: transparent;
+  color: var(--fg);
+}
+
+/* Only text with a JWT shape is coloured underneath, so the text here turns transparent. Other input stays visible. */
+.raw-field-colored .raw-field-input {
+  color: transparent;
+  caret-color: var(--fg);
+}
+
+.raw-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A group of toolbar actions. Two groups side by side get a divider; a single group gets none. */
+.raw-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.raw-group + .raw-group {
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+/* The clipboard group sits at the right edge, so Copy token keeps its place when the left side changes width. */
+.raw-group-clipboard {
+  margin-left: auto;
+}
+
+/* Plain inline feedback in the success colour: no badge, fill or border. Fades in only. */
+.clipboard-cleared {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-copy-success);
+  white-space: nowrap;
+  animation: clipboard-cleared-in 150ms ease-out;
+}
+
+.clipboard-cleared-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@keyframes clipboard-cleared-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.clipboard-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.clipboard-caption-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}

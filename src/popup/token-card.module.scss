@@ -1,0 +1,267 @@
+.status-danger {
+  color: var(--color-error);
+}
+
+.token-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-token);
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+}
+
+@media (forced-colors: active) {
+  .token-row {
+    border-color: CanvasText;
+    color: CanvasText;
+  }
+}
+
+/* Source pill, identifier, expiry: three short lines, the pill first. */
+.token-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The three rows of a card (source, identifier, expiry) are one line each, 16px high, with a 12px icon and 4px before
+   the text, so the icons share a column and the texts share a start. A long text is cut with an ellipsis and never
+   wraps, so the card is the same height whatever it holds. */
+.token-line,
+.token-main :global(.expiry) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 16px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.token-sources {
+  gap: 8px;
+}
+
+/* The identifier row. A name is neutral text in the UI font. A fingerprint is muted monospace. Both icons are neutral. */
+.token-id {
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.token-line-icon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--muted);
+}
+
+.token-id-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.token-id-fingerprint {
+  color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+}
+
+/* The short fingerprint of a card whose name another card shares. It keeps its size when the name is cut. */
+.token-id-hint {
+  flex: none;
+  color: var(--muted);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+}
+
+.copy-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Action area of a card: one segmented pill, Copy on the left and Remove on the right. Its outer size is the same in
+   every state, so the card, the text and the list never move. While the clipboard countdown runs the Copy segment
+   grows over the whole pill and the Remove segment and the divider fade out. */
+.token-actions {
+  --token-action-size: 32px;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 88px;
+  height: var(--token-action-size);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.token-copy,
+.token-actions .token-remove {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  /* The ring sits inside the segment, so the pill's border and the neighbour never clip it. */
+  outline-offset: -2px;
+  transition:
+    width var(--duration-expand) var(--ease-interact),
+    border-radius var(--duration-expand) var(--ease-interact),
+    opacity var(--duration-expand) var(--ease-interact),
+    background-color var(--duration-standard) var(--ease-interact),
+    color var(--duration-standard) var(--ease-interact);
+}
+
+/* Each segment owns the outer corners on its side, so its hover fill follows the pill. */
+.token-copy {
+  left: 0;
+  width: 50%;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+  overflow: hidden;
+}
+
+.token-actions .token-remove {
+  right: 0;
+  width: 50%;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  color: var(--muted);
+}
+
+.token-actions .token-remove svg,
+.token-actions .copy-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.token-divider {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 50%;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--border);
+  pointer-events: none;
+  transition: opacity var(--duration-expand) var(--ease-interact);
+}
+
+.token-copy:hover,
+.token-actions .token-remove:hover {
+  background: var(--surface-hover);
+}
+
+.token-copy:active,
+.token-actions .token-remove:active {
+  background: var(--surface-pressed);
+}
+
+/* Only the destructive segment changes its glyph colour. */
+.token-actions .token-remove:hover {
+  color: var(--color-error);
+}
+
+.token-actions.is-expanded .token-copy {
+  width: 100%;
+  border-radius: var(--radius-pill);
+  cursor: default;
+}
+
+.token-actions.is-expanded .token-copy:hover,
+.token-actions.is-expanded .token-copy:active {
+  background: transparent;
+}
+
+/* Remove and the divider fade out while Copy grows over them. Remove is inert then, so it cannot be tabbed to or
+   clicked. */
+.token-actions.is-expanded .token-remove,
+.token-actions.is-expanded .token-divider {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The two faces of the Copy button share its box. The icon is centred in the circle's own area, the timer face fills
+   the pill. Only one is visible at a time. */
+.token-copy-face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  transition: opacity var(--duration-expand) var(--ease-interact);
+}
+
+.token-copy-idle {
+  left: 0;
+  width: 43px;
+  justify-content: center;
+  opacity: 1;
+}
+
+.token-copy-timer {
+  left: 8px;
+  right: 0;
+  gap: 6px;
+  justify-content: space-between;
+  opacity: 0;
+}
+
+/* The ring is 30px here, centred in the 44px circle it grows from. The pill is as wide as both buttons and their gap,
+   which leaves room for "Clear in" and the ring. */
+.token-copy-timer [data-tone] {
+  width: 30px;
+  height: 30px;
+}
+
+.token-actions.is-expanded .token-copy-idle {
+  opacity: 0;
+}
+
+.token-actions.is-expanded .token-copy-timer {
+  opacity: 1;
+}
+
+.token-copy-caption {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* "Clipboard cleared" is longer than the pill's room, so it takes two short lines next to its check. */
+.token-cleared-caption {
+  white-space: normal;
+  font-size: 10px;
+}
+
+.token-cleared-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-left: 2px;
+  color: var(--color-success);
+}

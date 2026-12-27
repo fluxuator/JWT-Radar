@@ -1,0 +1,118 @@
+.claims-table,
+.timestamp-table {
+  width: 100%;
+  border-collapse: collapse;
+  /* theme.css sets tables to monospace. Labels and descriptions are prose; only names, values and dates are mono. */
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.claims-table th,
+.claims-table td,
+.timestamp-table th,
+.timestamp-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  /* Centred, so a one-line row lines its text and the copy button up. Multi-line rows keep the button in the middle. */
+  vertical-align: middle;
+}
+
+.claims-table thead th,
+.timestamp-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.claim-name {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.claim-desc {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.claim-value {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.claim-copy {
+  width: 36px;
+  text-align: right;
+}
+
+.timestamp-table th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.timestamp-table td:nth-child(2),
+.timestamp-table td.timestamp-raw {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* The raw value can be any JSON the token holds, so a long one wraps instead of being cut by the section. */
+.timestamp-table td.timestamp-raw {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.claims {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Claim stays compact, Description is 340px on wide panels and wraps on narrow ones, Value takes the rest. */
+.claims-table th:nth-child(1),
+.claims-table td:nth-child(1) {
+  width: 90px;
+}
+
+.claims-table th:nth-child(2),
+.claims-table td:nth-child(2) {
+  width: min(340px, 36%);
+}
+
+.claim-time {
+  /* The readable time follows the number on the same line, so a timestamp row takes one line. */
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.claim-time-invalid {
+  color: var(--color-error);
+}
+
+.unset-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.unset-toggle:hover {
+  color: var(--fg);
+}
+
+.claims-unset[hidden] {
+  display: none;
+}
