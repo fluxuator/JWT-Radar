@@ -41,12 +41,12 @@ jobs:
     # After a Release run, publish only when it succeeded.
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
-      - name: Check the publish token
+      - name: Check the publish key
         env:
-          WEBSITE_PUBLISH_TOKEN: ${{ secrets.WEBSITE_PUBLISH_TOKEN }}
+          WEBSITE_DEPLOY_KEY: ${{ secrets.WEBSITE_DEPLOY_KEY }}
         run: |
-          if [[ -z "$WEBSITE_PUBLISH_TOKEN" ]]; then
-            echo "::error::Secret WEBSITE_PUBLISH_TOKEN is not set. See the maintainer's private publishing notes."
+          if [[ -z "$WEBSITE_DEPLOY_KEY" ]]; then
+            echo "::error::Secret WEBSITE_DEPLOY_KEY is not set. See the maintainer's private publishing notes."
             exit 1
           fi
 
@@ -70,7 +70,8 @@ jobs:
           repository: ${{ env.WEBSITE_REPOSITORY }}
           ref: ${{ env.WEBSITE_BRANCH }}
           path: website
-          token: ${{ secrets.WEBSITE_PUBLISH_TOKEN }}
+          # A deploy key of the website repository. Its branch rules let this key push without a pull request.
+          ssh-key: ${{ secrets.WEBSITE_DEPLOY_KEY }}
           # The credential is needed for the push below. It lives only in this job's workspace.
           persist-credentials: true
 
@@ -173,5 +174,5 @@ jobs:
             git pull --rebase origin "$WEBSITE_BRANCH"
           done
 
-          echo "::error::Could not push to ${WEBSITE_REPOSITORY}. Check that WEBSITE_PUBLISH_TOKEN is valid, has Contents read and write on that repository, and that the branch accepts direct pushes."
+          echo "::error::Could not push to ${WEBSITE_REPOSITORY}. Check that WEBSITE_DEPLOY_KEY is a deploy key with write access to that repository, and that the branch rules let deploy keys push."
           exit 1
