@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: chrome-web-store
     steps:
-      - uses: fluxuator/plugwright/actions/store-publish@07890cb0bd1e2c9056b82fe24946c2024f02ab7a5e56d7bdb983335bb35298df
+      - uses: fluxuator/plugwright/actions/store-publish@2900151d6d09a37299c1a8f659c8d604af2ee6611cd098f516f02999b778618f
         with:
           version: ${{ inputs.version }}
           zip-prefix: jwt-radar
