@@ -163,3 +163,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+test('the privacy note icon sits on the centre of its first line', async ({ extension }) => {
+  const settings = await extension.context.newPage()
+
+  await settings.goto(`chrome-extension://${extension.id}/options.html`)
+
+  const offset = await settings.locator('.support-privacy').evaluate((note) => {
+    const icon = note.querySelector('svg')!.getBoundingClientRect()
+    const range = document.createRange()
+
+    range.selectNodeContents(note.querySelector('svg')!.nextSibling!)
+
+    const line = range.getClientRects()[0]
+
+    return icon.top + icon.height / 2 - (line.top + line.height / 2)
+  })
+
+  expect(Math.abs(offset)).toBeLessThanOrEqual(0.5)
+})
