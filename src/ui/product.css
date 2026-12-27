@@ -1056,10 +1056,6 @@ body.popup > #app > .stack:has(> .token-list-frame) > :not(.token-list-frame) {
   font-family: inherit;
 }
 
-.status-label.status-not-allowed {
-  color: var(--color-expiring);
-}
-
 .popup-state-stack-tokens {
   margin-top: 4px;
   padding-bottom: var(--space-xs);
