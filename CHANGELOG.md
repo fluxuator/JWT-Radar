@@ -3,6 +3,12 @@
 All notable changes to JWT Radar are listed here, grouped by release series. New releases are added at the top
 automatically.
 
+## [1.14.2](https://github.com/fluxuator/JWT-Radar/compare/1.14.1...1.14.2) (2026-12-27)
+
+### Bug Fixes
+
+* **ui:** align icon links in the popup and Settings ([#90](https://github.com/fluxuator/JWT-Radar/issues/90)) ([5b7a5b9](https://github.com/fluxuator/JWT-Radar/commit/5b7a5b97fb1ace3e5c7c1572e4da05f072d1746b))
+
 ## [1.14.1](https://github.com/fluxuator/JWT-Radar/compare/1.14.0...1.14.1) (2026-12-27)
 
 ## [1.14.0](https://github.com/fluxuator/JWT-Radar/compare/1.13.8...1.14.0) (2026-12-25)
