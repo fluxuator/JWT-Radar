@@ -331,7 +331,7 @@ Rules:
   says the current state in a short phrase. The phrases are: "Not allowed" (amber, ban icon), "Reload required" (amber,
   refresh icon), "Scanning on" (cyan, small radar icon) or "Scanning off" (amber, static pause icon of two bars). The hostname is 12px and takes every pixel the
   status leaves. It is cut with an ellipsis only when it must be, and its tooltip is the full name. The status
-  (11px, 13px icon) never shrinks or wraps. The longest expected host, `krokodil-uat.train-dev.flix.tech`, fits next
+  (11px, 13px icon) never shrinks or wraps. Both icons sit 4px from their text. The longest expected host, `krokodil-uat.train-dev.flix.tech`, fits next
   to "Scanning on". Next to "Reload required" it is cut, which is the intended trade.
 - Waiting is the "reload required" state. The header status is an amber "Reload" label with a refresh icon,
   not the cyan "Scanning on". It is derived from the data (allowed, not paused, no token read yet, and the page was
