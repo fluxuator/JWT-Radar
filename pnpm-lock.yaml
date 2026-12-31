@@ -211,8 +211,8 @@ importers:
         specifier: 5.30.10
         version: 5.30.10(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       '@fluxuator/eslint-config':
-        specifier: 6.0.3
-        version: 6.0.3(503513bebbcf425499b8c2f7e6093454)
+        specifier: 6.0.5
+        version: 6.0.5(503513bebbcf425499b8c2f7e6093454)
       '@semantic-release/changelog':
         specifier: 8.0.0
         version: 8.0.0(@semantic-release/core@1.0.0(supports-color@7.2.0))
@@ -643,8 +643,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fluxuator/eslint-config@6.0.3':
-    resolution: {integrity: sha512-YP1K5H6mku1hWQqeajdmNflul27JygmLFFyZW9ZQjwq5+5lYH0FCo+Hm5/6LQaztcdAxB4wfQpW+xEgQzN3Aqw==}
+  '@fluxuator/eslint-config@6.0.5':
+    resolution: {integrity: sha512-Lah0vaKhDJt8mDwfYqFOaWj397jarq1qGlkUYsz4UJ+xIPnue6eDo4hd8Jf7qKgp2AhQ5BYNAZuAIRAuzUp8PA==}
     engines: {node: '>=24'}
     peerDependencies:
       '@eslint-react/eslint-plugin': ^5
@@ -1082,8 +1082,8 @@ packages:
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
 
-  '@stylistic/eslint-plugin@6.1.0':
-    resolution: {integrity: sha512-U6X+5shXSFpniAR4Pi4O+ccDxscyky6obXKd+O5P8pGPkGwo4vTdsXynA0ldCi4lwpEPdDLtZbAsci+AnpMvXw==}
+  '@stylistic/eslint-plugin@6.1.1':
+    resolution: {integrity: sha512-PAMvigVKqKJyZs1swJiQzp4dQ9AmsUTdx79VnQ3MSymN6fuyVEeV1nCTy0pvCW5TZJ/5YZdmnrHxT5y/Wvba2A==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     peerDependencies:
       eslint: ^9.0.0 || ^10.0.0
@@ -4218,10 +4218,10 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fluxuator/eslint-config@6.0.3(503513bebbcf425499b8c2f7e6093454)':
+  '@fluxuator/eslint-config@6.0.5(503513bebbcf425499b8c2f7e6093454)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
-      '@stylistic/eslint-plugin': 6.1.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
+      '@stylistic/eslint-plugin': 6.1.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       confusing-browser-globals: 1.0.11
       eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
       eslint-plugin-import-x: 4.20.4(@typescript-eslint/parser@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
@@ -4641,9 +4641,8 @@ snapshots:
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
-  '@stylistic/eslint-plugin@6.1.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))':
+  '@stylistic/eslint-plugin@6.1.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))':
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       '@typescript-eslint/types': 8.77.0
       '@typescript-eslint/visitor-keys': 8.77.0
       espree: 11.2.0
