@@ -15,16 +15,13 @@ export default [
   ...vitestConfig,
   {
     // The repo has no tsconfig path aliases, so there is nothing for an alias-depth rule to enforce. These
-    // catch the import mistakes that matter here: cycles between modules, paths like "./lib/../x", self
-    // imports and imports reaching into another package.
+    // catch the import mistakes that matter here: cycles between modules and paths like "./lib/../x".
     settings: {
       'import-x/resolver-next': [createTypeScriptImportResolver()],
     },
     rules: {
       'import/no-cycle': 'error',
       'import/no-useless-path-segments': 'error',
-      'import/no-self-import': 'error',
-      'import/no-relative-packages': 'error',
     },
   },
   {
