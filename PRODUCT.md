@@ -48,8 +48,7 @@ English, no em or en dashes.
 
 ## Evidence on Hand
 
-Store listing assets in `docs/chrome-web-store/`, website sources in `docs/website/`, `PRIVACY.md`, `README.md`,
-`CHANGELOG.md`. No testimonials or usage numbers exist; do not invent any.
+Website sources in `docs/website/`, `PRIVACY.md`, `README.md`, `CHANGELOG.md`. No testimonials or usage numbers exist; do not invent any.
 
 ## Product Principles
 
