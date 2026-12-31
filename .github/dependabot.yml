@@ -28,6 +28,9 @@ updates:
       # typescript-eslint does not support the next TypeScript major yet. Lift this when it does.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
+      # sass 2.x is not accepted by Vite 8, whose peer is sass ^1.70.0. Lift this when Vite accepts it.
+      - dependency-name: sass
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
