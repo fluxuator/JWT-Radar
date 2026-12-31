@@ -10,6 +10,7 @@ minimumReleaseAgeExclude:
 
 # These packages never run install scripts. The build passes without them (verified with --ignore-scripts).
 allowBuilds:
+  "@parcel/watcher": false
   esbuild: false
   unrs-resolver: false
   monocart-coverage-reports: false
