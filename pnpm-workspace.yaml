@@ -6,6 +6,10 @@ minimumReleaseAge: 10080 # 7 days
 minimumReleaseAgeExclude:
   # Owner-maintained packages, exempt from the release-age wait by decision of their maintainer. Permanent.
   - "@fluxuator/*"
+  # Security fixes for GHSA alerts #1, #8, #9 (dev-only, via eslint). Exempt by decision of the maintainer. Remove once
+  # they are older than 7 days and the wait applies again.
+  - "minimatch@11.0.25"
+  - "@isaacs/nonrecursive-glob-match@1.1.11"
 
 # These packages never run install scripts. The build passes without them (verified with --ignore-scripts).
 allowBuilds:
@@ -22,3 +26,6 @@ overrides:
   # htmlparser2 10 pins domutils 3, which has denial-of-service advisories (GHSA-42h4-gpjh-8xhf and others).
   # Remove this when wxt > linkedom moves to a newer htmlparser2.
   "htmlparser2@10>domutils": ^4.1.0
+  # Patched minimatch and its glob-match helper (memory retention and CPU DoS advisories). Dev-only, via eslint.
+  "minimatch@11": ">=11.0.25"
+  "@isaacs/nonrecursive-glob-match@1": ">=1.1.11"
