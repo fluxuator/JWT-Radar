@@ -42,6 +42,7 @@ updates:
     # chore(deps) would cut a patch release.
     commit-message:
       prefix: ci
+      include: scope
     groups:
       actions:
         update-types: [minor, patch]
